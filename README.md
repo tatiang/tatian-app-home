@@ -59,3 +59,9 @@ The game's source lives in the private repository [tatiang/wyrdmoor](https://git
 The collection includes 22 projects. The Games entry opens `emberblade/index.html`, a 2.5D sword-and-magic platformer designed for iPhone in landscape. It is one built file with its styles, game code, three.js (MIT) and the Cinzel and Nunito typefaces (OFL) inline, plus a web manifest and icons so it can be added to the Home Screen. It makes no network requests; saves are kept in the visitor's `localStorage`. Licenses are in `emberblade/licenses/`. `style_v3.05.css` gives the card its in-game capture. `tests/verify_site.py` checks that the page references nothing remote.
 
 The game's source lives in the private repository [tatiang/swordfight](https://github.com/tatiang/swordfight). To update the page here, run `npm run build` there and copy `dist/index.html`, `dist/manifest.webmanifest` and the icons into `emberblade/`.
+
+## The Pickle King’s Revenge
+
+The collection includes 23 projects. The Games entry opens `pickle-king/index.html`, a 2D temple platformer for iPhone in landscape (it also plays with a keyboard). The page loads its own scripts from `pickle-king/js/`, the Fredoka typeface (OFL) from `pickle-king/fonts/`, and a web manifest and icons so it can be added to the Home Screen. It makes no network requests. Saves are kept in the visitor’s `localStorage`. The font license is in `pickle-king/licenses/`. `style_v3.06.css` gives the card its in-game capture. `tests/verify_site.py` checks that the page and scripts reference nothing remote.
+
+The game’s source lives in [tatiang/pickle-kings-revenge](https://github.com/tatiang/pickle-kings-revenge). To update the page here, run `python3 tools/build-site.py <path to this repo>/pickle-king` from that repository; it replaces only the `pickle-king/` folder.

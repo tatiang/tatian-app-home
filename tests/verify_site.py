@@ -50,8 +50,15 @@ assert ember.projects[0]['href'] == 'emberblade/'
 assert ember.categories == ['Games']
 assert 'target' not in ember.projects[0]
 preserved_source = preserved_source.replace(ember_cards[0], '')
-assert len(Page(source).projects) == 22
-assert '>22 projects</span>' in source
+pickle_cards = re.findall(r'<article class="project " data-category="Games">(?:(?!</article>).)*project-title-23(?:(?!</article>).)*</article>\n', preserved_source)
+assert len(pickle_cards) == 1
+pickle = Page(pickle_cards[0])
+assert pickle.projects[0]['href'] == 'pickle-king/'
+assert pickle.categories == ['Games']
+assert 'target' not in pickle.projects[0]
+preserved_source = preserved_source.replace(pickle_cards[0], '')
+assert len(Page(source).projects) == 23
+assert '>23 projects</span>' in source
 new = Page(preserved_source)
 assert len(new.projects) == baseline['project_count']
 assert [link['href'] for link in new.projects] == baseline['project_links'], 'Project destinations changed'
@@ -103,7 +110,26 @@ for name in ['manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'
     assert (ember_dir/name).is_file(), name
 assert (ember_dir/'index.html').stat().st_size < 1_200_000
 assert (ROOT/'assets/project-emberblade-v3.05.webp').stat().st_size < 120_000
+# The Pickle King's Revenge is served from this site: page, scripts, fonts and icons are local.
+pk_dir = ROOT/'pickle-king'
+pk_text = (pk_dir/'index.html').read_text()
+pk_page = Page(pk_text)
+assert len(pk_page.ids) == len(set(pk_page.ids)), 'Duplicate IDs in pickle-king/index.html'
+assert pk_page.assets, 'The Pickle King page must reference its local scripts'
+for asset in pk_page.assets:
+    assert not urlsplit(asset).scheme and not asset.startswith('//'), asset
+    assert (pk_dir/asset).resolve().is_file(), asset
+for remote in re.findall(r'''(?:src|href)=["'](https?:)?//''', pk_text):
+    raise AssertionError('The Pickle King page must not load remote resources')
+for font in re.findall(r"url\('([^')]+)'\)", (pk_dir/'fonts.css').read_text()):
+    assert (pk_dir/font).is_file(), font
+for script in (pk_dir/'js').glob('*.js'):
+    assert not re.search(r'''(?:fetch\(|XMLHttpRequest|https?://)''', script.read_text()), f'{script.name} must not make network requests'
+for name in ['manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','licenses/Fredoka-OFL.txt']:
+    assert (pk_dir/name).is_file(), name
+assert sum(f.stat().st_size for f in pk_dir.rglob('*') if f.is_file()) < 900_000
+assert (ROOT/'assets/project-pickle-king-v3.06.webp').stat().st_size < 120_000
 story = (ROOT/'storytelling.html').read_text()
 assert 'https://www.youtube-nocookie.com/embed/i_mtjWgvwnU' in story
 assert 'https://youtu.be/i_mtjWgvwnU' in story
-print('PASS: 22 projects; Wyrdmoor and Emberblade game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
+print('PASS: 23 projects; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')

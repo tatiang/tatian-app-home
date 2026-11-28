@@ -1,5 +1,10 @@
 # Changelog
 
+Nov 27, 2026 — pending — Add The Pickle King’s Revenge, a temple platformer for iPhone, to the collection
+
+- Add a Games entry and serve the game from `pickle-king/` on this site.
+- Self-host its scripts, typeface and icons so the page loads nothing from other services.
+
 Nov 15, 2026 — pending — Emberblade: a longer, harder adventure
 
 - Four new areas and four mini-bosses, new enemies, and a three-phase final boss (about twice the length).
