@@ -174,7 +174,10 @@ function clearRun(i) { if (save.runs[i]) { delete save.runs[i]; save.ended[i] = 
 function saveRun(note) {
   if (UI.state !== 'game' && UI.state !== 'pause') return; const r = runSnapshot(); if (!r) return;
   save.runs[r.idx] = r; save.last = r.idx; persist();
-  if (note) { const el = $('saved'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); clearTimeout(UI.savedT); UI.savedT = setTimeout(() => el.classList.remove('show'), 1700); }
+  if (note && !$('tip').classList.contains('show')) { const el = $('saved');
+    /* keep the chip clear of the HUD and speech bubbles: bottom-centre, between the thumb controls */
+    el.style.top = 'auto'; el.style.bottom = (UI.safe.b + (RD.portrait ? 18 : 14)) + 'px'; el.style.left = '50%'; el.style.marginLeft = -(el.offsetWidth || 150) / 2 + 'px';
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); clearTimeout(UI.savedT); UI.savedT = setTimeout(() => el.classList.remove('show'), 1700); }
 }
 function toLevels() {
   if (!G || !G.demo) loadLevel(0, true);
@@ -498,6 +501,8 @@ function frame(now) {
   Music.tick(); render(); hud();
   if (UI.state === 'game' && G.state === 'done' && G.doneT > 1.6 && !UI.shown) showResults();
   if (UI.state === 'game' && G.itemGet) openItem();
+  /* iOS can report the safe area (status bar, notch) late, especially as a Home Screen app: re-check it now and then */
+  if ((UI.frames = (UI.frames || 0) + 1) % 30 === 0) { const s = $('safe').getBoundingClientRect(); if (Math.abs(s.top - UI.safe.t) > 1 || Math.abs((innerHeight - s.bottom) - UI.safe.b) > 1 || Math.abs(s.left - UI.safe.l) > 1 || Math.abs((innerWidth - s.right) - UI.safe.r) > 1) layout(); }
   if (UI.state === 'game' && !G.demo && G.cp !== UI.lastCp && !G.cpPending && G.state === 'play') { UI.lastCp = G.cp; saveRun(true); }
 }
 requestAnimationFrame(t => { last = t; frame(t); });

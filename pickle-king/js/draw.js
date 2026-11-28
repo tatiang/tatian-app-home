@@ -61,9 +61,10 @@ function rdResize(safe) {
   RD.dpr = dpr; RD.W = W; RD.H = H; RD.cw = Math.round(W * dpr); RD.ch = Math.round(H * dpr);
   RD.cv.width = RD.cw; RD.cv.height = RD.ch; RD.cv.style.width = W + 'px'; RD.cv.style.height = H + 'px';
   RD.portrait = H > W * 1.1;
+  RD.hudB = safe.t + 10 + 44;   /* bottom edge of the HUD buttons, in CSS px */
   let v, sc;
   if (RD.portrait) {
-    const top = safe.t + 56, h = Math.min(H * 0.56, H - top - 250);
+    const top = safe.t + 62, h = Math.min(H * 0.56, H - top - 250);
     v = { x: 0, y: top, w: W, h: Math.max(200, h) }; sc = Math.min(v.h / 224, W / (13 * 16));
   } else { v = { x: 0, y: 0, w: W, h: H }; sc = Math.min(H / 224, W / 384); }
   RD.tpx = Math.max(8, Math.round(16 * sc * dpr)); RD.k = RD.tpx / 16; RD.scale = RD.k / dpr; RD.view = v;
@@ -794,7 +795,7 @@ function bubble(c, text, ax, ay, col, alpha) {
   text = text.replace(/(red|blue|yellow) (\u25B2|\u25CF|\u2605)/g, '$1\u00A0$2');
   c.font = `600 ${fs}px Fredoka, ui-rounded, system-ui, sans-serif`; const lines = wrap(c, text, maxW);
   const w = Math.max(...lines.map(l => c.measureText(l).width + (l.split(KEYTOK).length - 1) / 2 * fs * 0.4)) + pad * 2, h = lines.length * fs * 1.22 + pad * 1.6;
-  const vt = (RD.view.y + (RD.portrait ? 8 : 54)) * d, vb = (RD.view.y + RD.view.h) * d - 8 * d, vl = 8 * d, vr = RD.cw - 8 * d;
+  const vt = Math.max(RD.view.y + 8, (RD.hudB || 54) + 8) * d, vb = (RD.view.y + RD.view.h) * d - 8 * d, vl = 8 * d, vr = RD.cw - 8 * d;
   // keep-out box around Pip, stretched upward by a full jump while he can still jump
   const m = 8 * d, pl = P.x * k - RD.ox - m, pr = (P.x + PW) * k - RD.ox + m;
   const pt = (P.y - (P.gr || P.st !== 'normal' ? 48 : 14)) * k - RD.oy - m, pb = (P.y + PH) * k - RD.oy + m;
