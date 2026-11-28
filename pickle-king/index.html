@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   box-shadow:0 10px 30px rgba(0,0,0,.35);transition:opacity .25s,transform .25s,top .2s;pointer-events:none;z-index:6;max-width:min(86vw,460px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.death{background:#ff6f61;color:#fff}
-#saved{position:fixed;left:calc(var(--sl) + 12px);top:calc(var(--st) + 58px);padding:6px 12px 6px 10px;border-radius:16px;background:rgba(20,13,28,.82);color:#bff7c8;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:6}
+#saved{position:fixed;left:calc(var(--sl) + 12px);top:calc(var(--st) + 58px);white-space:nowrap;padding:6px 12px 6px 10px;border-radius:16px;background:rgba(20,13,28,.82);color:#bff7c8;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:6}
 #saved.show{opacity:1;transform:none}
 .savelist{display:flex;flex-direction:column;gap:10px;text-align:left;max-height:min(60vh,540px);overflow:auto;touch-action:pan-y}
 .savelist .empty{opacity:.8;text-align:center;margin:10px 0}
