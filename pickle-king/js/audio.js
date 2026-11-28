@@ -53,8 +53,70 @@ function nz(o) {
   s.start(t, Math.random() * 0.6); s.stop(t + d + 0.05);
 }
 const BELL = [[1, 1], [2.76, 0.35], [5.4, 0.12]];
+/* tiny formant "voice": a buzzy source through vowel-shaped band filters, with a pitch contour */
+const VOW = { u: [300, 870, 2240], o: [450, 800, 2830], a: [730, 1090, 2440], e: [530, 1840, 2480], i: [280, 2250, 2890], er: [490, 1350, 1690], m: [260, 1000, 2200] };
+function voice(o) {
+  const c = AX.ctx; if (!c) return;
+  const t = c.currentTime + (o.at || 0), d = o.d || 0.25, v = o.v == null ? 0.22 : o.v;
+  const f0 = VOW[o.v0 || 'a'], f1 = VOW[o.v1 || o.v0 || 'a'];
+  const src = c.createOscillator(); src.type = o.w || 'sawtooth';
+  src.frequency.setValueAtTime(o.p, t); if (o.p2) src.frequency.exponentialRampToValueAtTime(o.p2, t + d * (o.pg || 1));
+  if (o.vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = o.vibR || 6; lg.gain.value = o.vib; l.connect(lg); lg.connect(src.frequency); l.start(t); l.stop(t + d + 0.05); }
+  const env = c.createGain(); env.gain.setValueAtTime(0.0001, t); env.gain.linearRampToValueAtTime(v, t + (o.a || 0.015));
+  env.gain.setValueAtTime(v, t + d * (o.hold || 0.5)); env.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  const mix = c.createGain(); mix.gain.value = 3.2 * (o.gain || 1);
+  [0, 1, 2].forEach(i => {
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = [5, 8, 10][i];
+    bp.frequency.setValueAtTime(f0[i] * (o.fs || 1), t); bp.frequency.linearRampToValueAtTime(f1[i] * (o.fs || 1), t + d * (o.vg || 0.8));
+    const g = c.createGain(); g.gain.value = [1, 0.55, 0.22][i]; src.connect(bp); bp.connect(g); g.connect(mix);
+  });
+  if (o.am) { const l = c.createOscillator(), lg = c.createGain(), am = c.createGain(); am.gain.value = 0.6; l.frequency.value = o.am; lg.gain.value = 0.4; l.connect(lg); lg.connect(am.gain); mix.connect(am); am.connect(env); l.start(t); l.stop(t + d + 0.05); }
+  else mix.connect(env);
+  env.connect(AX.fx); if (o.rev) { const r = c.createGain(); r.gain.value = o.rev; env.connect(r); r.connect(AX.fxRev); }
+  src.start(t); src.stop(t + d + 0.05);
+  if (o.breath) nz({ type: 'bandpass', f: 1600, d: 0.08, v: o.breath, at: o.at, q: 0.7 });
+}
+const VOICES = {
+  // Pip
+  oof: () => voice({ p: 270, p2: 150, d: 0.26, v0: 'o', v1: 'u', breath: 0.05 }),
+  umf: () => voice({ p: 220, p2: 160, d: 0.14, v0: 'u', v1: 'm', v: 0.12 }),
+  splat: () => { voice({ p: 230, p2: 95, d: 0.42, v0: 'o', v1: 'u', v: 0.3, breath: 0.08 }); nz({ type: 'highpass', f: 2600, d: 0.12, v: 0.03, at: 0.3 }); },
+  ow: () => voice({ p: 380, p2: 250, d: 0.3, v0: 'a', v1: 'u', vg: 0.9 }),
+  yow: () => { voice({ p: 300, p2: 520, d: 0.1, v0: 'i', v1: 'a', pg: 1 }); voice({ p: 520, p2: 300, d: 0.32, v0: 'a', v1: 'u', at: 0.08 }); },
+  glub: () => { [0, 0.16].forEach((at, i) => voice({ p: 210 - i * 40, p2: 120, d: 0.13, v0: 'u', v1: 'u', at, fs: 0.8 })); nz({ type: 'lowpass', f: 900, d: 0.3, v: 0.12, at: 0.05 }); },
+  brr: () => voice({ p: 240, p2: 210, d: 0.45, v0: 'er', v1: 'er', am: 30, v: 0.2 }),
+  wah: () => voice({ p: 480, p2: 160, d: 0.9, v0: 'a', v1: 'o', rev: 0.6, hold: 0.7, v: 0.16 }),
+  hup: () => voice({ p: 300, p2: 400, d: 0.1, v0: 'a', v1: 'u', v: 0.1 }),
+  yay: () => voice({ p: 380, p2: 520, d: 0.42, v0: 'e', v1: 'i', rev: 0.4, v: 0.14 }),
+  ooh: () => voice({ p: 330, p2: 420, d: 0.3, v0: 'o', v1: 'u', v: 0.12, rev: 0.3 }),
+  hmm: () => voice({ p: 190, p2: 250, d: 0.32, v0: 'm', v1: 'm', v: 0.1, w: 'triangle', gain: 1.6 }),
+  // enemies
+  eek: () => voice({ p: 950, p2: 1300, d: 0.13, v0: 'i', v1: 'i', v: 0.16, gain: 3.2 }),
+  hehe: () => [0, 0.12].forEach(at => voice({ p: 760, p2: 680, d: 0.09, v0: 'e', v1: 'i', at, v: 0.13, gain: 3.5 })),
+  hiss: () => nz({ type: 'highpass', f: 3800, f2: 5200, d: 0.55, v: 0.1, a: 0.05 }),
+  squeak: () => [0, 0.09].forEach(at => voice({ p: 1500, p2: 2000, d: 0.07, v0: 'i', v1: 'i', at, v: 0.11, gain: 7 })),
+  eep: () => voice({ p: 1800, p2: 2400, d: 0.07, v0: 'i', v1: 'i', v: 0.1, gain: 6 }),
+  groan: () => { voice({ p: 100, p2: 82, d: 0.75, v0: 'o', v1: 'er', vib: 4, vibR: 7, rev: 0.4, v: 0.26 }); nz({ type: 'lowpass', f: 380, d: 0.7, v: 0.06, a: 0.15 }); },
+  mmf: () => voice({ p: 120, p2: 95, d: 0.24, v0: 'm', v1: 'u', v: 0.22 }),
+  groandie: () => voice({ p: 105, p2: 55, d: 1.0, v0: 'a', v1: 'u', vib: 6, vibR: 5, rev: 0.5, v: 0.26 }),
+  boo: () => voice({ p: 200, p2: 150, d: 0.5, v0: 'u', v1: 'u', w: 'triangle', breath: 0.08, rev: 0.6, gain: 1.5 }),
+  wail: () => voice({ p: 620, p2: 240, d: 0.7, v0: 'o', v1: 'u', w: 'triangle', vib: 18, vibR: 6, rev: 0.7, gain: 0.6 }),
+  // the Pickle King
+  kow: () => voice({ p: 240, p2: 150, d: 0.38, v0: 'a', v1: 'u', v: 0.3 }),
+  hmph: () => { voice({ p: 170, p2: 130, d: 0.22, v0: 'm', v1: 'm', w: 'triangle', gain: 1.6, v: 0.2 }); nz({ type: 'bandpass', f: 1200, d: 0.12, v: 0.06, at: 0.12 }); },
+  laugh: () => [0, 0.15, 0.3].forEach((at, i) => voice({ p: 330 - i * 20, p2: 300 - i * 25, d: 0.12, v0: 'i', v1: 'e', at, v: 0.18 })),
+  bosshup: () => voice({ p: 140, p2: 190, d: 0.14, v0: 'a', v1: 'u', v: 0.16 }),
+  noo: () => voice({ p: 260, p2: 110, d: 1.1, v0: 'o', v1: 'u', vib: 5, vibR: 5, rev: 0.6, v: 0.18, hold: 0.7 })
+};
 const SFX = {
   last: {},
+  vlast: {},
+  /* voices are rate-limited per name so a crowd never turns into a choir */
+  voice(n, gap) {
+    if (!AX.ctx || !AX.sfx || !VOICES[n]) return;
+    const now = performance.now(); if (this.vlast[n] && now - this.vlast[n] < (gap || 300)) return; this.vlast[n] = now;
+    try { VOICES[n](); } catch (e) {}
+  },
   play(n, s) {
     if (!AX.ctx || !AX.sfx) return;
     const now = performance.now(); if (this.last[n] && now - this.last[n] < 35) return; this.last[n] = now;
@@ -105,6 +167,7 @@ const SFX = {
     throw: () => nz({ f: 700, f2: 1800, d: 0.14, v: 0.07, q: 1.4 }),
     dizzy: () => [1318.5, 1174.7, 1046.5, 987.8].forEach((f, i) => vo({ f, d: 0.25, v: 0.05, parts: BELL, at: i * 0.09 })),
     bosshit: () => { vo({ f: 260, f2: 70, d: 0.4, v: 0.28, w: 'sawtooth', lp: 1500, lp2: 200 }); nz({ f: 1500, d: 0.2, v: 0.2 }); vo({ f: 1568, d: 0.6, v: 0.06, parts: BELL, rev: 0.5, at: 0.05 }); },
+    platinum: () => { [1568, 1975.5, 2349.3, 3136, 3951].forEach((f, i) => vo({ f, d: 1.2, v: 0.06, parts: BELL, rev: 0.9, at: i * 0.07 })); nz({ type: 'highpass', f: 6000, f2: 9000, d: 0.9, v: 0.04, a: 0.2 }); },
     item: () => { [392, 523.3, 659.3, 784, 1046.5, 1318.5].forEach((f, i) => vo({ f, d: 1.4, v: 0.07, parts: BELL, rev: 0.8, at: i * 0.08 })); vo({ f: 130.8, d: 1.6, v: 0.12, w: 'triangle', a: 0.05, at: 0.1 }); }
   }
 };

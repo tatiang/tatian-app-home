@@ -24,7 +24,7 @@ function mergeSave(o) {
   save.unlocked = Math.max(save.unlocked || 1, +o.unlocked || 1);
   for (const id in o.lv || {}) {
     const a = save.lv[id], b = o.lv[id]; if (!b || !Array.isArray(b.stars)) continue;
-    if (!a) save.lv[id] = b; else { a.stars = a.stars.map((s, i) => s || b.stars[i] ? 1 : 0); if (b.best) a.best = a.best ? Math.min(a.best, b.best) : b.best; }
+    if (!a) save.lv[id] = b; else { a.stars = a.stars.map((s, i) => s || b.stars[i] ? 1 : 0); if (b.best) a.best = a.best ? Math.min(a.best, b.best) : b.best; if (b.flawless) a.flawless = true; if (b.fewest != null) a.fewest = a.fewest == null ? b.fewest : Math.min(a.fewest, b.fewest); }
   }
   for (const k in o.abil || {}) if (o.abil[k]) save.abil[k] = true;
   for (const i in o.ended || {}) save.ended[i] = Math.max(save.ended[i] || 0, +o.ended[i] || 0);
@@ -129,7 +129,7 @@ function openHelp() {
     [g => { g.strokeStyle = '#7dffa0'; g.lineWidth = 2.6; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-6, 0.5); g.lineTo(-1.5, 5); g.lineTo(7, -5); g.stroke(); }, 'Checkpoints', 'Every room saves you on the first safe ground you land on. A mistake only sends you back there.']
   ];
   for (const row of rows) { const myst = row[2] === 'mystery', r = myst ? [row[0], row[1], row[3]] : row; box.appendChild(itemCard(icon(r[0], myst, 48), r[1], r[2])); }
-  const st = document.createElement('p'); st.className = 'stars3'; st.textContent = 'Three stars per temple: escape \u00B7 every crystal \u00B7 beat the par time'; box.appendChild(st);
+  const st = document.createElement('p'); st.className = 'stars3'; st.textContent = 'Stars per temple: escape \u00B7 every crystal \u00B7 beat the par time \u00B7 plus a platinum star for no deaths'; box.appendChild(st);
   show('sHelp'); setState('help'); SFX.play('ui');
 }
 function closePanel() {
@@ -309,30 +309,35 @@ function buildCards() {
     if (locked) { const p = document.createElement('span'); p.className = 'lockmsg'; p.textContent = 'Clear temple ' + i + ' to unlock'; meta.appendChild(p); }
     else if (inRun) { const p = document.createElement('span'); p.className = 'resume'; p.textContent = 'In progress · ' + runText(save.runs[i]); meta.appendChild(p); }
     else {
-      const stars = document.createElement('div'); stars.className = 'stars'; st.forEach(s => { const e = document.createElement('i'); e.className = 'star' + (s ? ' on' : ''); stars.appendChild(e); }); meta.appendChild(stars);
+      const stars = document.createElement('div'); stars.className = 'stars'; st.forEach(s => { const e = document.createElement('i'); e.className = 'star' + (s ? ' on' : ''); stars.appendChild(e); });
+      const pe = document.createElement('i'); pe.className = 'star plat' + (rec.flawless ? ' on' : ''); pe.title = rec.flawless ? 'Finished with no deaths' : 'Finish with no deaths for a platinum star'; stars.appendChild(pe); meta.appendChild(stars);
       const t = document.createElement('span'); t.textContent = rec.best ? 'Best ' + fmt(rec.best) : 'Par ' + fmt(L.par); meta.appendChild(t);
     }
     info.appendChild(meta); b.appendChild(info);
     b.addEventListener('click', () => { audioInit(); if (locked) { SFX.play('locked'); return; } SFX.play('ui'); startOrAsk(i, 'levels'); });
     box.appendChild(b);
   });
-  $('tot').textContent = '★ ' + total + ' / ' + LEVELS.length * 3;
+  const plat = LEVELS.filter(L => save.lv[L.id] && save.lv[L.id].flawless).length;
+  const tot = $('tot'); tot.textContent = '★ ' + total + ' / ' + LEVELS.length * 3;
+  if (plat) { const sp = document.createElement('span'); sp.className = 'platc'; sp.textContent = ' ✦ ' + plat + ' / ' + LEVELS.length; sp.title = 'Temples finished with no deaths'; tot.appendChild(sp); }
 }
 
 /* ---------- results ---------- */
 function showResults() {
   UI.shown = true; const r = G.result, L = LEVELS[UI.idx];
   const rec = save.lv[L.id] || { stars: [0, 0, 0] }; rec.stars = rec.stars.map((s, i) => s || r.stars[i] ? 1 : 0); rec.best = rec.best ? Math.min(rec.best, r.time) : r.time;
+  if (r.flawless) rec.flawless = true; rec.fewest = rec.fewest == null ? r.deaths : Math.min(rec.fewest, r.deaths);
   save.lv[L.id] = rec; save.unlocked = Math.max(save.unlocked, UI.idx + 2); clearRun(UI.idx); save.last = null; persist();
   const last = UI.idx === LEVELS.length - 1;
   $('rTitle').textContent = L.win || 'Temple cleared!';
   $('rSub').textContent = L.winSub || L.name + ' is behind you.';
-  const labels = ['Escaped', 'All crystals ' + r.gems + '/' + r.gemsTotal, 'Under ' + fmt(L.par)];
+  const labels = ['Escaped', 'All crystals ' + r.gems + '/' + r.gemsTotal, 'Under ' + fmt(L.par), r.flawless ? 'No deaths!' : 'No deaths'];
+  const got = [r.stars[0], r.stars[1], r.stars[2], r.flawless];
   const sbox = $('rStars'); sbox.innerHTML = '';
-  labels.forEach((t, i) => { const d = document.createElement('div'); d.className = 'bs'; d.innerHTML = '<i class="star' + (r.stars[i] ? ' on' : '') + '"></i><span></span>'; d.querySelector('span').textContent = t; sbox.appendChild(d);
-    setTimeout(() => { d.classList.add(r.stars[i] ? 'on' : 'off'); if (r.stars[i]) SFX.play('star', i); }, 350 + i * 380); });
+  labels.forEach((t, i) => { const d = document.createElement('div'); d.className = 'bs' + (i === 3 ? ' plat' : ''); d.innerHTML = '<i class="star' + (i === 3 ? ' plat' : '') + (got[i] ? ' on' : '') + '"></i><span></span>'; d.querySelector('span').textContent = t; sbox.appendChild(d);
+    setTimeout(() => { d.classList.add(got[i] ? 'on' : 'off'); if (got[i]) { if (i === 3) { SFX.play('platinum'); SFX.voice('yay', 0); } else SFX.play('star', i); } }, 350 + i * 380 + (i === 3 ? 200 : 0)); });
   $('rStats').innerHTML = '';
-  [['Time', fmt(r.time)], ['Gems', r.gems + '/' + r.gemsTotal], ['Tumbles', r.deaths]].forEach(([a, b]) => { const d = document.createElement('div'); d.innerHTML = '<b></b><span></span>'; d.querySelector('b').textContent = b; d.querySelector('span').textContent = a; $('rStats').appendChild(d); });
+  [['Time', fmt(r.time)], ['Crystals', r.gems + '/' + r.gemsTotal], [r.deaths === 0 ? 'Deaths · flawless!' : r.deaths === 1 ? 'Death' : 'Deaths', r.deaths]].forEach(([a, b], i) => { const d = document.createElement('div'); if (i === 2 && r.deaths === 0) d.className = 'flaw'; d.innerHTML = '<b></b><span></span>'; d.querySelector('b').textContent = b; d.querySelector('span').textContent = a; $('rStats').appendChild(d); });
   $('bNext').classList.toggle('hidden', last); $('bNext').textContent = 'Next temple';
   show('sResults'); setState('results');
 }
