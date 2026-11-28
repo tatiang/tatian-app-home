@@ -71,7 +71,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .saveinfo b{font-size:16px}.saveinfo span{font-size:14px;opacity:.85}.saveinfo small{font-size:12px;opacity:.6}
 .savebtns{display:flex;flex-direction:column;gap:6px;flex:none}
 .savebtns .cta{height:42px;font-size:17px;padding:0 18px}.savebtns .sec{height:36px;font-size:14px;padding:0 12px}
-.savebtns .sec.danger{background:#ff6f61;color:#fff;border-color:#ff6f61}
+.tourbtns .sec.danger,.savebtns .sec.danger{background:#ff6f61;color:#fff;border-color:#ff6f61}
 @media (max-width:540px){.saverow{flex-wrap:wrap}.savethumb{width:96px}.savebtns{flex-direction:row;width:100%}.savebtns button{flex:1}}
 #sLevels header .chip{margin-left:auto;height:38px}
 #sLevels header .sm{display:none}
@@ -169,7 +169,20 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .bs.on .star{transform:scale(1);opacity:1}
 .bs.off .star{transform:scale(.85);opacity:1}
 .bs span{font-size:12px;opacity:.85;font-weight:500;line-height:1.2}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats div{position:relative}.stats .peace b{color:#c8ffd8;text-shadow:0 0 10px rgba(150,255,190,.6)}
+.newrec{position:absolute;top:-7px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:8px;background:#ffd34d;color:#3a2410}
+.rextra p{font-size:14px;opacity:.85;margin:2px 0}.rextra:empty{display:none}
+#sResults .panel{width:min(92vw,460px)}
+@media (max-height:520px){#rSub{display:none}.rextra p{font-size:12.5px}.stats{gap:6px}.stats span{font-size:11px}}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.tabs .chip{height:36px;padding:0 14px;font-size:14px}.tabs .chip[aria-pressed=false]{opacity:.6}.tabs .chip[aria-pressed=true]{background:rgba(255,211,77,.22);border-color:rgba(255,211,77,.6)}
+.reclist{display:grid;gap:8px;text-align:left;max-height:min(62vh,560px);overflow:auto;touch-action:pan-y;padding-right:2px}
+.recrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.recrow.locked{opacity:.45}.recrow .nm{flex:1;min-width:0}.recrow .nm b{display:block;font-size:15px}.recrow .nm small{display:block;font-size:12px;opacity:.65}
+.recrow .vals{display:flex;gap:14px}.recrow .v{text-align:right;min-width:52px}.recrow .v b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.recrow .v span{font-size:11px;opacity:.65}
+.recrow .v.flaw b{color:#dcecff;text-shadow:0 0 10px rgba(200,230,255,.7)}.recrow .v.peace b{color:#c8ffd8;text-shadow:0 0 10px rgba(150,255,190,.6)}
+.recnote{font-size:13px;opacity:.75;margin:2px 4px}.tourbtns{display:grid;gap:8px;margin-top:4px}.tourbtns small{display:block;font-size:12px;opacity:.75;font-weight:600}
+@media (max-width:540px){.recrow{flex-wrap:wrap}.recrow .vals{width:100%;justify-content:flex-end}.stats{grid-template-columns:repeat(2,1fr)}}
 .stats div{padding:10px 6px;border-radius:14px;background:rgba(255,255,255,.06)}
 .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .stats span{font-size:12px;opacity:.7}
@@ -202,15 +215,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     <div class="sm"><svg class="pk" viewBox="0 0 26 34"><ellipse cx="13" cy="19" rx="8" ry="13" fill="#d99a1c" transform="rotate(-14 13 19)"/><ellipse cx="12" cy="18.5" rx="6.6" ry="12" fill="#ffd34d" transform="rotate(-14 12 18.5)"/><circle cx="10" cy="13" r="1.3" fill="#fff3b0"/><circle cx="14" cy="22" r="1.3" fill="#fff3b0"/><path d="M6 6l2.5 3 2-4 2.5 4 2-4 1.5 4.5" stroke="#ffcf4a" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>The Pickle King’s</div>
     <div class="big">Revenge</div>
   </div>
-  <p class="tag">Sneak through six booby-trapped temples, find three relics, and out-pickle the Pickle King.</p>
+  <p class="tag">Sneak through nine booby-trapped temples, outwit six guardians, find three relics, and out-pickle the Pickle King.</p>
   <button class="cta hidden" id="bCont">Continue</button>
   <button class="cta" id="bPlay">Play</button>
-  <div class="row wrap"><button class="chip hidden" id="bSaves">Saved games</button><button class="chip" id="bHelp">How to play</button><button class="chip" id="bItems">Items</button><button class="chip" id="bMusic" aria-pressed="true">Music on</button><button class="chip" id="bSfx" aria-pressed="true">Sounds on</button></div>
+  <div class="row wrap"><button class="chip hidden" id="bSaves">Saved games</button><button class="chip" id="bRecords">Records</button><button class="chip" id="bHelp">How to play</button><button class="chip" id="bItems">Items</button><button class="chip" id="bMusic" aria-pressed="true">Music on</button><button class="chip" id="bSfx" aria-pressed="true">Sounds on</button></div>
   <div class="credit">Best with sound. Landscape gives you the whole room.</div>
 </section>
 
 <section id="sLevels" class="screen hidden">
-  <header><button class="iconbtn" id="bBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2><span class="lg">Choose a temple</span><span class="sm">Temples</span></h2><button class="chip" id="bSaves2" aria-label="Saved games"><span class="lg">Saved games</span><span class="sm">Saves</span></button><div class="total" id="tot"></div></header>
+  <header><button class="iconbtn" id="bBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2><span class="lg">Choose a temple</span><span class="sm">Temples</span></h2><button class="chip" id="bSaves2" aria-label="Saved games"><span class="lg">Saved games</span><span class="sm">Saves</span></button><button class="chip" id="bRecords2" aria-label="Records"><span class="lg">Records</span><span class="sm">Best</span></button><div class="total" id="tot"></div></header>
   <div class="cards" id="cards"></div>
 </section>
 
@@ -267,6 +280,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   </div>
 </section>
 
+<section id="sRecords" class="screen modal hidden">
+  <div class="panel wide">
+    <h2>Records</h2>
+    <div class="tabs" id="recTabs" role="group" aria-label="Record type"><button class="chip" data-tab="temples">Temples</button><button class="chip" data-tab="bosses">Guardians</button><button class="chip" data-tab="tour">Grand Tour</button><button class="chip" data-tab="life">Lifetime</button></div>
+    <div class="reclist" id="recList"></div>
+    <button class="sec" id="bRecBack">Back</button>
+  </div>
+</section>
+
 <section id="sAsk" class="screen modal hidden">
   <div class="panel">
     <h2 id="askTitle">Temple</h2>
@@ -282,6 +304,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     <p id="rSub"></p>
     <div class="bigstars" id="rStars"></div>
     <div class="stats" id="rStats"></div>
+    <div class="rextra" id="rExtra"></div>
     <div class="btns"><button class="cta" id="bNext">Next temple</button><div class="row2"><button class="sec" id="bReplay">Replay</button><button class="sec" id="bLevels">Temples</button></div></div>
   </div>
 </section>
@@ -289,6 +312,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <script src="js/levels.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/bosses.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/ui.js"></script>
 </body>
