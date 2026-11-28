@@ -143,6 +143,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .stars{display:flex;gap:4px}
 .star{width:20px;height:20px;background:rgba(255,255,255,.18);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .star.on{background:linear-gradient(180deg,#fff0a0,var(--gold) 60%,#e08a10)}
+.star.plat{background:rgba(220,235,255,.16)}
+.star.plat.on{background:linear-gradient(135deg,#ffffff 0%,#dfefff 30%,#9fb8d8 55%,#f4fbff 70%,#8aa2c4 100%);background-size:220% 220%;animation:plat 2.4s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(200,230,255,.7))}
+@keyframes plat{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
+.bs.plat span{color:#dcecff}
+.platc{color:#dcecff;margin-left:6px;text-shadow:0 0 8px rgba(200,230,255,.6)}
+.stats .flaw b{color:#dcecff;text-shadow:0 0 10px rgba(200,230,255,.7)}
+.bigstars{flex-wrap:nowrap}.bs{width:80px}
 .card.locked{opacity:.55}
 .card.locked .info b{opacity:.8}
 .lockmsg{font-size:13px;opacity:.8;font-weight:500}
@@ -169,7 +176,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .btns{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .btns .row2{display:flex;gap:10px}.btns .row2 .sec{flex:1}
 @media (max-height:520px){.panel{padding:16px 18px;gap:8px}.panel h2{font-size:24px}.bigstars{margin:0}.bs .star{width:40px;height:40px}.stats div{padding:6px}.stats b{font-size:17px}.panel .cta{height:48px;font-size:19px}.sec{height:42px}#sTitle{gap:10px}.logo .big{font-size:64px}}
-@media (prefers-reduced-motion:reduce){#banner.go{animation-duration:2.5s}.bs .star{transition:none}}
+@media (prefers-reduced-motion:reduce){#banner.go{animation-duration:2.5s}.bs .star{transition:none}.star.plat.on{animation:none}}
 </style>
 </head>
 <body>
