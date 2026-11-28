@@ -3,7 +3,7 @@
 const TS = 16, RW = 24, RH = 14, PW = 10, PH = 20;
 const PHY = { run: 2.1, accG: 0.34, decG: 0.48, turnG: 0.6, accA: 0.21, decA: 0.06, jump: 4.75, gUp: 0.25, gRel: 0.64, gDown: 0.37,
   maxFall: 6.6, coyote: 6, buffer: 8, climb: 1.55, rope: 1.35, conv: 1.05, fall: 104, warn: 76, lift: 0.8,
-  iceAcc: 0.07, iceDec: 0.022, iceTurn: 0.12, iceRun: 2.35, dj: 0.9, dash: 5.6, dashT: 12, spring: 7.4 };
+  swim: 1.4, wind: 1.35, iceAcc: 0.07, iceDec: 0.022, iceTurn: 0.12, iceRun: 2.35, dj: 0.9, dash: 5.6, dashT: 12, spring: 7.4 };
 const IN = { x: 0, y: 0, held: false, jp: 0, atkP: 0, dashP: 0 };
 const VIEW = { w: 384, h: 224 };
 const P = { scarf: [] };
@@ -47,6 +47,13 @@ const DEATH = {
   jar: ['Pickle jar to the face.'],
   wave: ['Knocked flat. Jump the shockwave!'],
   brine: ['Brined like a cucumber.', 'Pickled!'],
+  drown: ['Out of air! Find the bubbles.', 'Glub. Mind your air.'],
+  crush: ['Flattened!', 'Pancaked. Time the crushers.'],
+  sock: ['Buried in laundry.', 'Death by sock.'],
+  shard: ['Ice to see you. Bonk.', 'Shard luck!'],
+  spine: ['Poked!', 'Puffer spines hurt.'],
+  feather: ['Tickled to death.', 'Feathered!'],
+  p: ['Puffed!', 'Pufferfish are pointy.'],
   fall: ['Into the big nothing.']
 };
 
@@ -55,6 +62,7 @@ function loadLevel(idx, demo) {
   const L = LEVELS[idx], gh = L.grid.length, gw = L.grid[0].length, tw = gw * RW, th = gh * RH;
   G = { L, idx, tw, th, wpx: tw * TS, hpx: th * TS, tiles: new Array(tw * th).fill('#'), rooms: {}, items: [], enemies: [], plats: [],
     lasers: [], vents: [], traps: [], springs: [], icicles: [], shots: [], torches: [], signs: [], exits: [], kings: [], crumble: new Map(),
+    fans: [], crushers: [], levers: [], bvents: [], sw: false, air: 1, gust: 0, kills: 0, bossDeaths: 0, bossTime: null, bossStart: null,
     doorAnims: [], stops: new Set(), parts: [], log: [], opened: [], boss: null, bossDone: false, itemGet: null,
     time: 0, t: 0, deaths: 0, gems: 0, gemsTotal: 0, keys: { r: 0, b: 0, y: 0 }, lantern: !L.dark, pickle: false,
     abil: Object.assign({}, ABIL),
@@ -65,12 +73,16 @@ function loadLevel(idx, demo) {
   for (let ry = 0; ry < gh; ry++) for (let rx = 0; rx < gw; rx++) {
     const id = L.grid[ry][rx]; if (!id) continue;
     const R = L.rooms[id];
-    G.rooms[id] = { id, rx, ry, x: rx * RW * TS, y: ry * RH * TS, w: RW * TS, h: RH * TS };
+    G.rooms[id] = { id, rx, ry, x: rx * RW * TS, y: ry * RH * TS, w: RW * TS, h: RH * TS, wy: R.water != null ? ry * RH * TS + R.water * TS + 4 : Infinity };
     let si = 0;
     for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) {
       const ch = R.map[y][x], wx = rx * RW + x, wy = ry * RH + y, px = wx * TS, py = wy * TS;
       let t = '.';
-      if ('#-H|^~<>RBYcIX'.includes(ch)) t = ch;
+      if ('#-H|^~<>RBYcIX{}Aaw%&'.includes(ch)) t = ch;
+      if (ch === 'w') G.fans.push({ tx: wx, ty: wy, x: px + 8, y1: py, room: id });
+      else if (ch === '%' || ch === '&') G.crushers.push({ tx: wx, ty: wy, x: px + 8, ph: ch === '%' ? 0 : 1, room: id });
+      else if (ch === 'l') G.levers.push({ x: px + 8, y: py + 16, room: id, latch: false });
+      else if (ch === 'o') G.bvents.push({ x: px + 8, y: py + 16, room: id });
       else if (ch === '[' || ch === ']') { t = ch; G.traps.push({ tx: wx, ty: wy, dir: ch === '[' ? 1 : -1, ph: (wx * 0.37 + wy * 0.61) % 1, room: id, t: 1 }); }
       else if (ch === 'f' || ch === 'F') { t = ch; G.vents.push({ tx: wx, ty: wy, ph: ch === 'f' ? 0 : 1, room: id }); }
       else if (ch === 's') G.springs.push({ x: px + 8, y: py + 16, t: 0, room: id });
@@ -86,9 +98,9 @@ function loadLevel(idx, demo) {
       else if (ch === 'i') G.signs.push({ x: px + 8, y: py + 16, text: R.signs[si++] || '', room: id, a: 0 });
       else if (ch === 'E') G.exits.push({ x: px + 8, y: py + 16, room: id });
       else if (ch === 'K') G.kings.push({ x: px + 8, y: py + 16, room: id, msg: L.king && L.king[id], look: 0 });
-      else if (ch === 'Q') G.boss = { sx: px + 8, sy: py + 16, room: id };
+      else if (BOSS_CHARS[ch]) G.boss = { type: BOSS_CHARS[ch], sx: px + 8, sy: py + 16, room: id };
       else if (ch === '@') start = { x: px + 8 - PW / 2, y: py + 16 - PH };
-      else if ('SNWVUZG'.includes(ch)) G.enemies.push({ k: ch, sx: px + 8, sy: py + ('SNUZ'.includes(ch) ? 16 : 8), room: id });
+      else if ('SNWVUZGp'.includes(ch)) G.enemies.push({ k: ch, sx: px + 8, sy: py + ('SNUZ'.includes(ch) ? 16 : 8), room: id });
       G.tiles[wy * tw + wx] = t;
     }
   }
@@ -110,6 +122,9 @@ function loadLevel(idx, demo) {
     p.sx = p.x; p.sy = p.y; G.plats.push(p);
   }
   for (const l of G.lasers) { let r = l.ty + 1; while (r < th && !isSolidStatic(l.tx, r)) r++; l.x = l.tx * TS + 8; l.y0 = l.ty * TS + 11; l.y1 = r * TS; }
+  for (const f of G.fans) { let r = f.ty - 1, n = 0; while (n < 9 && r >= 0 && !isSolidStatic(f.tx, r)) { r--; n++; } f.ytop = f.y1 - n * TS; }
+  for (const c of G.crushers) { let r = c.ty + 1; while (r < th && !isSolidStatic(c.tx, r)) r++; c.y0 = (c.ty + 1) * TS; c.y1 = r * TS; }
+  for (const v of G.bvents) v.top = G.rooms[v.room].wy;
   for (const v of G.vents) { let r = v.ty - 1, n = 0; while (n < 3 && r >= 0 && !isSolidStatic(v.tx, r)) { r--; n++; } v.x = v.tx * TS + 8; v.y1 = v.ty * TS; v.y0 = v.y1 - n * TS + 2; }
   for (const e of G.enemies) resetEnemy(e);
   if (G.boss) resetBoss(true);
@@ -136,19 +151,17 @@ function resetEnemy(e) {
     let c = Math.floor(e.sy / TS); while (c > 0 && !isSolidStatic(tx, c - 1)) c--; e.anchor = c * TS;
   }
   if (e.k === 'Z') e.face = 1;
-}
-function resetBoss(first) {
-  const b = G.boss;
-  Object.assign(b, { x: b.sx, y: b.sy, vx: 0, vy: 0, hp: 3, st: first ? 'wait' : 'idle', t: 0, face: -1, flash: 0, throws: 0, mul: 1, hit: -1, squash: 1 });
+  if (e.k === 'p') { e.off = (e.sx * 0.013) % 4; e.pt = 0; e.puff = 0; }
 }
 
 /* ---------- tiles ---------- */
 function tile(x, y) { if (x < 0 || y < 0 || x >= G.tw || y >= G.th) return '#'; return G.tiles[y * G.tw + x]; }
-const SOLIDS = '#<>RBYcIX[]fF';
+const SOLIDS = '#<>RBYcIX[]fFw%&';
 function isSolidStatic(x, y) { return SOLIDS.includes(tile(x, y)); }
 function isSolid(x, y) {
   const t = tile(x, y);
   if (t === '.') return false;
+  if (t === 'A') return G.sw; if (t === 'a') return !G.sw;
   if (t === 'c') { const c = G.crumble.get(y * G.tw + x); return !c || c.s < 2; }
   return SOLIDS.includes(t);
 }
@@ -156,6 +169,23 @@ const isLadder = (x, y) => tile(x, y) === 'H';
 const isLadderTop = (x, y) => tile(x, y) === 'H' && tile(x, y - 1) !== 'H';
 const isPlatTop = (x, y) => tile(x, y) === '-' || isLadderTop(x, y);
 function roomAt(px, py) { const row = G.L.grid[Math.floor(py / (RH * TS))]; return (row && row[Math.floor(px / (RW * TS))]) || null; }
+
+/* ---------- water, wind, fans, crushers, switches ---------- */
+function inWater(px, py) { const id = roomAt(px, py); return !!id && py > G.rooms[id].wy; }
+function flowAt(px, py) { const t = tile(Math.floor(px / TS), Math.floor(py / TS)); return t === '{' ? -1 : t === '}' ? 1 : 0; }
+function inUpdraft() { const cx = P.x + PW / 2, b = P.y + PH; return G.fans.find(f => Math.abs(cx - f.x) < 12 && b > f.ytop && b <= f.y1 + 1); }
+function crusherState(c) { const t = (G.t + c.ph * 1.6) % 3.2; return t < 1.5 ? 0 : t < 2.0 ? 1 : t < 2.12 ? 2 : t < 2.6 ? 3 : 4; }
+function crusherY(c) {
+  const t = (G.t + c.ph * 1.6) % 3.2, up = c.y0 + 14, dn = c.y1;
+  if (t < 2.0) return up; if (t < 2.12) return up + (dn - up) * ((t - 2.0) / 0.12); if (t < 2.6) return dn; return dn + (up - dn) * ((t - 2.6) / 0.6);
+}
+function overlapsSolid() { const x0 = Math.floor((P.x + 0.5) / TS), x1 = Math.floor((P.x + PW - 0.5) / TS), y0 = Math.floor((P.y + 0.5) / TS), y1 = Math.floor((P.y + PH - 0.5) / TS); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (isSolid(x, y)) return true; return false; }
+function flipSwitch(lv) {
+  G.sw = !G.sw; G.ver++; SFX.play('lever'); sparkle(lv.x, lv.y - 8, G.sw ? '#ff9f43' : '#4fd8c4', 14);
+  if (!G.saidSwitch) { G.saidSwitch = 1; toast('Clunk! The striped orange and dotted teal blocks swapped places.'); }
+  for (let n = 0; n < 48 && overlapsSolid(); n++) P.y -= 1;
+  for (const e of G.enemies) if (e.k === 'S' || e.k === 'U') { const tx = Math.floor(e.x / TS), ty = Math.floor((e.y - 4) / TS); if (isSolid(tx, ty)) e.y = ty * TS; }
+}
 
 /* ---------- main update ---------- */
 function update() {
@@ -201,6 +231,12 @@ function updatePlayer() {
   const ref = P.springRef != null ? Math.max(P.minY, P.springRef) : P.minY;
   P.panic = P.st === 'normal' && !P.gr && P.vy > 0 ? (P.y - ref > PHY.fall ? 2 : P.y - ref > PHY.warn ? 1 : 0) : 0;
   if (P.panic === 2 && !P.whistle) { P.whistle = 1; SFX.play('whistle'); } else if (!P.panic) P.whistle = 0;
+  if (inWater(P.x + PW / 2, P.y + 4)) {
+    const refill = G.bvents.some(v => Math.abs(v.x - (P.x + PW / 2)) < 12 && P.y < v.y && P.y + PH > v.top);
+    if (refill) { if (G.air < 1) G.air = Math.min(1, G.air + 0.035); } else G.air -= 1 / 60 / 8;
+    if (G.air < 0.34 && ((G.t * 2.5) | 0) !== G.airBeep) { G.airBeep = (G.t * 2.5) | 0; SFX.play('air'); }
+    if (G.air <= 0) { G.air = 1; die('drown'); return; }
+  } else if (G.air < 1) G.air = Math.min(1, G.air + 1 / 50);
   postMove();
 }
 function onIce() {
@@ -210,6 +246,8 @@ function onIce() {
 }
 function normalUpdate(ix, iy) {
   if (P.dashT > 0) { dashUpdate(); return; }
+  if (inWater(P.x + PW / 2, P.y + PH * 0.55)) { swimUpdate(ix, iy); return; }
+  P.swim = false;
   if (ix) P.face = ix;
   const ice = P.gr && !P.plat && onIce();
   const target = ix * (ice ? PHY.iceRun : PHY.run);
@@ -228,8 +266,10 @@ function normalUpdate(ix, iy) {
     if (IN.held && Math.abs(P.vy) < 0.8) g *= 0.55;
     P.vy = Math.min(P.vy + g, PHY.maxFall);
   }
-  const conv = P.gr ? convUnder() * PHY.conv : 0;
-  moveX(P.vx + conv);
+  const fan = inUpdraft();
+  if (fan) { const k = clamp((P.y + PH - fan.ytop) / 36, 0, 1); P.vy = Math.max(P.vy - 0.86 * k - (P.vy > 0 ? 0.2 : 0), -3.2); P.gr = false; P.plat = null; P.minY = P.y; P.springRef = null; P.dj = true; P.canDash = true; if (Math.random() < 0.3) SFX.play('whoosh'); }
+  const conv = P.gr ? convUnder() * PHY.conv : 0, wind = flowAt(P.x + PW / 2, P.y + PH / 2) * PHY.wind + (G.gust || 0);
+  moveX(P.vx + conv + wind);
   if (P.gr) {
     if (springUnder()) return;
     if (!groundCheck()) { P.gr = false; P.plat = null; P.coy = PHY.coyote; P.vy = 0; P.minY = P.y; }
@@ -243,6 +283,31 @@ function normalUpdate(ix, iy) {
   if (iy < 0 && tryLadder(true)) return;
   if (iy > 0 && P.gr && tryLadder(false)) return;
   if (!P.gr && P.cd === 0 && iy <= 0) tryRope();
+}
+function swimUpdate(ix, iy) {
+  const rm = G.rooms[roomAt(P.x + PW / 2, P.y + PH / 2)] || G.rooms[G.room], surf = rm ? rm.wy : -1e9;
+  if (!P.swim) { P.swim = true; P.vy *= 0.3; P.vx *= 0.6; SFX.play('splash'); for (let i = 0; i < 10; i++) G.parts.push({ x: P.x + PW / 2 + rnd(-6, 6), y: surf, vx: rnd(-1.2, 1.2), vy: rnd(-2.2, -0.6), l: 0.5, m: 0.5, s: rnd(1.5, 3), c: 'rgba(200,240,255,.85)', g: 0.15, type: 'dot' }); }
+  if (ix) P.face = ix;
+  P.vx = approach(P.vx, ix * PHY.swim, 0.14);
+  if (P.buf > 0) {
+    P.buf = 0;
+    if (P.y < surf + 8) { P.vy = -4.7; P.sx = 0.8; P.sy = 1.25; SFX.play('jump'); }
+    else { P.vy = Math.min(P.vy, -2.6); P.sx = 0.84; P.sy = 1.16; SFX.play('swim'); }
+    for (let i = 0; i < 4; i++) G.parts.push({ x: P.x + PW / 2 + rnd(-4, 4), y: P.y + PH - 2, vx: rnd(-0.4, 0.4), vy: rnd(-0.9, -0.3), l: rnd(0.6, 1), m: 1, s: rnd(1, 2.2), c: 'rgba(220,250,255,.8)', g: -0.02, type: 'bubble', top: surf });
+  }
+  if (iy < 0 && P.vy > -1.7) P.vy = Math.max(P.vy - 0.12, -1.7);
+  else if (iy > 0) P.vy = Math.min(P.vy + 0.12, 2);
+  else P.vy = Math.min(P.vy + 0.06, 1.2);
+  if (P.vy < -1.8 && P.y > surf + 10) P.vy *= 0.97;
+  for (const v of G.bvents) if (Math.abs(v.x - (P.x + PW / 2)) < 12 && P.y < v.y && P.y + PH > v.top) P.vy = Math.max(P.vy - 0.08, -1.6);
+  moveX(P.vx + flowAt(P.x + PW / 2, P.y + PH / 2) * 1.2);
+  const landed = moveY(P.vy);
+  if (landed === 'spring') { P.swim = false; return; }
+  P.gr = landed === true || (P.vy >= 0 && groundCheck()); if (P.gr) P.vy = 0;
+  P.minY = P.y; P.springRef = null; P.dj = true; P.canDash = true; P.coy = P.y < surf + 10 ? PHY.coyote : 0; P.plat = null;
+  if (Math.random() < 0.025) G.parts.push({ x: P.x + PW / 2 + P.face * 4, y: P.y + 6, vx: 0, vy: -0.6, l: 1.2, m: 1.2, s: rnd(1, 1.8), c: 'rgba(220,250,255,.8)', g: -0.01, type: 'bubble', top: surf });
+  if (iy < 0 && tryLadder(true)) return;
+  if (iy > 0 && P.gr && tryLadder(false)) return;
 }
 function startDash(ix) {
   if (ix) P.face = ix;
@@ -295,7 +360,7 @@ function moveX(dx) {
   const y0 = Math.floor((P.y + 0.01) / TS), y1 = Math.floor((P.y + PH - 0.01) / TS);
   const tx = dx > 0 ? Math.floor((P.x + PW - 0.01) / TS) : Math.floor(P.x / TS);
   for (let ty = y0; ty <= y1; ty++) if (isSolid(tx, ty)) {
-    P.x = dx > 0 ? tx * TS - PW : (tx + 1) * TS; P.vx = 0; touchDoor(tx, ty); return true;
+    P.x = dx > 0 ? tx * TS - PW : (tx + 1) * TS; if (P.vx * dx > 0) P.vx = 0; touchDoor(tx, ty); return true;
   }
   return false;
 }
@@ -391,6 +456,7 @@ function postMove() {
   if (G.cpPending && P.st === 'normal' && P.gr && !P.plat && safeGround()) { G.cp = snapshot(); G.cpPending = false; }
   hazards(); if (G.state !== 'play') return;
   pickups();
+  for (const lv of G.levers) { const on = ov(P.x, P.y, PW, PH, lv.x - 6, lv.y - 16, 12, 16); if (on && !lv.latch) { lv.latch = true; flipSwitch(lv); } else if (!on) lv.latch = false; }
   G.signNear = null;
   for (const s of G.signs) if (Math.abs(s.x - (P.x + PW / 2)) < 18 && Math.abs(s.y - (P.y + PH)) < 30) { G.signNear = s; if (!s.seen) { s.seen = 1; } break; }
   for (const k of G.kings) k.look = clamp((P.x + PW / 2 - k.x) / 60, -1, 1);
@@ -422,6 +488,7 @@ function hazards() {
   for (const l of G.lasers) if (laserState(l) === 2 && ov(hx, hy, hw, hh, l.x - 3, l.y0, 6, l.y1 - l.y0)) return die('laser');
   for (const v of G.vents) if (ventState(v) === 2 && ov(hx, hy, hw, hh, v.x - 5, v.y0, 10, v.y1 - v.y0)) return die('fire');
   if (G.fl && P.y + PH * 0.55 > G.fl.y) return die('brine');
+  for (const c of G.crushers) { const s = crusherState(c); if ((s === 2 || s === 3) && ov(hx, hy, hw, hh, c.x - 7, c.y0, 14, crusherY(c) - c.y0)) return die('crush'); }
   if (P.y > G.hpx) return die('fall');
   if (P.inv > 0) return;
   for (const ic of G.icicles) if (ic.s === 1 || ic.s === 2 || (ic.s === 0 && ic.g >= 1)) { if (ov(hx, hy, hw, hh, ic.x - 3, ic.y, 6, 12)) return die('icicle'); }
@@ -437,8 +504,9 @@ function hazards() {
   if (b && b.room === G.room && b.st !== 'dead' && b.st !== 'wait' && b.st !== 'gone') {
     const h = bossHit();
     if (ov(hx, hy, hw, hh, h[0], h[1], h[2], h[3])) {
-      if (b.st === 'dizzy' && P.st === 'normal' && P.vy > 0 && P.y + PH - P.vy <= h[1] + 8) { hurtBoss(); P.vy = IN.held ? -5.6 : -4.4; P.gr = false; P.minY = P.y; P.dj = true; return; }
-      if (b.st !== 'dizzy' && b.st !== 'hurt' && b.st !== 'intro') return die('boss');
+      const v = bossVulnerable();
+      if (v && (P.st === 'normal') && P.vy > 0 && P.y + PH - P.vy <= h[1] + 8) { hurtBoss(); P.vy = IN.held ? -5.6 : -4.4; P.gr = false; P.minY = P.y; P.dj = true; P.swim = false; return; }
+      if (!v && !BOSS_SAFE.has(b.st)) return die('boss');
     }
   }
 }
@@ -451,6 +519,7 @@ function ehit(e) {
     case 'U': return [e.x - 6, e.y - 21, 12, 21];
     case 'Z': return [e.x - 7, e.y - 15, 14, 15];
     case 'G': return [e.x - 6, e.y - 7, 12, 13];
+    case 'p': { const r = 6 + (e.puff || 0) * 6; return [e.x - r, e.y - r, r * 2, r * 2]; }
   }
   return [0, 0, 0, 0];
 }
@@ -460,7 +529,7 @@ function stomp(e) {
   SFX.play('stomp');
 }
 function shatter(e) {
-  e.dead = true; e.t = 4.2;
+  e.dead = true; e.t = 4.2; G.kills++;
   G.hitstop = 3; G.shake = Math.max(G.shake, 4);
   for (let i = 0; i < 10; i++) G.parts.push({ x: e.x, y: e.y - 8, vx: rnd(-2.2, 2.2), vy: rnd(-3.5, -1), l: rnd(0.8, 1.3), m: 1.3, s: rnd(1.6, 3), c: i % 3 ? '#f3eee2' : pick(['#e85d9c', '#ffd34d', '#5ad1ff']), g: 0.2, type: 'bone', r: rnd(0, 6), vr: rnd(-0.3, 0.3) });
 }
@@ -473,7 +542,8 @@ function bladeHits() {
   const x0 = Math.floor(bx / TS), x1 = Math.floor((bx + bw) / TS), y0 = Math.floor(by / TS), y1 = Math.floor((by + bh) / TS);
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (tile(tx, ty) === 'X') breakWall(tx, ty);
   const b = G.boss;
-  if (b && b.room === G.room && b.hit !== sw && (b.st === 'dizzy')) { const h = bossHit(); if (ov(bx, by, bw, bh, h[0], h[1], h[2], h[3])) { b.hit = sw; hurtBoss(); } }
+  if (b && b.room === G.room && b.hit !== sw && !BOSS_SAFE.has(b.st) && bossVulnerable()) { const D = BOSSES[b.type], h = D.bladeBox ? D.bladeBox(b) : bossHit(); if (ov(bx, by, bw, bh, h[0], h[1], h[2], h[3])) { b.hit = sw; hurtBoss(); } }
+  for (const lv of G.levers) if (lv.room === G.room && lv.sw !== sw && ov(bx, by, bw, bh, lv.x - 6, lv.y - 16, 12, 16)) { lv.sw = sw; flipSwitch(lv); }
 }
 function hitEnemy(e) {
   G.hitstop = 2;
@@ -483,11 +553,11 @@ function hitEnemy(e) {
     e.hp--; e.flash = 10; e.kb = 12; e.kbDir = Math.sign(e.x - (P.x + PW / 2)) || 1; SFX.play('thwack');
     if (e.hp > 0) { SFX.voice('mmf', 200); return; }
     SFX.voice('groandie', 400);
-    e.dead = true; e.t = 7;
+    e.dead = true; e.t = 7; G.kills++;
     for (let i = 0; i < 14; i++) G.parts.push({ x: e.x, y: e.y - 10, vx: rnd(-2, 2), vy: rnd(-3, -0.5), l: rnd(0.7, 1.2), m: 1.2, s: rnd(2, 4), c: i % 2 ? '#e8dcc0' : '#bfae86', g: 0.15, type: 'rock', r: rnd(0, 6), vr: rnd(-0.3, 0.3) });
     return;
   }
-  e.dead = true; e.t = e.k === 'G' ? 5 : Infinity;
+  e.dead = true; e.t = e.k === 'G' ? 5 : Infinity; G.kills++;
   SFX.play('poof'); SFX.voice({ N: 'hiss', W: 'squeak', V: 'eep', G: 'wail' }[e.k], 150);
   const col = { N: '#5cb85c', W: '#9a6ac4', V: '#7b68b0', G: '#d8f6ff' }[e.k] || '#fff';
   for (let i = 0; i < 14; i++) { const a = rnd(0, 6.3), s = rnd(0.5, 2.2); G.parts.push({ x: e.x, y: e.y - 6, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: rnd(0.4, 0.8), m: 0.8, s: rnd(2, 4), c: col, g: 0, type: 'dust' }); }
@@ -510,7 +580,7 @@ function pickups() {
   for (const ex of G.exits) {
     if (!ov(P.x, P.y, PW, PH, ex.x - 6, ex.y - 30, 12, 30)) continue;
     if (G.L.needPickle && !G.pickle) { if (G.lockCd <= 0) { toast('Sealed tight. Find the Golden Pickle first!'); SFX.play('locked'); G.lockCd = 150; } }
-    else if (G.L.needBoss && !G.bossDone) { if (G.lockCd <= 0) { toast('Sealed by royal decree. Beat the Pickle King first!'); SFX.play('locked'); G.lockCd = 150; } }
+    else if (G.L.needBoss && !G.bossDone) { if (G.lockCd <= 0) { toast(G.boss && G.boss.type !== 'king' ? 'Sealed! Beat ' + BOSSES[G.boss.type].name + ' first.' : 'Sealed by royal decree. Beat the Pickle King first!'); SFX.play('locked'); G.lockCd = 150; } }
     else { complete(); return; }
   }
 }
@@ -680,6 +750,12 @@ function updateEnemies() {
       e.ph += 0.05;
       if (play && e.room === G.room) { const dx = pcx - e.x, dy = pcy - e.y, d = Math.hypot(dx, dy) || 1; e.x += dx / d * 0.42; e.y += dy / d * 0.42; e.dir = Math.sign(dx) || 1; }
       else { e.x += (e.sx - e.x) * 0.01; e.y += (e.sy - e.y) * 0.01; }
+    } else if (e.k === 'p') {
+      e.ph += 0.05; e.pt += 1 / 60; const cyc = (e.pt + e.off) % 4; e.puff = cyc > 2.6 ? Math.min(1, (cyc - 2.6) / 0.2) : 0;
+      if (e.puff === 1 && !e.puffed) { e.puffed = 1; if (e.room === G.room) SFX.play('poof'); } else if (!e.puff) e.puffed = 0;
+      const nx = e.x + e.dir * (e.puff ? 0.15 : 0.5), fr = nx + e.dir * 10, rm = G.rooms[e.room];
+      if (isSolid(Math.floor(fr / TS), Math.floor(e.y / TS)) || !inWater(fr, e.y) || fr < rm.x + 2 || fr > rm.x + rm.w - 2) e.dir = -e.dir; else e.x = nx;
+      e.y = e.sy + Math.sin(e.ph) * 5;
     } else if (e.k === 'N') e.ph += 0.035;
     else if (e.k === 'W') { e.ph += 0.03; e.y = e.ya + e.range * (0.5 - 0.5 * Math.cos(e.ph)); }
     else if (e.k === 'V') {
@@ -688,49 +764,6 @@ function updateEnemies() {
       e.ph += 0.09; e.y = e.y0 + Math.sin(e.ph) * 5;
     }
   }
-}
-
-/* ---------- the Pickle King, boss edition ---------- */
-function bossHit() { const b = G.boss; return [b.x - 12, b.y - 36, 24, 36]; }
-function updateBoss() {
-  const b = G.boss; if (!b) return;
-  if (b.flash > 0) b.flash--;
-  b.squash += (1 - b.squash) * 0.2;
-  const here = G.state === 'play' && G.room === b.room, rm = G.rooms[b.room];
-  b.t += 1 / 60;
-  switch (b.st) {
-    case 'wait': if (here && !G.demo) { b.st = 'intro'; b.t = 0; say('So. You came for ALL my pickles. En garde!', 3.4, b); SFX.play('king'); SFX.voice('hmph'); Music.play('boss'); } break;
-    case 'intro': if (b.t > 2.6) { b.st = 'idle'; b.t = 0; } break;
-    case 'idle': b.face = P.x + PW / 2 < b.x ? -1 : 1; if (here && b.t > 0.75 / b.mul) { b.st = 'jump'; b.t = 0; b.vy = -6.3; b.vx = clamp((P.x + PW / 2 - b.x) / 50, -2.4, 2.4) * Math.min(1.3, b.mul); b.squash = 1.25; SFX.play('jump'); SFX.voice('bosshup', 400); } break;
-    case 'jump': {
-      b.vy += 0.28; b.x += b.vx; b.y += b.vy;
-      const lo = rm.x + TS + 13, hi = rm.x + rm.w - TS - 13; if (b.x < lo) { b.x = lo; b.vx = Math.abs(b.vx); } if (b.x > hi) { b.x = hi; b.vx = -Math.abs(b.vx); }
-      if (b.vy > 0 && b.y >= b.sy) {
-        b.y = b.sy; b.st = 'land'; b.t = 0; b.squash = 0.7; G.shake = 9; SFX.play('thud');
-        for (const d of [-1, 1]) G.shots.push({ k: 'wave', x: b.x + d * 14, y: b.sy, vx: d * 2.5, vy: 0, w: 10, h: 10, room: b.room, l: 6 });
-        dust(b.x, b.sy, 14);
-      }
-      break; }
-    case 'land': if (b.t > 0.45) { b.st = 'throw'; b.t = 0; b.throws = 0; } break;
-    case 'throw':
-      b.face = P.x + PW / 2 < b.x ? -1 : 1;
-      if (b.t > 0.42 / b.mul) {
-        b.t = 0; b.throws++;
-        const dx = P.x + PW / 2 - b.x; G.shots.push({ k: 'jar', x: b.x + b.face * 10, y: b.y - 30, vx: clamp(dx / 48, -3.4, 3.4) + rnd(-0.3, 0.3), vy: -4.3, g: 0.2, w: 9, h: 10, room: b.room, l: 5 });
-        SFX.play('throw');
-        if (b.throws >= (b.hp >= 3 ? 2 : 3)) { b.st = 'dizzy'; b.t = 0; SFX.play('dizzy'); }
-      }
-      break;
-    case 'dizzy': if (b.t > 2.3) { b.st = 'idle'; b.t = 0; } break;
-    case 'hurt': if (b.t > 0.75) { b.st = b.hp <= 0 ? 'dead' : 'idle'; b.t = 0; if (b.hp <= 0) { say('FINE! You win! Take the pickles. Take ALL the pickles!', 6, b); G.bossDone = true; Music.play(null); SFX.play('pickle'); G.shots.length = 0; sparkle(b.x, b.y - 20, '#ffe066', 50); toast('The Pickle King gives up! The exit is open.'); } } break;
-    case 'dead': b.t = Math.min(b.t, 99); break;
-  }
-}
-function hurtBoss() {
-  const b = G.boss; if (b.st !== 'dizzy') return;
-  b.hp--; b.st = 'hurt'; b.t = 0; b.flash = 30; b.mul += 0.28; G.hitstop = 6; G.shake = 10;
-  SFX.play('bosshit'); SFX.voice(b.hp > 0 ? 'kow' : 'noo', 200); sparkle(b.x, b.y - 24, '#fff2b0', 20);
-  if (b.hp > 0) say(pick(['OW! My crown!', 'That was my GOOD side!', 'Now I’m really steamed!']), 2.2, b);
 }
 
 /* ---------- death & respawn ---------- */
@@ -743,15 +776,16 @@ function die(cause) {
   for (let i = 0; i < 26; i++) { const a = rnd(0, Math.PI * 2), s = rnd(1, 4); G.parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5, l: rnd(0.6, 1.1), m: 1.1, s: rnd(1.5, 3.5), c: pick(cols), g: 0.15, type: 'dot' }); }
   G.parts.push({ x: cx, y: P.y + 2, vx: rnd(-1, 1), vy: -4.5, l: 1.4, m: 1.4, s: 1, c: '#efe3b8', g: 0.2, type: 'hat', r: 0, vr: rnd(-0.25, 0.25) });
   SFX.play(cause === 'splat' ? 'splat' : 'die');
-  const PIPV = { splat: 'splat', spike: 'ow', dart: 'ow', lava: 'yow', fire: 'yow', laser: 'yow', brine: 'glub', icicle: 'brr', fall: 'wah' };
+  const PIPV = { splat: 'splat', spike: 'ow', dart: 'ow', lava: 'yow', fire: 'yow', laser: 'yow', brine: 'glub', drown: 'glub', icicle: 'brr', shard: 'brr', crush: 'splat', spine: 'ow', p: 'ow', fall: 'wah' };
   SFX.voice(PIPV[cause] || 'oof', 200);
-  const CULPRIT = { S: 'hehe', N: 'hiss', W: 'squeak', V: 'eep', U: 'groan', G: 'boo', boss: 'laugh', jar: 'laugh', wave: 'laugh' };
+  const bv = G.boss ? BOSSES[G.boss.type].tauntVoice : 'laugh';
+  const CULPRIT = { S: 'hehe', N: 'hiss', W: 'squeak', V: 'eep', U: 'groan', G: 'boo', p: 'glub', boss: bv, jar: bv, wave: bv, sock: bv, shard: bv, spine: bv, feather: bv, glob: G.boss && G.boss.room === G.room ? bv : null };
   if (CULPRIT[cause]) setTimeout(() => SFX.voice(CULPRIT[cause], 200), 260);
   G.toast = { text: pick(DEATH[cause] || DEATH.fall), t: 1.6, death: 1 };
   const k = G.kings.find(q => q.room === G.room);
   if (k && G.pickle === false && !G.demo) setTimeout(() => SFX.voice('laugh', 800), 380);
   if (k && G.pickle === false && !G.demo) G.kingMsg = { text: pick(G.idx >= 3 ? ['Hee hee hee!', 'Delightful. Do it again.', 'Ha! Gravity works for ME.'] : ['Hee hee hee!', 'Delightful. Do it again.', 'My pickle stays with ME.']), t: 2.2, k };
-  if (G.boss && G.boss.room === G.room && !G.bossDone && G.boss.st !== 'wait') G.kingMsg = { text: pick(['Long live the Pickle King!', 'Ha! Try again, tomb robber.']), t: 2.2, k: G.boss };
+  if (bossFighting()) { G.bossDeaths++; G.kingMsg = { text: pick(BOSSES[G.boss.type].taunts), t: 2.2, k: G.boss.anchor }; }
 }
 function updateDead() {
   G.deadT += 1 / 60;
@@ -770,6 +804,7 @@ function respawn() {
   for (const ic of G.icicles) if (ic.room === G.room) { ic.s = 0; ic.y = ic.y0; ic.g = 1; }
   G.shots.length = 0;
   for (const tr of G.traps) if (tr.room === G.room) tr.t = 0.9 + tr.ph * 1.5;
+  G.air = 1; G.gust = 0; P.swim = false;
   for (const [key] of G.crumble) { const tx = key % G.tw, ty = (key / G.tw) | 0; if (roomAt(tx * TS + 8, ty * TS + 8) === G.room) G.crumble.delete(key); }
   if (G.fl) G.fl = { y: G.floodCfg.y0, delay: 1.4 };
   if (G.boss && G.boss.room === G.room && !G.bossDone) resetBoss(false);
@@ -779,7 +814,7 @@ function respawn() {
 /* ---------- resume a temple mid-run (saved at each checkpoint) ---------- */
 function runSnapshot() {
   if (!G || G.demo || G.state === 'done' || G.fl || !G.cp) return null;
-  return { idx: G.idx, at: Date.now(), room: roomAt(G.cp.x + PW / 2, G.cp.y + PH / 2) || G.room, gemsTotal: G.gemsTotal, cp: G.cp, time: G.time, deaths: G.deaths, gems: G.gems, keys: Object.assign({}, G.keys), lantern: G.lantern, pickle: G.pickle,
+  return { idx: G.idx, key: G.L.key, at: Date.now(), room: roomAt(G.cp.x + PW / 2, G.cp.y + PH / 2) || G.room, gemsTotal: G.gemsTotal, cp: G.cp, time: G.time, deaths: G.deaths, gems: G.gems, keys: Object.assign({}, G.keys), lantern: G.lantern, pickle: G.pickle, sw: G.sw, kills: G.kills, bossDeaths: G.bossDeaths, bossTime: G.bossTime,
     got: G.items.filter(it => it.got).map(it => it.k + '@' + it.x + ',' + it.y), opened: G.opened.slice(), said: Object.assign({}, G.said), bossDone: G.bossDone };
 }
 function restoreRun(r) {
@@ -787,7 +822,7 @@ function restoreRun(r) {
   const got = new Set(r.got || []);
   for (const it of G.items) if (got.has(it.k + '@' + it.x + ',' + it.y)) it.got = true;
   for (const t of r.opened || []) G.tiles[t] = '.';
-  Object.assign(G, { time: r.time || 0, deaths: r.deaths || 0, gems: r.gems || 0, keys: Object.assign({ r: 0, b: 0, y: 0 }, r.keys), lantern: !!r.lantern || !G.L.dark, pickle: !!r.pickle, said: Object.assign({}, r.said), bossDone: !!r.bossDone, opened: (r.opened || []).slice() });
+  Object.assign(G, { time: r.time || 0, deaths: r.deaths || 0, gems: r.gems || 0, keys: Object.assign({ r: 0, b: 0, y: 0 }, r.keys), lantern: !!r.lantern || !G.L.dark, pickle: !!r.pickle, said: Object.assign({}, r.said), bossDone: !!r.bossDone, opened: (r.opened || []).slice(), sw: !!r.sw, kills: r.kills || 0, bossDeaths: r.bossDeaths || 0, bossTime: r.bossTime != null ? r.bossTime : null });
   const c = r.cp;
   Object.assign(P, { x: c.x, y: c.y, st: c.st, gr: c.gr, ladX: c.ladX, ropeX: c.ropeX, ropeT: c.ropeT, ropeB: c.ropeB, face: c.face, vx: 0, vy: 0, minY: c.y, inv: 50 });
   if (P.st === 'normal' && !groundCheck()) P.gr = false;
@@ -802,7 +837,7 @@ function complete() {
   if (G.fl) G.fl.delay = 999;
   SFX.play('win'); SFX.voice('yay'); Music.play(null);
   for (let i = 0; i < 60; i++) G.parts.push({ x: P.x + PW / 2, y: P.y, vx: rnd(-3, 3), vy: rnd(-5, -1.5), l: rnd(1, 2), m: 2, s: rnd(2, 3.5), c: pick(['#ffd34d', '#ff6f91', '#7ff3ff', '#a5e26e', '#ffffff']), g: 0.08, type: 'conf', r: rnd(0, 6), vr: rnd(-0.3, 0.3) });
-  G.result = { stars: [true, G.gems >= G.gemsTotal, G.time <= G.L.par], time: G.time, gems: G.gems, gemsTotal: G.gemsTotal, deaths: G.deaths, flawless: G.deaths === 0 };
+  G.result = { stars: [true, G.gems >= G.gemsTotal, G.time <= G.L.par], time: G.time, gems: G.gems, gemsTotal: G.gemsTotal, deaths: G.deaths, flawless: G.deaths === 0, kills: G.kills, boss: G.boss ? G.boss.type : null, bossDeaths: G.bossDeaths, bossTime: G.bossTime };
 }
 function updateDone() {
   G.doneT += 1 / 60;
@@ -843,7 +878,7 @@ function updateParts() {
   }
   if (ps.length > 420) ps.splice(0, ps.length - 420);
 }
-const MOTE = { lava: ['#ff9a4a', 0.35, -0.35], vault: ['#bfffd0', 0.12, 0], sand: ['#ffe6b0', 0.12, 0], ice: ['#ffffff', 0.4, 0.35], jungle: ['#d4ff8a', 0.18, 0], palace: ['#ffe27a', 0.2, -0.1] };
+const MOTE = { lava: ['#ff9a4a', 0.35, -0.35], vault: ['#bfffd0', 0.12, 0], sand: ['#ffe6b0', 0.12, 0], ice: ['#ffffff', 0.4, 0.35], jungle: ['#d4ff8a', 0.18, 0], palace: ['#ffe27a', 0.2, -0.1], shrine: ['#bff6ff', 0.15, -0.2], works: ['#ffc04d', 0.15, 0.1], spire: ['#ffffff', 0.3, 0.05] };
 function updateAmbient() {
   if (!G.room) return;
   const th = G.L.theme, m = MOTE[th] || MOTE.sand;
