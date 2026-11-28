@@ -1,0 +1,3 @@
+@import url('style_v3.05.css');
+/* The Pickle King's Revenge: an in-game capture stands in for the Games illustration. */
+.project-line[aria-labelledby="project-title-23"]::before { background-image:url("assets/project-pickle-king-v3.06.webp"); background-size:cover; background-position:50% 50%; background-color:#1d1230; }
