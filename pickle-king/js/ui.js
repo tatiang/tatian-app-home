@@ -51,7 +51,7 @@ const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 /* ---------- screens ---------- */
-const screens = ['sTitle', 'sLevels', 'sPause', 'sResults', 'sItem', 'sLog', 'sAsk', 'sItems', 'sHelp'];
+const screens = ['sTitle', 'sLevels', 'sPause', 'sResults', 'sItem', 'sLog', 'sAsk', 'sItems', 'sHelp', 'sSaves'];
 
 /* key names become coloured chips ("red ▲") wherever text is shown */
 const KEYRE = /(red[ \u00A0]\u25B2|blue[ \u00A0]\u25CF|yellow[ \u00A0]\u2605|\u25B2|\u25CF|\u2605)/;
@@ -144,7 +144,7 @@ function setState(s) {
   $('hud').classList.toggle('hidden', !(s === 'game' || s === 'pause' || s === 'log' || s === 'item' || ((s === 'items' || s === 'help') && (UI.back === 'game' || UI.back === 'pause'))));
   $('touch').classList.toggle('hidden', !(inGame && isTouch));
   if (!inGame) releaseAll();
-  if (s === 'title' || s === 'levels' || s === 'results' || s === 'ask') { $('toast').classList.remove('show'); $('saved').classList.remove('show'); }
+  if (s === 'title' || s === 'levels' || s === 'results' || s === 'ask' || s === 'saves') { $('toast').classList.remove('show'); $('saved').classList.remove('show'); }
   AX.muted = s === 'pause'; audioApply();
 }
 function toTitle() {
@@ -164,6 +164,7 @@ const runText = r => 'Room ' + (r.room || '?') + ' · ' + (r.gems || 0) + '/' + 
 function syncTitle() {
   const t = continueTarget(), c = $('bCont'), p = $('bPlay');
   c.classList.toggle('hidden', !t); $('sTitle').classList.toggle('hascont', !!t); p.className = t ? 'sec' : 'cta'; p.textContent = t ? 'Choose a temple' : 'Play';
+  $('bSaves').classList.toggle('hidden', !Object.keys(save.runs).length);
   if (!t) return;
   const L = LEVELS[t.idx]; c.textContent = 'Continue';
   const sm = document.createElement('small'); sm.textContent = t.run ? 'Temple ' + L.id + ' · ' + L.name + ' · ' + runText(t.run) : 'Next up: Temple ' + L.id + ' · ' + L.name; c.appendChild(sm);
@@ -201,12 +202,50 @@ function controlsText() {
   if (isTouch) { const a = []; if (G.abil.boots) a.push('tap jump again in mid-air to double-jump'); if (G.abil.blade) a.push('yellow button slashes'); if (G.abil.cape) a.push('purple button dashes'); return a.length ? 'Relics: ' + a.join(' · ') : 'Left thumb runs and climbs · right thumb jumps · down + jump drops through ledges'; }
   const a = ['Move: arrows / WASD', 'Jump: Space / Z']; if (G.abil.blade) a.push('Blade: X / J'); if (G.abil.cape) a.push('Dash: C / K / Shift'); a.push('Messages: M'); a.push('Items: I'); return a.join(' · ');
 }
-function askRun(i) {
-  const L = LEVELS[i], r = save.runs[i]; UI.askIdx = i;
+/* every way into a temple goes through here, so a saved game is never replaced without asking */
+function startOrAsk(i, back) { if (save.runs[i] && save.runs[i].cp) askRun(i, back); else startLevel(i); }
+function askRun(i, back) {
+  const L = LEVELS[i], r = save.runs[i]; UI.askIdx = i; UI.askBack = back || 'levels';
   $('askTitle').textContent = 'Temple ' + L.id + ' · ' + L.name;
-  $('askInfo').textContent = 'You left off in room ' + (r.room || '?') + ' with ' + (r.gems || 0) + ' of ' + (r.gemsTotal || '?') + ' crystals, ' + fmt(r.time || 0) + ' in.';
+  $('askInfo').textContent = 'You have a saved game here: room ' + (r.room || '?') + ', ' + (r.gems || 0) + ' of ' + (r.gemsTotal || '?') + ' crystals, ' + fmt(r.time || 0) + ' in. Starting over replaces it.';
   show('sAsk'); setState('ask');
 }
+function askBack() {
+  const b = UI.askBack;
+  if (b === 'results') { show('sResults'); setState('results'); } else if (b === 'saves') openSaves(UI.savesBack); else if (b === 'title') toTitle(); else { show('sLevels'); setState('levels'); }
+}
+/* ---------- saved games: every temple's saved spot, newest first ---------- */
+function ago(t) {
+  const s = (Date.now() - (t || 0)) / 1000;
+  if (!t || s < 0) return ''; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' hr ago';
+  return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+function openSaves(back) {
+  UI.savesBack = back || UI.state; const box = $('saveList'); box.innerHTML = '';
+  const list = Object.keys(save.runs).filter(i => LEVELS[i] && save.runs[i].cp).sort((a, b) => (save.runs[b].at || 0) - (save.runs[a].at || 0));
+  if (!list.length) { const d = document.createElement('p'); d.className = 'empty'; d.textContent = 'No saved games yet. Your spot saves at each room\u2019s checkpoint, and when you pause or leave.'; box.appendChild(d); }
+  for (const i of list) {
+    const L = LEVELS[i], r = save.runs[i], row = document.createElement('div'); row.className = 'saverow';
+    const th = thumb(L); th.className = 'savethumb'; row.appendChild(th);
+    const info = document.createElement('div'); info.className = 'saveinfo';
+    const t = document.createElement('b'); t.textContent = 'Temple ' + L.id + ' · ' + L.name; info.appendChild(t);
+    const m = document.createElement('span'); m.textContent = runText(r); info.appendChild(m);
+    const keys = ['r', 'b', 'y'].filter(k => r.keys && r.keys[k] > 0).map(k => KEYNAME[k] + ' key');
+    if (keys.length) { const k = document.createElement('span'); richText(k, 'Carrying ' + keys.join(', ')); info.appendChild(k); }
+    const w = document.createElement('small'); w.textContent = 'Saved ' + ago(r.at); info.appendChild(w);
+    row.appendChild(info);
+    const btns = document.createElement('div'); btns.className = 'savebtns';
+    const go = document.createElement('button'); go.className = 'cta'; go.textContent = 'Continue'; go.onclick = () => { audioInit(); SFX.play('ui'); startLevel(+i, true); };
+    const del = document.createElement('button'); del.className = 'sec'; del.textContent = 'Delete';
+    del.onclick = () => {
+      if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Tap again to delete'; del.classList.add('danger'); SFX.play('locked'); setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Delete'; del.classList.remove('danger'); } }, 3000); return; }
+      clearRun(+i); if (save.last == i) save.last = null; persist(); SFX.play('ui'); openSaves(UI.savesBack);
+    };
+    btns.appendChild(go); btns.appendChild(del); row.appendChild(btns); box.appendChild(row);
+  }
+  show('sSaves'); setState('saves');
+}
+function closeSaves() { SFX.play('ui'); if (UI.savesBack === 'levels') toLevels(); else toTitle(); }
 function pause() { if (UI.state !== 'game' || G.state === 'done') return; saveRun(); $('pauseInfo').textContent = LEVELS[UI.idx].name + ' · ' + G.gems + '/' + G.gemsTotal + ' crystals · ' + fmt(G.time); $('ctrlInfo').textContent = controlsText(); show('sPause'); setState('pause'); syncChips(); }
 function resume() { show(null); setState('game'); }
 
@@ -274,7 +313,7 @@ function buildCards() {
       const t = document.createElement('span'); t.textContent = rec.best ? 'Best ' + fmt(rec.best) : 'Par ' + fmt(L.par); meta.appendChild(t);
     }
     info.appendChild(meta); b.appendChild(info);
-    b.addEventListener('click', () => { audioInit(); if (locked) { SFX.play('locked'); return; } SFX.play('ui'); if (inRun) askRun(i); else startLevel(i); });
+    b.addEventListener('click', () => { audioInit(); if (locked) { SFX.play('locked'); return; } SFX.play('ui'); startOrAsk(i, 'levels'); });
     box.appendChild(b);
   });
   $('tot').textContent = '★ ' + total + ' / ' + LEVELS.length * 3;
@@ -348,8 +387,9 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM' && UI.state === 'game') { openLog(); return; }
   if (e.code === 'KeyI' && (UI.state === 'game' || UI.state === 'pause' || UI.state === 'title')) { openItems(); return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (UI.state === 'game') pause(); else if (UI.state === 'pause') resume(); }
-  if (UI.state === 'ask' && e.code === 'Escape') { e.preventDefault(); show('sLevels'); setState('levels'); return; }
-  if (e.code === 'Enter') { if (UI.state === 'title') continueGame(); else if (UI.state === 'ask') startLevel(UI.askIdx, true); else if (UI.state === 'pause') resume(); else if (UI.state === 'results') { if (UI.idx < LEVELS.length - 1) startLevel(UI.idx + 1); else toLevels(); } }
+  if (UI.state === 'ask' && e.code === 'Escape') { e.preventDefault(); askBack(); return; }
+  if (UI.state === 'saves' && e.code === 'Escape') { e.preventDefault(); closeSaves(); return; }
+  if (e.code === 'Enter') { if (UI.state === 'title') continueGame(); else if (UI.state === 'ask') startLevel(UI.askIdx, true); else if (UI.state === 'pause') resume(); else if (UI.state === 'results') { if (UI.idx < LEVELS.length - 1) startOrAsk(UI.idx + 1, 'results'); else toLevels(); } }
 });
 addEventListener('keyup', e => { if (KMAP[e.code]) KB[KMAP[e.code]] = 0; if (JKEYS.includes(e.code)) KB.j = 0; });
 addEventListener('blur', () => { for (const k in KB) KB[k] = 0; releaseAll(); if (UI.state === 'game') pause(); });
@@ -402,7 +442,7 @@ $('bPlay').onclick = () => { audioInit(); SFX.play('ui'); toLevels(); };
 $('bCont').onclick = () => { audioInit(); SFX.play('ui'); continueGame(); };
 $('bAskGo').onclick = () => { SFX.play('ui'); startLevel(UI.askIdx, true); };
 $('bAskNew').onclick = () => { SFX.play('ui'); clearRun(UI.askIdx); persist(); startLevel(UI.askIdx); };
-$('bAskBack').onclick = () => { SFX.play('ui'); show('sLevels'); setState('levels'); };
+$('bAskBack').onclick = () => { SFX.play('ui'); askBack(); };
 $('bBack').onclick = () => { SFX.play('ui'); toTitle(); };
 $('bPause').onclick = () => { SFX.play('ui'); pause(); };
 $('bResume').onclick = () => { SFX.play('ui'); resume(); };
@@ -412,8 +452,11 @@ $('bHelp').onclick = $('bHelp2').onclick = () => openHelp();
 $('bItemsClose').onclick = $('bHelpClose').onclick = () => closePanel();
 $('bRestart').onclick = () => { SFX.play('ui'); clearRun(UI.idx); persist(); startLevel(UI.idx); };
 $('bQuit').onclick = () => { SFX.play('ui'); toLevels(); };
-$('bNext').onclick = () => { SFX.play('ui'); startLevel(Math.min(UI.idx + 1, LEVELS.length - 1)); };
-$('bReplay').onclick = () => { SFX.play('ui'); startLevel(UI.idx); };
+$('bNext').onclick = () => { SFX.play('ui'); startOrAsk(Math.min(UI.idx + 1, LEVELS.length - 1), 'results'); };
+$('bReplay').onclick = () => { SFX.play('ui'); startOrAsk(UI.idx, 'results'); };
+$('bSaves').onclick = () => { audioInit(); SFX.play('ui'); openSaves('title'); };
+$('bSaves2').onclick = () => { SFX.play('ui'); openSaves('levels'); };
+$('bSavesBack').onclick = () => closeSaves();
 $('bLevels').onclick = () => { SFX.play('ui'); toLevels(); };
 $('bLog').onclick = () => openLog();
 $('bLogClose').onclick = () => closeLog();

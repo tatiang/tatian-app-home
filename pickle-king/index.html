@@ -63,6 +63,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #toast.death{background:#ff6f61;color:#fff}
 #saved{position:fixed;left:calc(var(--sl) + 12px);top:calc(var(--st) + 58px);padding:6px 12px 6px 10px;border-radius:16px;background:rgba(20,13,28,.82);color:#bff7c8;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:6}
 #saved.show{opacity:1;transform:none}
+.savelist{display:flex;flex-direction:column;gap:10px;text-align:left;max-height:min(60vh,540px);overflow:auto;touch-action:pan-y}
+.savelist .empty{opacity:.8;text-align:center;margin:10px 0}
+.saverow{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.savethumb{width:112px;height:auto;border-radius:10px;flex:none}
+.saveinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.saveinfo b{font-size:16px}.saveinfo span{font-size:14px;opacity:.85}.saveinfo small{font-size:12px;opacity:.6}
+.savebtns{display:flex;flex-direction:column;gap:6px;flex:none}
+.savebtns .cta{height:42px;font-size:17px;padding:0 18px}.savebtns .sec{height:36px;font-size:14px;padding:0 12px}
+.savebtns .sec.danger{background:#ff6f61;color:#fff;border-color:#ff6f61}
+@media (max-width:540px){.saverow{flex-wrap:wrap}.savethumb{width:96px}.savebtns{flex-direction:row;width:100%}.savebtns button{flex:1}}
+#sLevels header .chip{margin-left:auto;height:38px}
+#sLevels header .sm{display:none}
+@media (max-width:540px){#sLevels header .lg{display:none}#sLevels header .sm{display:inline}#sLevels header h2{white-space:nowrap;font-size:24px}#sLevels header .chip{padding:0 12px}}
 .kc{display:inline-block;padding:0 6px;margin:0 1px;border-radius:8px;font-weight:700;color:#1a1020;white-space:nowrap;line-height:1.35}
 .kc.r{background:#ff4f6d}.kc.b{background:#4aa8ff}.kc.y{background:#ffd23f}
 .panel.wide{max-width:760px;width:min(760px,calc(100vw - 32px))}
@@ -185,12 +198,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <p class="tag">Sneak through six booby-trapped temples, find three relics, and out-pickle the Pickle King.</p>
   <button class="cta hidden" id="bCont">Continue</button>
   <button class="cta" id="bPlay">Play</button>
-  <div class="row wrap"><button class="chip" id="bHelp">How to play</button><button class="chip" id="bItems">Items</button><button class="chip" id="bMusic" aria-pressed="true">Music on</button><button class="chip" id="bSfx" aria-pressed="true">Sounds on</button></div>
+  <div class="row wrap"><button class="chip hidden" id="bSaves">Saved games</button><button class="chip" id="bHelp">How to play</button><button class="chip" id="bItems">Items</button><button class="chip" id="bMusic" aria-pressed="true">Music on</button><button class="chip" id="bSfx" aria-pressed="true">Sounds on</button></div>
   <div class="credit">Best with sound. Landscape gives you the whole room.</div>
 </section>
 
 <section id="sLevels" class="screen hidden">
-  <header><button class="iconbtn" id="bBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Choose a temple</h2><div class="total" id="tot"></div></header>
+  <header><button class="iconbtn" id="bBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2><span class="lg">Choose a temple</span><span class="sm">Temples</span></h2><button class="chip" id="bSaves2" aria-label="Saved games"><span class="lg">Saved games</span><span class="sm">Saves</span></button><div class="total" id="tot"></div></header>
   <div class="cards" id="cards"></div>
 </section>
 
@@ -202,7 +215,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     <p class="ctrl">Your spot saves at a checkpoint in every room: the first safe ground you land on after entering it.</p>
     <button class="cta" id="bResume">Resume</button>
     <div class="row"><button class="chip" id="bMusic2" aria-pressed="true">Music on</button><button class="chip" id="bSfx2" aria-pressed="true">Sounds on</button></div>
-    <div class="btns"><div class="row2"><button class="sec" id="bItems2">Items</button><button class="sec" id="bHelp2">How to play</button></div><div class="row2"><button class="sec" id="bRestart">Restart</button><button class="sec" id="bQuit">Temples</button></div></div>
+    <div class="btns"><div class="row2"><button class="sec" id="bItems2">Items</button><button class="sec" id="bHelp2">How to play</button></div><div class="row2"><button class="sec" id="bRestart">Restart</button><button class="sec" id="bQuit">Save &amp; exit</button></div></div>
   </div>
 </section>
 
@@ -236,6 +249,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     <h2>How to play</h2>
     <div class="invlist" id="helpList"></div>
     <button class="cta" id="bHelpClose">Let’s go!</button>
+  </div>
+</section>
+
+<section id="sSaves" class="screen modal hidden">
+  <div class="panel wide">
+    <h2>Saved games</h2>
+    <div class="savelist" id="saveList"></div>
+    <button class="sec" id="bSavesBack">Back</button>
   </div>
 </section>
 
