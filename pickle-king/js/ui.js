@@ -549,7 +549,9 @@ function pEnd(e) {
   if (jumpIds.delete(e.pointerId) && !jumpIds.size) jb.classList.remove('on');
 }
 tz.addEventListener('pointerup', pEnd); tz.addEventListener('pointercancel', pEnd); tz.addEventListener('lostpointercapture', pEnd);
-document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('#sLevels')) e.preventDefault(); }, { passive: false });
+/* only the scrolling lists may scroll; everything else stays put so the game never wobbles */
+const SCROLLERS = '#sLevels, .reclist, .savelist, .invlist, .log';
+document.addEventListener('touchmove', e => { const t = e.target.closest && e.target.closest(SCROLLERS); if (!t || t.scrollHeight <= t.clientHeight + 1) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 for (const ev of ['touchend', 'pointerup', 'click']) addEventListener(ev, audioInit, { passive: true });

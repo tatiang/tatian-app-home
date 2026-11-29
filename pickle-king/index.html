@@ -70,17 +70,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .saveinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .saveinfo b{font-size:16px}.saveinfo span{font-size:14px;opacity:.85}.saveinfo small{font-size:12px;opacity:.6}
 .savebtns{display:flex;flex-direction:column;gap:6px;flex:none}
-.savebtns .cta{height:42px;font-size:17px;padding:0 18px}.savebtns .sec{height:36px;font-size:14px;padding:0 12px}
+.savebtns .cta{height:46px;font-size:17px;padding:0 18px}.savebtns .sec{height:44px;font-size:15px;padding:0 14px}
 .tourbtns .sec.danger,.savebtns .sec.danger{background:#ff6f61;color:#fff;border-color:#ff6f61}
 @media (max-width:540px){.saverow{flex-wrap:wrap}.savethumb{width:96px}.savebtns{flex-direction:row;width:100%}.savebtns button{flex:1}}
-#sLevels header .chip{margin-left:auto;height:38px}
+#sLevels header .chip{margin-left:auto;height:44px}
 #sLevels header .sm{display:none}
 @media (max-width:540px){#sLevels header .lg{display:none}#sLevels header .sm{display:inline}#sLevels header h2{white-space:nowrap;font-size:24px}#sLevels header .chip{padding:0 12px}}
 .kc{display:inline-block;padding:0 6px;margin:0 1px;border-radius:8px;font-weight:700;color:#1a1020;white-space:nowrap;line-height:1.35}
 .kc.r{background:#ff4f6d}.kc.b{background:#4aa8ff}.kc.y{background:#ffd23f}
 .panel.wide{max-width:760px;width:min(760px,calc(100vw - 32px))}
 .row.wrap{flex-wrap:wrap;justify-content:center;max-width:540px}
-@media (max-height:520px){#sTitle.hascont .tag{display:none}#bCont{height:54px}.row.wrap .chip{height:38px;padding:0 14px}}
+@media (max-height:520px){#sTitle.hascont .tag{display:none}#bCont{height:54px}.row.wrap .chip{height:44px;padding:0 16px}}
 .invlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;align-content:start;text-align:left;max-height:min(58vh,520px);overflow:auto;touch-action:pan-y;padding-right:2px}
 .invlist h3,.invlist .carry,.invlist .stars3{grid-column:1/-1}
 .invlist h3{margin:6px 2px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-weight:700}
@@ -114,6 +114,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #tip.show{opacity:1}
 /* screens */
 .screen{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 20px) calc(var(--sr) + 20px) calc(var(--sb) + 20px) calc(var(--sl) + 20px)}
+#sTitle>*{flex-shrink:0}
 #sTitle{background:linear-gradient(180deg,rgba(12,8,18,.15) 0%,rgba(12,8,18,.35) 45%,rgba(12,8,18,.88) 100%);justify-content:flex-end;gap:14px;text-align:center}
 .logo{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 8px 24px rgba(0,0,0,.55))}
 .logo .sm{font-size:clamp(20px,5vw,30px);font-weight:700;color:var(--green);letter-spacing:.01em;display:flex;align-items:center;gap:8px}
@@ -163,6 +164,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .panel p{margin:0;opacity:.85;font-weight:500;text-wrap:balance}
 .panel .cta{width:100%}
 .panel .sec{width:100%}
+.panel>button,.panel>.row,.panel>.tabs,.panel>h2{flex-shrink:0}.panel>button{min-height:44px}.reclist,.invlist,.savelist,.log{min-height:0}
 .bigstars{display:flex;justify-content:center;gap:14px;margin:6px 0 2px}
 .bs{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px}
 .bs .star{width:56px;height:56px;transform:scale(.4);opacity:.3;transition:transform .35s cubic-bezier(.3,1.8,.5,1),opacity .2s}
@@ -175,8 +177,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .rextra p{font-size:14px;opacity:.85;margin:2px 0}.rextra:empty{display:none}
 #sResults .panel{width:min(92vw,460px)}
 @media (max-height:520px){#rSub{display:none}.rextra p{font-size:12.5px}.stats{gap:6px}.stats span{font-size:11px}}
-.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.tabs .chip{height:36px;padding:0 14px;font-size:14px}.tabs .chip[aria-pressed=false]{opacity:.6}.tabs .chip[aria-pressed=true]{background:rgba(255,211,77,.22);border-color:rgba(255,211,77,.6)}
-.reclist{display:grid;gap:8px;text-align:left;max-height:min(62vh,560px);overflow:auto;touch-action:pan-y;padding-right:2px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tabs .chip{height:48px;min-width:64px;padding:0 20px;font-size:16px}.tabs .chip[aria-pressed=false]{opacity:.6}.tabs .chip[aria-pressed=true]{background:rgba(255,211,77,.22);border-color:rgba(255,211,77,.6)}
+.reclist{display:grid;gap:8px;text-align:left;max-height:min(62vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-right:2px}
 .recrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .recrow.locked{opacity:.45}.recrow .nm{flex:1;min-width:0}.recrow .nm b{display:block;font-size:15px}.recrow .nm small{display:block;font-size:12px;opacity:.65}
 .recrow .vals{display:flex;gap:14px}.recrow .v{text-align:right;min-width:52px}.recrow .v b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.recrow .v span{font-size:11px;opacity:.65}
@@ -188,7 +190,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .stats span{font-size:12px;opacity:.7}
 .btns{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .btns .row2{display:flex;gap:10px}.btns .row2 .sec{flex:1}
-@media (max-height:520px){.panel{padding:16px 18px;gap:8px}.panel h2{font-size:24px}.bigstars{margin:0}.bs .star{width:40px;height:40px}.stats div{padding:6px}.stats b{font-size:17px}.panel .cta{height:48px;font-size:19px}.sec{height:42px}#sTitle{gap:10px}.logo .big{font-size:64px}}
+@media (max-height:520px){.panel{padding:16px 18px;gap:8px}.panel h2{font-size:24px}.bigstars{margin:0}.bs .star{width:40px;height:40px}.stats div{padding:6px}.stats b{font-size:17px}.panel .cta{height:48px;font-size:19px}.sec{height:44px}#sTitle{gap:10px}.logo .big{font-size:64px}}
 @media (prefers-reduced-motion:reduce){#banner.go{animation-duration:2.5s}.bs .star{transition:none}.star.plat.on{animation:none}}
 </style>
 </head>
