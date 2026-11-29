@@ -180,7 +180,7 @@ function roomAt(px, py) { const row = G.L.grid[Math.floor(py / (RH * TS))]; retu
 /* ---------- Part 2: acid tides, portals, gravity pads, wall slides ---------- */
 /* a cycling tide, or (rise) one that starts filling the moment Pip walks in and doesn't stop */
 function tideLevel(td) {
-  if (td.rise) return td.t0 ? td.bot + (td.top - td.bot) * clamp((G.t - td.t0 - 0.8) / td.period, 0, 1) : td.bot; const f = ((G.t / td.period + td.phase) % 1 + 1) % 1, s = clamp(1.6 * (0.5 - 0.5 * Math.cos(f * Math.PI * 2)) - 0.3, 0, 1); return td.bot + (td.top - td.bot) * s; }
+  if (td.rise) return td.t0 ? td.bot + (td.top - td.bot) * clamp((G.t - td.t0 - 1.5) / td.period, 0, 1) : td.bot; const f = ((G.t / td.period + td.phase) % 1 + 1) % 1, s = clamp(1.6 * (0.5 - 0.5 * Math.cos(f * Math.PI * 2)) - 0.3, 0, 1); return td.bot + (td.top - td.bot) * s; }
 function tideAt(px, py) { const id = roomAt(px, py); if (!id) return null; for (const td of G.tides) if (td.room === id) return td; return null; }
 function inAcid(px, py) { const td = tideAt(px, py); return !!td && py > tideLevel(td); }
 function checkPortals() {
@@ -911,7 +911,8 @@ function respawn() {
   if (G.fl) G.fl = { y: G.floodCfg.y0, delay: 1.4 };
   if (G.boss && G.boss.room === G.room && !G.bossDone) resetBoss(false);
   G.room = roomAt(P.x + PW / 2, P.y + PH / 2) || G.room;
-  for (const td of G.tides) if (td.rise && td.room !== G.room) td.t0 = 0;
+  // a rising tide drains when Pip respawns and starts rising again (with the usual grace) if he's back in its room
+  for (const td of G.tides) if (td.rise) td.t0 = td.room === G.room ? G.t : 0;
   updateCamera(true);
 }
 /* ---------- resume a temple mid-run (saved at each checkpoint) ---------- */
@@ -932,6 +933,7 @@ function restoreRun(r) {
   for (const s of P.scarf) { s.x = s.px = P.x + PW / 2; s.y = s.py = P.y + 8; }
   G.room = roomAt(P.x + PW / 2, P.y + PH / 2) || G.room; G.cp = c; G.cpPending = false;
   if (G.boss && G.bossDone) G.boss.st = 'dead';
+  for (const td of G.tides) if (td.rise) td.t0 = td.room === G.room ? G.t : 0;
   G.ver++; updateCamera(true);
 }
 function complete() {
