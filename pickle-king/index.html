@@ -80,7 +80,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .kc.r{background:#ff4f6d}.kc.b{background:#4aa8ff}.kc.y{background:#ffd23f}
 .panel.wide{max-width:760px;width:min(760px,calc(100vw - 32px))}
 .row.wrap{flex-wrap:wrap;justify-content:center;max-width:540px}
-@media (max-height:520px){#sTitle.hascont .tag{display:none}#bCont{height:54px}.row.wrap .chip{height:44px;padding:0 16px}}
+@media (max-height:520px){#sTitle.hascont .tag{display:none}#bCont,#bTourGo{height:54px}.row.wrap .chip{height:44px;padding:0 16px}}
 .invlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;align-content:start;text-align:left;max-height:min(58vh,520px);overflow:auto;touch-action:pan-y;padding-right:2px}
 .invlist h3,.invlist .carry,.invlist .stars3{grid-column:1/-1}
 .invlist h3{margin:6px 2px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-weight:700}
@@ -155,8 +155,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .card.locked .info b{opacity:.8}
 .lockmsg{font-size:13px;opacity:.8;font-weight:500}
 .resume{font-size:13px;font-weight:700;color:var(--gold)}
-#bCont{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;height:64px}
-#bCont small{font-size:13px;font-weight:600;opacity:.75}
+#bCont,#bTourGo{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;height:64px;min-width:0;padding:0 22px}
+#bCont small,#bTourGo small{font-size:13px;font-weight:600;opacity:.75;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.controw{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:min(100%,760px)}.controw>*{flex:1 1 280px;max-width:440px}.controw:not(:has(.cta:not(.hidden))){display:none}
+#bTourGo{background:linear-gradient(180deg,#d8f7ff,#8fd8f0 50%,#5bb8dc);color:#0e2a3a;box-shadow:0 5px 0 #2f7d9c,0 10px 24px rgba(0,0,0,.35)}
 /* modal sheets */
 .modal{background:rgba(8,5,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .panel{width:min(92vw,400px);max-height:100%;overflow:auto;padding:24px 22px 22px;border-radius:26px;background:linear-gradient(180deg,rgba(48,34,62,.96),rgba(30,20,40,.97));border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center}
@@ -218,7 +220,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     <div class="big">Revenge</div>
   </div>
   <p class="tag">Sneak through nine booby-trapped temples, outwit six guardians, find three relics, and out-pickle the Pickle King.</p>
-  <button class="cta hidden" id="bCont">Continue</button>
+  <div class="controw"><button class="cta hidden" id="bCont">Continue</button><button class="cta hidden" id="bTourGo">Grand Tour</button></div>
   <button class="cta" id="bPlay">Play</button>
   <div class="row wrap"><button class="chip hidden" id="bSaves">Saved games</button><button class="chip" id="bRecords">Records</button><button class="chip" id="bHelp">How to play</button><button class="chip" id="bItems">Items</button><button class="chip" id="bMusic" aria-pressed="true">Music on</button><button class="chip" id="bSfx" aria-pressed="true">Sounds on</button></div>
   <div class="credit">Best with sound. Landscape gives you the whole room.</div>

@@ -200,13 +200,20 @@ function continueTarget() {
 }
 const runText = r => 'Room ' + (r.room || '?') + ' · ' + (r.gems || 0) + '/' + (r.gemsTotal || '?') + ' crystals · ' + fmt(r.time || 0);
 function syncTitle() {
-  const t = continueTarget(), c = $('bCont'), p = $('bPlay');
-  c.classList.toggle('hidden', !t); $('sTitle').classList.toggle('hascont', !!t); p.className = t ? 'sec' : 'cta'; p.textContent = t ? 'Choose a temple' : 'Play';
+  const t = continueTarget(), c = $('bCont'), p = $('bPlay'), T = save.tour, tb = $('bTourGo');
+  c.classList.toggle('hidden', !t); tb.classList.toggle('hidden', !T); $('sTitle').classList.toggle('hascont', !!(t || T)); p.className = t || T ? 'sec' : 'cta'; p.textContent = t || T ? 'Choose a temple' : 'Play';
   $('bSaves').classList.toggle('hidden', !Object.keys(save.runs).length);
+  if (T) { /* a Grand Tour in progress gets its own button; the more recent of the two comes first */
+    const L = LEVELS[Math.min(T.i, LEVELS.length - 1)]; tb.textContent = 'Continue Grand Tour';
+    const sm = document.createElement('small'); sm.textContent = 'Temple ' + L.id + ' of ' + LEVELS.length + ' · ' + L.name + ' · ' + fmt(T.time + (T.run ? T.run.time || 0 : 0)) + ' so far'; tb.appendChild(sm);
+    const tourAt = Math.max(T.at || 0, T.run ? T.run.at || 0 : 0), runAt = t && t.run ? t.run.at || 0 : 0;
+    tb.parentNode.insertBefore(tourAt >= runAt ? tb : c, tourAt >= runAt ? c : tb);
+  }
   if (!t) return;
   const L = LEVELS[t.idx]; c.textContent = 'Continue';
-  const sm = document.createElement('small'); sm.textContent = t.run ? 'Temple ' + L.id + ' · ' + L.name + ' · ' + runText(t.run) : 'Next up: Temple ' + L.id + ' · ' + L.name; c.appendChild(sm);
+  const sm = document.createElement('small'); sm.textContent = t.run ? 'Temple ' + L.id + (T ? '' : ' · ' + L.name) + ' · ' + runText(t.run) : 'Next up: Temple ' + L.id + ' · ' + L.name; c.appendChild(sm); // shorter when sharing the row with the tour
 }
+function continueTour() { const T = save.tour; if (!T) return; audioInit(); SFX.play('ui'); UI.tour = true; startLevel(Math.min(T.i, LEVELS.length - 1), true); }
 function continueGame() { const t = continueTarget(); if (t) startLevel(t.idx, !!t.run); else toLevels(); }
 function clearRun(i) { const k = K(i); if (save.runs[k]) { delete save.runs[k]; save.ended[k] = Date.now(); } }
 function saveRun(note) {
@@ -442,7 +449,7 @@ function openRecords(tab, back) {
     box.appendChild(p);
     if (tourOpen()) {
       const T = save.tour, row = document.createElement('div'); row.className = 'tourbtns';
-      if (T) { const go = document.createElement('button'); go.className = 'cta'; go.textContent = 'Continue tour'; const sm = document.createElement('small'); sm.textContent = 'Temple ' + (T.i + 1) + ' of ' + LEVELS.length + ' · ' + fmt(T.time + (T.run ? T.run.time || 0 : 0)) + ' so far'; go.appendChild(sm); go.onclick = () => { audioInit(); SFX.play('ui'); UI.tour = true; startLevel(T.i, true); }; row.appendChild(go); }
+      if (T) { const go = document.createElement('button'); go.className = 'cta'; go.textContent = 'Continue tour'; const sm = document.createElement('small'); sm.textContent = 'Temple ' + (T.i + 1) + ' of ' + LEVELS.length + ' · ' + fmt(T.time + (T.run ? T.run.time || 0 : 0)) + ' so far'; go.appendChild(sm); go.onclick = () => continueTour(); row.appendChild(go); }
       const nw = document.createElement('button'); nw.className = T ? 'sec' : 'cta'; nw.textContent = T ? 'Start a new tour' : 'Start the Grand Tour';
       nw.onclick = () => {
         if (T && !nw.dataset.armed) { nw.dataset.armed = '1'; nw.textContent = 'Tap again: your tour so far is lost'; nw.classList.add('danger'); SFX.play('locked'); return; }
@@ -569,6 +576,7 @@ $('bMusic').onclick = $('bMusic2').onclick = () => toggle('music');
 $('bSfx').onclick = $('bSfx2').onclick = () => toggle('sfx');
 $('bPlay').onclick = () => { audioInit(); SFX.play('ui'); toLevels(); };
 $('bCont').onclick = () => { audioInit(); SFX.play('ui'); continueGame(); };
+$('bTourGo').onclick = () => continueTour();
 $('bAskGo').onclick = () => { SFX.play('ui'); startLevel(UI.askIdx, true); };
 $('bAskNew').onclick = () => { SFX.play('ui'); clearRun(UI.askIdx); persist(); startLevel(UI.askIdx); };
 $('bAskBack').onclick = () => { SFX.play('ui'); askBack(); };
