@@ -505,7 +505,8 @@ function hazards() {
     const h = bossHit();
     if (ov(hx, hy, hw, hh, h[0], h[1], h[2], h[3])) {
       const v = bossVulnerable();
-      if (v && (P.st === 'normal') && P.vy > 0 && P.y + PH - P.vy <= h[1] + 8) { hurtBoss(); P.vy = IN.held ? -5.6 : -4.4; P.gr = false; P.minY = P.y; P.dj = true; P.swim = false; return; }
+      /* a stomp is any downward contact landing in the top half; coming in from the side counts too */
+      if (v && P.st === 'normal' && P.vy > 0 && (P.y + PH - P.vy <= h[1] + 8 || P.y + PH <= h[1] + Math.max(10, h[3] * 0.55))) { hurtBoss(); P.vy = IN.held ? -5.6 : -4.4; P.gr = false; P.minY = P.y; P.dj = true; P.swim = false; return; }
       if (!v && !BOSS_SAFE.has(b.st)) return die('boss');
     }
   }

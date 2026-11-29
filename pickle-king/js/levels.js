@@ -180,11 +180,11 @@ const LEVELS = [
       '#......................#',
       '#......................#',
       '#.......................',
-      '#---......----.....---..',
+      '#...---...----...---....',
       '#.E...0......i..........',
       '########################',
       '########################'],
-      signs: ['The floor is shaking. Hop on a ledge and let it charge into the wall!'] }
+      signs: ['The floor is shaking. Wait on a ledge, let it crash into the wall, then jump on its head!'] }
   },
   king: { D: 'Blue \u25CF door, blue \u25CF key. I hid it up the tower. I probably shouldn’t have said that.' }
 },
@@ -225,7 +225,7 @@ const LEVELS = [
       '...i....H.....*........#',
       '####H###################',
       '####H###################'],
-      signs: ['Spiders: brilliant at hanging around. Time your dash.'] },
+      signs: ['Spiders: brilliant at hanging around. Time your run.'] },
     D: { map: [
       '####H###################',
       '#...H..................#',
@@ -720,8 +720,8 @@ const LEVELS = [
       '#......................#',
       '#......................#',
       '#......................#',
-      '#.....*....8...........#',
-      '#....---...##...----...#',
+      '#.....*................#',
+      '#....---...8....----...#',
       '#..........##..........#',
       '#..........##..........#',
       '#.E........##......i...#',
