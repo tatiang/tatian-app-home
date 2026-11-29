@@ -20,13 +20,20 @@ function migrateSave(s) {
 }
 migrateSave(save); save.v = 2;
 const K = i => LEVELS[i].key, IX = k => LEVELS.findIndex(L => L.key === k);
+/* ---- parts: Part 1 (the Pickle King) and Part 2 (the Pickle Queen) share one LEVELS list ---- */
+const PART_IX = p => LEVELS.map((L, i) => L.part === p ? i : -1).filter(i => i >= 0);
+const partFirst = p => PART_IX(p)[0], partLast = p => PART_IX(p).slice(-1)[0], partCount = p => PART_IX(p).length;
+const LBL = L => (L.part > 1 ? 'Part ' + L.part + ' \u00B7 ' : '') + 'Temple ' + L.id;
+const part2Open = () => !!(save.lv.palace || save.open.palace);
+const PART_NAME = { 1: 'The Pickle King', 2: 'The Pickle Queen' };
 const REC = () => { const r = save.rec || (save.rec = {}); r.b = r.b || {}; r.tour = r.tour || {}; r.life = r.life || {}; return r; };
 const BOSS_OF = L => { for (const k in L.rooms) for (const row of L.rooms[k].map) for (const ch of row) if (BOSS_CHARS[ch]) return BOSS_CHARS[ch]; return null; };
 const lifeAdd = (k, n) => { if (n > 0) { const l = REC().life; l[k] = (l[k] || 0) + n; } };
-const tourOpen = () => !!save.lv.palace;
+const tourOpen = (p = 1) => p === 1 ? !!save.lv.palace : !!(LEVELS[partLast(2)].finale && save.lv[K(partLast(2))]);
+const tourRec = p => { const R = REC(), k = p === 1 ? 'tour' : 'tour' + p; return R[k] || (R[k] = {}); };
 save.open = save.open || {};
 const passed = k => !!(save.lv[k] || save.open[k]);
-const isUnlocked = i => i === 0 || passed(K(i - 1)) || passed(K(i)) || !!(save.runs[K(i)] && save.runs[K(i)].cp);
+const isUnlocked = i => { const L = LEVELS[i]; if (i === partFirst(L.part)) return L.part === 1 || part2Open() || passed(K(i)); return passed(K(i - 1)) || passed(K(i)) || !!(save.runs[K(i)] && save.runs[K(i)].cp); };
 const localPersist = () => { try { localStorage.setItem('pkr2', JSON.stringify(save)); } catch (e) {} };
 const persist = () => { save.t = Date.now(); localPersist(); CL.dirty = true; cloudPush(); };
 
@@ -61,6 +68,7 @@ function mergeRecords(o) {
   const a = REC(), b = o.rec; if (!b) return;
   for (const t in b.b || {}) { const x = a.b[t] || (a.b[t] = {}), y = b.b[t]; x.wins = Math.max(x.wins || 0, y.wins || 0); x.deaths = lo(x.deaths, y.deaths); x.time = lo(x.time, y.time); }
   const ta = a.tour, tb = b.tour || {}; ta.time = lo(ta.time, tb.time); ta.deaths = lo(ta.deaths, tb.deaths); ta.peace = lo(ta.peace, tb.peace); ta.runs = Math.max(ta.runs || 0, tb.runs || 0);
+  for (const k of Object.keys(b).filter(k => /^tour\d$/.test(k))) { const x = a[k] || (a[k] = {}), y = b[k]; x.time = lo(x.time, y.time); x.deaths = lo(x.deaths, y.deaths); x.peace = lo(x.peace, y.peace); x.runs = Math.max(x.runs || 0, y.runs || 0); }
   for (const k in b.life || {}) a.life[k] = Math.max(a.life[k] || 0, b.life[k] || 0);
   if (o.tour && (!save.tour || (o.tour.at || 0) > (save.tour.at || 0))) save.tour = o.tour;
 }
@@ -114,7 +122,7 @@ function drawExitIcon(g) { const f = window.exitOpen; window.exitOpen = () => tr
 function drawKeyDoorIcon(g) { g.save(); g.scale(0.8, 0.8); drawItem(g, { k: 'b', x: -6, y: 1, ph: 0 }); drawDoor(g, 4, -8, 'b', true, true); g.restore(); }
 
 /* ---------- items: relics (found / still a mystery), treasures, what you're carrying ---------- */
-const RELICS = [['1', 'boots', 'Hidden somewhere frozen\u2026'], ['2', 'blade', 'Hidden somewhere overgrown\u2026'], ['3', 'cape', 'Hidden somewhere royal\u2026']];
+const RELICS = [['1', 'boots', 'Hidden somewhere frozen\u2026'], ['2', 'blade', 'Hidden somewhere overgrown\u2026'], ['3', 'cape', 'Hidden somewhere royal\u2026'], ['T', 'mitts', 'Hidden behind a looking glass\u2026', 2]];
 function itemCard(cv, name, desc, tag, tagCls) {
   const d = document.createElement('div'); d.className = 'inv' + (tagCls === 'myst' ? ' myst' : ''); d.appendChild(cv);
   const t = document.createElement('div'); const b = document.createElement('b'); b.textContent = name; t.appendChild(b);
@@ -138,14 +146,15 @@ function openItems() {
     box.appendChild(row);
   }
   head('Relics');
-  for (const [k, ab, hint] of RELICS) {
+  for (const [k, ab, hint, part] of RELICS) {
+    if (part === 2 && !part2Open()) continue;
     const I = ITEMS[k], found = (inGame ? G.abil[ab] : false) || !!save.abil[ab] || (LEVELS.some((L, j) => L.item === I.name && save.lv[L.key]));
     box.appendChild(found ? itemCard(icon(g => drawRelic(g, k, 0, 0, 0.99), false), I.name, isTouch ? I.touch : I.keys, 'Equipped', 'eq') : itemCard(icon(g => drawRelic(g, k, 0, 0, 0.99), true), '???', hint, 'Not found yet', 'myst'));
   }
   head('Treasures');
-  const pickle = !!save.lv[3] || (inGame && G.pickle);
+  const pickle = !!save.lv.vault || (inGame && G.pickle);
   box.appendChild(pickle ? itemCard(icon(g => drawPickle(g, 0, 0, 1.1), false), 'The Golden Pickle', 'Pinched from the Pickle Vault. The Pickle King wants it back.', 'Found', 'eq') : itemCard(icon(g => drawPickle(g, 0, 0, 1.1), true), '???', 'Something very precious, deep in a dark vault\u2026', 'Not found yet', 'myst'));
-  const crown = !!save.lv[6];
+  const crown = !!save.lv.palace;
   box.appendChild(crown ? itemCard(icon(drawCrownIcon, false), 'The Pickle Crown', 'Surrendered by the Pickle King himself. Long live Pip!', 'Won', 'eq') : itemCard(icon(drawCrownIcon, true), '???', 'Worn by royalty. Not given up easily\u2026', 'Not found yet', 'myst'));
   show('sItems'); setState('items'); SFX.play('ui');
 }
@@ -163,9 +172,12 @@ function openHelp() {
     [g => { for (const [x, y, r] of [[-5, 4, 3.4], [2, -1, 2.6], [6, -7, 1.8], [-1, -8, 1.4]]) { g.strokeStyle = '#dff8ff'; g.lineWidth = 1; g.fillStyle = 'rgba(160,225,255,.35)'; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); g.stroke(); } }, 'Water and air', 'Pip can swim! Tap jump to stroke, hold up or down to steer. Bubbles over Pip show air left. Bubble vents refill it.'],
     [g => { drawLever(g, { x: 0, y: 7 }); }, 'Levers', 'Flipping a lever swaps the striped orange blocks with the dotted teal blocks. Walk into a lever or slash it.'],
     [g => { drawFan(g, -8, 2); g.globalAlpha = 0.8; g.strokeStyle = '#d8f4ff'; g.lineWidth = 1.2; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-4 + i * 4, -2); g.lineTo(-4 + i * 4, -10); g.stroke(); } g.globalAlpha = 1; }, 'Fans and wind', 'Fans blow Pip upward. Wind streaks push Pip sideways, in the air and on the ground.'],
+    [g => { g.save(); g.scale(0.7, 0.7); drawPortal(g, { ch: 'j', x: 0, y: 16 }); g.restore(); }, 'Portals (Part 2)', 'Portals come in pairs with the same colour and shape. Step into one and pop out of the other, still moving.', 2],
+    [g => { drawPad(g, -8, -8, -1); }, 'Gravity arrows (Part 2)', 'Pink arrows flip gravity so Pip walks on the ceiling; blue arrows flip it back. Upside down, jump goes down.', 2],
+    [g => { g.fillStyle = 'rgba(190,230,60,.8)'; g.fillRect(-9, 0, 18, 9); g.strokeStyle = '#ebff96'; g.lineWidth = 1.4; g.beginPath(); for (let x = -9; x <= 9; x += 3) g.lineTo(x, Math.sin(x) * 1.2); g.stroke(); }, 'Vinegar tides (Part 2)', 'The sour vinegar rises and falls on a slow beat. Wait somewhere high for low tide, then go.', 2],
     [g => { g.fillStyle = '#ffd34d'; star(g, 0, 0, 9); g.fillStyle = '#2a1a10'; g.font = '700 7px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('1', 0, 2.6); }, 'Records', 'Chase your fastest times, fewest deaths and most peaceful runs, per temple and per guardian. Beat the game to unlock the Grand Tour.']
   ];
-  for (const row of rows) { const myst = row[2] === 'mystery', r = myst ? [row[0], row[1], row[3]] : row; box.appendChild(itemCard(icon(r[0], myst, 48), r[1], r[2])); }
+  for (const row of rows) { if (row[3] === 2 && !part2Open()) continue; const myst = row[2] === 'mystery', r = myst ? [row[0], row[1], row[3]] : row; box.appendChild(itemCard(icon(r[0], myst, 48), r[1], r[2])); }
   const st = document.createElement('p'); st.className = 'stars3'; st.textContent = 'Stars per temple: escape \u00B7 every crystal \u00B7 beat the par time \u00B7 plus a platinum star for no deaths'; box.appendChild(st);
   show('sHelp'); setState('help'); SFX.play('ui');
 }
@@ -203,17 +215,19 @@ function syncTitle() {
   const t = continueTarget(), c = $('bCont'), p = $('bPlay'), T = save.tour, tb = $('bTourGo');
   c.classList.toggle('hidden', !t); tb.classList.toggle('hidden', !T); $('sTitle').classList.toggle('hascont', !!(t || T)); p.className = t || T ? 'sec' : 'cta'; p.textContent = t || T ? 'Choose a temple' : 'Play';
   $('bSaves').classList.toggle('hidden', !Object.keys(save.runs).length);
+  const tag = document.querySelector('#sTitle .tag'); tag.dataset.p1 = tag.dataset.p1 || tag.textContent;
+  tag.textContent = part2Open() ? 'Part 2 is open! The Pickle Queen is waiting below the palace, with new relics, portals and upside-down rooms.' : tag.dataset.p1;
   if (T) { /* a Grand Tour in progress gets its own button; the more recent of the two comes first */
     const L = LEVELS[Math.min(T.i, LEVELS.length - 1)]; tb.textContent = 'Continue Grand Tour';
-    const sm = document.createElement('small'); sm.textContent = 'Temple ' + L.id + ' of ' + LEVELS.length + ' · ' + L.name + ' · ' + fmt(T.time + (T.run ? T.run.time || 0 : 0)) + ' so far'; tb.appendChild(sm);
+    const sm = document.createElement('small'); sm.textContent = (L.part > 1 ? 'Part ' + L.part + ' \u00B7 ' : '') + 'Temple ' + L.id + ' of ' + partCount(L.part) + ' · ' + L.name + ' · ' + fmt(T.time + (T.run ? T.run.time || 0 : 0)) + ' so far'; tb.appendChild(sm);
     const tourAt = Math.max(T.at || 0, T.run ? T.run.at || 0 : 0), runAt = t && t.run ? t.run.at || 0 : 0;
     tb.parentNode.insertBefore(tourAt >= runAt ? tb : c, tourAt >= runAt ? c : tb);
   }
   if (!t) return;
   const L = LEVELS[t.idx]; c.textContent = 'Continue';
-  const sm = document.createElement('small'); sm.textContent = t.run ? 'Temple ' + L.id + (T ? '' : ' · ' + L.name) + ' · ' + runText(t.run) : 'Next up: Temple ' + L.id + ' · ' + L.name; c.appendChild(sm); // shorter when sharing the row with the tour
+  const sm = document.createElement('small'); sm.textContent = t.run ? LBL(L) + (T ? '' : ' · ' + L.name) + ' · ' + runText(t.run) : 'Next up: ' + LBL(L) + ' · ' + L.name; c.appendChild(sm); // shorter when sharing the row with the tour
 }
-function continueTour() { const T = save.tour; if (!T) return; audioInit(); SFX.play('ui'); UI.tour = true; startLevel(Math.min(T.i, LEVELS.length - 1), true); }
+function continueTour() { const T = save.tour; if (!T) return; audioInit(); SFX.play('ui'); UI.tour = true; UI.part = LEVELS[Math.min(T.i, LEVELS.length - 1)].part; startLevel(Math.min(T.i, LEVELS.length - 1), true); }
 function continueGame() { const t = continueTarget(); if (t) startLevel(t.idx, !!t.run); else toLevels(); }
 function clearRun(i) { const k = K(i); if (save.runs[k]) { delete save.runs[k]; save.ended[k] = Date.now(); } }
 function saveRun(note) {
@@ -238,13 +252,13 @@ function startLevel(i, resume) {
   const T = UI.tour ? save.tour : null, slot = T ? (T.run && T.run.key === K(i) ? T.run : null) : save.runs[K(i)];
   const r = resume && slot && slot.cp ? slot : null;
   if (r) r.idx = i;
-  if (!T) save.last = K(i);
+  if (!T) save.last = K(i); UI.part = LEVELS[i].part;
   UI.idx = i; UI.shown = false; grantAbilities(i, !!T); if (r) restoreRun(r); else loadLevel(i, false); UI.lastCp = G.cp; show(null); setState('game'); syncAbilButtons();
   UI.seen = { d: G.deaths, k: G.kills };
   Music.play(LEVELS[i].music);
   const L = LEVELS[i], b = $('banner');
   const hint = r ? 'Welcome back! Picking up where you left off.' : i === 0 ? (isTouch ? 'Left thumb: run & climb · Right thumb: jump' : 'Arrows or WASD to move · Space to jump') : L.dark ? 'Bring a light.' : L.item ? 'A relic is hidden here: the ' + L.item + '.' : L.needBoss && BOSS_OF(L) !== 'king' ? 'Beware: ' + BOSSES[BOSS_OF(L)].name + ' guards the exit.' : L.needBoss ? 'The Pickle King is waiting.' : '';
-  b.innerHTML = '<small>' + (T ? 'Grand Tour · ' : '') + 'Temple ' + L.id + '</small><b>' + L.name + '</b>' + (hint ? '<em>' + hint + '</em>' : '');
+  b.innerHTML = '<small>' + (T ? 'Grand Tour · ' : '') + LBL(L) + '</small><b>' + L.name + '</b>' + (hint ? '<em>' + hint + '</em>' : '');
   b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
   if (RD.portrait && isTouch && !save.tip) { save.tip = 1; persist(); const t = $('tip'); t.textContent = 'Tip: turn your phone sideways to see the whole room'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 4200); }
   UI.hud = {};
@@ -258,7 +272,7 @@ function controlsText() {
 function startOrAsk(i, back) { if (save.runs[K(i)] && save.runs[K(i)].cp) askRun(i, back); else startLevel(i); }
 function askRun(i, back) {
   const L = LEVELS[i], r = save.runs[K(i)]; UI.askIdx = i; UI.askBack = back || 'levels';
-  $('askTitle').textContent = 'Temple ' + L.id + ' · ' + L.name;
+  $('askTitle').textContent = LBL(L) + ' · ' + L.name;
   $('askInfo').textContent = 'You have a saved game here: room ' + (r.room || '?') + ', ' + (r.gems || 0) + ' of ' + (r.gemsTotal || '?') + ' crystals, ' + fmt(r.time || 0) + ' in. Starting over replaces it.';
   show('sAsk'); setState('ask');
 }
@@ -280,7 +294,7 @@ function openSaves(back) {
     const i = IX(k), L = LEVELS[i], r = save.runs[k], row = document.createElement('div'); row.className = 'saverow';
     const th = thumb(L); th.className = 'savethumb'; row.appendChild(th);
     const info = document.createElement('div'); info.className = 'saveinfo';
-    const t = document.createElement('b'); t.textContent = 'Temple ' + L.id + ' · ' + L.name; info.appendChild(t);
+    const t = document.createElement('b'); t.textContent = LBL(L) + ' · ' + L.name; info.appendChild(t);
     const m = document.createElement('span'); m.textContent = runText(r); info.appendChild(m);
     const keys = ['r', 'b', 'y'].filter(k => r.keys && r.keys[k] > 0).map(k => KEYNAME[k] + ' key');
     if (keys.length) { const k = document.createElement('span'); richText(k, 'Carrying ' + keys.join(', ')); info.appendChild(k); }
@@ -348,17 +362,21 @@ function thumb(L) {
 }
 function buildCards() {
   const box = $('cards'); box.innerHTML = '';
-  let total = 0;
-  LEVELS.forEach((L, i) => {
+  let total = 0; const p2 = part2Open();
+  if (!p2) UI.part = 1; else if (!UI.part) UI.part = save.last && IX(save.last) >= 0 ? LEVELS[IX(save.last)].part : 1;
+  $('partTabs').classList.toggle('hidden', !p2);
+  for (const b of document.querySelectorAll('#partTabs button')) { b.setAttribute('aria-pressed', +b.dataset.part === UI.part ? 'true' : 'false'); b.classList.toggle('new', b.dataset.part === '2' && !LEVELS.some(L => L.part === 2 && (save.lv[L.key] || save.runs[L.key]))); }
+  const mine = PART_IX(UI.part);
+  LEVELS.forEach((L, i) => { if (L.part !== UI.part) return;
     const rec = save.lv[L.key] || {}, st = rec.stars || [0, 0, 0], locked = !isUnlocked(i); total += st.filter(Boolean).length;
-    const b = document.createElement('button'); b.className = 'card' + (locked ? ' locked' : ''); b.setAttribute('aria-label', 'Temple ' + L.id + ': ' + L.name + (locked ? ', locked' : ''));
+    const b = document.createElement('button'); b.className = 'card' + (locked ? ' locked' : ''); b.setAttribute('aria-label', LBL(L) + ': ' + L.name + (locked ? ', locked' : ''));
     b.appendChild(thumb(L));
     const info = document.createElement('div'); info.className = 'info';
     const sm = document.createElement('small'); sm.textContent = 'Temple ' + L.id; info.appendChild(sm);
     const nm = document.createElement('b'); nm.textContent = L.name; info.appendChild(nm);
     const meta = document.createElement('div'); meta.className = 'meta';
     const inRun = !locked && !!(save.runs[K(i)] && save.runs[K(i)].cp);
-    if (locked) { const p = document.createElement('span'); p.className = 'lockmsg'; p.textContent = 'Clear temple ' + i + ' to unlock'; meta.appendChild(p); }
+    if (locked) { const p = document.createElement('span'); p.className = 'lockmsg'; p.textContent = L.id === 1 ? 'Beat the Pickle King to unlock' : 'Clear temple ' + (L.id - 1) + ' to unlock'; meta.appendChild(p); }
     else if (inRun) { const p = document.createElement('span'); p.className = 'resume'; p.textContent = 'In progress · ' + runText(save.runs[K(i)]); meta.appendChild(p); }
     else {
       const stars = document.createElement('div'); stars.className = 'stars'; st.forEach(s => { const e = document.createElement('i'); e.className = 'star' + (s ? ' on' : ''); stars.appendChild(e); });
@@ -369,9 +387,10 @@ function buildCards() {
     b.addEventListener('click', () => { audioInit(); if (locked) { SFX.play('locked'); return; } SFX.play('ui'); startOrAsk(i, 'levels'); });
     box.appendChild(b);
   });
-  const plat = LEVELS.filter(L => save.lv[L.key] && save.lv[L.key].flawless).length;
-  const tot = $('tot'); tot.textContent = '★ ' + total + ' / ' + LEVELS.length * 3;
-  if (plat) { const sp = document.createElement('span'); sp.className = 'platc'; sp.textContent = ' ✦ ' + plat + ' / ' + LEVELS.length; sp.title = 'Temples finished with no deaths'; tot.appendChild(sp); }
+  if (UI.part === 2 && mine.length < 9) { const d = document.createElement('div'); d.className = 'card soon'; d.innerHTML = '<div class="info"><small>Temples ' + (mine.length + 1) + '\u20139</small><b>Coming soon\u2026</b><div class="meta"><span class="lockmsg">More of Part 2, and the Pickle Queen herself</span></div></div>'; box.appendChild(d); }
+  const plat = mine.filter(i => save.lv[K(i)] && save.lv[K(i)].flawless).length;
+  const tot = $('tot'); tot.textContent = '★ ' + total + ' / ' + mine.length * 3;
+  if (plat) { const sp = document.createElement('span'); sp.className = 'platc'; sp.textContent = ' ✦ ' + plat + ' / ' + mine.length; sp.title = 'Temples finished with no deaths'; tot.appendChild(sp); }
 }
 
 /* ---------- results ---------- */
@@ -393,16 +412,16 @@ function showResults() {
   let tourLine = '', tourDone = false;
   if (T) {
     T.time += r.time; T.deaths += r.deaths; T.kills += r.kills; T.run = null; T.i = UI.idx + 1; T.at = Date.now();
-    if (T.i >= LEVELS.length) {
-      tourDone = true; const tr = R.tour, nb = [];
+    if (T.i > partLast(L.part)) {
+      tourDone = true; const tr = tourRec(L.part), nb = [];
       if (tr.time == null || T.time < tr.time) nb.push('fastest'); if (tr.deaths == null || T.deaths < tr.deaths) nb.push('fewest deaths'); if (tr.peace == null || T.kills < tr.peace) nb.push('Peaceful Warrior');
       tr.time = lo(tr.time, T.time); tr.deaths = lo(tr.deaths, T.deaths); tr.peace = lo(tr.peace, T.kills); tr.runs = (tr.runs || 0) + 1;
       tourLine = 'Grand Tour complete! ' + fmt(T.time) + ' · ' + T.deaths + ' deaths · ' + T.kills + ' defeated' + (nb.length ? ' · new record: ' + nb.join(', ') : '');
       save.tour = null;
-    } else tourLine = 'Grand Tour · ' + T.i + ' of ' + LEVELS.length + ' done · ' + fmt(T.time) + ' · ' + T.deaths + ' deaths · ' + T.kills + ' defeated';
+    } else tourLine = 'Grand Tour · ' + L.id + ' of ' + partCount(L.part) + ' done · ' + fmt(T.time) + ' · ' + T.deaths + ' deaths · ' + T.kills + ' defeated';
   } else { clearRun(UI.idx); save.last = null; }
   persist();
-  const last = UI.idx === LEVELS.length - 1;
+  const last = UI.idx === partLast(L.part);
   $('rTitle').textContent = L.win || 'Temple cleared!';
   $('rSub').textContent = L.winSub || L.name + ' is behind you.';
   const labels = ['Escaped', 'All crystals ' + r.gems + '/' + r.gemsTotal, 'Under ' + fmt(L.par), r.flawless ? 'No deaths!' : 'No deaths'];
@@ -437,29 +456,36 @@ function openRecords(tab, back) {
   const box = $('recList'); box.innerHTML = ''; const R = REC(), dash = '—';
   if (UI.recTab === 'temples') {
     LEVELS.forEach((L, i) => { const rec = save.lv[L.key], lk = !isUnlocked(i);
-      box.appendChild(recRow('Temple ' + L.id + ' · ' + (lk ? '???' : L.name), lk ? 'Locked' : rec ? (rec.flawless ? 'Platinum ✦' : 'Cleared') : 'Not cleared yet',
+      if (i === partFirst(L.part) && (L.part === 1 ? part2Open() : true)) { if (L.part > 1 && !part2Open()) return; const h = document.createElement('h3'); h.className = 'rechead'; h.textContent = 'Part ' + L.part + ' \u00B7 ' + PART_NAME[L.part]; box.appendChild(h); }
+      if (L.part > 1 && !part2Open()) return;
+      box.appendChild(recRow(LBL(L) + ' · ' + (lk ? '???' : L.name), lk ? 'Locked' : rec ? (rec.flawless ? 'Platinum ✦' : 'Cleared') : 'Not cleared yet',
         [['fastest', rec && rec.best ? fmt(rec.best) : dash], ['fewest deaths', rec && rec.fewest != null ? rec.fewest : dash, rec && rec.fewest === 0 ? 'flaw' : ''], ['fewest defeated', rec && rec.peace != null ? rec.peace : dash, rec && rec.peace === 0 ? 'peace' : '']], lk)); });
   } else if (UI.recTab === 'bosses') {
-    for (const { L, type, i } of BOSS_LIST()) { const B = R.b[type], seen = isUnlocked(i);
-      box.appendChild(recRow(seen ? BOSSES[type].name : '??? guardian', 'Temple ' + L.id + (B && B.wins ? ' · beaten ' + B.wins + (B.wins === 1 ? ' time' : ' times') : save.lv[L.key] ? ' · beaten before records began' : ''),
+    for (const { L, type, i } of BOSS_LIST()) { const B = R.b[type], seen = isUnlocked(i); if (L.part > 1 && !part2Open()) continue;
+      box.appendChild(recRow(seen ? BOSSES[type].name : '??? guardian', LBL(L) + (B && B.wins ? ' · beaten ' + B.wins + (B.wins === 1 ? ' time' : ' times') : save.lv[L.key] ? ' · beaten before records began' : ''),
         [['fewest deaths', B && B.deaths != null ? B.deaths : dash, B && B.deaths === 0 ? 'flaw' : ''], ['fastest win', B && B.time != null ? fmt(B.time) : dash]], !seen)); }
   } else if (UI.recTab === 'tour') {
-    const tr = R.tour, p = document.createElement('p'); p.className = 'recnote';
-    p.textContent = tourOpen() ? 'Play all ' + LEVELS.length + ' temples in a row, starting with no relics. Your time, deaths and enemies defeated add up across the whole tour.' : 'Beat the Pickle King once to unlock the Grand Tour: every temple in a row, starting with no relics.';
-    box.appendChild(p);
-    if (tourOpen()) {
-      const T = save.tour, row = document.createElement('div'); row.className = 'tourbtns';
-      if (T) { const go = document.createElement('button'); go.className = 'cta'; go.textContent = 'Continue tour'; const sm = document.createElement('small'); sm.textContent = 'Temple ' + (T.i + 1) + ' of ' + LEVELS.length + ' · ' + fmt(T.time + (T.run ? T.run.time || 0 : 0)) + ' so far'; go.appendChild(sm); go.onclick = () => continueTour(); row.appendChild(go); }
-      const nw = document.createElement('button'); nw.className = T ? 'sec' : 'cta'; nw.textContent = T ? 'Start a new tour' : 'Start the Grand Tour';
-      nw.onclick = () => {
-        if (T && !nw.dataset.armed) { nw.dataset.armed = '1'; nw.textContent = 'Tap again: your tour so far is lost'; nw.classList.add('danger'); SFX.play('locked'); return; }
-        audioInit(); SFX.play('ui'); save.tour = { i: 0, time: 0, deaths: 0, kills: 0, at: Date.now(), run: null }; persist(); UI.tour = true; startLevel(0, false);
-      };
-      row.appendChild(nw); box.appendChild(row);
+    for (const part of part2Open() ? [1, 2] : [1]) {
+      const tr = tourRec(part), open = tourOpen(part), T = save.tour && (save.tour.part || 1) === part ? save.tour : null, n = partCount(part);
+      if (part2Open()) { const h = document.createElement('h3'); h.className = 'rechead'; h.textContent = 'Part ' + part + ' \u00B7 ' + PART_NAME[part]; box.appendChild(h); }
+      const p = document.createElement('p'); p.className = 'recnote';
+      p.textContent = open ? 'Play all ' + n + ' temples in a row, starting with ' + (part === 1 ? 'no relics' : 'only Part 1\u2019s relics') + '. Your time, deaths and enemies defeated add up across the whole tour.'
+        : part === 1 ? 'Beat the Pickle King once to unlock the Grand Tour: every temple in a row, starting with no relics.' : 'Part 2\u2019s Grand Tour opens once you beat the Pickle Queen. She\u2019s coming in a later update.';
+      box.appendChild(p);
+      if (open) {
+        const row = document.createElement('div'); row.className = 'tourbtns';
+        if (T) { const go = document.createElement('button'); go.className = 'cta'; go.textContent = 'Continue tour'; const sm = document.createElement('small'); sm.textContent = 'Temple ' + LEVELS[Math.min(T.i, LEVELS.length - 1)].id + ' of ' + n + ' \u00B7 ' + fmt(T.time + (T.run ? T.run.time || 0 : 0)) + ' so far'; go.appendChild(sm); go.onclick = () => continueTour(); row.appendChild(go); }
+        const other = save.tour && !T, nw = document.createElement('button'); nw.className = T || other ? 'sec' : 'cta'; nw.textContent = T ? 'Start a new tour' : 'Start the Grand Tour';
+        nw.onclick = () => {
+          if ((T || other) && !nw.dataset.armed) { nw.dataset.armed = '1'; nw.textContent = T ? 'Tap again: your tour so far is lost' : 'Tap again: your Part ' + (save.tour.part || 1) + ' tour is lost'; nw.classList.add('danger'); SFX.play('locked'); return; }
+          audioInit(); SFX.play('ui'); save.tour = { part, i: partFirst(part), time: 0, deaths: 0, kills: 0, at: Date.now(), run: null }; persist(); UI.tour = true; UI.part = part; startLevel(partFirst(part), false);
+        };
+        row.appendChild(nw); box.appendChild(row);
+      }
+      box.appendChild(recRow('Fastest tour', tr.runs ? 'Tours finished: ' + tr.runs : 'No tours finished yet', [['total time', tr.time != null ? fmt(tr.time) : dash]]));
+      box.appendChild(recRow('Fewest deaths', 'Across a whole tour', [['deaths', tr.deaths != null ? tr.deaths : dash, tr.deaths === 0 ? 'flaw' : '']]));
+      box.appendChild(recRow('Peaceful Warrior', 'Fewest enemies defeated in a tour. Guardians don\u2019t count.', [['defeated', tr.peace != null ? tr.peace : dash, tr.peace === 0 ? 'peace' : '']]));
     }
-    box.appendChild(recRow('Fastest tour', tr.runs ? 'Tours finished: ' + tr.runs : 'No tours finished yet', [['total time', tr.time != null ? fmt(tr.time) : dash]]));
-    box.appendChild(recRow('Fewest deaths', 'Across a whole tour', [['deaths', tr.deaths != null ? tr.deaths : dash, tr.deaths === 0 ? 'flaw' : '']]));
-    box.appendChild(recRow('Peaceful Warrior', 'Fewest enemies defeated in a tour. Guardians don’t count.', [['defeated', tr.peace != null ? tr.peace : dash, tr.peace === 0 ? 'peace' : '']]));
   } else {
     const l = R.life; const it = [['Temples cleared', l.temples || 0], ['Crystals collected', l.gems || 0], ['Guardians beaten', l.bosses || 0], ['Enemies defeated', l.kills || 0], ['Deaths', l.deaths || 0], ['Time in temples', fmt(l.time || 0)]];
     for (const [a, b] of it) box.appendChild(recRow(a, '', [['', b]]));
@@ -523,7 +549,7 @@ addEventListener('keydown', e => {
   if (UI.state === 'ask' && e.code === 'Escape') { e.preventDefault(); askBack(); return; }
   if (UI.state === 'saves' && e.code === 'Escape') { e.preventDefault(); closeSaves(); return; }
   if (UI.state === 'records' && e.code === 'Escape') { e.preventDefault(); closeRecords(); return; }
-  if (e.code === 'Enter') { if (UI.state === 'title') continueGame(); else if (UI.state === 'ask') startLevel(UI.askIdx, true); else if (UI.state === 'pause') resume(); else if (UI.state === 'results') { if (UI.tour && save.tour) startLevel(save.tour.i, false); else if (UI.idx < LEVELS.length - 1) startOrAsk(UI.idx + 1, 'results'); else toLevels(); } }
+  if (e.code === 'Enter') { if (UI.state === 'title') continueGame(); else if (UI.state === 'ask') startLevel(UI.askIdx, true); else if (UI.state === 'pause') resume(); else if (UI.state === 'results') { if (UI.tour && save.tour) startLevel(save.tour.i, false); else if (UI.idx < partLast(LEVELS[UI.idx].part)) startOrAsk(UI.idx + 1, 'results'); else toLevels(); } }
 });
 addEventListener('keyup', e => { if (KMAP[e.code]) KB[KMAP[e.code]] = 0; if (JKEYS.includes(e.code)) KB.j = 0; });
 addEventListener('blur', () => { for (const k in KB) KB[k] = 0; releaseAll(); if (UI.state === 'game') pause(); });
@@ -593,10 +619,11 @@ $('bRestart').onclick = () => {
   clearRun(UI.idx); persist(); startLevel(UI.idx);
 };
 $('bQuit').onclick = () => { SFX.play('ui'); toLevels(); };
-$('bNext').onclick = () => { SFX.play('ui'); if (UI.tour && save.tour) { startLevel(save.tour.i, false); return; } startOrAsk(Math.min(UI.idx + 1, LEVELS.length - 1), 'results'); };
+$('bNext').onclick = () => { SFX.play('ui'); if (UI.tour && save.tour) { startLevel(save.tour.i, false); return; } startOrAsk(Math.min(UI.idx + 1, partLast(LEVELS[UI.idx].part)), 'results'); };
 $('bRecords').onclick = () => { audioInit(); SFX.play('ui'); openRecords(null, 'title'); };
 $('bRecords2').onclick = () => { SFX.play('ui'); openRecords(null, 'levels'); };
 $('bRecBack').onclick = () => closeRecords();
+for (const b of document.querySelectorAll('#partTabs button')) b.onclick = () => { SFX.play('ui'); UI.part = +b.dataset.part; buildCards(); $('cards').scrollTop = 0; $('sLevels').scrollTop = 0; };
 for (const b of document.querySelectorAll('#recTabs button')) b.onclick = () => { SFX.play('ui'); openRecords(b.dataset.tab); };
 $('bReplay').onclick = () => { SFX.play('ui'); startOrAsk(UI.idx, 'results'); };
 $('bSaves').onclick = () => { audioInit(); SFX.play('ui'); openSaves('title'); };

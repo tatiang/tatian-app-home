@@ -172,6 +172,9 @@ const SFX = {
     lever: () => { vo({ f: 220, f2: 140, d: 0.12, v: 0.2, w: 'square', lp: 1400 }); nz({ f: 2600, d: 0.05, v: 0.12, q: 2 }); vo({ f: 1046.5, d: 0.4, v: 0.06, parts: BELL, at: 0.08 }); },
     crush: () => { vo({ f: 110, f2: 40, d: 0.35, v: 0.35, w: 'sine' }); nz({ type: 'lowpass', f: 1200, f2: 200, d: 0.3, v: 0.3 }); vo({ f: 180, d: 0.15, v: 0.08, w: 'square', lp: 900 }); },
     whoosh: () => nz({ f: 500, f2: 1600, d: 0.25, v: 0.05, q: 0.8 }),
+    portal: () => { vo({ f: 300, f2: 1200, d: 0.22, v: 0.12, w: 'sine' }); vo({ f: 900, f2: 450, d: 0.25, v: 0.08, w: 'triangle', at: 0.05 }); nz({ f: 3000, f2: 800, d: 0.2, v: 0.05, q: 3 }); },
+    flip: () => { vo({ f: 220, f2: 660, d: 0.18, v: 0.14, w: 'square', lp: 1800 }); vo({ f: 880, d: 0.25, v: 0.06, parts: BELL, at: 0.08 }); },
+    walljump: () => { nz({ type: 'lowpass', f: 1400, f2: 400, d: 0.08, v: 0.2 }); vo({ f: 420, f2: 760, d: 0.12, v: 0.1, w: 'triangle' }); },
     platinum: () => { [1568, 1975.5, 2349.3, 3136, 3951].forEach((f, i) => vo({ f, d: 1.2, v: 0.06, parts: BELL, rev: 0.9, at: i * 0.07 })); nz({ type: 'highpass', f: 6000, f2: 9000, d: 0.9, v: 0.04, a: 0.2 }); },
     item: () => { [392, 523.3, 659.3, 784, 1046.5, 1318.5].forEach((f, i) => vo({ f, d: 1.4, v: 0.07, parts: BELL, rev: 0.8, at: i * 0.08 })); vo({ f: 130.8, d: 1.6, v: 0.12, w: 'triangle', a: 0.05, at: 0.1 }); }
   }
@@ -190,6 +193,9 @@ const SONGS = {
   shrine: { bpm: 84, key: 45, scale: [0, 2, 4, 7, 9], prog: [[0, 'M'], [-3, 'm'], [5, 'M'], [-5, 'M']], lead: 'bell', dens: 0.32, pad: 1, bass: 'sustain', drums: 'soft', seed: 91, vol: 0.9 },
   clock: { bpm: 120, key: 48, scale: [0, 2, 3, 5, 7, 8, 10], prog: [[0, 'm'], [3, 'M'], [-2, 'M'], [-4, 'M']], lead: 'pluck', dens: 0.5, pad: 1, bass: 'root8', drums: 'drive', seed: 103, vol: 0.8 },
   sky: { bpm: 112, key: 52, scale: [0, 2, 4, 6, 7, 9, 11], prog: [[0, 'M'], [2, 'M'], [-3, 'm'], [-5, 'M']], lead: 'marimba', dens: 0.4, pad: 1, bass: 'pulse', drums: 'soft', seed: 117, vol: 0.85 },
+  vats: { bpm: 96, key: 50, scale: [0, 3, 5, 6, 7, 10], prog: [[0, 'm'], [-2, 'M'], [3, 'M'], [-4, 'M']], lead: 'pluck', dens: 0.42, pad: 1, bass: 'root8', drums: 'soft', seed: 131, vol: 0.85 },
+  mirror: { bpm: 104, key: 53, scale: [0, 2, 3, 5, 7, 9, 11], prog: [[0, 'm'], [5, 'M'], [-2, 'M'], [-5, 'M']], lead: 'bell', dens: 0.36, pad: 1, bass: 'sustain', drums: 'soft', seed: 149, vol: 0.85 },
+  pantry: { bpm: 124, key: 48, scale: [0, 2, 4, 5, 7, 9, 10], prog: [[0, 'M'], [5, 'M'], [-3, 'm'], [-5, 'M']], lead: 'marimba', dens: 0.46, pad: 1, bass: 'pulse', drums: 'drive', seed: 163, vol: 0.8 },
   boss: { bpm: 138, key: 41, scale: [0, 1, 3, 5, 7, 8, 11], prog: [[0, 'm'], [1, 'M'], [-4, 'M'], [7, 'M']], lead: 'pluck', dens: 0.48, pad: 1, bass: 'pulse', drums: 'drive', seed: 77, vol: 0.9 },
   flood: { bpm: 150, key: 38, scale: [0, 2, 3, 5, 7, 8, 10], prog: [[0, 'm'], [-4, 'M'], [-2, 'M'], [7, 'M']], lead: 'pluck', dens: 0.5, pad: 0, bass: 'pulse', drums: 'drive', seed: 99, vol: 0.9 }
 };
