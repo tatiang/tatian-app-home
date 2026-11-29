@@ -179,7 +179,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .rextra p{font-size:14px;opacity:.85;margin:2px 0}.rextra:empty{display:none}
 #sResults .panel{width:min(92vw,460px)}
 @media (max-height:520px){#rSub{display:none}.rextra p{font-size:12.5px}.stats{gap:6px}.stats span{font-size:11px}}
-.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tabs .chip{height:48px;min-width:64px;padding:0 20px;font-size:16px}.tabs .chip[aria-pressed=false]{opacity:.6}.tabs .chip[aria-pressed=true]{background:rgba(255,211,77,.22);border-color:rgba(255,211,77,.6)}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#partTabs{margin:-4px 0 2px;flex-shrink:0}#partTabs .chip.new::after{content:'NEW';margin-left:8px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:8px;background:#ff7eb6;color:#2a0a18}
+.card.soon{opacity:.55;cursor:default;min-height:120px;display:flex;align-items:center}
+.rechead{margin:8px 2px 0;font-size:15px;opacity:.85}.tabs .chip{height:48px;min-width:64px;padding:0 20px;font-size:16px}.tabs .chip[aria-pressed=false]{opacity:.6}.tabs .chip[aria-pressed=true]{background:rgba(255,211,77,.22);border-color:rgba(255,211,77,.6)}
 .reclist{display:grid;gap:8px;text-align:left;max-height:min(62vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-right:2px}
 .recrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .recrow.locked{opacity:.45}.recrow .nm{flex:1;min-width:0}.recrow .nm b{display:block;font-size:15px}.recrow .nm small{display:block;font-size:12px;opacity:.65}
@@ -228,6 +231,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 <section id="sLevels" class="screen hidden">
   <header><button class="iconbtn" id="bBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2><span class="lg">Choose a temple</span><span class="sm">Temples</span></h2><button class="chip" id="bSaves2" aria-label="Saved games"><span class="lg">Saved games</span><span class="sm">Saves</span></button><button class="chip" id="bRecords2" aria-label="Records"><span class="lg">Records</span><span class="sm">Best</span></button><div class="total" id="tot"></div></header>
+  <div class="tabs hidden" id="partTabs" role="group" aria-label="Part"><button class="chip" data-part="1">Part 1 · The Pickle King</button><button class="chip" data-part="2">Part 2 · The Pickle Queen</button></div>
   <div class="cards" id="cards"></div>
 </section>
 
@@ -314,6 +318,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </section>
 
 <script src="js/levels.js"></script>
+<script src="js/levels2.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/bosses.js"></script>

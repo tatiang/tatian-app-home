@@ -7,7 +7,7 @@ const PHY = { run: 2.1, accG: 0.34, decG: 0.48, turnG: 0.6, accA: 0.21, decA: 0.
 const IN = { x: 0, y: 0, held: false, jp: 0, atkP: 0, dashP: 0 };
 const VIEW = { w: 384, h: 224 };
 const P = { scarf: [] };
-const ABIL = { boots: false, blade: false, cape: false };
+const ABIL = { boots: false, blade: false, cape: false, mitts: false };
 let G = null;
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -25,7 +25,8 @@ const KEYGLOW = { r: 'rgba(255,79,109,1)', b: 'rgba(74,168,255,1)', y: 'rgba(255
 const ITEMS = {
   '1': { k: 'boots', name: 'Spring Boots', touch: 'Tap JUMP again in mid-air to double-jump.', keys: 'Press jump again in mid-air to double-jump.' },
   '2': { k: 'blade', name: 'Butter Blade', touch: 'Tap the BLADE button to slash enemies, projectiles and cracked walls.', keys: 'Press X or J to slash enemies, projectiles and cracked walls.' },
-  '3': { k: 'cape', name: 'Dash Cape', touch: 'Tap the DASH button to zip forward, once per jump.', keys: 'Press C, K or Shift to dash forward, once per jump.' }
+  '3': { k: 'cape', name: 'Dash Cape', touch: 'Tap the DASH button to zip forward, once per jump.', keys: 'Press C, K or Shift to dash forward, once per jump.' },
+  'T': { k: 'mitts', name: 'Sticky Mittens', touch: 'Push into a wall while falling to slide down it. Tap JUMP to kick off and climb between walls.', keys: 'Hold toward a wall while falling to slide down it. Press jump to kick off and climb between walls.' }
 };
 const DEATH = {
   splat: ['SPLAT! Gravity wins again.', 'That was a little too far down.', 'Pip forgot about the floor.'],
@@ -47,6 +48,9 @@ const DEATH = {
   jar: ['Pickle jar to the face.'],
   wave: ['Knocked flat. Jump the shockwave!'],
   brine: ['Brined like a cucumber.', 'Pickled!'],
+  acid: ['Too sour! Wait for low tide.', 'Vinegared!'],
+  glass: ['Shattered by a mirror shard.', 'Bad luck: seven years of it.'],
+  jam: ['Jammed!', 'Sticky end.'],
   drown: ['Out of air! Find the bubbles.', 'Glub. Mind your air.'],
   crush: ['Flattened!', 'Pancaked. Time the crushers.'],
   sock: ['Buried in laundry.', 'Death by sock.'],
@@ -62,7 +66,7 @@ function loadLevel(idx, demo) {
   const L = LEVELS[idx], gh = L.grid.length, gw = L.grid[0].length, tw = gw * RW, th = gh * RH;
   G = { L, idx, tw, th, wpx: tw * TS, hpx: th * TS, tiles: new Array(tw * th).fill('#'), rooms: {}, items: [], enemies: [], plats: [],
     lasers: [], vents: [], traps: [], springs: [], icicles: [], shots: [], torches: [], signs: [], exits: [], kings: [], crumble: new Map(),
-    fans: [], crushers: [], levers: [], bvents: [], sw: false, air: 1, gust: 0, kills: 0, bossDeaths: 0, bossTime: null, bossStart: null,
+    fans: [], crushers: [], levers: [], bvents: [], tides: [], portals: [], pads: [], sw: false, air: 1, gust: 0, kills: 0, bossDeaths: 0, bossTime: null, bossStart: null,
     doorAnims: [], stops: new Set(), parts: [], log: [], opened: [], boss: null, bossDone: false, itemGet: null,
     time: 0, t: 0, deaths: 0, gems: 0, gemsTotal: 0, keys: { r: 0, b: 0, y: 0 }, lantern: !L.dark, pickle: false,
     abil: Object.assign({}, ABIL),
@@ -74,11 +78,13 @@ function loadLevel(idx, demo) {
     const id = L.grid[ry][rx]; if (!id) continue;
     const R = L.rooms[id];
     G.rooms[id] = { id, rx, ry, x: rx * RW * TS, y: ry * RH * TS, w: RW * TS, h: RH * TS, wy: R.water != null ? ry * RH * TS + R.water * TS + 4 : Infinity };
+    if (R.tide) { const [hi, lo, period, phase, rise] = R.tide; G.tides.push({ room: id, x: rx * RW * TS, w: RW * TS, top: ry * RH * TS + hi * TS + 4, bot: ry * RH * TS + lo * TS + 4, period, phase: phase || 0, rise: !!rise, t0: 0 }); }
     let si = 0;
     for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) {
       const ch = R.map[y][x], wx = rx * RW + x, wy = ry * RH + y, px = wx * TS, py = wy * TS;
       let t = '.';
-      if ('#-H|^~<>RBYcIX{}Aaw%&'.includes(ch)) t = ch;
+      if ('#-H|^~<>RBYcIX{}Aaw%&zn'.includes(ch) || ch === 'u') t = ch;
+      if (ch === 'j' || ch === 'k' || ch === 'J') G.portals.push({ ch, x: px + 8, y: py + 16, room: id });
       if (ch === 'w') G.fans.push({ tx: wx, ty: wy, x: px + 8, y1: py, room: id });
       else if (ch === '%' || ch === '&') G.crushers.push({ tx: wx, ty: wy, x: px + 8, ph: ch === '%' ? 0 : 1, room: id });
       else if (ch === 'l') G.levers.push({ x: px + 8, y: py + 16, room: id, latch: false });
@@ -90,7 +96,7 @@ function loadLevel(idx, demo) {
       else if (ch === '!' || ch === ';') G.lasers.push({ tx: wx, ty: wy, ph: ch === '!' ? 0 : 1, room: id });
       else if (ch === 'm' || ch === 'M') cells.push({ wx, wy, ch });
       else if (ch === ':') G.stops.add(wy * tw + wx);
-      else if ('rbyL*P123'.includes(ch)) {
+      else if ('rbyL*P123T'.includes(ch)) {
         if (ITEMS[ch] && G.abil[ITEMS[ch].k] && !demo) { /* already owned */ }
         else { G.items.push({ k: ch, x: px + 8, y: py + 8, room: id, got: false, ph: Math.random() * 6 }); if (ch === '*') G.gemsTotal++; }
       }
@@ -104,6 +110,7 @@ function loadLevel(idx, demo) {
       G.tiles[wy * tw + wx] = t;
     }
   }
+  for (const ch of ['j', 'k', 'J']) { const ps = G.portals.filter(p => p.ch === ch); for (let i = 0; i + 1 < ps.length; i += 2) { ps[i].other = ps[i + 1]; ps[i + 1].other = ps[i]; } }
   const used = new Set();
   for (const c of cells) {
     const key = c.wy * tw + c.wx; if (used.has(key)) continue;
@@ -132,7 +139,7 @@ function loadLevel(idx, demo) {
     const a = G.rooms[L.flood.from], b = G.rooms[L.flood.to];
     G.floodCfg = { y0: a.y + L.flood.startRow * TS + 6, y1: b.y + L.flood.stopRow * TS, speed: L.flood.speed };
   }
-  Object.assign(P, { x: start.x, y: start.y, vx: 0, vy: 0, st: 'normal', gr: true, face: 1, coy: 0, buf: 0, cd: 0, dropT: 0, minY: start.y,
+  Object.assign(P, { x: start.x, y: start.y, vx: 0, vy: 0, st: 'normal', gr: true, face: 1, grav: 1, maxY: start.y, wallT: 0, wjT: 0, wallD: 0, sliding: false, portal: null, coy: 0, buf: 0, cd: 0, dropT: 0, minY: start.y,
     plat: null, sx: 1, sy: 1, runPh: 0, climbPh: 0, blink: 2, idle: 0, inv: 0, stepD: 0, panic: 0, cheer: 0, ladX: 0,
     dj: true, canDash: true, dashT: 0, dashCd: 0, atkT: 0, atkCd: 0, swing: 0, springRef: null, springing: false });
   P.scarf = []; for (let i = 0; i < 7; i++) P.scarf.push({ x: P.x, y: P.y + 8, px: P.x, py: P.y + 8 });
@@ -169,6 +176,82 @@ const isLadder = (x, y) => tile(x, y) === 'H';
 const isLadderTop = (x, y) => tile(x, y) === 'H' && tile(x, y - 1) !== 'H';
 const isPlatTop = (x, y) => tile(x, y) === '-' || isLadderTop(x, y);
 function roomAt(px, py) { const row = G.L.grid[Math.floor(py / (RH * TS))]; return (row && row[Math.floor(px / (RW * TS))]) || null; }
+
+/* ---------- Part 2: acid tides, portals, gravity pads, wall slides ---------- */
+/* a cycling tide, or (rise) one that starts filling the moment Pip walks in and doesn't stop */
+function tideLevel(td) {
+  if (td.rise) return td.t0 ? td.bot + (td.top - td.bot) * clamp((G.t - td.t0 - 0.8) / td.period, 0, 1) : td.bot; const f = ((G.t / td.period + td.phase) % 1 + 1) % 1, s = clamp(1.6 * (0.5 - 0.5 * Math.cos(f * Math.PI * 2)) - 0.3, 0, 1); return td.bot + (td.top - td.bot) * s; }
+function tideAt(px, py) { const id = roomAt(px, py); if (!id) return null; for (const td of G.tides) if (td.room === id) return td; return null; }
+function inAcid(px, py) { const td = tideAt(px, py); return !!td && py > tideLevel(td); }
+function checkPortals() {
+  const cx = P.x + PW / 2, cy = P.y + PH / 2;
+  if (P.portal) { const q = P.portal; if (Math.abs(cx - q.x) > 9 || cy < q.y - 34 || cy > q.y + 2) P.portal = null; else return; }
+  for (const p of G.portals) if (p.other && Math.abs(cx - p.x) < 5 && cy > p.y - 32 && cy < p.y) {
+    const o = p.other; P.x += o.x - p.x; P.y += o.y - p.y; P.portal = o; P.minY = P.y; P.maxY = P.y; P.plat = null; P.springRef = null;
+    if (P.st === 'normal' && P.gr && !(P.grav < 0 ? ceilCheck() : groundCheck())) P.gr = false;
+    SFX.play('portal'); sparkle(p.x, p.y - 16, PORTALCOL[p.ch], 10); sparkle(o.x, o.y - 16, PORTALCOL[o.ch], 14);
+    for (const s of P.scarf) { s.x += o.x - p.x; s.y += o.y - p.y; s.px += o.x - p.x; s.py += o.y - p.y; }
+    return;
+  }
+}
+const PORTALCOL = { j: '#ff9f43', k: '#3fc9b4', J: '#b48cff' };
+function checkPads() {
+  const t = tile(Math.floor((P.x + PW / 2) / TS), Math.floor((P.y + PH / 2) / TS));
+  if (t === 'n' && P.grav !== -1) { setGrav(-1); } else if (t === 'u' && P.grav === -1) setGrav(1);
+}
+function setGrav(g) {
+  P.grav = g; P.flipFall = true; P.gr = false; P.plat = null; P.coy = 0; P.vy = -g * 1.2; P.minY = P.y; P.maxY = P.y; P.dj = true; P.canDash = true; P.dashT = 0;
+  if (P.st !== 'normal') P.st = 'normal';
+  SFX.play('flip'); sparkle(P.x + PW / 2, P.y + PH / 2, g < 0 ? '#ff7eb6' : '#7ed6ff', 12); G.shake = Math.max(G.shake, 2);
+  if (!G.saidFlip) { G.saidFlip = 1; toast(g < 0 ? 'Whoa! Gravity flipped. Pip walks on the ceiling now.' : 'Gravity is back to normal.'); }
+}
+function ceilCheck() {
+  const tyf = P.y / TS, ty = Math.round(tyf) - 1;
+  if (Math.abs(tyf - (ty + 1)) > 0.02) return false;
+  const x0 = Math.floor((P.x + 0.01) / TS), x1 = Math.floor((P.x + PW - 0.01) / TS);
+  for (let tx = x0; tx <= x1; tx++) if (isSolid(tx, ty)) { P.y = (ty + 1) * TS; return true; }
+  return false;
+}
+function moveYFlip(dy) {
+  const oldT = P.y; P.y += dy;
+  const x0 = Math.floor((P.x + 0.01) / TS), x1 = Math.floor((P.x + PW - 0.01) / TS);
+  if (dy < 0) {
+    if (P.y < 0) { P.y = 0; return true; }
+    const ty = Math.floor(P.y / TS);
+    for (let tx = x0; tx <= x1; tx++) if (isSolid(tx, ty) && oldT >= (ty + 1) * TS - 0.5) { P.y = (ty + 1) * TS; return true; }
+  } else if (dy > 0) {
+    const ty = Math.floor((P.y + PH - 0.01) / TS);
+    for (let tx = x0; tx <= x1; tx++) if (isSolid(tx, ty)) { P.y = ty * TS - PH; P.vy = 0; break; }
+  }
+  return false;
+}
+/* upside-down: the same moves, mirrored. Ladders, ropes, springs and one-way ledges don't work on the ceiling. */
+function flipUpdate(ix, iy) {
+  if (ix) P.face = ix;
+  P.vx = approach(P.vx, ix * PHY.run, P.gr ? (ix ? (P.vx * ix < 0 ? PHY.turnG : PHY.accG) : PHY.decG) : (ix ? PHY.accA : PHY.decA));
+  if (P.buf > 0) {
+    if (P.gr || P.coy > 0) { doJump(1); P.vy = PHY.jump; P.maxY = P.y; }
+    else if (G.abil.boots && P.dj) { P.dj = false; doJump(PHY.dj); P.vy = PHY.jump * PHY.dj; SFX.play('djump'); ring(P.x + PW / 2, P.y); }
+  }
+  if (!P.gr) { let g = P.vy > 0 ? (IN.held ? PHY.gUp : PHY.gRel) : PHY.gDown; if (IN.held && Math.abs(P.vy) < 0.8) g *= 0.55; P.vy = Math.max(P.vy - g, -PHY.maxFall); }
+  moveX(P.vx);
+  if (P.gr) { if (!ceilCheck()) { P.gr = false; P.coy = PHY.coyote; P.vy = 0; P.maxY = P.y; } }
+  else {
+    if (P.coy > 0) P.coy--;
+    const landed = moveYFlip(P.vy);
+    if (P.y > P.maxY) P.maxY = P.y;
+    if (landed) {
+      if (P.maxY - P.y > PHY.fall && !P.flipFall) { die('splat'); return; }
+      P.flipFall = false;
+      const s = clamp(-P.vy / 6.6, 0.15, 1); P.gr = true; P.vy = 0; P.coy = 0; P.dj = true; P.canDash = true;
+      P.sx = 1 + 0.35 * s; P.sy = 1 - 0.3 * s; SFX.play('land', s); dust(P.x + PW / 2, P.y, 3 + (s * 6 | 0));
+    }
+  }
+}
+function wallTouch(d) {
+  const x = d > 0 ? P.x + PW + 0.6 : P.x - 0.6, tx = Math.floor(x / TS);
+  return isSolid(tx, Math.floor((P.y + 4) / TS)) && isSolid(tx, Math.floor((P.y + PH - 4) / TS));
+}
 
 /* ---------- water, wind, fans, crushers, switches ---------- */
 function inWater(px, py) { const id = roomAt(px, py); return !!id && py > G.rooms[id].wy; }
@@ -229,7 +312,7 @@ function updatePlayer() {
   P.blink -= 1 / 60; if (P.blink < -0.12) P.blink = rnd(2, 4.5);
   P.idle = (ix || iy || !P.gr) ? 0 : P.idle + 1 / 60;
   const ref = P.springRef != null ? Math.max(P.minY, P.springRef) : P.minY;
-  P.panic = P.st === 'normal' && !P.gr && P.vy > 0 ? (P.y - ref > PHY.fall ? 2 : P.y - ref > PHY.warn ? 1 : 0) : 0;
+  P.panic = P.st === 'normal' && !P.gr && P.vy > 0 && P.grav > 0 ? (P.y - ref > PHY.fall ? 2 : P.y - ref > PHY.warn ? 1 : 0) : 0;
   if (P.panic === 2 && !P.whistle) { P.whistle = 1; SFX.play('whistle'); } else if (!P.panic) P.whistle = 0;
   if (inWater(P.x + PW / 2, P.y + 4)) {
     const refill = G.bvents.some(v => Math.abs(v.x - (P.x + PW / 2)) < 12 && P.y < v.y && P.y + PH > v.top);
@@ -246,8 +329,10 @@ function onIce() {
 }
 function normalUpdate(ix, iy) {
   if (P.dashT > 0) { dashUpdate(); return; }
+  if (P.grav < 0) { flipUpdate(ix, iy); return; }
   if (inWater(P.x + PW / 2, P.y + PH * 0.55)) { swimUpdate(ix, iy); return; }
   P.swim = false;
+  if (P.wjT > 0) { P.wjT--; ix = 0; } // just kicked off a wall: keep the push for a moment
   if (ix) P.face = ix;
   const ice = P.gr && !P.plat && onIce();
   const target = ix * (ice ? PHY.iceRun : PHY.run);
@@ -258,13 +343,21 @@ function normalUpdate(ix, iy) {
   if (P.buf > 0) {
     if (P.gr && iy > 0 && onOneWay()) { P.buf = 0; P.dropT = 14; P.gr = false; P.plat = null; P.y += 1; P.vy = 0.5; P.minY = P.y; }
     else if (P.gr || P.coy > 0) doJump(1);
+    else if (G.abil.mitts && P.wallT > 0) { const d = P.wallD; doJump(0.92); P.vx = -d * 2.5; P.face = -d; P.wjT = 9; P.wallT = 0; P.dj = true; SFX.play('walljump'); dust(P.x + (d > 0 ? PW : 0), P.y + PH / 2, 4); }
     else if (G.abil.boots && P.dj) { P.dj = false; doJump(PHY.dj); SFX.play('djump'); SFX.voice('hup', 500); ring(P.x + PW / 2, P.y + PH); }
   }
+  if (P.wallT > 0) P.wallT--;
+  if (!P.gr && G.abil.mitts && ix && P.vy > -0.5 && !P.springing && wallTouch(ix)) {
+    P.wallT = 7; P.wallD = ix; P.face = ix;
+    if (P.vy > 1.3) P.vy = 1.3;
+    P.minY = P.y; P.springRef = null; P.dj = true; P.canDash = true; P.sliding = true;
+    if (Math.random() < 0.3) G.parts.push({ x: P.x + (ix > 0 ? PW : 0), y: P.y + 4, vx: -ix * 0.3, vy: -0.2, l: 0.35, m: 0.35, s: 1.6, c: 'rgba(240,230,210,.7)', g: 0, type: 'dust' });
+  } else P.sliding = false;
   if (!P.gr) {
     if (P.springing && P.vy >= 0) P.springing = false;
     let g = P.vy < 0 ? (IN.held || P.springing ? PHY.gUp : PHY.gRel) : PHY.gDown;
     if (IN.held && Math.abs(P.vy) < 0.8) g *= 0.55;
-    P.vy = Math.min(P.vy + g, PHY.maxFall);
+    P.vy = Math.min(P.vy + g, P.sliding ? 1.3 : PHY.maxFall);
   }
   const fan = inUpdraft();
   if (fan) { const k = clamp((P.y + PH - fan.ytop) / 36, 0, 1); P.vy = Math.max(P.vy - 0.86 * k - (P.vy > 0 ? 0.2 : 0), -3.2); P.gr = false; P.plat = null; P.minY = P.y; P.springRef = null; P.dj = true; P.canDash = true; if (Math.random() < 0.3) SFX.play('whoosh'); }
@@ -320,7 +413,7 @@ function dashUpdate() {
   P.dashT--;
   G.parts.push({ x: P.x + PW / 2, y: P.y + PH, vx: 0, vy: 0, l: 0.22, m: 0.22, s: 1, c: '#b48cff', g: 0, type: 'after', face: P.face });
   if (moveX(P.vx)) P.dashT = 0;
-  if (P.dashT <= 0) { P.vx = P.face * PHY.run * 1.15; P.vy = 0; P.minY = P.y; if (groundCheck()) { P.gr = true; } }
+  if (P.dashT <= 0) { P.vx = P.face * PHY.run * 1.15; P.vy = 0; P.minY = P.y; P.maxY = P.y; if (P.grav < 0 ? ceilCheck() : groundCheck()) { P.gr = true; } }
 }
 function ring(x, y) { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; G.parts.push({ x, y, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 0.6 + 0.3, l: 0.35, m: 0.35, s: 2, c: 'rgba(200,240,255,.8)', g: 0, type: 'dust' }); } }
 function doJump(mult) {
@@ -331,8 +424,8 @@ function land() {
   const ref = P.springRef != null ? Math.max(P.minY, P.springRef) : P.minY;
   const fall = P.y - ref, impact = P.vy;
   P.springRef = null; P.springing = false;
-  if (fall > PHY.fall) { die('splat'); return; }
-  P.gr = true; P.vy = 0; P.coy = 0; P.dj = true; P.canDash = true;
+  if (fall > PHY.fall && !P.flipFall) { die('splat'); return; }
+  P.flipFall = false; P.gr = true; P.vy = 0; P.coy = 0; P.dj = true; P.canDash = true;
   const s = clamp(impact / 6.6, 0.15, 1);
   P.sx = 1 + 0.35 * s; P.sy = 1 - 0.3 * s;
   SFX.play('land', s); dust(P.x + PW / 2, P.y + PH, 3 + (s * 6 | 0));
@@ -451,6 +544,8 @@ function ropeUpdate(ix, iy) {
   if (iy && (P.climbPh % 2.4) < 0.2) SFX.play('climb');
 }
 function postMove() {
+  if (G.portals.length) checkPortals();
+  checkPads();
   const id = roomAt(P.x + PW / 2, P.y + PH / 2);
   if (id && id !== G.room) enterRoom(id);
   if (G.cpPending && P.st === 'normal' && P.gr && !P.plat && safeGround()) { G.cp = snapshot(); G.cpPending = false; }
@@ -462,6 +557,8 @@ function postMove() {
   for (const k of G.kings) k.look = clamp((P.x + PW / 2 - k.x) / 60, -1, 1);
 }
 function safeGround() {
+  if (P.grav < 0) return false;
+  const td = tideAt(P.x + PW / 2, P.y + PH / 2); if (td && P.y + PH * 0.55 > td.top - 6) return false;
   const ty = Math.round((P.y + PH) / TS), x0 = Math.floor((P.x + 0.01) / TS), x1 = Math.floor((P.x + PW - 0.01) / TS);
   for (let tx = x0; tx <= x1; tx++) { const t = tile(tx, ty); if (t !== '#' && t !== '-' && t !== 'I' && !isLadderTop(tx, ty)) return false; if (tile(tx, ty - 1) === '^' || tile(tx - 1, ty - 1) === '^' || tile(tx + 1, ty - 1) === '^') return false; }
   for (const sp of G.springs) if (Math.abs(sp.x - (P.x + PW / 2)) < 24 && Math.abs(sp.y - (P.y + PH)) < 4) return false;
@@ -470,6 +567,7 @@ function safeGround() {
 function say(text, t, k) { G.kingMsg = { text, t: t || 5.5, k }; logMsg(text, 'king'); }
 function logMsg(text, kind) { if (!G.room || G.demo) return; const last = G.log[G.log.length - 1]; if (last && last.text === text && last.room === G.room) return; G.log.push({ room: G.room, text, kind }); if (G.log.length > 80) G.log.shift(); }
 function enterRoom(id) {
+  for (const td of G.tides) if (td.rise && td.room === id && !td.t0) { td.t0 = G.t; if (!G.demo) { SFX.play('flood'); toast('The vinegar is rising! Climb!'); } }
   G.room = id; G.cp = snapshot(); G.cpPending = true;
   if (!G.demo && G.idx === 0 && !G.exitSeen && G.exits.some(e => e.room === id)) { G.exitSeen = 1; toast('There\u2019s the exit! Walk into the glowing door to escape.'); }
   for (const tr of G.traps) if (tr.room === id) tr.t = 0.7 + tr.ph * 1.5;
@@ -483,11 +581,13 @@ function hazards() {
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
     const t = tile(tx, ty);
     if (t === '^' && ov(hx, hy, hw, hh, tx * TS + 2, ty * TS + 9, 12, 7)) return die('spike');
+    if (t === 'z' && ov(hx, hy, hw, hh, tx * TS + 2, ty * TS, 12, 7)) return die('spike');
     if (t === '~' && ov(hx, hy, hw, hh, tx * TS, ty * TS + 6, 16, 10)) return die(G.L.theme === 'palace' ? 'brine' : 'lava');
   }
   for (const l of G.lasers) if (laserState(l) === 2 && ov(hx, hy, hw, hh, l.x - 3, l.y0, 6, l.y1 - l.y0)) return die('laser');
   for (const v of G.vents) if (ventState(v) === 2 && ov(hx, hy, hw, hh, v.x - 5, v.y0, 10, v.y1 - v.y0)) return die('fire');
   if (G.fl && P.y + PH * 0.55 > G.fl.y) return die('brine');
+  if (G.tides.length && inAcid(P.x + PW / 2, P.y + PH * 0.55)) return die('acid');
   for (const c of G.crushers) { const s = crusherState(c); if ((s === 2 || s === 3) && ov(hx, hy, hw, hh, c.x - 7, c.y0, 14, crusherY(c) - c.y0)) return die('crush'); }
   if (P.y > G.hpx) return die('fall');
   if (P.inv > 0) return;
@@ -506,7 +606,8 @@ function hazards() {
     if (ov(hx, hy, hw, hh, h[0], h[1], h[2], h[3])) {
       const v = bossVulnerable();
       /* a stomp is any downward contact landing in the top half; coming in from the side counts too */
-      if (v && P.st === 'normal' && P.vy > 0 && (P.y + PH - P.vy <= h[1] + 8 || P.y + PH <= h[1] + Math.max(10, h[3] * 0.55))) { hurtBoss(); P.vy = IN.held ? -5.6 : -4.4; P.gr = false; P.minY = P.y; P.dj = true; P.swim = false; return; }
+      const up = P.grav < 0, falling = up ? P.vy < 0 : P.vy > 0, feet = up ? P.y : P.y + PH, edge = up ? h[1] + h[3] : h[1], half = Math.max(10, h[3] * 0.55);
+      if (v && P.st === 'normal' && falling && (up ? (feet - P.vy >= edge - 8 || feet >= edge - half) : (feet - P.vy <= edge + 8 || feet <= edge + half))) { hurtBoss(); P.vy = (IN.held ? -5.6 : -4.4) * (up ? -1 : 1); P.gr = false; P.minY = P.y; P.maxY = P.y; P.dj = true; P.swim = false; return; }
       if (!v && !BOSS_SAFE.has(b.st)) return die('boss');
     }
   }
@@ -798,7 +899,7 @@ function respawn() {
   const c = (G.fl && G.floodCp) || G.cp;
   Object.assign(P, { x: c.x, y: c.y, st: c.st, gr: c.gr, ladX: c.ladX, ropeX: c.ropeX, ropeT: c.ropeT, ropeB: c.ropeB, face: c.face,
     vx: 0, vy: 0, coy: 0, buf: 0, cd: 0, dropT: 0, plat: null, minY: c.y, sx: 1, sy: 1, inv: 50, panic: 0,
-    dj: true, canDash: true, dashT: 0, atkT: 0, springRef: null, springing: false });
+    dj: true, canDash: true, dashT: 0, atkT: 0, springRef: null, springing: false, grav: 1, maxY: c.y, wallT: 0, wjT: 0, portal: null, flipFall: false });
   if (P.st === 'normal' && !groundCheck()) P.gr = false;
   for (const s of P.scarf) { s.x = s.px = P.x + PW / 2; s.y = s.py = P.y + 8; }
   for (const e of G.enemies) if (e.room === G.room) resetEnemy(e);
@@ -810,6 +911,7 @@ function respawn() {
   if (G.fl) G.fl = { y: G.floodCfg.y0, delay: 1.4 };
   if (G.boss && G.boss.room === G.room && !G.bossDone) resetBoss(false);
   G.room = roomAt(P.x + PW / 2, P.y + PH / 2) || G.room;
+  for (const td of G.tides) if (td.rise && td.room !== G.room) td.t0 = 0;
   updateCamera(true);
 }
 /* ---------- resume a temple mid-run (saved at each checkpoint) ---------- */
@@ -825,7 +927,7 @@ function restoreRun(r) {
   for (const t of r.opened || []) G.tiles[t] = '.';
   Object.assign(G, { time: r.time || 0, deaths: r.deaths || 0, gems: r.gems || 0, keys: Object.assign({ r: 0, b: 0, y: 0 }, r.keys), lantern: !!r.lantern || !G.L.dark, pickle: !!r.pickle, said: Object.assign({}, r.said), bossDone: !!r.bossDone, opened: (r.opened || []).slice(), sw: !!r.sw, kills: r.kills || 0, bossDeaths: r.bossDeaths || 0, bossTime: r.bossTime != null ? r.bossTime : null });
   const c = r.cp;
-  Object.assign(P, { x: c.x, y: c.y, st: c.st, gr: c.gr, ladX: c.ladX, ropeX: c.ropeX, ropeT: c.ropeT, ropeB: c.ropeB, face: c.face, vx: 0, vy: 0, minY: c.y, inv: 50 });
+  Object.assign(P, { x: c.x, y: c.y, st: c.st, gr: c.gr, ladX: c.ladX, ropeX: c.ropeX, ropeT: c.ropeT, ropeB: c.ropeB, face: c.face, vx: 0, vy: 0, minY: c.y, inv: 50, grav: 1, maxY: c.y, wallT: 0, wjT: 0, portal: null, flipFall: false });
   if (P.st === 'normal' && !groundCheck()) P.gr = false;
   for (const s of P.scarf) { s.x = s.px = P.x + PW / 2; s.y = s.py = P.y + 8; }
   G.room = roomAt(P.x + PW / 2, P.y + PH / 2) || G.room; G.cp = c; G.cpPending = false;

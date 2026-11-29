@@ -3,13 +3,77 @@
    Every boss has an arena room, a sealed exit (L.needBoss) and 3 hits of health.
    Each one has a moment when it is vulnerable (dizzy, tired, open, stuck...). Stomp or
    slash it then. Touching it any other time is a one-hit death, as usual. */
-const BOSS_CHARS = { Q: 'king', '0': 'golem', '4': 'batqueen', '5': 'totem', '6': 'puffer', '7': 'press', '8': 'gull' };
-const BOSS_SAFE = new Set(['wait', 'intro', 'hurt', 'dead', 'gone', 'takeoff']);
+const BOSS_CHARS = { Q: 'king', '0': 'golem', '4': 'batqueen', '5': 'totem', '6': 'puffer', '7': 'press', '8': 'gull', '9': 'knight', '+': 'spider' };
+const BOSS_SAFE = new Set(['wait', 'intro', 'hurt', 'dead', 'gone', 'takeoff', 'vanish', 'hidden']);
 const toward = b => (P.x + PW / 2 < b.x ? -1 : 1);
 const pcx = () => P.x + PW / 2, pcy = () => P.y + PH / 2;
 function bossShot(b, k, x, y, vx, vy, o) { G.shots.push(Object.assign({ k, x, y, vx, vy, w: 8, h: 8, room: b.room, l: 6 }, o || {})); }
 
 const BOSSES = {
+  /* ===== Part 2 guardians: 4 hits, and they change tactics at half health ===== */
+  /* ---- Looking-Glass Knight (Part 2, Temple 2): steps into a mirror, lunges out of another, gets its sword stuck. Stomp it. ---- */
+  knight: {
+    name: 'The Looking-Glass Knight', hp: 4, intro: 'Halt! None may pass the Hall of Mirrors. Well, none but ME. And me. And me.', introVoice: 'hmph', hurtVoice: 'kow', dieVoice: 'noo', tauntVoice: 'laugh',
+    hurtLines: ['My reflection!', 'You cracked my visor!', 'Seven years of bad luck for YOU!'],
+    taunts: ['Reflect on that.', 'Mirror, mirror: I win.'],
+    defeat: 'I yield! But the Queen will hear of this\u2026', endMusic: 'mirror',
+    box: b => b.st === 'hidden' ? [b.x, b.y, 0, 0] : [b.x - 11, b.y - 30, 22, 30], center: b => [b.x, b.y - 15], vuln: b => b.st === 'stuck',
+    mirrors: rm => [[rm.x + 26, rm.y + 74], [rm.x + rm.w - 26, rm.y + 74], [rm.x + 26, rm.y + 150], [rm.x + rm.w - 26, rm.y + 150]],
+    update(b, here, rm) {
+      const p2 = b.hp <= b.maxHp / 2, lo = rm.x + TS + 12, hi = rm.x + rm.w - TS - 12;
+      switch (b.st) {
+        case 'idle': b.st = 'stalk'; b.t = 0; break;
+        case 'stalk': b.face = toward(b); b.x = clamp(b.x + b.face * (p2 ? 1.25 : 0.85) * Math.min(1.3, b.mul), lo, hi); if (here && b.t > (p2 ? 1.1 : 1.7)) { b.st = 'vanish'; b.t = 0; SFX.play('portal'); } break;
+        case 'vanish': if (b.t > 0.45) { b.st = 'hidden'; b.t = 0; } break;
+        case 'hidden': if (b.t > 0.55) {
+          const M = this.mirrors(rm).sort((a, c) => Math.hypot(c[0] - pcx(), c[1] - pcy()) - Math.hypot(a[0] - pcx(), a[1] - pcy())), m = M[Math.random() < 0.6 ? 0 : 1];
+          b.x = m[0]; b.y = m[1] + 15; b.face = toward(b); b.st = 'emerge'; b.t = 0; SFX.play('portal'); SFX.voice('bosshup', 300);
+        } break;
+        case 'emerge': b.tx = pcx(); b.ty = P.y + PH; b.face = toward(b); if (b.t > 0.55) {
+          const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy) || 1, sp = 4.4 * Math.min(1.25, b.mul);
+          b.vx = dx / d * sp; b.vy = dy / d * sp; b.left = d; b.st = 'lunge'; b.t = 0; SFX.play('dash');
+          if (p2) for (const a of [-0.45, 0.45]) { const c = Math.cos(a), sn = Math.sin(a); bossShot(b, 'glass', b.x, b.y - 15, (dx * c - dy * sn) / d * 2.4, (dx * sn + dy * c) / d * 2.4, { w: 7, h: 7, l: 4 }); }
+        } break;
+        case 'lunge': {
+          b.x += b.vx; b.y += b.vy; b.left -= Math.hypot(b.vx, b.vy);
+          if (b.x < lo || b.x > hi) { b.x = clamp(b.x, lo, hi); b.vx = 0; }
+          if (b.left <= 0 || b.vx === 0) { b.vx *= 0.4; b.vy = Math.max(b.vy, 0); b.st = 'drop'; b.t = 0; }
+          if (b.y >= b.sy) { b.y = b.sy; b.st = 'stuck'; b.t = 0; G.shake = 7; SFX.play('clang'); dust(b.x, b.sy, 10); }
+          break; }
+        case 'drop': b.vy += 0.35; b.x = clamp(b.x + b.vx, lo, hi); b.y += b.vy; if (b.y >= b.sy) { b.y = b.sy; b.st = 'stuck'; b.t = 0; G.shake = 7; SFX.play('clang'); SFX.play('dizzy'); dust(b.x, b.sy, 10); } break;
+        case 'stuck': if (b.t > (p2 ? 1.8 : 2.3)) { b.st = 'recover'; b.t = 0; } break;
+        case 'recover': if (b.t > 0.4) { b.st = 'stalk'; b.t = 0; } break;
+      }
+    }
+  },
+  /* ---- Jam Spider (Part 2, Temple 3): spits jam from the ceiling, then drops and gets stuck in it. Stomp it. ---- */
+  spider: {
+    name: 'The Jam Spider', hp: 4, intro: 'Ooh, a visitor! You look like you need more JAM.', introVoice: 'hehe', hurtVoice: 'eep', dieVoice: 'wail', tauntVoice: 'hehe',
+    hurtLines: ['Not my legs! All eight of them!', 'Sticky situation!', 'Ow ow ow ow ow ow ow ow!'],
+    taunts: ['Jammed it!', 'Spread thin!'],
+    defeat: 'Fine! Keep your toast. I\u2019m going to sulk in the cupboard.', endMusic: 'pantry',
+    box: b => [b.x - 13, b.y - 11, 26, 22], center: b => [b.x, b.y], vuln: b => b.st === 'stuck',
+    reset(b) { const rm = G.rooms[b.room]; b.hangY = rm.y + 46; b.y = b.hangY; b.drop = 1; },
+    hurtUpdate(b) { b.y = Math.max(b.hangY, b.y - 1.4); },
+    update(b, here, rm) {
+      const p2 = b.hp <= b.maxHp / 2, lo = rm.x + TS + 14, hi = rm.x + rm.w - TS - 14, floorY = b.sy - 11;
+      switch (b.st) {
+        case 'idle': b.st = 'hang'; b.t = 0; break;
+        case 'hang':
+          b.x = clamp(b.x + clamp(pcx() - b.x, -1.1, 1.1) * Math.min(1.3, b.mul), lo, hi); b.y += (b.hangY - b.y) * 0.1; b.face = toward(b);
+          b.drop -= 1 / 60;
+          if (here && b.drop <= 0) { b.drop = (p2 ? 0.75 : 1.1) / b.mul; for (const vx of p2 ? [-1.1, 0, 1.1] : [0]) bossShot(b, 'jam', b.x, b.y + 10, vx, 0.6, { g: 0.17, w: 8, h: 8, l: 5 }); SFX.play('spit'); }
+          if (here && b.t > (p2 ? 2.6 : 3.4)) { b.st = 'warn'; b.t = 0; SFX.play('charge'); }
+          break;
+        case 'warn': if (b.t > 0.45) { b.st = 'fall'; b.t = 0; b.vy = 1; } break;
+        case 'fall': b.vy += 0.5; b.y += b.vy; if (b.y >= floorY) { b.y = floorY; b.st = 'stuck'; b.t = 0; G.shake = 8; SFX.play('thud'); SFX.play('dizzy'); dust(b.x, b.sy, 12);
+          if (p2) for (const d of [-1, 1]) bossShot(b, 'wave', b.x + d * 16, b.sy, d * 2.2, 0, { w: 10, h: 10, jam: 1 }); } break;
+        case 'stuck': if (b.t > (p2 ? 1.9 : 2.4)) { b.st = 'climb'; b.t = 0; } break;
+        case 'climb': b.y -= 1.7; if (b.y <= b.hangY) { b.y = b.hangY; b.st = 'hang'; b.t = 0; b.drop = 0.5; } break;
+      }
+    }
+  },
+
   /* ---- The Pickle King (Temple 9): hops, shockwaves, pickle jars, then dizzy ---- */
   king: {
     name: 'The Pickle King', intro: 'So. You came for ALL my pickles. En garde!', introVoice: 'hmph', hurtVoice: 'kow', dieVoice: 'noo', tauntVoice: 'laugh',
@@ -211,7 +275,7 @@ const BOSSES = {
 
 function resetBoss(first) {
   const b = G.boss, D = BOSSES[b.type];
-  Object.assign(b, { x: b.sx, y: b.sy, vx: 0, vy: 0, hp: 3, st: first ? 'wait' : 'idle', t: 0, face: -1, flash: 0, mul: 1, hit: -1, squash: 1, n: 0, dir: 1, drop: 0 });
+  Object.assign(b, { x: b.sx, y: b.sy, vx: 0, vy: 0, hp: D.hp || 3, maxHp: D.hp || 3, st: first ? 'wait' : 'idle', t: 0, face: -1, flash: 0, mul: 1, hit: -1, squash: 1, n: 0, dir: 1, drop: 0 });
   if (!b.anchor) b.anchor = { get x() { return b.x; }, get y() { const bx = BOSSES[b.type].box(b); return bx[1] + 46; } };
   if (D.reset) D.reset(b, first);
   G.gust = 0;
