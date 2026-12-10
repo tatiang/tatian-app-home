@@ -114,7 +114,7 @@ const tickSeconds = 0.1;
 const tacklePauseMs = 450;
 const tacklerBlinkMs = 220;
 function defenseInterval() {
-  return mode === 'pro' ? 0.20 + Math.random() * 0.20 : 0.40 + Math.random() * 0.20;
+  return mode === 'pro' ? 0.20 + Math.random() * 0.20 : 0.85 + Math.random() * 0.20;
 }
 let game;
 let mode;
@@ -405,7 +405,7 @@ function move(direction) {
     game.phase = 'live';
     game.readout = null;
     game.statsText = '';
-    game.nextDefense = defenseInterval();
+    game.nextDefense = mode === 'pro' ? defenseInterval() : 1.2;
     game.message = 'Play live';
   }
   if (game.phase !== 'live') return;
