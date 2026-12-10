@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.10
+
+- Style the field and readout from the handheld reference.
+- Use a short referee whistle on tackles.
+
 Dec 9, 2026 — Pocket Drive 1.09
 
 - Remove the starting-yard highlight and update field position with each yard gained.
