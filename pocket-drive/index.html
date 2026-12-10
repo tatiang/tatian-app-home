@@ -25,27 +25,20 @@ dd{margin:3px 0 0;font:bold clamp(14px,4.5vw,21px) ui-monospace,monospace;color:
 canvas{width:100%;height:auto;display:block;border:1px solid #515d7d;border-radius:7px}
 #message{margin:10px 0 0;min-height:2.6em;font-size:13px;color:#e1e5ff}
 
-.controls{color:#f1f1fa;margin-top:7px;display:grid;grid-template-columns:minmax(88px,1fr) minmax(120px,1.35fr) minmax(132px,1.6fr);align-items:center;gap:4px;padding:3px 4px;border:1px solid #414968;border-radius:14px;background:#101528}
-.actions,.center-controls{display:grid;justify-items:center}
-.actions{grid-template:repeat(3,44px)/repeat(2,44px);justify-content:center}
-#status{grid-area:1/1}
-#score-key{grid-area:3/1}
-#kick{grid-area:2/2}
-.actions .keycap{height:30px;font-size:16px;color:#fff}
-.center-controls{grid-template-rows:repeat(3,44px)}
-.key{border:0;background:none;min-width:44px;min-height:44px;padding:0 2px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:10px;font-weight:850;letter-spacing:.07em}
-.keycap{display:grid;place-items:center;width:37px;height:19px;border-radius:5px;border:1px solid #98dcff;background:linear-gradient(#509bd0,#2f6da9);box-shadow:0 2px 0 #193251}
-#sound{grid-row:1}
-#sound .keycap{background:linear-gradient(#ffce67,#df912f);border-color:#ffe8a3;box-shadow:0 2px 0 #5e3710}
+.controls{color:#f1f1fa;margin-top:10px;padding:12px;border:1px solid #414968;border-radius:14px;background:#101528}
+.utility{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.key{border:0;background:none;min-width:44px;min-height:44px;padding:0;display:grid;justify-items:center;align-content:center;gap:2px;font-size:10px;font-weight:850;letter-spacing:.07em;touch-action:manipulation}
+.keycap{display:grid;place-items:center;width:36px;height:30px;border-radius:5px;border:1px solid #98dcff;background:linear-gradient(#509bd0,#2f6da9);box-shadow:0 2px 0 #193251;color:#fff;font-size:16px}
+#sound .keycap{height:19px;background:linear-gradient(#ffce67,#df912f);border-color:#ffe8a3;box-shadow:0 2px 0 #5e3710}
 #sound[aria-pressed=false] .keycap{filter:brightness(.65)}
-.pad{display:grid;grid-template:repeat(3,44px)/repeat(3,44px);justify-content:center;align-items:center;text-align:center}
-.pad .keycap{height:27px;background:linear-gradient(#ec747b,#b64051);border-color:#ffb0b0;box-shadow:0 2px 0 #632132;color:#fff5ec;font-size:14px}
-.pad [data-move=up]{grid-area:1/2}
-.pad [data-move=left]{grid-area:2/1}
-.pad [data-move=right]{grid-area:2/3}
-.pad [data-move=down]{grid-area:3/2}
-.run-label{grid-area:2/2;font-size:10px;font-weight:850}
-.power{grid-row:3;display:flex;border:0;margin:0;padding:0;min-width:0}
+.movement{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:17px 0 13px}
+.rocker{display:flex}
+.lane-keys{display:grid;gap:8px}
+.movement .key{width:clamp(48px,13vw,62px);min-height:56px;border:1px solid #ffb0b0;background:linear-gradient(#df6670,#a93446);color:#fff;font-size:22px;box-shadow:0 3px 0 #632132}
+.rocker .key:first-child{border-radius:12px 0 0 12px}
+.rocker .key:last-child{border-radius:0 12px 12px 0;border-left-color:#8b2636}
+.lane-keys .key{border-radius:10px}
+.power{display:flex;justify-content:center;border:0;margin:0;padding:0;min-width:0}
 .power label{position:relative;display:grid;place-items:center;min-height:44px;min-width:40px;border:1px solid #515b80;background:#242d46;color:#e1e6f9;font-size:9px;font-weight:850;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .power label:first-of-type{border-radius:8px 0 0 8px}
 .power label:last-of-type{border-radius:0 8px 8px 0}
@@ -56,30 +49,13 @@ details{font-size:12px;color:#333046;margin-top:5px;line-height:1.4}
 summary{cursor:pointer;width:fit-content}
 details p{margin:7px 0 0}
 
-.rotate{display:none}
-@media (orientation:portrait) and (pointer:coarse){
-  .rotate{display:block;text-align:center;color:#e9e3fa}
-  .rotate strong{font-size:31px}
-  main{display:none}
-}
-@media (orientation:landscape){
-  body{padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-  main{width:min(100%,660px);padding:7px 12px}
-  header{margin-bottom:4px}
-  h1{font-size:22px}
-  .screen{padding:6px}
-  dl{margin-bottom:4px}
-  dd{font-size:16px}
-  canvas{max-height:29dvh;object-fit:contain;background:#111118}
-  #message{margin-top:4px;min-height:1.3em;font-size:12px}
-}
 @media (max-width:370px){
-  main{padding-inline:8px}
+  main{padding-inline:9px}
+  .controls{padding-inline:9px}
 }
 </style>
 </head>
 <body>
-<aside class="rotate"><strong>Pocket Drive</strong><p>Rotate your iPhone to play in landscape.</p></aside>
 <main>
 <header><h1>Pocket Drive</h1></header>
 <section class="screen" aria-label="Game display">
@@ -88,28 +64,30 @@ details p{margin:7px 0 0}
 <p id="message" aria-live="polite"></p>
 </section>
 <section class="controls" aria-label="Game controls">
-  <div class="actions">
+  <div class="utility">
     <button class="key" id="status" type="button" aria-label="Status"><span class="keycap">ST</span></button>
     <button class="key" id="kick" type="button" aria-label="Kick"><span class="keycap">K</span></button>
     <button class="key" id="score-key" type="button" aria-label="Score"><span class="keycap">SC</span></button>
-  </div>
-  <div class="center-controls">
     <button class="key" id="sound" type="button" aria-pressed="true"><span class="keycap" aria-hidden="true"></span>SOUND</button>
-    <fieldset class="power" id="power">
-      <legend class="visually-hidden">Power and difficulty</legend>
-      <label><input type="radio" name="mode" value="rookie" aria-label="Level 1" checked>1</label>
-      <label><input type="radio" name="mode" value="off">OFF</label>
-      <label><input type="radio" name="mode" value="pro" aria-label="Level 2">2</label>
-    </fieldset>
   </div>
-  <div class="pad" role="group" aria-label="Run">
-    <button class="key" type="button" data-move="up" aria-label="Move up"><span class="keycap" aria-hidden="true">▲</span></button>
-    <button class="key" type="button" data-move="left" aria-label="Run backward"><span class="keycap" aria-hidden="true">◀</span></button>
-    <button class="key" type="button" data-move="right" aria-label="Run forward"><span class="keycap" aria-hidden="true">▶</span></button>
-    <button class="key" type="button" data-move="down" aria-label="Move down"><span class="keycap" aria-hidden="true">▼</span></button>
+  <div class="movement">
+    <div class="rocker" role="group" aria-label="Run backward or forward">
+      <button class="key" type="button" data-move="left" aria-label="Run backward">◀</button>
+      <button class="key" type="button" data-move="right" aria-label="Run forward">▶</button>
+    </div>
+    <div class="lane-keys" role="group" aria-label="Change lanes">
+      <button class="key" type="button" data-move="up" aria-label="Move up">▲</button>
+      <button class="key" type="button" data-move="down" aria-label="Move down">▼</button>
+    </div>
   </div>
+  <fieldset class="power" id="power">
+    <legend class="visually-hidden">Power and difficulty</legend>
+    <label><input type="radio" name="mode" value="rookie" aria-label="Level 1" checked>1</label>
+    <label><input type="radio" name="mode" value="off">OFF</label>
+    <label><input type="radio" name="mode" value="pro" aria-label="Level 2">2</label>
+  </fieldset>
 </section>
-<details><summary>How to play</summary><p>Each arrow press moves one step. The brightest light is your runner. Dodge the defenders and gain ten yards in four downs. After a tackle, press any arrow to start the next play, or use ST and SC to check the status and score.</p><p>Press K before moving to punt. Take two steps back first to try a field goal. Switch OFF and then select 1 or 2 to restart. Keyboard controls are arrows, K to kick, S for status, and C for score.</p></details>
+<details><summary>How to play</summary><p>Use the left thumb on the rocker to run forward or backward, and the right thumb to change lanes. Each press moves one step. The brightest light is your runner. Dodge the defenders and gain ten yards in four downs. After a tackle, press any arrow to start the next play, or use ST and SC to check the status and score.</p><p>Press K before moving to punt. Take two steps back first to try a field goal. Switch OFF and then select 1 or 2 to restart. Keyboard controls are arrows, K to kick, S for status, and C for score.</p></details>
 </main>
 <script>
 'use strict';
@@ -340,7 +318,7 @@ function kick() {
 }
 function tick() {
   if (game.phase === 'dead' && game.tackler && !document.hidden) render();
-  if (game.phase !== 'live' || document.hidden || matchMedia('(orientation: portrait) and (pointer: coarse)').matches) return;
+  if (game.phase !== 'live' || document.hidden) return;
   game.seconds = Math.max(0, game.seconds - 0.1);
   game.elapsed += 0.1;
   if (game.seconds < 0.05) {
