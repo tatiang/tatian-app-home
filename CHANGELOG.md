@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.11
+
+- Replace SC with a STAT key for rushing yards, yards per rush, first downs, and runner moves per tackle.
+- Keep the score and quarter clock visible during play.
+
 Dec 9, 2026 — Pocket Drive 1.10
 
 - Style the field and readout from the handheld reference.
