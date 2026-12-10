@@ -25,17 +25,20 @@ dd{margin:3px 0 0;font:bold clamp(14px,4.5vw,21px) ui-monospace,monospace;color:
 canvas{width:100%;height:auto;display:block;border:1px solid #515d7d;border-radius:7px}
 #message{margin:10px 0 0;min-height:2.6em;font-size:13px;color:#e1e5ff}
 
-.controls{color:#f1f1fa;margin-top:10px;padding:12px;border:1px solid #414968;border-radius:14px;background:#101528}
-.utility{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.key{border:0;background:none;min-width:44px;min-height:44px;padding:0;display:grid;justify-items:center;align-content:center;gap:2px;font-size:10px;font-weight:850;letter-spacing:.07em;touch-action:manipulation}
-.keycap{display:grid;place-items:center;width:36px;height:30px;border-radius:5px;border:1px solid #98dcff;background:linear-gradient(#509bd0,#2f6da9);box-shadow:0 2px 0 #193251;color:#fff;font-size:16px}
-#sound .keycap{height:19px;background:linear-gradient(#ffce67,#df912f);border-color:#ffe8a3;box-shadow:0 2px 0 #5e3710}
+.controls{position:relative;isolation:isolate;color:#f1f1fa;margin-top:10px;min-height:162px;aspect-ratio:2.1;border:1px solid #414968;border-radius:14px;background:#101528}
+.key{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;border:0;background:none;width:clamp(44px,14%,56px);aspect-ratio:1;min-height:44px;padding:0;display:grid;justify-items:center;align-content:center;gap:2px;font-size:10px;font-weight:850;touch-action:manipulation}
+.keycap{display:grid;place-items:center;width:88%;aspect-ratio:1;border-radius:5px;border:1px solid #98dcff;background:linear-gradient(#509bd0,#2f6da9);box-shadow:0 2px 0 #193251;color:#fff;font-size:clamp(16px,4vw,23px)}
+#status{--x:12%;--y:28%}
+#kick{--x:32%;--y:50%}
+#score-key{--x:12%;--y:75%}
+#sound{--x:50%;--y:23%}
+#sound .keycap{width:76%;aspect-ratio:1.45;background:linear-gradient(#ffce67,#df912f);border-color:#ffe8a3;box-shadow:0 2px 0 #5e3710}
 #sound[aria-pressed=false] .keycap{filter:brightness(.65)}
-.movement{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:17px 0 13px}
-.lane-keys{display:grid;gap:8px}
-.movement .key{width:clamp(48px,13vw,62px);min-height:56px;border:1px solid #ffb0b0;background:linear-gradient(#df6670,#a93446);color:#fff;font-size:22px;box-shadow:0 3px 0 #632132}
-.movement .key{border-radius:10px}
-.power{display:flex;justify-content:center;border:0;margin:0;padding:0;min-width:0}
+[data-move] .keycap{background:linear-gradient(#df6670,#a93446);border-color:#ffb0b0;box-shadow:0 2px 0 #632132}
+[data-move=up]{--x:74%;--y:27%}
+[data-move=right]{--x:90%;--y:50%}
+[data-move=down]{--x:74%;--y:74%}
+.power{position:absolute;left:50%;top:81%;translate:-50% -50%;display:flex;justify-content:center;border:0;margin:0;padding:0;min-width:0}
 .power label{position:relative;display:grid;place-items:center;min-height:44px;min-width:40px;border:1px solid #515b80;background:#242d46;color:#e1e6f9;font-size:9px;font-weight:850;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .power label:first-of-type{border-radius:8px 0 0 8px}
 .power label:last-of-type{border-radius:0 8px 8px 0}
@@ -48,7 +51,6 @@ details p{margin:7px 0 0}
 
 @media (max-width:370px){
   main{padding-inline:9px}
-  .controls{padding-inline:9px}
 }
 </style>
 </head>
@@ -61,19 +63,13 @@ details p{margin:7px 0 0}
 <p id="message" aria-live="polite"></p>
 </section>
 <section class="controls" aria-label="Game controls">
-  <div class="utility">
     <button class="key" id="status" type="button" aria-label="Status"><span class="keycap">ST</span></button>
     <button class="key" id="kick" type="button" aria-label="Kick"><span class="keycap">K</span></button>
     <button class="key" id="score-key" type="button" aria-label="Score"><span class="keycap">SC</span></button>
     <button class="key" id="sound" type="button" aria-pressed="true"><span class="keycap" aria-hidden="true"></span>SOUND</button>
-  </div>
-  <div class="movement">
-    <button class="key" type="button" data-move="right" aria-label="Run forward">▶</button>
-    <div class="lane-keys" role="group" aria-label="Change lanes">
-      <button class="key" type="button" data-move="up" aria-label="Move up">▲</button>
-      <button class="key" type="button" data-move="down" aria-label="Move down">▼</button>
-    </div>
-  </div>
+  <button class="key" type="button" data-move="up" aria-label="Move up"><span class="keycap" aria-hidden="true">▲</span></button>
+  <button class="key" type="button" data-move="right" aria-label="Run forward"><span class="keycap" aria-hidden="true">▶</span></button>
+  <button class="key" type="button" data-move="down" aria-label="Move down"><span class="keycap" aria-hidden="true">▼</span></button>
   <fieldset class="power" id="power">
     <legend class="visually-hidden">Power and difficulty</legend>
     <label><input type="radio" name="mode" value="rookie" aria-label="Level 1" checked>1</label>
@@ -81,7 +77,7 @@ details p{margin:7px 0 0}
     <label><input type="radio" name="mode" value="pro" aria-label="Level 2">2</label>
   </fieldset>
 </section>
-<details><summary>How to play</summary><p>Use your left thumb to run forward and your right thumb to change lanes. Each press moves one step. The brightest light is your runner. Dodge the defenders and gain ten yards in four downs. After a tackle, press any arrow to start the next play, or use ST and SC to check the status and score.</p><p>Press K before moving. From the opponent’s 35 or closer, K attempts a field goal. Farther out, K punts. Switch OFF and then select 1 or 2 to restart. Keyboard controls are arrows, K to kick, S for status, and C for score.</p></details>
+<details><summary>How to play</summary><p>Use ▶ to run forward and ▲ or ▼ to change lanes. Each press moves one step. The brightest light is your runner. Dodge the defenders and gain ten yards in four downs. After a tackle, press ST to set up the next play. The defense waits until you move. Press SC to check the score.</p><p>Press K before moving. From the opponent’s 35 or closer, K attempts a field goal. Farther out, K punts. Switch OFF and then select 1 or 2 to restart. Keyboard controls are arrows, K to kick, S for status, and C for score.</p></details>
 </main>
 <script>
 'use strict';
@@ -91,7 +87,7 @@ const ctx = field.getContext('2d');
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const lanes = 3;
 const columns = 10;
-const defenseInterval = () => mode === 'pro' ? 0.48 : 0.90;
+const defenseInterval = () => mode === 'pro' ? 0.48 : 1;
 let game;
 let mode;
 let audio;
@@ -131,6 +127,7 @@ function lineUp(message) {
   game.furthestPage = fieldPage();
   game.tackler = null;
   game.elapsed = 0;
+  game.defenderTurn = 0;
   game.message = game.phase === 'final'
     ? (game.you === game.cpu ? 'Final · Tie game.' : game.you > game.cpu ? 'Final · You win.' : 'Final · CPU wins.')
     : message;
@@ -229,14 +226,14 @@ function cpuPossession(message, cpuStart) {
 function stopPlay(message, next) {
   game.phase = 'dead';
   game.next = next;
-  game.message = message + ' Press an arrow for the next play.';
+  game.message = message + ' Press ST for the next play.';
   if (game.tackler) beep(105, 0.24);
   else beep(240);
   render();
 }
 function showStatus(showScore) {
   if (game.phase === 'off') return;
-  if (game.phase === 'dead') game.next();
+  if (game.phase === 'dead' && !showScore) game.next();
   game.showScore = showScore;
   if (!showScore && game.phase === 'ready') {
     game.message = 'Down ' + game.down + ' · ' + (game.target - game.spot) + ' to go. Press an arrow to start.';
@@ -279,7 +276,6 @@ function checkContact() {
   }
 }
 function move(direction) {
-  if (game.phase === 'dead') game.next();
   if (game.phase === 'ready') {
     game.phase = 'live';
     game.showScore = false;
@@ -316,9 +312,13 @@ function tick() {
   if (game.seconds < 0.05) {
     game.seconds = 0;
     lineUp('');
-  } else if (game.elapsed >= game.nextDefense) {
+  } else if (game.elapsed + 1e-9 >= game.nextDefense) {
     game.nextDefense += defenseInterval();
-    for (const player of game.defenders) {
+    const defenders = game.defenders;
+    const moving = mode === 'pro' || defenders.length === 0
+      ? defenders
+      : [defenders[game.defenderTurn++ % defenders.length]];
+    for (const player of moving) {
       if (player.yard !== game.yard && (player.lane === game.lane || Math.random() < 0.66)) {
         player.yard += Math.sign(game.yard - player.yard);
       } else {
