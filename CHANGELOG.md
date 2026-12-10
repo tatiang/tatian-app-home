@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 10, 2026 — Fourth & Ten 1.19
+
+- Give Level 1 a 1.2-second opening delay and pace later defender moves at about one per second.
+
 Dec 10, 2026 — Fourth & Ten 1.18
 
 - Line up the two deep defenders two and four yards behind the front three.
