@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 9, 2026 — Add Pocket Drive to the Games collection
+
+- Serve the touch-friendly football game at `/pocket-drive/`.
+
 Nov 27, 2026 — pending — Add The Pickle King’s Revenge, a temple platformer for iPhone, to the collection
 
 - Add a Games entry and serve the game from `pickle-king/` on this site.

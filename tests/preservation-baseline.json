@@ -45,7 +45,7 @@
     {
       "start": "<div class=\"project-list\"",
       "end": "<p class=\"index-note\"",
-      "sha256": "e345dca2173e423f1c57e6214bafe8c36b07f3105a69107db6440cbbd66ebb28"
+      "sha256": "812f3457dec6e4ba2e902e1216c2783f1111a0dd89b6133af3caa0c40058a042"
     },
     {
       "start": "<div class=\"project-details wrap\">",
@@ -53,5 +53,5 @@
       "sha256": "87cb475b0f206d35ad60ad55714c967bd3c8ae1910d2e16e900a9a9bffef5748"
     }
   ],
-  "reading_sha256": "0befbf2e203f8ddc7218655c45bb66c4ec00c138cd4b96836cce3486aff29783"
+  "reading_sha256": "a17a61d03177df5411b2c417f8b754da7f5cdf0e5c72717fa9ac0142ea68e2fd"
 }
