@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.04
+
+- Switch to a run-and-kick control panel and a fixed five-defender opening formation.
+- Suppress double-tap zoom while retaining pinch zoom.
+
 Dec 9, 2026 — Pocket Drive 1.03
 
 - Arrange SCORE, STATUS, and KICK on the left, PASS and power in the center, and RUN on the right.
