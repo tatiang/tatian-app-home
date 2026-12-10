@@ -32,12 +32,9 @@ canvas{width:100%;height:auto;display:block;border:1px solid #515d7d;border-radi
 #sound .keycap{height:19px;background:linear-gradient(#ffce67,#df912f);border-color:#ffe8a3;box-shadow:0 2px 0 #5e3710}
 #sound[aria-pressed=false] .keycap{filter:brightness(.65)}
 .movement{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:17px 0 13px}
-.rocker{display:flex}
 .lane-keys{display:grid;gap:8px}
 .movement .key{width:clamp(48px,13vw,62px);min-height:56px;border:1px solid #ffb0b0;background:linear-gradient(#df6670,#a93446);color:#fff;font-size:22px;box-shadow:0 3px 0 #632132}
-.rocker .key:first-child{border-radius:12px 0 0 12px}
-.rocker .key:last-child{border-radius:0 12px 12px 0;border-left-color:#8b2636}
-.lane-keys .key{border-radius:10px}
+.movement .key{border-radius:10px}
 .power{display:flex;justify-content:center;border:0;margin:0;padding:0;min-width:0}
 .power label{position:relative;display:grid;place-items:center;min-height:44px;min-width:40px;border:1px solid #515b80;background:#242d46;color:#e1e6f9;font-size:9px;font-weight:850;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .power label:first-of-type{border-radius:8px 0 0 8px}
@@ -71,10 +68,7 @@ details p{margin:7px 0 0}
     <button class="key" id="sound" type="button" aria-pressed="true"><span class="keycap" aria-hidden="true"></span>SOUND</button>
   </div>
   <div class="movement">
-    <div class="rocker" role="group" aria-label="Run backward or forward">
-      <button class="key" type="button" data-move="left" aria-label="Run backward">◀</button>
-      <button class="key" type="button" data-move="right" aria-label="Run forward">▶</button>
-    </div>
+    <button class="key" type="button" data-move="right" aria-label="Run forward">▶</button>
     <div class="lane-keys" role="group" aria-label="Change lanes">
       <button class="key" type="button" data-move="up" aria-label="Move up">▲</button>
       <button class="key" type="button" data-move="down" aria-label="Move down">▼</button>
@@ -87,7 +81,7 @@ details p{margin:7px 0 0}
     <label><input type="radio" name="mode" value="pro" aria-label="Level 2">2</label>
   </fieldset>
 </section>
-<details><summary>How to play</summary><p>Use the left thumb on the rocker to run forward or backward, and the right thumb to change lanes. Each press moves one step. The brightest light is your runner. Dodge the defenders and gain ten yards in four downs. After a tackle, press any arrow to start the next play, or use ST and SC to check the status and score.</p><p>Press K before moving to punt. Take two steps back first to try a field goal. Switch OFF and then select 1 or 2 to restart. Keyboard controls are arrows, K to kick, S for status, and C for score.</p></details>
+<details><summary>How to play</summary><p>Use your left thumb to run forward and your right thumb to change lanes. Each press moves one step. The brightest light is your runner. Dodge the defenders and gain ten yards in four downs. After a tackle, press any arrow to start the next play, or use ST and SC to check the status and score.</p><p>Press K before moving. From the opponent’s 35 or closer, K attempts a field goal. Farther out, K punts. Switch OFF and then select 1 or 2 to restart. Keyboard controls are arrows, K to kick, S for status, and C for score.</p></details>
 </main>
 <script>
 'use strict';
@@ -97,6 +91,7 @@ const ctx = field.getContext('2d');
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const lanes = 3;
 const columns = 10;
+const defenseInterval = () => mode === 'pro' ? 0.48 : 0.90;
 let game;
 let mode;
 let audio;
@@ -131,7 +126,6 @@ function lineUp(message) {
   game.phase = game.seconds > 0 ? 'ready' : 'final';
   game.yard = Math.max(0, game.spot - 2);
   game.lane = 1;
-  game.steps = 0;
   game.showScore = false;
   game.pageStart = game.spot - 2;
   game.furthestPage = fieldPage();
@@ -289,14 +283,13 @@ function move(direction) {
   if (game.phase === 'ready') {
     game.phase = 'live';
     game.showScore = false;
-    game.nextDefense = mode === 'pro' ? 0.48 : 0.76;
+    game.nextDefense = defenseInterval();
     game.message = 'Play live';
     beep(460);
   }
   if (game.phase !== 'live') return;
-  game.steps++;
-  if (direction === 'left' || direction === 'right') {
-    game.yard = clamp(game.yard + (direction === 'right' ? 1 : -1), 0, 100);
+  if (direction === 'right') {
+    game.yard = Math.min(100, game.yard + 1);
   } else {
     game.lane = clamp(game.lane + (direction === 'down' ? 1 : -1), 0, lanes - 1);
   }
@@ -305,13 +298,12 @@ function move(direction) {
   render();
 }
 function kick() {
-  const punt = game.phase === 'ready';
-  const fieldGoal = game.phase === 'live' && game.steps >= 2 && game.yard <= game.spot - 4;
-  if (!punt && !fieldGoal) return;
+  if (game.phase !== 'ready') return;
+  const punt = game.spot < 65;
   game.seconds = Math.max(0, game.seconds - 4);
   const distance = 25 + Math.floor(Math.random() * 24);
-  const landing = (punt ? game.spot : game.yard) + distance;
-  const good = fieldGoal && landing >= 100;
+  const landing = game.spot + distance;
+  const good = !punt && landing >= 100;
   if (good) game.you += 3;
   const message = punt ? (landing >= 100 ? 'Punt · Touchback.' : 'Punt.') : (good ? 'Field goal! +3.' : 'Field goal missed.');
   stopPlay(message, () => cpuPossession(message, !punt || landing >= 100 ? 20 : 100 - landing));
@@ -325,8 +317,7 @@ function tick() {
     game.seconds = 0;
     lineUp('');
   } else if (game.elapsed >= game.nextDefense) {
-    const pro = mode === 'pro';
-    game.nextDefense += pro ? 0.48 : 0.76;
+    game.nextDefense += defenseInterval();
     for (const player of game.defenders) {
       if (player.yard !== game.yard && (player.lane === game.lane || Math.random() < 0.66)) {
         player.yard += Math.sign(game.yard - player.yard);
@@ -344,7 +335,7 @@ document.querySelectorAll('[data-move]').forEach(button => {
 });
 window.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.target.name === 'mode') return;
-  const directions = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  const directions = { ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'right' };
   if (directions[event.key]) {
     event.preventDefault();
     if (!event.repeat) move(directions[event.key]);

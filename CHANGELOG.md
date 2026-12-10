@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.06
+
+- Remove backward running and slow Level 1 defenders.
+- Make K attempt a field goal from the opponent’s 35 or closer, or punt from farther out.
+
 Dec 9, 2026 — Pocket Drive 1.05
 
 - Put the forward/back rocker on the left and the stacked lane keys on the right for two-thumb portrait play.
