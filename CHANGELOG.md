@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.12
+
+- Randomly select defenders each turn and let them shift lanes, including when the runner is directly ahead or behind.
+
 Dec 9, 2026 — Pocket Drive 1.11
 
 - Replace SC with a STAT key for rushing yards, yards per rush, first downs, and runner moves per tackle.

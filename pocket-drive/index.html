@@ -203,7 +203,6 @@ function lineUp(message) {
   game.pageStart = game.spot;
   game.tackler = null;
   game.elapsed = 0;
-  game.defenderTurn = 0;
   game.message = message;
   setFormation();
   render();
@@ -218,7 +217,6 @@ function setFormation() {
   game.defenders = formation
     .map(([offset, lane]) => ({ yard: start + offset, lane }))
     .filter(player => player.yard < 100);
-  game.defenderTurn = 0;
 }
 function render() {
   const spot = game.phase === 'live' || game.phase === 'dead' ? game.yard : game.spot;
@@ -429,24 +427,27 @@ function kick() {
 }
 function advanceDefense() {
   const defenders = game.defenders;
+  const candidates = [...defenders];
   const quota = mode === 'pro' && Math.random() < 0.5 ? 2 : 1;
-  const start = game.defenderTurn;
   let moved = 0;
-  for (let offset = 0; offset < defenders.length && moved < quota; offset++) {
-    const index = (start + offset) % defenders.length;
-    const defender = defenders[index];
+  while (candidates.length && moved < quota) {
+    const index = Math.floor(Math.random() * candidates.length);
+    const [defender] = candidates.splice(index, 1);
     const yardStep = Math.sign(game.yard - defender.yard);
-    const laneStep = Math.sign(game.lane - defender.lane);
+    const towardLane = Math.sign(game.lane - defender.lane);
+    const laneStep = towardLane && Math.random() < 0.65
+      ? towardLane
+      : (Math.random() < 0.5 ? -1 : 1);
     const forward = { yard: defender.yard + yardStep, lane: defender.lane };
     const across = { yard: defender.yard, lane: defender.lane + laneStep };
-    const options = Math.random() < 0.66 ? [forward, across] : [across, forward];
+    const otherLane = { yard: defender.yard, lane: defender.lane - laneStep };
+    const options = Math.random() < 0.55 ? [forward, across, otherLane] : [across, otherLane, forward];
     const open = options.find(square =>
-      (square.yard !== defender.yard || square.lane !== defender.lane) &&
+      square.lane >= 0 && square.lane < lanes &&
       !defenders.some(other => other.yard === square.yard && other.lane === square.lane)
     );
     if (!open) continue;
     Object.assign(defender, open);
-    game.defenderTurn = (index + 1) % defenders.length;
     moved++;
     checkContact();
     if (game.phase !== 'live') return;
