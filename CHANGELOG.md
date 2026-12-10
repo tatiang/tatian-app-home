@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 10, 2026 — Fourth & Ten 1.20
+
+- Make the entire sound slider bar and its label toggle sound. Keep drag and direct ON/OFF taps.
+
 Dec 10, 2026 — Fourth & Ten 1.19
 
 - Give Level 1 a 1.2-second opening delay and pace later defender moves at about one per second.
