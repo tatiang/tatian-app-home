@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 9, 2026 — Fourth & Ten 1.17
+
+- Blank the player lights briefly after a tackle, then blink the tackler on its last square until ST resets the play.
+
 Dec 9, 2026 — Fourth & Ten 1.16
 
 - Restore the combined ◀▶ run key and use the current offense’s direction on the keyboard.

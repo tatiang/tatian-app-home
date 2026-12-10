@@ -95,7 +95,7 @@ details p{margin:7px 0 0}
   </fieldset>
 </section>
 <details><summary>How to play</summary>
-<p>After a punt or turnover on downs, take control of the other team. Home runs right and Visitor runs left. Use ◀▶ to run toward the other goal, and ▲ or ▼ to change lanes. Press ST for down and field position or SC for score and time. Either prepares the next down after a stoppage.</p>
+<p>After a punt or turnover on downs, take control of the other team. Home runs right and Visitor runs left. Use ◀▶ to run toward the other goal, and ▲ or ▼ to change lanes. Press ST for down and field position or SC for score and time. After a tackle, press ST to reset the field for the next play.</p>
 <p>On fourth down, press K to kick. A punt that reaches the end zone gives the receiving team the ball at its own 20. Keyboard controls are S for status, C for score, K to kick, and the arrow keys to run.</p>
 <div class="extras"><button type="button" id="stats-key">Cycle stats</button></div>
 <p id="stats" class="stats" aria-live="polite" hidden></p>
@@ -111,6 +111,8 @@ const lanes = 3;
 const columns = 9;
 const quarterSeconds = 150;
 const tickSeconds = 0.1;
+const tacklePauseMs = 450;
+const tacklerBlinkMs = 220;
 function defenseInterval() {
   return mode === 'pro' ? 0.20 + Math.random() * 0.20 : 0.40 + Math.random() * 0.20;
 }
@@ -296,7 +298,8 @@ function render() {
     ctx.lineTo(x + direction * 8, 124);
   }
   ctx.stroke();
-  if (game.phase === 'off' || game.kickPending) return;
+  const tackleAge = game.tackler ? performance.now() - game.tackledAt : Infinity;
+  if (game.phase === 'off' || game.kickPending || tackleAge < tacklePauseMs) return;
 
   function light(player, color, width, height) {
     const col = player.yard - camera;
@@ -313,7 +316,7 @@ function render() {
     if (player !== game.tackler) light(player, '#a44351', 23, 10);
   }
   light(game, '#ff9b92', 29, 15);
-  if (game.tackler && (reduceMotion.matches || Math.floor((performance.now() - game.tackledAt) / 220) % 2 === 0)) {
+  if (game.tackler && (reduceMotion.matches || Math.floor((tackleAge - tacklePauseMs) / tacklerBlinkMs) % 2 === 0)) {
     light(game.tackler, '#ff4661', 31, 16);
   }
 }
@@ -329,12 +332,12 @@ function changePossession(spot, message) {
 function stopPlay(message, next) {
   game.phase = 'dead';
   game.next = next;
-  game.message = message + ' Press ST or SC.';
+  game.message = message + (game.tackler ? ' Press ST.' : ' Press ST or SC.');
   render();
 }
 function showStatus(readout = 'status') {
   if (game.phase === 'off') return;
-  if (game.phase === 'dead') game.next();
+  if (game.phase === 'dead' && (readout === 'status' || !game.tackler)) game.next();
   else if (game.phase === 'quarter-end' && readout === 'status') startQuarter();
   game.readout = readout;
   render();
@@ -469,11 +472,11 @@ function advanceDefense() {
       !defenders.some(other => other.yard === square.yard && other.lane === square.lane)
     );
     if (!open) continue;
-    Object.assign(defender, open);
-    if (defender.yard === game.yard && defender.lane === game.lane) {
+    if (open.yard === game.yard && open.lane === game.lane) {
       tackle(defender);
       return;
     }
+    Object.assign(defender, open);
     moved++;
   }
 }
