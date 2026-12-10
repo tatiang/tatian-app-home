@@ -63,8 +63,15 @@ whatchu = Page(whatchu_cards[0])
 assert whatchu.projects[0]['href'] == 'https://whatchumaking.tatian.app'
 assert whatchu.categories == ['Apps']
 preserved_source = preserved_source.replace(whatchu_cards[0], '')
-assert len(Page(source).projects) == 24
-assert '>24 projects</span>' in source
+drive_cards = re.findall(r'<article class="project " data-category="Games">(?:(?!</article>).)*project-title-25(?:(?!</article>).)*</article>\n', preserved_source)
+assert len(drive_cards) == 1
+drive = Page(drive_cards[0])
+assert drive.projects[0]['href'] == 'pocket-drive/'
+assert drive.categories == ['Games']
+assert (ROOT/'pocket-drive/index.html').is_file()
+preserved_source = preserved_source.replace(drive_cards[0], '')
+assert len(Page(source).projects) == 25
+assert '>25 projects</span>' in source
 new = Page(preserved_source)
 assert len(new.projects) == baseline['project_count']
 assert [link['href'] for link in new.projects] == baseline['project_links'], 'Project destinations changed'
@@ -138,4 +145,4 @@ assert (ROOT/'assets/project-pickle-king-v3.06.webp').stat().st_size < 120_000
 story = (ROOT/'storytelling.html').read_text()
 assert 'https://www.youtube-nocookie.com/embed/i_mtjWgvwnU' in story
 assert 'https://youtu.be/i_mtjWgvwnU' in story
-print('PASS: 24 projects; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
+print('PASS: 25 projects; Pocket Drive card verified; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
