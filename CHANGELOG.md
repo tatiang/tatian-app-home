@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.07
+
+- Use ST to prepare the next down. The clock and defense wait for the first movement input.
+- Advance one defender per second on Level 1 and arrange the buttons from the handheld reference.
+
 Dec 9, 2026 — Pocket Drive 1.06
 
 - Remove backward running and slow Level 1 defenders.
