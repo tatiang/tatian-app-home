@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 9, 2026 — Fourth & Ten 1.15
+
+- Put the two-position SOUND slider at the top center of the control panel, with ON on the left and OFF on the right.
+
 Dec 9, 2026 — Fourth & Ten 1.14
 
 - Hand over control after punts and failed fourth downs, including punt touchbacks to the receiving 20.
