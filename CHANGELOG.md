@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Fourth & Ten 1.13
+
+- Rename Pocket Drive to Fourth & Ten and use a single right-pointing key that advances either offense toward its goal.
+- Size the three readout windows to the Football I core’s two-, three-, and two-digit display groups.
+
 Dec 9, 2026 — Pocket Drive 1.12
 
 - Randomly select defenders each turn and let them shift lanes, including when the runner is directly ahead or behind.

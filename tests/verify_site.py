@@ -145,4 +145,4 @@ assert (ROOT/'assets/project-pickle-king-v3.06.webp').stat().st_size < 120_000
 story = (ROOT/'storytelling.html').read_text()
 assert 'https://www.youtube-nocookie.com/embed/i_mtjWgvwnU' in story
 assert 'https://youtu.be/i_mtjWgvwnU' in story
-print('PASS: 25 projects; Pocket Drive card verified; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
+print('PASS: 25 projects; Fourth & Ten card verified; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
