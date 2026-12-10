@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 9, 2026 — Fourth & Ten 1.14
+
+- Hand over control after punts and failed fourth downs, including punt touchbacks to the receiving 20.
+- Preserve defenders and the runner’s lane across field wraps. Use the last safe yard on tackles.
+- Restore SC and the between-play readout, move optional stats and sound into Help, and tighten defensive timing.
+
 Dec 9, 2026 — Fourth & Ten 1.13
 
 - Rename Pocket Drive to Fourth & Ten and use a single right-pointing key that advances either offense toward its goal.
