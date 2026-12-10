@@ -23,25 +23,23 @@ dl{width:83%;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) minm
 dt{min-height:13px;font-size:clamp(7px,2vw,9px);font-weight:850;color:#182f3a;text-transform:uppercase;white-space:nowrap}
 dd{margin:0;padding:3px 0;background:#1a1b22;color:#ff6e79;font:bold clamp(14px,4.5vw,21px) ui-monospace,monospace;white-space:nowrap}
 canvas{width:100%;height:auto;display:block;border:2px solid #547e48;border-radius:18% / 45%;background:#47a636}
-.scoreboard,.stats{margin:0 2px 7px;color:#392f23;font:700 11px ui-monospace,monospace;text-align:center}
+.stats{margin:0 2px 7px;color:#392f23;font:700 11px ui-monospace,monospace;text-align:center}
 .stats{margin:6px 0 0;padding:6px;border-radius:5px;background:#23222a;color:#ffb5bd}
 #message{margin:7px 2px 0;min-height:2.6em;font-size:12px;color:#392f23}
 
 .controls{position:relative;isolation:isolate;color:#f1f1fa;margin-top:10px;min-height:162px;aspect-ratio:2.1;border:1px solid #414968;border-radius:14px;background:#101528}
 .key{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;border:0;background:none;width:clamp(44px,14%,56px);aspect-ratio:1;min-height:44px;padding:0;display:grid;justify-items:center;align-content:center;gap:2px;font-size:10px;font-weight:850;touch-action:manipulation}
 .keycap{display:grid;place-items:center;width:88%;aspect-ratio:1;border-radius:5px;border:1px solid #98dcff;background:linear-gradient(#509bd0,#2f6da9);box-shadow:0 2px 0 #193251;color:#fff;font-size:clamp(16px,4vw,23px)}
-#status{--x:12%;--y:28%}
-#kick{--x:32%;--y:50%}
-#stats-key{--x:12%;--y:75%}
-#stats-key .keycap{font-size:clamp(9px,2.7vw,14px)}
-#sound{--x:89%;--y:20%}
-#sound .keycap{width:76%;aspect-ratio:1.45;background:linear-gradient(#ffce67,#df912f);border-color:#ffe8a3;box-shadow:0 2px 0 #5e3710}
-#sound[aria-pressed=false] .keycap{filter:brightness(.65)}
+#status{--x:15%;--y:34%}
+#kick{--x:34%;--y:50%}
+#score-key{--x:15%;--y:66%}
+.extras{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.extras button{padding:0 10px;color:#fff;font-size:12px}
 [data-move] .keycap{background:linear-gradient(#df6670,#a93446);border-color:#ffb0b0;box-shadow:0 2px 0 #632132}
-[data-move=up]{--x:74%;--y:27%}
-[data-move=forward]{--x:58%;--y:50%}
-[data-move=down]{--x:74%;--y:74%}
-.power{position:absolute;left:50%;top:81%;translate:-50% -50%;display:flex;justify-content:center;border:0;margin:0;padding:0;min-width:0}
+[data-move=up]{--x:82%;--y:35%}
+[data-move=forward]{--x:65%;--y:50%}
+[data-move=down]{--x:82%;--y:65%}
+.power{position:absolute;left:42%;top:82%;translate:-50% -50%;display:flex;justify-content:center;border:0;margin:0;padding:0;min-width:0}
 .power label{position:relative;display:grid;place-items:center;min-height:44px;min-width:40px;border:1px solid #515b80;background:#242d46;color:#e1e6f9;font-size:9px;font-weight:850;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .power label:first-of-type{border-radius:8px 0 0 8px}
 .power label:last-of-type{border-radius:0 8px 8px 0}
@@ -61,7 +59,6 @@ details p{margin:7px 0 0}
 <main>
 <header><h1>Fourth &amp; Ten</h1></header>
 <section class="screen" aria-label="Game display">
-<p id="scoreboard" class="scoreboard"></p>
 <dl>
   <div><dt id="display-label-1">Down</dt><dd id="display-1"></dd></div>
   <div><dt id="display-label-2">Field position</dt><dd id="display-2"></dd></div>
@@ -69,13 +66,11 @@ details p{margin:7px 0 0}
 </dl>
 <canvas id="field" width="720" height="248" role="img" aria-label="Football field"></canvas>
 <p id="message" aria-live="polite"></p>
-<p id="stats" class="stats" aria-live="polite" hidden></p>
 </section>
 <section class="controls" aria-label="Game controls">
     <button class="key" id="status" type="button" aria-label="Status"><span class="keycap">ST</span></button>
     <button class="key" id="kick" type="button" aria-label="Kick"><span class="keycap">K</span></button>
-    <button class="key" id="stats-key" type="button" aria-label="Cycle stats"><span class="keycap">STAT</span></button>
-    <button class="key" id="sound" type="button" aria-pressed="true"><span class="keycap" aria-hidden="true"></span>SOUND</button>
+    <button class="key" id="score-key" type="button" aria-label="Score"><span class="keycap">SC</span></button>
   <button class="key" type="button" data-move="up" aria-label="Move up"><span class="keycap" aria-hidden="true">▲</span></button>
   <button class="key" type="button" data-move="forward" aria-label="Run toward the opponent’s goal"><span class="keycap" aria-hidden="true">▶</span></button>
   <button class="key" type="button" data-move="down" aria-label="Move down"><span class="keycap" aria-hidden="true">▼</span></button>
@@ -86,7 +81,12 @@ details p{margin:7px 0 0}
     <label><input type="radio" name="mode" value="pro" aria-label="Level 2">2</label>
   </fieldset>
 </section>
-<details><summary>How to play</summary><p>Take turns controlling Home and Visitor on the same device. Use ▶ to run toward the opponent’s goal and ▲ or ▼ to change lanes. Gain ten yards in four downs. Press ST for field position. Press STAT to cycle through drive and game stats. Either key sets up the next play after a stoppage.</p><p>On fourth down, press K to kick. A kick that reaches the goal is a field goal. On a keyboard, use S for status, C for stats, K to kick, ▲ or ▼ to change lanes, and the right arrow to run forward. Switch OFF and then select 1 or 2 to start a new game.</p></details>
+<details><summary>How to play</summary>
+<p>Take turns running the Home and Visitor offenses. Use ▶ to run toward the other goal, and ▲ or ▼ to change lanes. Press ST for down and field position or SC for score and time. Either prepares the next down after a stoppage.</p>
+<p>On fourth down, press K to kick. A punt that reaches the end zone gives the receiving team the ball at its own 20. Keyboard controls are S for status, C for score, K to kick, and the arrow keys to run.</p>
+<div class="extras"><button type="button" id="stats-key">Cycle stats</button><button type="button" id="sound" aria-pressed="true">Sound</button></div>
+<p id="stats" class="stats" aria-live="polite" hidden></p>
+</details>
 </main>
 <script>
 'use strict';
@@ -99,8 +99,7 @@ const columns = 9;
 const quarterSeconds = 150;
 const tickSeconds = 0.1;
 function defenseInterval() {
-  const interval = 0.75 + Math.random() * 0.25;
-  return mode === 'pro' ? interval / 1.5 : interval;
+  return mode === 'pro' ? 0.20 + Math.random() * 0.20 : 0.40 + Math.random() * 0.20;
 }
 let game;
 let mode;
@@ -122,9 +121,9 @@ function beep(frequency, duration = 0.12, delay = 0) {
   tone.start(now);
   tone.stop(now + duration + 0.01);
 }
-function whistle() {
+function whistle(delay = 0) {
   if (!sound || !audio || audio.state !== 'running') return;
-  const now = audio.currentTime;
+  const now = audio.currentTime + delay;
   const end = now + 0.18;
   const envelope = audio.createGain();
   envelope.gain.setValueAtTime(0.001, now);
@@ -185,7 +184,6 @@ function cycleStats() {
   ];
   game.statsText = stats[game.statsIndex];
   game.statsIndex = (game.statsIndex + 1) % stats.length;
-  if (game.phase === 'dead') game.next();
   render();
 }
 function newDrive(spot, message) {
@@ -197,11 +195,13 @@ function newDrive(spot, message) {
 }
 function lineUp(message) {
   game.phase = 'ready';
+  game.readout = 'status';
   game.yard = game.spot;
   game.lane = 1;
   game.moves = 0;
   game.pageStart = game.spot;
   game.tackler = null;
+  game.kickPending = false;
   game.elapsed = 0;
   game.message = message;
   setFormation();
@@ -220,17 +220,15 @@ function setFormation() {
 }
 function render() {
   const spot = game.phase === 'live' || game.phase === 'dead' ? game.yard : game.spot;
-  const clock = game.phase === 'off' ? '–' : (Math.ceil(game.seconds - 1e-9) / 10).toFixed(1);
-  const display = game.phase === 'off'
-    ? [['Down', '–'], ['Field position', '–'], ['Yards to go', '–']]
+  const clock = (Math.ceil(game.seconds - 1e-9) / 10).toFixed(1);
+  const showScore = game.readout === 'score' || game.phase === 'quarter-end' || game.phase === 'final';
+  const display = showScore
+    ? [['Home', game.home], ['Time · Q' + game.quarter, clock], ['Visitor', game.visitor]]
     : [['Down', game.down], ['Field position', fieldPosition(spot)], ['Yards to go', game.target === 100 ? '–' : Math.max(0, game.target - spot)]];
   display.forEach(([label, value], index) => {
     element('display-label-' + (index + 1)).textContent = label;
-    element('display-' + (index + 1)).textContent = value;
+    element('display-' + (index + 1)).textContent = game.phase === 'off' || !game.readout && !showScore ? '–' : value;
   });
-  element('scoreboard').textContent = game.phase === 'off'
-    ? 'HOME – · VISITOR –'
-    : 'HOME ' + game.home + ' · Q' + game.quarter + ' ' + clock + ' · VISITOR ' + game.visitor;
   const stats = element('stats');
   stats.hidden = !game.statsText;
   if (stats.textContent !== (game.statsText || '')) stats.textContent = game.statsText || '';
@@ -284,7 +282,7 @@ function render() {
     ctx.lineTo(x + direction * 8, 124);
   }
   ctx.stroke();
-  if (game.phase === 'off') return;
+  if (game.phase === 'off' || game.kickPending) return;
 
   function light(player, color, width, height) {
     const col = player.yard - camera;
@@ -312,19 +310,19 @@ function fieldPosition(spot) {
 }
 function changePossession(spot, message) {
   game.offense = otherTeam();
-  newDrive(spot, message);
+  newDrive(spot, offenseName() + ' takes over. ' + message);
 }
 function stopPlay(message, next) {
   game.phase = 'dead';
   game.next = next;
-  game.message = message + ' Press ST or STAT.';
+  game.message = message + ' Press ST or SC.';
   render();
 }
-function showStatus() {
+function showStatus(readout = 'status') {
   if (game.phase === 'off') return;
   if (game.phase === 'dead') game.next();
-  else if (game.phase === 'quarter-end') startQuarter();
-  game.statsText = '';
+  else if (game.phase === 'quarter-end' && readout === 'status') startQuarter();
+  game.readout = readout;
   render();
 }
 function startQuarter() {
@@ -365,7 +363,7 @@ function finishPlay(message) {
   }
   const turnover = game.down === 4 && game.yard < game.target;
   whistle();
-  if (turnover) beep(880, 0.14, 0.19);
+  if (turnover) whistle(0.24);
   stopPlay(message + ' ' + gain + ' yd.' + (turnover ? ' Turnover on downs.' : ''), () => {
     game.spot = game.yard;
     if (game.spot >= game.target) {
@@ -380,49 +378,59 @@ function finishPlay(message) {
     }
   });
 }
-function checkContact() {
-  if (game.yard >= 100) finishPlay('');
-  else {
-    const tackler = game.defenders.find(player => player.yard === game.yard && player.lane === game.lane);
-    if (!tackler) return;
-    game.tackler = tackler;
-    game.tackledAt = performance.now();
-    finishPlay('Tackled.');
-  }
+function tackle(defender) {
+  game.tackler = defender;
+  game.tackledAt = performance.now();
+  finishPlay('Tackled.');
 }
 function move(direction) {
   if (game.phase === 'ready') {
     game.phase = 'live';
+    game.readout = null;
     game.statsText = '';
     game.nextDefense = defenseInterval();
     game.message = 'Play live';
-    beep(460);
   }
   if (game.phase !== 'live') return;
   const page = fieldPage();
-  const lane = game.lane;
-  if (direction === 'forward') {
-    game.yard = Math.min(100, game.yard + 1);
-  } else {
-    game.lane = clamp(game.lane + (direction === 'down' ? 1 : -1), 0, lanes - 1);
+  const forward = direction === 'forward';
+  const yard = forward ? Math.min(100, game.yard + 1) : game.yard;
+  const lane = forward ? game.lane : clamp(game.lane + (direction === 'down' ? 1 : -1), 0, lanes - 1);
+  const shift = yard >= page + columns ? columns : 0;
+  if (yard !== game.yard || lane !== game.lane) game.moves++;
+
+  // Attempted entry into a defender's square ends the play at the last safe yard.
+  const defender = game.defenders.find(player => player.yard + shift === yard && player.lane === lane);
+  if (defender && yard < 100) {
+    tackle(defender);
+    return;
   }
-  if (direction === 'forward' || game.lane !== lane) game.moves++;
-  if (fieldPage() !== page && game.yard < 100) setFormation();
-  checkContact();
-  render();
+  game.yard = yard;
+  game.lane = lane;
+  if (shift) {
+    for (const player of game.defenders) player.yard += shift;
+  }
+  if (game.yard === 100) finishPlay('');
+  else render();
 }
 function kick() {
   if (game.phase !== 'ready' || game.down !== 4) return;
   const distance = 1 + Math.floor(Math.random() * 65);
   const landing = game.spot + distance;
-  if (landing >= 100) {
+  const reachesGoal = landing >= 100;
+  const fieldGoal = game.spot >= 65 && reachesGoal;
+  game.kickPending = true;
+  game.readout = null;
+  if (fieldGoal) {
     game[game.offense] += 3;
     fanfare();
     stopPlay('Field goal! +3.', () => changePossession(20, 'Press an arrow to start.'));
   } else {
-    beep(880, 0.14);
-    beep(880, 0.14, 0.19);
-    stopPlay('Punt · ' + distance + ' yd.', () => changePossession(100 - landing, 'Press an arrow to start.'));
+    whistle();
+    whistle(0.24);
+    const spot = reachesGoal ? 20 : 100 - landing;
+    const result = reachesGoal ? 'Punt · ' + distance + ' yd · Touchback.' : 'Punt · ' + distance + ' yd.';
+    stopPlay(result, () => changePossession(spot, 'Press an arrow to start.'));
   }
 }
 function advanceDefense() {
@@ -447,10 +455,12 @@ function advanceDefense() {
       !defenders.some(other => other.yard === square.yard && other.lane === square.lane)
     );
     if (!open) continue;
+    if (open.yard === game.yard && open.lane === game.lane) {
+      tackle(defender);
+      return;
+    }
     Object.assign(defender, open);
     moved++;
-    checkContact();
-    if (game.phase !== 'live') return;
   }
 }
 function tick() {
@@ -478,10 +488,11 @@ window.addEventListener('keydown', event => {
     if (!event.repeat) move(directions[event.key]);
   } else if (!event.repeat && event.key.toLowerCase() === 'k') kick();
   else if (!event.repeat && event.key.toLowerCase() === 's') showStatus();
-  else if (!event.repeat && event.key.toLowerCase() === 'c') cycleStats();
+  else if (!event.repeat && event.key.toLowerCase() === 'c') showStatus('score');
 });
 element('status').addEventListener('click', () => showStatus());
-element('stats-key').addEventListener('click', () => cycleStats());
+element('score-key').addEventListener('click', () => showStatus('score'));
+element('stats-key').addEventListener('click', cycleStats);
 element('kick').addEventListener('click', kick);
 function setMode(value) {
   mode = value;
