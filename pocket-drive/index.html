@@ -33,13 +33,12 @@ canvas{width:100%;height:auto;display:block;border:2px solid #547e48;border-radi
 #status{--x:15%;--y:34%}
 #kick{--x:34%;--y:50%}
 #score-key{--x:15%;--y:66%}
-.sound-switch{position:absolute;top:2px;left:50%;translate:-50% 0;display:grid;grid-template-columns:auto minmax(48px,58px) auto;align-items:center;column-gap:5px;text-align:center;color:#eeeef4;font-size:9px;font-weight:850;letter-spacing:.05em}
-.sound-switch label{grid-column:1/-1;margin-top:-7px}
-.sound-switch input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;direction:ltr}
-.sound-switch input::-webkit-slider-runnable-track{height:14px;border:1px solid #666b75;border-radius:4px;background:#090c14;box-shadow:inset 0 2px 3px #000}
-.sound-switch input::-moz-range-track{height:12px;border:1px solid #666b75;border-radius:4px;background:#090c14;box-shadow:inset 0 2px 3px #000}
-.sound-switch input::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:16px;margin-top:-2px;border:1px solid #858995;border-radius:3px;background:repeating-linear-gradient(90deg,#353a45 0 2px,#555b69 2px 3px);box-shadow:0 1px 2px #000}
-.sound-switch input::-moz-range-thumb{width:17px;height:14px;border:1px solid #858995;border-radius:3px;background:repeating-linear-gradient(90deg,#353a45 0 2px,#555b69 2px 3px);box-shadow:0 1px 2px #000}
+.sound-switch{position:absolute;top:2px;left:50%;translate:-50% 0;display:grid;grid-template-columns:auto 56px auto;align-content:center;align-items:center;column-gap:5px;row-gap:3px;min-height:48px;padding:3px 6px;border:0;background:transparent;text-align:center;color:#eeeef4;font-size:9px;font-weight:850;letter-spacing:.05em;touch-action:pan-y;user-select:none}
+.sound-switch:active{transform:none}
+.sound-caption{grid-column:1/-1}
+.sound-track{position:relative;height:14px;border:1px solid #666b75;border-radius:4px;background:#090c14;box-shadow:inset 0 2px 3px #000}
+.sound-track::after{content:"";position:absolute;top:-2px;left:0;width:19px;height:16px;border:1px solid #858995;border-radius:3px;background:repeating-linear-gradient(90deg,#353a45 0 2px,#555b69 2px 3px);box-shadow:0 1px 2px #000}
+.sound-switch[aria-checked=false] .sound-track::after{left:auto;right:0}
 .extras{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .extras button{padding:0 10px;color:#fff;font-size:12px}
 [data-move] .keycap{background:linear-gradient(#df6670,#a93446);border-color:#ffb0b0;box-shadow:0 2px 0 #632132}
@@ -75,12 +74,12 @@ details p{margin:7px 0 0}
 <p id="message" aria-live="polite"></p>
 </section>
 <section class="controls" aria-label="Game controls">
-  <div class="sound-switch">
-    <span aria-hidden="true">ON</span>
-    <input id="sound" type="range" min="0" max="1" step="1" value="0" aria-valuetext="On">
-    <span aria-hidden="true">OFF</span>
-    <label for="sound">SOUND</label>
-  </div>
+  <button class="sound-switch" id="sound" type="button" role="switch" aria-checked="true" aria-labelledby="sound-caption">
+    <span id="sound-on" aria-hidden="true">ON</span>
+    <span class="sound-track" aria-hidden="true"></span>
+    <span id="sound-off" aria-hidden="true">OFF</span>
+    <span class="sound-caption" id="sound-caption">SOUND</span>
+  </button>
     <button class="key" id="status" type="button" aria-label="Status"><span class="keycap">ST</span></button>
     <button class="key" id="kick" type="button" aria-label="Kick"><span class="keycap">K</span></button>
     <button class="key" id="score-key" type="button" aria-label="Score"><span class="keycap">SC</span></button>
@@ -120,7 +119,7 @@ let game;
 let mode;
 let audio;
 const soundSlider = element('sound');
-let sound = soundSlider.value === '0';
+let sound = soundSlider.getAttribute('aria-checked') === 'true';
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 
@@ -534,9 +533,24 @@ async function enableAudio() {
 }
 document.addEventListener('pointerdown', enableAudio);
 document.addEventListener('keydown', enableAudio);
-soundSlider.addEventListener('input', async () => {
-  sound = soundSlider.value === '0';
-  soundSlider.setAttribute('aria-valuetext', sound ? 'On' : 'Off');
+let soundPointer;
+soundSlider.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  soundPointer = { id: event.pointerId, x: event.clientX, target: event.target };
+  soundSlider.setPointerCapture(event.pointerId);
+});
+soundSlider.addEventListener('pointercancel', () => { soundPointer = null; });
+soundSlider.addEventListener('click', async event => {
+  const pointer = event.detail ? soundPointer : null;
+  soundPointer = null;
+  if (pointer && Math.abs(event.clientX - pointer.x) > 6) {
+    sound = event.clientX < pointer.x;
+  } else if (pointer?.target.id === 'sound-on' || pointer?.target.id === 'sound-off') {
+    sound = pointer.target.id === 'sound-on';
+  } else {
+    sound = !sound;
+  }
+  soundSlider.setAttribute('aria-checked', String(sound));
   await enableAudio();
   beep(520);
 });
