@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.02
+
+- Add defenders to each new field segment.
+- Flash the tackler and play a short buzz. An arrow starts the next play immediately.
+
 Dec 9, 2026 — Pocket Drive 1.01
 
 - Play in landscape with a three-lane LED field, ten-yard segments, and separate Score and Status controls.
