@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.05
+
+- Put the forward/back rocker on the left and the stacked lane keys on the right for two-thumb portrait play.
+
 Dec 9, 2026 — Pocket Drive 1.04
 
 - Switch to a run-and-kick control panel and a fixed five-defender opening formation.
