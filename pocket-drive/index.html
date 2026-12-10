@@ -18,12 +18,12 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer;border:1px solid #515b80;border-radius:12px;background:#303859;font-weight:750;min-height:44px}
 button:active{transform:translateY(2px);filter:brightness(1.22)}
 :focus-visible{outline:3px solid #ffd87f;outline-offset:3px}
-.screen{background:#0d101e;border:1px solid #414a68;border-radius:17px;padding:11px}
-dl{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:0 0 11px;gap:3px}
-dt{font-size:10px;color:#bac1db;letter-spacing:.08em;text-transform:uppercase}
-dd{margin:3px 0 0;font:bold clamp(14px,4.5vw,21px) ui-monospace,monospace;color:#ffd47c;white-space:nowrap}
-canvas{width:100%;height:auto;display:block;border:1px solid #515d7d;border-radius:7px}
-#message{margin:10px 0 0;min-height:2.6em;font-size:13px;color:#e1e5ff}
+.screen{background:#f2e6c9;border:1px solid #c8b286;border-radius:28px;padding:12px;box-shadow:inset 0 2px 2px #fff8e7,inset 0 -3px 6px #ad936456}
+dl{width:83%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:0 auto 8px;gap:2px;background:#a3b8ae;padding:3px;border:1px solid #718c82;border-radius:5px}
+dt{min-height:13px;font-size:clamp(7px,2vw,9px);font-weight:850;color:#182f3a;text-transform:uppercase;white-space:nowrap}
+dd{margin:0;padding:3px 0;background:#1a1b22;color:#ff6e79;font:bold clamp(14px,4.5vw,21px) ui-monospace,monospace;white-space:nowrap}
+canvas{width:100%;height:auto;display:block;border:2px solid #547e48;border-radius:18% / 45%;background:#47a636}
+#message{margin:7px 2px 0;min-height:2.6em;font-size:12px;color:#392f23}
 
 .controls{position:relative;isolation:isolate;color:#f1f1fa;margin-top:10px;min-height:162px;aspect-ratio:2.1;border:1px solid #414968;border-radius:14px;background:#101528}
 .key{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;border:0;background:none;width:clamp(44px,14%,56px);aspect-ratio:1;min-height:44px;padding:0;display:grid;justify-items:center;align-content:center;gap:2px;font-size:10px;font-weight:850;touch-action:manipulation}
@@ -63,7 +63,7 @@ details p{margin:7px 0 0}
   <div><dt id="display-label-2">Field position</dt><dd id="display-2"></dd></div>
   <div><dt id="display-label-3">Yards to go</dt><dd id="display-3"></dd></div>
 </dl>
-<canvas id="field" width="720" height="294" role="img" aria-label="Football field"></canvas>
+<canvas id="field" width="720" height="248" role="img" aria-label="Football field"></canvas>
 <p id="message" aria-live="polite"></p>
 </section>
 <section class="controls" aria-label="Game controls">
@@ -116,6 +116,27 @@ function beep(frequency, duration = 0.12, delay = 0) {
   tone.connect(volume).connect(audio.destination);
   tone.start(now);
   tone.stop(now + duration + 0.01);
+}
+function whistle() {
+  if (!sound || !audio || audio.state !== 'running') return;
+  const now = audio.currentTime;
+  const end = now + 0.18;
+  const envelope = audio.createGain();
+  envelope.gain.setValueAtTime(0.001, now);
+  envelope.gain.linearRampToValueAtTime(0.035, now + 0.012);
+  envelope.gain.setValueAtTime(0.025, end - 0.035);
+  envelope.gain.exponentialRampToValueAtTime(0.001, end);
+  envelope.connect(audio.destination);
+  // Two close pitches create the flutter of a short pea-whistle blast.
+  for (const frequency of [2720, 2795]) {
+    const tone = audio.createOscillator();
+    tone.type = 'sine';
+    tone.frequency.setValueAtTime(frequency * 0.92, now);
+    tone.frequency.linearRampToValueAtTime(frequency, now + 0.028);
+    tone.connect(envelope);
+    tone.start(now);
+    tone.stop(end + 0.01);
+  }
 }
 function fanfare() {
   [392, 523, 659, 784, 659, 784].forEach((note, index) => beep(note, 0.15, index * 0.13));
@@ -174,39 +195,62 @@ function render() {
     ? 'Select 1 or 2.'
     : 'Q' + game.quarter + ' · ' + offenseName() + ' ball · ' + game.message;
   if (element('message').textContent !== message) element('message').textContent = message;
-  if (game.phase === 'off') {
-    ctx.clearRect(0, 0, field.width, field.height);
-    return;
-  }
-  const camera = fieldPage();
-  const cellWidth = field.width / columns;
-  const xForColumn = col => (game.offense === 'home' ? col : columns - 1 - col) * cellWidth;
-  const cellHeight = 60;
-  ctx.fillStyle = '#111118';
+  const fieldLeft = 68;
+  const fieldRight = 652;
+  const fieldTop = 44;
+  const fieldBottom = 204;
+  const fieldHeight = fieldBottom - fieldTop;
+  const cellWidth = (fieldRight - fieldLeft) / columns;
+  const camera = game.phase === 'off' ? 0 : fieldPage();
+  const xForColumn = col => (game.offense === 'home' ? col : columns - 1 - col) * cellWidth + fieldLeft;
+  ctx.fillStyle = '#47a636';
   ctx.fillRect(0, 0, field.width, field.height);
-  ctx.font = 'bold 19px monospace';
-  ctx.textAlign = 'center';
-  for (let col = 0; col < columns; col++) {
-    const yard = col + camera;
-    if (yard === 100) {
-      ctx.fillStyle = '#242e50';
-      ctx.fillRect(xForColumn(col), 0, cellWidth, field.height);
-    }
-    ctx.fillStyle = '#72809d';
-    if (yard <= 100 && yard % 5 === 0) ctx.fillText(yard === 100 ? 'EZ' : String(Math.min(yard, 100 - yard)), xForColumn(col) + cellWidth / 2, 27);
-    for (let lane = 0; lane < lanes; lane++) {
-      ctx.fillStyle = '#39282e';
-      ctx.fillRect(xForColumn(col) + cellWidth / 2 - 4, 75 + lane * cellHeight - 2, 8, 4);
+  ctx.fillStyle = '#26232c';
+  ctx.fillRect(fieldLeft, fieldTop, fieldRight - fieldLeft, fieldHeight);
+
+  for (const x of [fieldLeft - 21, fieldRight]) {
+    ctx.fillStyle = '#a0e0e4';
+    ctx.fillRect(x, fieldTop, 21, fieldHeight);
+    ctx.fillStyle = '#178aba';
+    ctx.fillRect(x + 4, fieldTop + 3, 13, fieldHeight - 6);
+  }
+  ctx.strokeStyle = '#eee8db';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(fieldLeft, fieldTop, fieldRight - fieldLeft, fieldHeight);
+  ctx.beginPath();
+  for (let col = 1; col < columns; col++) {
+    const x = fieldLeft + col * cellWidth;
+    ctx.moveTo(x, fieldTop);
+    ctx.lineTo(x, fieldBottom);
+    for (const row of [1, 2]) {
+      const y = fieldTop + fieldHeight * row / lanes;
+      ctx.moveTo(x - 8, y);
+      ctx.lineTo(x + 8, y);
     }
   }
+  ctx.stroke();
+
+  ctx.strokeStyle = '#a1d884';
+  ctx.beginPath();
+  for (const [x, direction] of [[fieldLeft - 36, 1], [fieldRight + 36, -1]]) {
+    ctx.moveTo(x - direction * 8, 98);
+    ctx.lineTo(x, 104);
+    ctx.lineTo(x, 144);
+    ctx.lineTo(x - direction * 8, 150);
+    ctx.moveTo(x, 124);
+    ctx.lineTo(x + direction * 8, 124);
+  }
+  ctx.stroke();
+  if (game.phase === 'off') return;
+
   function light(player, color, width, height) {
     const col = player.yard - camera;
     if (col < 0 || col >= columns) return;
     const x = xForColumn(col) + cellWidth / 2;
-    const y = 75 + player.lane * cellHeight;
+    const y = fieldTop + (player.lane + 0.5) * fieldHeight / lanes;
     ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 18;
+    ctx.shadowColor = '#ff4060';
+    ctx.shadowBlur = 15;
     ctx.fillRect(x - width / 2, y - height / 2, width, height);
     ctx.shadowBlur = 0;
   }
@@ -217,8 +261,6 @@ function render() {
   else if (reduceMotion.matches || Math.floor((performance.now() - game.tackledAt) / 220) % 2 === 0) {
     light(game.tackler, '#ff9b92', 31, 16);
   }
-  ctx.fillStyle = '#a4b2d0';
-  ctx.fillText(game.offense === 'home' ? 'HOME →' : '← VISITOR', field.width / 2, 270);
 }
 function fieldPosition(spot) {
   const ownSide = spot <= 50;
@@ -277,7 +319,7 @@ function finishPlay(message) {
     return;
   }
   const turnover = game.down === 4 && game.yard < game.target;
-  beep(880, 0.14);
+  whistle();
   if (turnover) beep(880, 0.14, 0.19);
   stopPlay(message + ' ' + gain + ' yd.' + (turnover ? ' Turnover on downs.' : ''), () => {
     game.spot = game.yard;
