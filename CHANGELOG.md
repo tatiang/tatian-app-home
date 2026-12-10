@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.03
+
+- Arrange SCORE, STATUS, and KICK on the left, PASS and power in the center, and RUN on the right.
+- Use OFF, PRO 1, and PRO 2 to power and reset the game.
+
 Dec 9, 2026 — Pocket Drive 1.02
 
 - Add defenders to each new field segment.
