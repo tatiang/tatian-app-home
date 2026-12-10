@@ -65,7 +65,7 @@ details p{margin:7px 0 0}
 <body>
 <aside class="rotate"><strong>Pocket Drive</strong><p>Rotate your iPhone to play in landscape.</p></aside>
 <main>
-<header><h1>Pocket Drive</h1><button id="sound" type="button" aria-pressed="false">Sound off</button></header>
+<header><h1>Pocket Drive</h1><button id="sound" type="button" aria-pressed="true">Sound on</button></header>
 <section class="screen" aria-label="Game display">
 <dl><div><dt>You · CPU</dt><dd id="score"></dd></div><div><dt>Clock</dt><dd id="clock"></dd></div><div><dt>Down</dt><dd id="down"></dd></div><div><dt>Ball on</dt><dd id="spot"></dd></div></dl>
 <canvas id="field" width="720" height="294" role="img" aria-label="Football field"></canvas>
@@ -78,7 +78,7 @@ details p{margin:7px 0 0}
 <i></i><button data-move="down" aria-label="Move down">↓</button><i></i></div>
 </section>
 <div class="settings"><label>Defense <select id="difficulty"><option value="rookie">Pro 1</option><option value="pro">Pro 2</option></select></label><button id="restart" type="button">New game</button></div>
-<details><summary>How to play</summary><p>Each arrow press moves one step. Bright red is the runner, dim red marks defenders, and the outlined light is your receiver. Stay behind the line and line up with the receiver to pass. A defender in the path can intercept.</p><p>Press Status or Score after a play. Kick before moving to punt. For a field goal, take two steps backward and then kick. Keyboard controls are arrows, P, K, S for Status, and C for Score.</p></details>
+<details><summary>How to play</summary><p>Each arrow press moves one step. Bright red is the runner, dim red marks defenders, and the outlined light is your receiver. Stay behind the line and line up with the receiver to pass. A defender in the path can intercept.</p><p>After a tackle, press any arrow to start the next play. Status and Score also let you check the game before taking another step. Kick before moving to punt. For a field goal, take two steps backward and then kick. Keyboard controls are arrows, P, K, S for Status, and C for Score.</p></details>
 </main>
 <script>
 'use strict';
@@ -90,10 +90,11 @@ const lanes = 3;
 const columns = 10;
 let game;
 let audio;
-let sound = false;
+let sound = true;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 
-function beep(frequency) {
+function beep(frequency, duration = 0.12) {
   if (!sound || !audio || audio.state !== 'running') return;
   const tone = audio.createOscillator();
   const volume = audio.createGain();
@@ -101,10 +102,10 @@ function beep(frequency) {
   tone.type = 'square';
   tone.frequency.value = frequency;
   volume.gain.setValueAtTime(0.045, now);
-  volume.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+  volume.gain.exponentialRampToValueAtTime(0.001, now + duration);
   tone.connect(volume).connect(audio.destination);
   tone.start(now);
-  tone.stop(now + 0.13);
+  tone.stop(now + duration + 0.01);
 }
 function newGame() {
   game = { you: 0, cpu: 0, seconds: 240 };
@@ -124,6 +125,8 @@ function lineUp(message) {
   game.showScore = false;
   game.passed = false;
   game.pageStart = game.spot - 2;
+  game.furthestPage = fieldPage();
+  game.tackler = null;
   game.elapsed = 0;
   game.message = game.phase === 'final'
     ? (game.you === game.cpu ? 'Final · Tie game.' : game.you > game.cpu ? 'Final · You win.' : 'Final · CPU wins.')
@@ -140,6 +143,22 @@ function lineUp(message) {
   }
   render();
 }
+function fieldPage() {
+  return clamp(game.pageStart + Math.floor((game.yard - game.pageStart) / columns) * columns, 0, 100);
+}
+function populateNextSegment() {
+  const page = fieldPage();
+  if (page <= game.furthestPage || game.yard >= 100) return;
+  game.furthestPage = page;
+  game.defenders = game.defenders.filter(player => player.yard >= page - columns);
+  const offsets = element('difficulty').value === 'pro' ? [2, 4, 6, 8] : [2, 5, 8];
+  const firstLane = Math.floor(Math.random() * lanes);
+  for (const [index, offset] of offsets.entries()) {
+    const yard = page + offset;
+    const lane = (firstLane + index) % lanes;
+    if (yard < 100) game.defenders.push({ yard, lane });
+  }
+}
 function render() {
   const sec = Math.ceil(game.seconds);
   element('score').textContent = game.you + '–' + game.cpu;
@@ -150,7 +169,7 @@ function render() {
   const message = game.showScore ? 'HOME ' + game.you + ' · VISITOR ' + game.cpu + ' · ' + game.message : game.message;
   if (element('message').textContent !== message) element('message').textContent = message;
 
-  const camera = clamp(game.pageStart + Math.floor((game.yard - game.pageStart) / columns) * columns, 0, 100);
+  const camera = fieldPage();
   const cellWidth = field.width / columns;
   const cellHeight = 60;
   ctx.fillStyle = '#111118';
@@ -187,9 +206,14 @@ function render() {
     }
     ctx.shadowBlur = 0;
   }
-  game.defenders.forEach(player => light(player, '#a44351', 23, 10));
+  for (const player of game.defenders) {
+    if (player !== game.tackler) light(player, '#a44351', 23, 10);
+  }
   if (!game.passed && game.yard < game.spot) light(game.receiver, '#ff787d', 26, 12);
-  light(game, '#ff9b92', 29, 15);
+  if (!game.tackler) light(game, '#ff9b92', 29, 15);
+  else if (reduceMotion.matches || Math.floor((performance.now() - game.tackledAt) / 220) % 2 === 0) {
+    light(game.tackler, '#ff9b92', 31, 16);
+  }
   ctx.fillStyle = '#a4b2d0';
   ctx.fillText('OFFENSE →', field.width / 2, 270);
 }
@@ -207,8 +231,9 @@ function cpuPossession(message, cpuStart) {
 function stopPlay(message, next) {
   game.phase = 'dead';
   game.next = next;
-  game.message = message + ' Press Status or Score.';
-  beep(240);
+  game.message = message + ' Press an arrow for the next play.';
+  if (game.tackler) beep(105, 0.24);
+  else beep(240);
   render();
 }
 function showStatus(showScore) {
@@ -246,9 +271,16 @@ function finishPlay(message, incomplete = false) {
 }
 function checkContact() {
   if (game.yard >= 100 || game.yard <= 0) finishPlay('');
-  else if (game.defenders.some(player => player.yard === game.yard && player.lane === game.lane)) finishPlay('Tackled.');
+  else {
+    const tackler = game.defenders.find(player => player.yard === game.yard && player.lane === game.lane);
+    if (!tackler) return;
+    game.tackler = tackler;
+    game.tackledAt = performance.now();
+    finishPlay('Tackled.');
+  }
 }
 function move(direction) {
+  if (game.phase === 'dead') game.next();
   if (game.phase === 'ready') {
     game.phase = 'live';
     game.showScore = false;
@@ -263,6 +295,7 @@ function move(direction) {
   } else {
     game.lane = clamp(game.lane + (direction === 'down' ? 1 : -1), 0, lanes - 1);
   }
+  populateNextSegment();
   checkContact();
   render();
 }
@@ -280,6 +313,7 @@ function pass() {
     game.yard = receiver.yard;
     game.message = 'Complete · Keep running';
     beep(570);
+    populateNextSegment();
     checkContact();
     render();
   }
@@ -297,6 +331,7 @@ function kick() {
   stopPlay(message, () => cpuPossession(message, !punt || landing >= 100 ? 20 : 100 - landing));
 }
 function tick() {
+  if (game.phase === 'dead' && game.tackler && !document.hidden) render();
   if (game.phase !== 'live' || document.hidden || matchMedia('(orientation: portrait) and (pointer: coarse)').matches) return;
   game.seconds = Math.max(0, game.seconds - 0.1);
   game.elapsed += 0.1;
@@ -340,20 +375,23 @@ element('restart').addEventListener('click', newGame);
 element('difficulty').addEventListener('change', () => {
   newGame();
 });
-element('sound').addEventListener('click', async () => {
+async function enableAudio() {
   const Audio = window.AudioContext || window.webkitAudioContext;
-  if (!Audio) return;
-  sound = !sound;
-  if (sound) {
-    try {
-      audio ??= new Audio();
-      await audio.resume();
-    } catch {
-      sound = false;
-    }
+  if (!sound || !Audio) return;
+  try {
+    audio ??= new Audio();
+    if (audio.state !== 'running') await audio.resume();
+  } catch {
+    // A later gesture can retry if the browser blocks audio.
   }
+}
+document.addEventListener('pointerdown', enableAudio);
+document.addEventListener('keydown', enableAudio);
+element('sound').addEventListener('click', async () => {
+  sound = !sound;
   element('sound').textContent = sound ? 'Sound on' : 'Sound off';
   element('sound').setAttribute('aria-pressed', String(sound));
+  await enableAudio();
   beep(520);
 });
 newGame();
