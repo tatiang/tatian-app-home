@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.01
+
+- Play in landscape with a three-lane LED field, ten-yard segments, and separate Score and Status controls.
+- Add behind-the-line passing, interceptions, safeties, and distinct punt and field-goal controls.
+
 Dec 9, 2026 — Add Pocket Drive to the Games collection
 
 - Serve the touch-friendly football game at `/pocket-drive/`.
