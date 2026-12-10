@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 10, 2026 — Fourth & Ten 1.18
+
+- Line up the two deep defenders two and four yards behind the front three.
+
 Dec 9, 2026 — Fourth & Ten 1.17
 
 - Blank the player lights briefly after a tackle, then blink the tackler on its last square until ST resets the play.
