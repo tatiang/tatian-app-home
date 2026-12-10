@@ -85,7 +85,7 @@ details p{margin:7px 0 0}
     <button class="key" id="kick" type="button" aria-label="Kick"><span class="keycap">K</span></button>
     <button class="key" id="score-key" type="button" aria-label="Score"><span class="keycap">SC</span></button>
   <button class="key" type="button" data-move="up" aria-label="Move up"><span class="keycap" aria-hidden="true">▲</span></button>
-  <button class="key" type="button" data-move="forward" aria-label="Run toward the opponent’s goal"><span class="keycap" aria-hidden="true">▶</span></button>
+  <button class="key" type="button" data-move="forward" aria-label="Run toward the opponent’s goal"><span class="keycap" aria-hidden="true">◀▶</span></button>
   <button class="key" type="button" data-move="down" aria-label="Move down"><span class="keycap" aria-hidden="true">▼</span></button>
   <fieldset class="power" id="power">
     <legend class="visually-hidden">Power and difficulty</legend>
@@ -95,7 +95,7 @@ details p{margin:7px 0 0}
   </fieldset>
 </section>
 <details><summary>How to play</summary>
-<p>Take turns running the Home and Visitor offenses. Use ▶ to run toward the other goal, and ▲ or ▼ to change lanes. Press ST for down and field position or SC for score and time. Either prepares the next down after a stoppage.</p>
+<p>After a punt or turnover on downs, take control of the other team. Home runs right and Visitor runs left. Use ◀▶ to run toward the other goal, and ▲ or ▼ to change lanes. Press ST for down and field position or SC for score and time. Either prepares the next down after a stoppage.</p>
 <p>On fourth down, press K to kick. A punt that reaches the end zone gives the receiving team the ball at its own 20. Keyboard controls are S for status, C for score, K to kick, and the arrow keys to run.</p>
 <div class="extras"><button type="button" id="stats-key">Cycle stats</button></div>
 <p id="stats" class="stats" aria-live="polite" hidden></p>
@@ -312,9 +312,9 @@ function render() {
   for (const player of game.defenders) {
     if (player !== game.tackler) light(player, '#a44351', 23, 10);
   }
-  if (!game.tackler) light(game, '#ff9b92', 29, 15);
-  else if (reduceMotion.matches || Math.floor((performance.now() - game.tackledAt) / 220) % 2 === 0) {
-    light(game.tackler, '#ff9b92', 31, 16);
+  light(game, '#ff9b92', 29, 15);
+  if (game.tackler && (reduceMotion.matches || Math.floor((performance.now() - game.tackledAt) / 220) % 2 === 0)) {
+    light(game.tackler, '#ff4661', 31, 16);
   }
 }
 function fieldPosition(spot) {
@@ -469,11 +469,11 @@ function advanceDefense() {
       !defenders.some(other => other.yard === square.yard && other.lane === square.lane)
     );
     if (!open) continue;
-    if (open.yard === game.yard && open.lane === game.lane) {
+    Object.assign(defender, open);
+    if (defender.yard === game.yard && defender.lane === game.lane) {
       tackle(defender);
       return;
     }
-    Object.assign(defender, open);
     moved++;
   }
 }
@@ -496,7 +496,8 @@ document.querySelectorAll('[data-move]').forEach(button => {
 });
 window.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.target.name === 'mode' || event.target === soundSlider) return;
-  const directions = { ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'forward' };
+  const forwardKey = game.offense === 'visitor' ? 'ArrowLeft' : 'ArrowRight';
+  const directions = { ArrowUp: 'up', ArrowDown: 'down', [forwardKey]: 'forward' };
   if (directions[event.key]) {
     event.preventDefault();
     if (!event.repeat) move(directions[event.key]);

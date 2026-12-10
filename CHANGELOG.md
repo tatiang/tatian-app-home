@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Fourth & Ten 1.16
+
+- Restore the combined ◀▶ run key and use the current offense’s direction on the keyboard.
+- Move a tackling defender onto the runner’s square while keeping the runner visible at the tackle spot.
+
 Dec 9, 2026 — Fourth & Ten 1.15
 
 - Put the two-position SOUND slider at the top center of the control panel, with ON on the left and OFF on the right.
