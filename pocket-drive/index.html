@@ -19,7 +19,7 @@ button{cursor:pointer;border:1px solid #515b80;border-radius:12px;background:#30
 button:active{transform:translateY(2px);filter:brightness(1.22)}
 :focus-visible{outline:3px solid #ffd87f;outline-offset:3px}
 .screen{background:#0d101e;border:1px solid #414a68;border-radius:17px;padding:11px}
-dl{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:0 0 11px;gap:3px}
+dl{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:0 0 11px;gap:3px}
 dt{font-size:10px;color:#bac1db;letter-spacing:.08em;text-transform:uppercase}
 dd{margin:3px 0 0;font:bold clamp(14px,4.5vw,21px) ui-monospace,monospace;color:#ffd47c;white-space:nowrap}
 canvas{width:100%;height:auto;display:block;border:1px solid #515d7d;border-radius:7px}
@@ -31,12 +31,12 @@ canvas{width:100%;height:auto;display:block;border:1px solid #515d7d;border-radi
 #status{--x:12%;--y:28%}
 #kick{--x:32%;--y:50%}
 #score-key{--x:12%;--y:75%}
-#sound{--x:50%;--y:23%}
+#sound{--x:89%;--y:20%}
 #sound .keycap{width:76%;aspect-ratio:1.45;background:linear-gradient(#ffce67,#df912f);border-color:#ffe8a3;box-shadow:0 2px 0 #5e3710}
 #sound[aria-pressed=false] .keycap{filter:brightness(.65)}
 [data-move] .keycap{background:linear-gradient(#df6670,#a93446);border-color:#ffb0b0;box-shadow:0 2px 0 #632132}
 [data-move=up]{--x:74%;--y:27%}
-[data-move=right]{--x:90%;--y:50%}
+[data-move=forward]{--x:58%;--y:50%}
 [data-move=down]{--x:74%;--y:74%}
 .power{position:absolute;left:50%;top:81%;translate:-50% -50%;display:flex;justify-content:center;border:0;margin:0;padding:0;min-width:0}
 .power label{position:relative;display:grid;place-items:center;min-height:44px;min-width:40px;border:1px solid #515b80;background:#242d46;color:#e1e6f9;font-size:9px;font-weight:850;white-space:nowrap;cursor:pointer;touch-action:manipulation}
@@ -58,7 +58,11 @@ details p{margin:7px 0 0}
 <main>
 <header><h1>Pocket Drive</h1></header>
 <section class="screen" aria-label="Game display">
-<dl><div><dt>You · CPU</dt><dd id="score"></dd></div><div><dt>Clock</dt><dd id="clock"></dd></div><div><dt>Down</dt><dd id="down"></dd></div><div><dt>Ball on</dt><dd id="spot"></dd></div></dl>
+<dl>
+  <div><dt id="display-label-1">Down</dt><dd id="display-1"></dd></div>
+  <div><dt id="display-label-2">Field position</dt><dd id="display-2"></dd></div>
+  <div><dt id="display-label-3">Yards to go</dt><dd id="display-3"></dd></div>
+</dl>
 <canvas id="field" width="720" height="294" role="img" aria-label="Football field"></canvas>
 <p id="message" aria-live="polite"></p>
 </section>
@@ -68,7 +72,7 @@ details p{margin:7px 0 0}
     <button class="key" id="score-key" type="button" aria-label="Score"><span class="keycap">SC</span></button>
     <button class="key" id="sound" type="button" aria-pressed="true"><span class="keycap" aria-hidden="true"></span>SOUND</button>
   <button class="key" type="button" data-move="up" aria-label="Move up"><span class="keycap" aria-hidden="true">▲</span></button>
-  <button class="key" type="button" data-move="right" aria-label="Run forward"><span class="keycap" aria-hidden="true">▶</span></button>
+  <button class="key" type="button" data-move="forward" aria-label="Run toward the opponent’s goal"><span class="keycap" aria-hidden="true">◀▶</span></button>
   <button class="key" type="button" data-move="down" aria-label="Move down"><span class="keycap" aria-hidden="true">▼</span></button>
   <fieldset class="power" id="power">
     <legend class="visually-hidden">Power and difficulty</legend>
@@ -77,7 +81,7 @@ details p{margin:7px 0 0}
     <label><input type="radio" name="mode" value="pro" aria-label="Level 2">2</label>
   </fieldset>
 </section>
-<details><summary>How to play</summary><p>Use ▶ to run forward and ▲ or ▼ to change lanes. Each press moves one step. The brightest light is your runner. Dodge the defenders and gain ten yards in four downs. After a tackle, press ST to set up the next play. The defense waits until you move. Press SC to check the score.</p><p>Press K before moving. From the opponent’s 35 or closer, K attempts a field goal. Farther out, K punts. Switch OFF and then select 1 or 2 to restart. Keyboard controls are arrows, K to kick, S for status, and C for score.</p></details>
+<details><summary>How to play</summary><p>Take turns controlling Home and Visitor on the same device. Use ◀▶ to run toward the opponent’s goal and ▲ or ▼ to change lanes. Gain ten yards in four downs. Press ST for field position or SC for score and time. Either key sets up the next play after a stoppage.</p><p>On fourth down, press K to kick. A kick that reaches the goal is a field goal. Use S, C, K, and the arrow keys on a keyboard. Switch OFF and then select 1 or 2 to start a new game.</p></details>
 </main>
 <script>
 'use strict';
@@ -86,8 +90,10 @@ const field = element('field');
 const ctx = field.getContext('2d');
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const lanes = 3;
-const columns = 10;
-const defenseInterval = () => mode === 'pro' ? 0.48 : 1;
+const columns = 9;
+const quarterSeconds = 150;
+const tickSeconds = 0.1;
+const defenseInterval = () => mode === 'pro' ? 1 / 1.5 : 1;
 let game;
 let mode;
 let audio;
@@ -95,11 +101,11 @@ let sound = true;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 
-function beep(frequency, duration = 0.12) {
+function beep(frequency, duration = 0.12, delay = 0) {
   if (!sound || !audio || audio.state !== 'running') return;
   const tone = audio.createOscillator();
   const volume = audio.createGain();
-  const now = audio.currentTime;
+  const now = audio.currentTime + delay;
   tone.type = 'square';
   tone.frequency.value = frequency;
   volume.gain.setValueAtTime(0.045, now);
@@ -108,71 +114,69 @@ function beep(frequency, duration = 0.12) {
   tone.start(now);
   tone.stop(now + duration + 0.01);
 }
-function newGame() {
-  game = { you: 0, cpu: 0, seconds: 240 };
-  newDrive('Press an arrow to start.');
+function fanfare() {
+  [392, 523, 659, 784, 659, 784].forEach((note, index) => beep(note, 0.15, index * 0.13));
 }
-function newDrive(message) {
-  game.spot = 20;
-  game.target = 30;
+function offenseName() {
+  return game.offense === 'home' ? 'Home' : 'Visitor';
+}
+function newGame() {
+  game = { home: 0, visitor: 0, quarter: 1, seconds: quarterSeconds, offense: 'home' };
+  newDrive(20, 'Press an arrow to start.');
+}
+function newDrive(spot, message) {
+  game.spot = spot;
+  game.target = Math.min(100, spot + 10);
   game.down = 1;
   lineUp(message);
 }
 function lineUp(message) {
-  game.phase = game.seconds > 0 ? 'ready' : 'final';
-  game.yard = Math.max(0, game.spot - 2);
+  game.phase = 'ready';
+  game.yard = game.spot;
   game.lane = 1;
   game.showScore = false;
-  game.pageStart = game.spot - 2;
-  game.furthestPage = fieldPage();
+  game.pageStart = game.spot;
   game.tackler = null;
   game.elapsed = 0;
   game.defenderTurn = 0;
-  game.message = game.phase === 'final'
-    ? (game.you === game.cpu ? 'Final · Tie game.' : game.you > game.cpu ? 'Final · You win.' : 'Final · CPU wins.')
-    : message;
-  // The reference starts the runner in column one, with a three-light
-  // front in column four and middle-lane defenders in columns six and nine.
-  const formation = [[3, 0], [3, 1], [3, 2], [5, 1], [8, 1]];
-  game.defenders = formation
-    .map(([offset, lane]) => ({ yard: game.yard + offset, lane }))
-    .filter(player => player.yard < 100);
+  game.message = message;
+  setFormation();
   render();
 }
 function fieldPage() {
-  return clamp(game.pageStart + Math.floor((game.yard - game.pageStart) / columns) * columns, 0, 100);
+  return game.pageStart + Math.floor((game.yard - game.pageStart) / columns) * columns;
 }
-function populateNextSegment() {
-  const page = fieldPage();
-  if (page <= game.furthestPage || game.yard >= 100) return;
-  game.furthestPage = page;
-  game.defenders = game.defenders.filter(player => player.yard >= page - columns);
-  const offsets = mode === 'pro' ? [2, 4, 6, 8] : [2, 5, 8];
-  const firstLane = Math.floor(Math.random() * lanes);
-  for (const [index, offset] of offsets.entries()) {
-    const yard = page + offset;
-    const lane = (firstLane + index) % lanes;
-    if (yard < 100) game.defenders.push({ yard, lane });
-  }
+function setFormation() {
+  // Positions are measured from the offense's edge, so both teams use the same play logic.
+  const start = fieldPage();
+  const formation = [[3, 0], [3, 1], [3, 2], [4, 1], [7, 1]];
+  game.defenders = formation
+    .map(([offset, lane]) => ({ yard: start + offset, lane }))
+    .filter(player => player.yard < 100);
+  game.defenderTurn = 0;
 }
 function render() {
+  const scoreView = game.showScore || game.phase === 'final' || game.phase === 'quarter-end';
+  const display = game.phase === 'off'
+    ? [['Down', '–'], ['Field position', '–'], ['Yards to go', '–']]
+    : scoreView
+      ? [['Home', game.home], ['Time · Q' + game.quarter, (Math.ceil(game.seconds - 1e-9) / 10).toFixed(1)], ['Visitor', game.visitor]]
+      : [['Down', game.down], ['Field position', fieldPosition(game.spot)], ['Yards to go', game.target === 100 ? '–' : game.target - game.spot]];
+  display.forEach(([label, value], index) => {
+    element('display-label-' + (index + 1)).textContent = label;
+    element('display-' + (index + 1)).textContent = value;
+  });
+  const message = game.phase === 'off'
+    ? 'Select 1 or 2.'
+    : 'Q' + game.quarter + ' · ' + offenseName() + ' ball · ' + game.message;
+  if (element('message').textContent !== message) element('message').textContent = message;
   if (game.phase === 'off') {
-    for (const id of ['score', 'clock', 'down', 'spot']) element(id).textContent = '–';
     ctx.clearRect(0, 0, field.width, field.height);
-    element('message').textContent = 'Select 1 or 2.';
     return;
   }
-  const sec = Math.ceil(game.seconds);
-  element('score').textContent = game.you + '–' + game.cpu;
-  element('clock').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-  element('down').textContent = game.down + ' & ' + (game.target === 100 ? 'G' : game.target - game.spot);
-  const spot = game.phase === 'ready' ? game.spot : game.yard;
-  element('spot').textContent = spot <= 50 ? 'OWN ' + spot : 'OPP ' + (100 - spot);
-  const message = game.showScore ? 'HOME ' + game.you + ' · VISITOR ' + game.cpu + ' · ' + game.message : game.message;
-  if (element('message').textContent !== message) element('message').textContent = message;
-
   const camera = fieldPage();
   const cellWidth = field.width / columns;
+  const xForColumn = col => (game.offense === 'home' ? col : columns - 1 - col) * cellWidth;
   const cellHeight = 60;
   ctx.fillStyle = '#111118';
   ctx.fillRect(0, 0, field.width, field.height);
@@ -182,19 +186,19 @@ function render() {
     const yard = col + camera;
     if (yard === game.spot || yard === 100 || yard === 0) {
       ctx.fillStyle = yard === 100 ? '#242e50' : '#333044';
-      ctx.fillRect(col * cellWidth, 0, cellWidth, field.height);
+      ctx.fillRect(xForColumn(col), 0, cellWidth, field.height);
     }
     ctx.fillStyle = '#72809d';
-    if (yard <= 100 && yard % 5 === 0) ctx.fillText(yard === 100 ? 'EZ' : String(Math.min(yard, 100 - yard)), (col + 0.5) * cellWidth, 27);
+    if (yard <= 100 && yard % 5 === 0) ctx.fillText(yard === 100 ? 'EZ' : String(Math.min(yard, 100 - yard)), xForColumn(col) + cellWidth / 2, 27);
     for (let lane = 0; lane < lanes; lane++) {
       ctx.fillStyle = '#39282e';
-      ctx.fillRect((col + 0.5) * cellWidth - 4, 75 + lane * cellHeight - 2, 8, 4);
+      ctx.fillRect(xForColumn(col) + cellWidth / 2 - 4, 75 + lane * cellHeight - 2, 8, 4);
     }
   }
   function light(player, color, width, height) {
     const col = player.yard - camera;
     if (col < 0 || col >= columns) return;
-    const x = (col + 0.5) * cellWidth;
+    const x = xForColumn(col) + cellWidth / 2;
     const y = 75 + player.lane * cellHeight;
     ctx.fillStyle = color;
     ctx.shadowColor = color;
@@ -210,55 +214,75 @@ function render() {
     light(game.tackler, '#ff9b92', 31, 16);
   }
   ctx.fillStyle = '#a4b2d0';
-  ctx.fillText('OFFENSE →', field.width / 2, 270);
+  ctx.fillText(game.offense === 'home' ? 'HOME →' : '← VISITOR', field.width / 2, 270);
 }
-function cpuPossession(message, cpuStart) {
-  if (game.seconds > 0) {
-    game.seconds = Math.max(0, game.seconds - Math.min(game.seconds, 18 + Math.random() * 19));
-    const advance = Math.round(8 + Math.random() * 65);
-    const resultingSpot = cpuStart + advance;
-    const points = resultingSpot >= 100 ? 7 : resultingSpot >= 65 ? 3 : 0;
-    game.cpu += points;
-    message += points ? ' CPU scores ' + points + '.' : ' CPU drive stalls.';
-  }
-  newDrive(message);
+function fieldPosition(spot) {
+  const ownSide = spot <= 50;
+  const homeSide = (game.offense === 'home') === ownSide;
+  return (homeSide ? 'H ' : 'V ') + (ownSide ? spot : 100 - spot);
+}
+function changePossession(spot, message) {
+  game.offense = game.offense === 'home' ? 'visitor' : 'home';
+  newDrive(spot, message);
 }
 function stopPlay(message, next) {
   game.phase = 'dead';
   game.next = next;
-  game.message = message + ' Press ST for the next play.';
-  if (game.tackler) beep(105, 0.24);
-  else beep(240);
+  game.message = message + ' Press ST or SC.';
   render();
 }
 function showStatus(showScore) {
   if (game.phase === 'off') return;
-  if (game.phase === 'dead' && !showScore) game.next();
+  if (game.phase === 'dead') game.next();
+  else if (game.phase === 'quarter-end' && !showScore) startQuarter();
   game.showScore = showScore;
-  if (!showScore && game.phase === 'ready') {
-    game.message = 'Down ' + game.down + ' · ' + (game.target - game.spot) + ' to go. Press an arrow to start.';
-  }
   render();
+}
+function startQuarter() {
+  game.quarter++;
+  game.seconds = quarterSeconds;
+  if (game.quarter === 3) {
+    game.offense = 'visitor';
+    newDrive(20, 'Second half. Press an arrow to start.');
+  } else {
+    lineUp('Press an arrow to start.');
+  }
+}
+function endQuarter() {
+  game.seconds = 0;
+  if (game.quarter === 4) {
+    game.phase = 'final';
+    game.message = game.home === game.visitor ? 'Final · Tie game.' : game.home > game.visitor ? 'Final · Home wins.' : 'Final · Visitor wins.';
+  } else {
+    game.spot = game.yard;
+    if (game.spot >= game.target) {
+      game.down = 1;
+      game.target = Math.min(100, game.spot + 10);
+    }
+    game.phase = 'quarter-end';
+    game.message = 'End of quarter. Press ST to continue.';
+  }
+  beep(125, 0.3);
 }
 function finishPlay(message) {
   const gain = game.yard - game.spot;
-  if (game.yard >= 100 || game.yard <= 0) {
-    const touchdown = game.yard >= 100;
-    if (touchdown) game.you += 7;
-    else game.cpu += 2;
-    const result = touchdown ? 'Touchdown! +7.' : 'Safety. Visitor +2.';
-    stopPlay(result, () => cpuPossession(result, 20));
+  if (game.yard >= 100) {
+    game[game.offense] += 7;
+    fanfare();
+    stopPlay('Touchdown! +7.', () => changePossession(20, 'Press an arrow to start.'));
     return;
   }
-  stopPlay(message + ' ' + (gain > 0 ? '+' : '') + gain + ' yd.', () => {
+  const turnover = game.down === 4 && game.yard < game.target;
+  beep(880, 0.14);
+  if (turnover) beep(880, 0.14, 0.19);
+  stopPlay(message + ' ' + gain + ' yd.' + (turnover ? ' Turnover on downs.' : ''), () => {
     game.spot = game.yard;
-    if (game.seconds <= 0) lineUp('');
-    else if (game.spot >= game.target) {
+    if (game.spot >= game.target) {
       game.down = 1;
       game.target = Math.min(100, game.spot + 10);
       lineUp('First down. Press an arrow to start.');
-    } else if (game.down === 4) {
-      cpuPossession('Turnover on downs.', 100 - game.spot);
+    } else if (turnover) {
+      changePossession(100 - game.spot, 'Press an arrow to start.');
     } else {
       game.down++;
       lineUp('Press an arrow to start.');
@@ -266,7 +290,7 @@ function finishPlay(message) {
   });
 }
 function checkContact() {
-  if (game.yard >= 100 || game.yard <= 0) finishPlay('');
+  if (game.yard >= 100) finishPlay('');
   else {
     const tackler = game.defenders.find(player => player.yard === game.yard && player.lane === game.lane);
     if (!tackler) return;
@@ -284,41 +308,42 @@ function move(direction) {
     beep(460);
   }
   if (game.phase !== 'live') return;
-  if (direction === 'right') {
+  const page = fieldPage();
+  if (direction === 'forward') {
     game.yard = Math.min(100, game.yard + 1);
   } else {
     game.lane = clamp(game.lane + (direction === 'down' ? 1 : -1), 0, lanes - 1);
   }
-  populateNextSegment();
+  if (fieldPage() !== page && game.yard < 100) setFormation();
   checkContact();
   render();
 }
 function kick() {
-  if (game.phase !== 'ready') return;
-  const punt = game.spot < 65;
-  game.seconds = Math.max(0, game.seconds - 4);
-  const distance = 25 + Math.floor(Math.random() * 24);
+  if (game.phase !== 'ready' || game.down !== 4) return;
+  const distance = 1 + Math.floor(Math.random() * 65);
   const landing = game.spot + distance;
-  const good = !punt && landing >= 100;
-  if (good) game.you += 3;
-  const message = punt ? (landing >= 100 ? 'Punt · Touchback.' : 'Punt.') : (good ? 'Field goal! +3.' : 'Field goal missed.');
-  stopPlay(message, () => cpuPossession(message, !punt || landing >= 100 ? 20 : 100 - landing));
+  if (landing >= 100) {
+    game[game.offense] += 3;
+    fanfare();
+    stopPlay('Field goal! +3.', () => changePossession(20, 'Press an arrow to start.'));
+  } else {
+    beep(880, 0.14);
+    beep(880, 0.14, 0.19);
+    stopPlay('Punt · ' + distance + ' yd.', () => changePossession(100 - landing, 'Press an arrow to start.'));
+  }
 }
 function tick() {
   if (game.phase === 'dead' && game.tackler && !document.hidden) render();
   if (game.phase !== 'live' || document.hidden) return;
-  game.seconds = Math.max(0, game.seconds - 0.1);
-  game.elapsed += 0.1;
+  game.seconds = Math.max(0, game.seconds - tickSeconds);
+  game.elapsed += tickSeconds;
   if (game.seconds < 0.05) {
-    game.seconds = 0;
-    lineUp('');
+    endQuarter();
   } else if (game.elapsed + 1e-9 >= game.nextDefense) {
     game.nextDefense += defenseInterval();
     const defenders = game.defenders;
-    const moving = mode === 'pro' || defenders.length === 0
-      ? defenders
-      : [defenders[game.defenderTurn++ % defenders.length]];
-    for (const player of moving) {
+    const player = defenders[game.defenderTurn++ % defenders.length];
+    if (player) {
       if (player.yard !== game.yard && (player.lane === game.lane || Math.random() < 0.66)) {
         player.yard += Math.sign(game.yard - player.yard);
       } else {
@@ -335,7 +360,8 @@ document.querySelectorAll('[data-move]').forEach(button => {
 });
 window.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.target.name === 'mode') return;
-  const directions = { ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'right' };
+  const forwardKey = game.offense === 'visitor' ? 'ArrowLeft' : 'ArrowRight';
+  const directions = { ArrowUp: 'up', ArrowDown: 'down', [forwardKey]: 'forward' };
   if (directions[event.key]) {
     event.preventDefault();
     if (!event.repeat) move(directions[event.key]);
@@ -375,7 +401,7 @@ element('sound').addEventListener('click', async () => {
   beep(520);
 });
 setMode(document.querySelector('.power input:checked').value);
-setInterval(tick, 100);
+setInterval(tick, tickSeconds * 1000);
 </script>
 </body>
 </html>

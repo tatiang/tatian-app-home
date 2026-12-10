@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.08
+
+- Add alternating Home and Visitor possessions, nine-yard pages, and four accelerated quarters.
+- Use one forward key for both sides, ST and SC between downs, and fourth-down-only kicking.
+- Add a quarter clock, mirrored field positions, tackle whistles, and scoring fanfares.
+
 Dec 9, 2026 — Pocket Drive 1.07
 
 - Use ST to prepare the next down. The clock and defense wait for the first movement input.
