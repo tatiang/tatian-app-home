@@ -93,7 +93,10 @@ const lanes = 3;
 const columns = 9;
 const quarterSeconds = 150;
 const tickSeconds = 0.1;
-const defenseInterval = () => mode === 'pro' ? 1 / 1.5 : 1;
+function defenseInterval() {
+  const interval = 0.75 + Math.random() * 0.25;
+  return mode === 'pro' ? interval / 1.5 : interval;
+}
 let game;
 let mode;
 let audio;
@@ -156,12 +159,13 @@ function setFormation() {
   game.defenderTurn = 0;
 }
 function render() {
+  const spot = game.phase === 'live' || game.phase === 'dead' ? game.yard : game.spot;
   const scoreView = game.showScore || game.phase === 'final' || game.phase === 'quarter-end';
   const display = game.phase === 'off'
     ? [['Down', '–'], ['Field position', '–'], ['Yards to go', '–']]
     : scoreView
       ? [['Home', game.home], ['Time · Q' + game.quarter, (Math.ceil(game.seconds - 1e-9) / 10).toFixed(1)], ['Visitor', game.visitor]]
-      : [['Down', game.down], ['Field position', fieldPosition(game.spot)], ['Yards to go', game.target === 100 ? '–' : game.target - game.spot]];
+      : [['Down', game.down], ['Field position', fieldPosition(spot)], ['Yards to go', game.target === 100 ? '–' : Math.max(0, game.target - spot)]];
   display.forEach(([label, value], index) => {
     element('display-label-' + (index + 1)).textContent = label;
     element('display-' + (index + 1)).textContent = value;
@@ -184,8 +188,8 @@ function render() {
   ctx.textAlign = 'center';
   for (let col = 0; col < columns; col++) {
     const yard = col + camera;
-    if (yard === game.spot || yard === 100 || yard === 0) {
-      ctx.fillStyle = yard === 100 ? '#242e50' : '#333044';
+    if (yard === 100) {
+      ctx.fillStyle = '#242e50';
       ctx.fillRect(xForColumn(col), 0, cellWidth, field.height);
     }
     ctx.fillStyle = '#72809d';
@@ -332,6 +336,31 @@ function kick() {
     stopPlay('Punt · ' + distance + ' yd.', () => changePossession(100 - landing, 'Press an arrow to start.'));
   }
 }
+function advanceDefense() {
+  const defenders = game.defenders;
+  const quota = mode === 'pro' && Math.random() < 0.5 ? 2 : 1;
+  const start = game.defenderTurn;
+  let moved = 0;
+  for (let offset = 0; offset < defenders.length && moved < quota; offset++) {
+    const index = (start + offset) % defenders.length;
+    const defender = defenders[index];
+    const yardStep = Math.sign(game.yard - defender.yard);
+    const laneStep = Math.sign(game.lane - defender.lane);
+    const forward = { yard: defender.yard + yardStep, lane: defender.lane };
+    const across = { yard: defender.yard, lane: defender.lane + laneStep };
+    const options = Math.random() < 0.66 ? [forward, across] : [across, forward];
+    const open = options.find(square =>
+      (square.yard !== defender.yard || square.lane !== defender.lane) &&
+      !defenders.some(other => other.yard === square.yard && other.lane === square.lane)
+    );
+    if (!open) continue;
+    Object.assign(defender, open);
+    game.defenderTurn = (index + 1) % defenders.length;
+    moved++;
+    checkContact();
+    if (game.phase !== 'live') return;
+  }
+}
 function tick() {
   if (game.phase === 'dead' && game.tackler && !document.hidden) render();
   if (game.phase !== 'live' || document.hidden) return;
@@ -341,16 +370,7 @@ function tick() {
     endQuarter();
   } else if (game.elapsed + 1e-9 >= game.nextDefense) {
     game.nextDefense += defenseInterval();
-    const defenders = game.defenders;
-    const player = defenders[game.defenderTurn++ % defenders.length];
-    if (player) {
-      if (player.yard !== game.yard && (player.lane === game.lane || Math.random() < 0.66)) {
-        player.yard += Math.sign(game.yard - player.yard);
-      } else {
-        player.lane += Math.sign(game.lane - player.lane);
-      }
-    }
-    checkContact();
+    advanceDefense();
   }
   render();
 }

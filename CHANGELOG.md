@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 9, 2026 — Pocket Drive 1.09
+
+- Remove the starting-yard highlight and update field position with each yard gained.
+- Stagger defender movement by difficulty and prevent two defenders from occupying the same square.
+
 Dec 9, 2026 — Pocket Drive 1.08
 
 - Add alternating Home and Visitor possessions, nine-yard pages, and four accelerated quarters.
