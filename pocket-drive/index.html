@@ -9,10 +9,10 @@
 *{box-sizing:border-box}
 html,body,main{touch-action:manipulation}
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101322;color:#f1f1fa}
-body{margin:0;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 5%,#282e4b,transparent 65%)}
+body{--top-inset:max(12px,env(safe-area-inset-top));--bottom-inset:max(12px,env(safe-area-inset-bottom));margin:0;padding:var(--top-inset) 12px var(--bottom-inset);min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 5%,#282e4b,transparent 65%)}
 main{width:min(100%,440px);background:#e6dcc8;color:#252331;border:1px solid #fff0d7;border-radius:26px;padding:clamp(13px,4vw,22px);box-shadow:0 16px 60px #08091280}
-header,.footer,.settings{display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{margin:0;font-size:clamp(25px,7vw,36px);font-weight:900;letter-spacing:-.065em}
+header{text-align:center}
+h1{margin:0 auto;width:fit-content;padding:5px 17px;border-radius:7px;background:#244661;color:#fff5df;box-shadow:inset 0 1px 0 #fff3,0 2px 4px #2c2f3a30;font-size:clamp(25px,7vw,36px);font-weight:900;letter-spacing:-.045em}
 header{margin-bottom:15px}
 button,select{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer;border:1px solid #515b80;border-radius:12px;background:#303859;font-weight:750;min-height:44px}
@@ -25,7 +25,7 @@ dd{margin:0;padding:3px 0;background:#1a1b22;color:#ff6e79;font:bold clamp(14px,
 canvas{width:100%;height:auto;display:block;border:2px solid #547e48;border-radius:18% / 45%;background:#47a636}
 .stats{margin:0 2px 7px;color:#392f23;font:700 11px ui-monospace,monospace;text-align:center}
 .stats{margin:6px 0 0;padding:6px;border-radius:5px;background:#23222a;color:#ffb5bd}
-#message{margin:7px 2px 0;min-height:2.6em;font-size:12px;color:#392f23}
+#message{margin:7px 2px 0;min-height:2.7em;font-size:14px;line-height:1.35;color:#392f23}
 
 .controls{position:relative;isolation:isolate;color:#f1f1fa;margin-top:10px;min-height:162px;aspect-ratio:2.1;border:1px solid #414968;border-radius:14px;background:#101528}
 .key{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;border:0;background:none;width:clamp(44px,14%,56px);aspect-ratio:1;min-height:44px;padding:0;display:grid;justify-items:center;align-content:center;gap:2px;font-size:10px;font-weight:850;touch-action:manipulation}
@@ -52,7 +52,14 @@ canvas{width:100%;height:auto;display:block;border:2px solid #547e48;border-radi
 .power label:has(input:checked){background:#e0e8fb;color:#1b2542}
 .power label:has(input:focus-visible){outline:3px solid #ffd87f;outline-offset:-3px}
 .visually-hidden,.power input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-details{font-size:12px;color:#333046;margin-top:5px;line-height:1.4}
+.lower-case{display:grid;align-content:center;min-height:150px;padding:20px 12px 14px;border-bottom:1px solid #bca98a66}
+.speaker-grille{width:min(49%,164px);height:124px;background:repeating-linear-gradient(to bottom,#a4906b 0,#b6a582 2px,#fcf2da 5px,#e6dcc8 6px,#e6dcc8 16px);border-radius:6px}
+details{font-size:15px;color:#333046;margin-top:12px;line-height:1.5}
+summary{font-weight:750}
+@media (orientation:portrait){
+  main{min-height:min(790px,calc(100svh - var(--top-inset) - var(--bottom-inset)));display:grid;grid-template-rows:auto auto auto minmax(150px,1fr) auto;align-items:start}
+  .lower-case{align-self:stretch}
+}
 summary{cursor:pointer;width:fit-content}
 details p{margin:7px 0 0}
 
@@ -93,6 +100,7 @@ details p{margin:7px 0 0}
     <label><input type="radio" name="mode" value="pro" aria-label="Level 2">2</label>
   </fieldset>
 </section>
+<div class="lower-case" aria-hidden="true"><div class="speaker-grille"></div></div>
 <details><summary>How to play</summary>
 <p>After a punt or turnover on downs, take control of the other team. Home runs right and Visitor runs left. Use ◀▶ to run toward the other goal, and ▲ or ▼ to change lanes. Press ST for down and field position or SC for score and time. After a tackle, press ST to reset the field for the next play.</p>
 <p>On fourth down, press K to kick. A punt that reaches the end zone gives the receiving team the ball at its own 20. Keyboard controls are S for status, C for score, K to kick, and the arrow keys to run.</p>
@@ -232,6 +240,17 @@ function setFormation() {
   game.defenders = formation
     .map(([offset, lane]) => ({ yard: start + offset, lane }))
     .filter(player => player.yard < 100);
+
+  // Inside the goal line, fill the remaining legal squares without using the runner's square.
+  for (let yard = Math.min(99, start + columns - 1); yard >= start && game.defenders.length < formation.length; yard--) {
+    for (const lane of [1, 0, 2]) {
+      if (game.defenders.length === formation.length) break;
+      if (yard === game.yard && lane === game.lane) continue;
+      if (!game.defenders.some(player => player.yard === yard && player.lane === lane)) {
+        game.defenders.push({ yard, lane });
+      }
+    }
+  }
 }
 function render() {
   const spot = game.phase === 'live' || game.phase === 'dead' ? game.yard : game.spot;

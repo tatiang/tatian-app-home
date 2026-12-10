@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 10, 2026 — Fourth & Ten 1.21
+
+- Keep defenders on the field when a new down starts near the goal line.
+- Center the title, enlarge status and help text, and add an unbranded speaker grille to the portrait casing.
+
 Dec 10, 2026 — Fourth & Ten 1.20
 
 - Make the entire sound slider bar and its label toggle sound. Keep drag and direct ON/OFF taps.
