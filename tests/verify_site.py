@@ -70,8 +70,14 @@ assert drive.projects[0]['href'] == 'pocket-drive/'
 assert drive.categories == ['Games']
 assert (ROOT/'pocket-drive/index.html').is_file()
 preserved_source = preserved_source.replace(drive_cards[0], '')
-assert len(Page(source).projects) == 25
-assert '>25 projects</span>' in source
+oddities_cards = re.findall(r'<article class="project " data-category="Games">(?:(?!</article>).)*project-title-26(?:(?!</article>).)*</article>\n', preserved_source)
+assert len(oddities_cards) == 1
+oddities = Page(oddities_cards[0])
+assert oddities.projects[0]['href'] == 'https://orbital-oddities.tatian.app/'
+assert oddities.categories == ['Games']
+preserved_source = preserved_source.replace(oddities_cards[0], '')
+assert len(Page(source).projects) == 26
+assert '>26 projects</span>' in source
 new = Page(preserved_source)
 assert len(new.projects) == baseline['project_count']
 assert [link['href'] for link in new.projects] == baseline['project_links'], 'Project destinations changed'
@@ -145,4 +151,4 @@ assert (ROOT/'assets/project-pickle-king-v3.06.webp').stat().st_size < 120_000
 story = (ROOT/'storytelling.html').read_text()
 assert 'https://www.youtube-nocookie.com/embed/i_mtjWgvwnU' in story
 assert 'https://youtu.be/i_mtjWgvwnU' in story
-print('PASS: 25 projects; Fourth & Ten card verified; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
+print('PASS: 26 projects; Orbital Oddities verified; Fourth & Ten card verified; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
