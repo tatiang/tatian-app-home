@@ -76,8 +76,13 @@ oddities = Page(oddities_cards[0])
 assert oddities.projects[0]['href'] == 'https://orbital-oddities.tatian.app/'
 assert oddities.categories == ['Games']
 preserved_source = preserved_source.replace(oddities_cards[0], '')
-assert len(Page(source).projects) == 26
-assert '>26 projects</span>' in source
+dashboard = re.findall(r'<article class="project is-private" data-category="Apps">(?:(?!</article>).)*project-title-27(?:(?!</article>).)*</article>\n', preserved_source)
+assert len(dashboard) == 1
+assert Page(dashboard[0]).projects[0]['href'] == 'https://project-picker.tgleaf.chatgpt.site'
+assert 'Private · Sign-in required' in dashboard[0]
+preserved_source = preserved_source.replace(dashboard[0], '')
+assert len(Page(source).projects) == 27
+assert '>27 projects</span>' in source
 new = Page(preserved_source)
 assert len(new.projects) == baseline['project_count']
 assert [link['href'] for link in new.projects] == baseline['project_links'], 'Project destinations changed'
@@ -151,4 +156,4 @@ assert (ROOT/'assets/project-pickle-king-v3.06.webp').stat().st_size < 120_000
 story = (ROOT/'storytelling.html').read_text()
 assert 'https://www.youtube-nocookie.com/embed/i_mtjWgvwnU' in story
 assert 'https://youtu.be/i_mtjWgvwnU' in story
-print('PASS: 26 projects; Orbital Oddities verified; Fourth & Ten card verified; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
+print('PASS: 27 projects; Orbital Oddities verified; Fourth & Ten card verified; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
