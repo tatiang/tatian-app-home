@@ -1,6 +1,6 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Soundings · v1.11</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Soundings · v1.12</title>
 <style>
-*{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.25)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:13%;display:grid;place-items:center;border:2px solid white;border-radius:50%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
+*{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.25)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:8%;display:grid;place-items:center;border:2px solid white;border-radius:25%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
 #chart{overflow:auto;border-radius:10px}
 #zoom{display:none}
 #events{margin-top:12px}
@@ -15,36 +15,78 @@ footer{font-size:0}footer button{font-size:14px}
 header{margin-bottom:8px}header button{font-size:14px}header small{margin-right:auto}
 aside{padding:12px}#status{font-size:14px}h1{font-size:22px}
 }
+#chart.large #map{width:max(100%,var(--wide))}
+.tile:hover{outline:2px solid white;outline-offset:-2px;z-index:2}
+.tile svg{display:block}
+.tile em{font-size:.52em;box-shadow:0 1px 3px #14253488}
+.tile b{border-width:1px}
+@media(min-width:901px){
+ body{padding:16px 2vw}
+ main{max-width:min(1600px,calc(165vh - 40px))}
+ #zoom{display:block}
+ #chart{max-height:calc(100vh - 225px)}
+ #chart.large{height:calc(100vh - 225px)}
+ #map{max-width:none}
+ .tile{font-size:clamp(16px,1.6vw,25px)}
+ .land{background:linear-gradient(145deg,#b6cf97,#88b997)}
+ .sea{background:linear-gradient(145deg,#287796,#22647f)}
+ .fog{background:repeating-linear-gradient(135deg,#18394b 0 6px,#1c4053 6px 7px)}
+ aside{align-self:start;padding:14px}
+ aside p{margin:5px 0 10px}
+ aside button{padding:7px 12px}
+ hr{margin:10px 0}
+ #keys{color:#abc9d1;font-size:13px;margin-top:9px}
+}
 </style>
-<main><header><h1><strong>✥</strong> Soundings</h1><small>v1.11</small><div id=status></div><button onclick="guide.showModal()">Field guide</button><button onclick="restart.showModal()">New map</button></header>
-<section><div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span> ■ Port</span><strong>• Move</strong><button id=zoom onclick="toggleZoom()">Zoom in</button><button style="margin-left:auto" onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End turn →</button></footer><small id=saved></small></div><aside id=panel></aside></section><div id=events></div></main>
-<dialog id=restart><h2>Chart a new sea?</h2><p>This replaces your current campaign.</p><button onclick="restart.close()">Cancel</button> <button class=gold onclick="restart.close();start()">New campaign</button></dialog>
-<dialog id=guide><h2>Field guide</h2><p>Take five of nine ports or seize the enemy capital (★). At the end of round 40 the most ports wins. Equal totals draw.</p>
+<main><header><h1><strong>✥</strong> Soundings</h1><small>v1.12</small><div id=status></div><button onclick="guide.showModal()">Field guide</button><button onclick="restart.showModal()">New map</button></header>
+<section><div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span> ■ Port</span><strong>• Move</strong><button id=zoom onclick="toggleZoom()">Zoom in</button><button style="margin-left:auto" onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End turn →</button></footer><small id=saved></small><div id=keys>Arrow keys · Move or attack　 N · Next unit　 P · Next port　 Z · Zoom　 Shift + Enter · End turn</div></div><aside id=panel></aside></section><div id=events></div></main>
+<dialog id=restart><h2>Chart a new sea?</h2><p>This replaces your current campaign.</p><button onclick="restart.close()">Cancel</button> <button class=gold onclick="restart.close();start()">Grand sea · 25 × 15</button> <button onclick="restart.close();start(15)">Small · 15 × 9</button></dialog>
+<dialog id=guide><h2>Field guide</h2><p>Take a majority of ports (8 of 15 or 5 of 9) or seize the enemy capital (★). At the end of round 65 (40 on small maps) the most ports wins. Equal totals draw.</p>
 <p>Select a turquoise unit and tap gold dots to move in four directions. Tap a dashed enemy to strike. Attacking ends movement. Damage is fixed, with no retaliation until the other side acts. White bars show health.</p>
 <p><b>Rangers and guards</b> capture ports on land. Enter water to board a dedicated transport automatically. Transports have one move per turn and cannot attack. Land on an empty beach to disembark. Crossing the shoreline ends movement.</p>
 <p><b>Cutters</b> fight at sea and can hit adjacent land units. Ground troops can fire at adjacent vessels. Cutters cannot capture ports.</p>
 <p>Select a port to set repeating production. Switching resets progress. A blocked port waits for an empty adjacent tile of the right terrain. Units heal one point on or beside a friendly port each turn.</p>
-<p>Hatching hides unexplored tiles. Dim tiles retain the last known flag. Both fleets know port locations for navigation. Press N to cycle ready units.</p><button class=gold onclick="guide.close()">Back to chart</button></dialog>
+<p>Hatching hides unexplored tiles. Dim tiles retain the last known flag. Both sides must scout to discover ports. Press N to cycle ready units.</p><button class=gold onclick="guide.close()">Back to chart</button></dialog>
 <script>
-const $=id=>document.getElementById(id), cells=Array.from({length:135},(_,i)=>i),x=i=>i%15,y=i=>Math.floor(i/15),
-dist=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)),near=i=>[i-15,i+1,i+15,i-1].filter(j=>j>=0&&j<135&&dist(i,j)==1),
+let explored=[{},{}]
+let W,H,cells,target,limit
+function size(w){
+ W=w; H=w===15?9:15;target=w===15?5:8;limit=w===15?40:65
+ cells=Array.from({length:W*H},(_,i)=>i)
+ $('map').style.gridTemplateColumns='repeat('+W+',minmax(0,1fr))'
+ $('map').style.setProperty('--wide',W*54+'px')
+}
+const $=id=>document.getElementById(id), x=i=>i%W,y=i=>Math.floor(i/W),
+dist=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)),near=i=>[i-W,i+1,i+W,i-1].filter(j=>j>=0&&j<W*H&&dist(i,j)==1),
 types=[['Ranger','R',3,2,1,3],['Guard','G',5,1,2,5],['Cutter','⚓',4,3,2,4]],
-colors=['#62e0d5','#ff947e','#fff1cf'], names=['Haven','Kelp','Flint','Sable','Meridian','Skerry','Pine','Drift','Ember']
+colors=['#62e0d5','#ff947e','#fff1cf'], names=['Haven','Kelp','Flint','Sable','Meridian','Skerry','Pine','Drift','Ember','Gale','Mist','Orca','Lark','Reef','Northstar']
 let land,ports,units,round,sel,seen,visible,logs,result
 const port=i=>ports.find(p=>p.i===i),unit=i=>units.find(u=>u.i===i),count=s=>ports.filter(p=>p.s===s).length,
 boat=u=>u.t!==2&&!land[u.i],speed=u=>boat(u)?1:types[u.t][3],log=m=>logs.unshift('T'+round+' · '+m)
 function add(i,s,t){let u={i,s,t,h:types[t][2],m:0};units.push(u);u.m=speed(u)}
-function start(){
-round=1;result='';logs=[];seen={};units=[];land=[];ports=[]
-// Separate islands with a continuous navigable channel around each.
-for(let c=0;c<3;c++)for(let r=0;r<3;r++){
-let i=15*(1+3*r)+2+c*5+Math.floor(Math.random()*3)-1
-ports.push({i,s:c===0&&r===1?0:c===2&&r===1?1:2,t:0,n:0,name:names[ports.length],home:r===1&&c!==1})
-land[i]=true
-for(let j of near(i))if(y(j)===y(i)&&(j===i+1||Math.random()<.65))land[j]=true
-if(r===1||Math.random()<.65)land[i+(r===2?-15:15)]=true
+function start(w=25){
+size(w)
+explored=[{},{}];round=1;result='';logs=[];seen={};units=[];land=[];ports=[]
+// Jitter port centers, then grow irregular coasts. Reserve each harbor approach.
+const water=new Set()
+for(let c=0;c<W/5;c++)for(let r=0;r<3;r++){
+ const i=W*(Math.floor(H/6)+r*H/3)+1+c*5+Math.floor(Math.random()*3)
+ const s=r===1&&c===0?0:r===1&&c===W/5-1?1:2
+ ports.push({i,s,t:0,n:0,name:names[ports.length],home:s!==2})
+ water.add(i-W)
+ land[i]=land[i+1]=true
 }
-for(let s of [0,1]){let i=ports[1+6*s].i;add(i,s,0);add(near(i).find(j=>!land[j]),s,2)}
+for(let p of ports){
+ const coast=[p.i,p.i+1],steps=W===15?4:8+Math.random()*17
+ for(let n=0;n<steps;n++){
+ const edge=near(coast[Math.floor(Math.random()*coast.length)])
+ const j=edge[Math.floor(Math.random()*edge.length)]
+ if(!water.has(j)&&!land[j]&&x(j)>0&&x(j)<W-1&&y(j)>0&&y(j)<H-1){
+ land[j]=true;coast.push(j)
+ }
+ }
+}
+for(let s of [0,1]){let i=ports.find(p=>p.s===s).i;add(i,s,0);add(i-W,s,2)}
 sel=units[0].i;log('Ranger selected. Head north or south to find another port.');draw();centerUnit()}
 function scan(s){
 let v=new Set()
@@ -59,8 +101,8 @@ log((u.s?'Rival':'Your')+' '+types[u.t][0]+' hit '+types[e.t][0]+' for '+types[u
 if(e.h<=0)units.splice(units.indexOf(e),1)
 return}
 u.m=!!land[u.i]!==!!land[j]?0:u.m-1;u.i=j
-if(p&&p.s!==u.s){p.s=u.s;p.n=p.t=u.m=0;log((u.s?'Rival took ':'You took ')+p.name)
-if(p.home||count(u.s)>=5)result=(u.s?'Defeat':'Victory')+' · '+(p.home?'Capital captured':'Five ports held')}
+if(p&&p.s!==u.s){p.s=u.s;p.n=p.t=u.m=0;if(!u.s||scan(0).has(j))log((u.s?'Rival took ':'You took ')+p.name)
+if(p.home||count(u.s)>=target)result=(u.s?'Defeat':'Victory')+' · '+(p.home?'Capital captured':target+' ports held')}
 }
 // Breadth-first routes stop at occupied squares. The AI only targets visible enemies.
 function route(u,goal){
@@ -69,16 +111,20 @@ for(let [a,first] of q)for(let j of near(a)){
 if(visited.has(j))continue;visited.add(j)
 let step=first??j
 if(goal(j))return step
-if(!unit(j)&&(u.t!==2||!land[j]))q.push([j,step])
+if(j in explored[u.s]&&!unit(j)&&(u.t!==2||!land[j]))q.push([j,step])
 }}
 function ai(s){
 for(let u of units.slice().filter(a=>a.s===s)){
 while(u.m&&!result){
 let opts=options(u),v=scan(s),j=opts.find(i=>unit(i))
 if(j===undefined){
-let targets=ports.filter(p=>p.s!==s)
+const memory=explored[s]
+for(const i of v)memory[i]=port(i)?.s??-1
+let targets=ports.filter(p=>memory[p.i]>=0&&memory[p.i]!==s)
 j=route(u,i=>u.t===2?(!land[i]&&!unit(i)&&near(i).some(k=>unit(k)?.s===1-s&&v.has(k))):targets.some(p=>p.i===i&&!unit(i)))
 if(j===undefined)j=route(u,i=>!unit(i)&&(u.t!==2||!land[i])&&near(i).some(k=>unit(k)?.s===1-s&&v.has(k)))
+// Patrol the edge of charted territory when no known objective is reachable.
+if(j===undefined)j=route(u,i=>i in memory&&!unit(i)&&(u.t!==2||!land[i])&&near(i).some(k=>!(k in memory)))
 if(j===undefined)j=opts[Math.floor(Math.random()*opts.length)]
 }
 if(!opts.includes(j))break
@@ -95,7 +141,7 @@ if(s)p.t=round%4===0?2:round%3===0?1:0}
 function finish(){
 if(result)return
 ai(1)
-if(!result&&round===40)result=count(0)===count(1)?'Draw':count(0)>count(1)?'Victory':'Defeat'
+if(!result&&round===limit)result=count(0)===count(1)?'Draw':count(0)>count(1)?'Victory':'Defeat'
 if(!result){round++;refresh(0);refresh(1);sel=units.find(u=>!u.s)?.i??ports.find(p=>!p.s).i}
 draw();centerUnit()}
 function cycle(){let a=units.filter(u=>!u.s&&u.m);if(a.length)sel=a[(a.indexOf(unit(sel))+1)%a.length].i;draw();centerUnit()}
@@ -121,12 +167,23 @@ const key='soundings.campaign.1'
 function resume(){
  try{
  const state=JSON.parse(localStorage.getItem(key))
- if(state?.ports?.length===9 && state.units && state.land){
+ if([9,15].includes(state?.ports?.length) && state.units && state.land){
+ explored=state.explored??[{},{}]
+ size(state.ports.length===9?15:25)
  ;({land,ports,units,round,sel,seen,logs,result}=state)
  draw();centerUnit();return
  }
  }catch{}
  start()
+}
+// Distinct silhouettes remain legible at overview scale.
+const shapes=[
+'M3 18L9 11H22L30 18V24H3Z M11 10V6H19V10Z M18 7H31V9H18Z M5 25H11V29H5Z M21 25H27V29H21Z',
+'M4 13H28V21H4Z M9 12L12 6H20L23 12Z M18 7H32V10H18Z M2 22H30L26 28H6Z',
+'M1 18H32L25 26H7Z M7 16V12H22V16Z M12 11V6H18V11Z M14 5V1H16V5Z M23 14L30 10V13L23 17Z',
+'M1 19H31L26 26H6Z M4 17V7H10V17Z M12 17V10H19V17Z M21 17V10H28V17Z']
+function symbol(a){
+ return '<svg viewBox="0 0 32 32" width="86%" fill="currentColor"><path d="'+shapes[boat(a)?3:a.t]+'"/></svg>'
 }
 function draw(){
 visible=scan(0)
@@ -135,24 +192,43 @@ $('map').innerHTML=cells.map(i=>{
 let v=visible.has(i),a=v&&unit(i),b=port(i)
 if(v)seen[i]=b?.s??-1
 let known=i in seen,flag=known&&b?'<em style="background:'+colors[seen[i]]+'">'+(b.home?'★':'■')+'</em>':''
-let icon=a?'<b style="background:'+colors[a.s]+'">'+(boat(a)?'≈':types[a.t][1])+'</b><i style="width:'+76*a.h/types[a.t][2]+'%"></i>':known?land[i]?'⌃':'∿':''
-return '<button aria-label="'+String.fromCharCode(65+x(i))+(y(i)+1)+'" class="tile '+(!known?'fog':land[i]?'land':'sea')+(!v&&known?' dim':'')+(sel===i?' active':opts.includes(i)?a?' attack':' move':'')+'" onclick="pick('+i+')">'+icon+flag+'</button>'
+let icon=a?'<b style="background:'+colors[a.s]+'">'+symbol(a)+'</b><i style="width:'+76*a.h/types[a.t][2]+'%"></i>':known?land[i]?'⌃':'∿':''
+let hint=(a?(a.s?'Rival ':'Your ')+(boat(a)?'Transport':types[a.t][0])+' · '+a.h+' HP  ':'')+(known&&b?b.name+' · ':'')+(known?land[i]?'Land':'Sea':'Uncharted')
+return '<button title="'+hint+'" aria-label="'+String.fromCharCode(65+x(i))+(y(i)+1)+'" class="tile '+(!known?'fog':land[i]?'land':'sea')+(!v&&known?' dim':'')+(sel===i?' active':opts.includes(i)?a?' attack':' move':'')+'" onclick="pick('+i+')">'+icon+flag+'</button>'
 }).join('')
-$('status').innerHTML='<strong>Turn '+round+'/40</strong>　Ports　'+count(0)+' – '+count(1)
+$('status').innerHTML='<strong>Turn '+round+'/'+limit+'</strong>　Ports　'+count(0)+' – '+count(1)
 $('end').disabled=!!result
 let html='<small>'+String.fromCharCode(65+x(sel))+(y(sel)+1)+'　/　'+(!(sel in seen)?'UNKNOWN':land[sel]?'LAND':'SEA')+'</small>'
 if(result)html='<h2>'+result+'</h2><p>Final score · '+count(0)+' to '+count(1)+'</p><button class=gold onclick="start()">Play again</button><hr>'+html
 if(u)html+='<h2>'+(u.s?'Rival ':'')+types[u.t][0]+(boat(u)?' · Ferry':'')+'</h2><p>HP '+u.h+'/'+types[u.t][2]+'　Hit '+(boat(u)?0:types[u.t][4])+'</p>'+(!u.s?'<strong>'+(u.m?u.m+' moves left':'Orders complete')+'</strong><p>'+(boat(u)?'Land on an open shore to fight.':u.t===2?'Escort transports and fire on adjacent enemies.':'Enter water to embark. Move onto a port to claim it.')+'</p>':'')
 if(p&&sel in seen){html+='<hr><h2>'+p.name+'</h2><p>'+['Your','Rival','Neutral'][seen[sel]]+(p.home?' capital':' port')+'</p>'
 if(!p.s&&!result)html+='<small>PRODUCTION · '+(p.n>=types[p.t][5]?'BLOCKED':(types[p.t][5]-p.n)+' TURNS LEFT')+'</small>'+types.map((t,k)=>'<button class="'+(k===p.t?'chosen':'')+'" onclick="build('+k+')">'+(k===p.t?'✓ ':'')+t[0]+' · '+t[5]+' turns</button>').join('')+'<p>Switching resets progress.</p>'}
-$('panel').innerHTML=html+'<hr><small>OBJECTIVE</small><p>Hold five ports or capture the rival capital ★.</p>'
+$('panel').innerHTML=html+'<hr><small>OBJECTIVE</small><p>Hold '+target+' ports or capture the rival capital ★.</p>'
 $('events').innerHTML=logs.slice(0,4).join('<br>')
 logs=logs.slice(0,30)
 try{
- localStorage.setItem(key,JSON.stringify({land,ports,units,round,sel,seen,logs,result}))
+ localStorage.setItem(key,JSON.stringify({explored,land,ports,units,round,sel,seen,logs,result}))
  $('saved').textContent='✓ Saved in this browser'
 }catch{$('saved').textContent='Storage unavailable · Keep this tab open'}
 }
-document.onkeydown=e=>{if(e.key==='n'&&!document.querySelector('dialog[open]'))cycle()}
+document.onkeydown=e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
+ const k=e.key.toLowerCase()
+ const offset={arrowleft:-1,arrowright:1,arrowup:-W,arrowdown:W}[k]
+ if(offset){
+ e.preventDefault()
+ const a=unit(sel)
+ if(a?.s===0&&a.m&&options(a).includes(sel+offset))pick(sel+offset)
+ return
+ }
+ if(e.repeat)return
+ if(k==='n')cycle()
+ if(k==='z')toggleZoom()
+ if(k==='p'){
+ let mine=ports.filter(p=>!p.s)
+ if(mine.length){sel=mine[(mine.indexOf(port(sel))+1)%mine.length].i;draw();centerUnit()}
+ }
+ if(k==='enter'&&e.shiftKey){e.preventDefault();finish()}
+}
 resume()
 </script></html>
