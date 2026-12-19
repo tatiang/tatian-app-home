@@ -1,9 +1,23 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Soundings · v1.10</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Soundings · v1.11</title>
 <style>
-*{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.25)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:13%;display:grid;place-items:center;border:2px solid white;border-radius:50%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:850px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
+*{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.25)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:13%;display:grid;place-items:center;border:2px solid white;border-radius:50%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
+#chart{overflow:auto;border-radius:10px}
+#zoom{display:none}
+#events{margin-top:12px}
+@media(max-width:900px){
+#zoom{display:block}#chart{max-height:52dvh}
+#chart.large #map{width:max(100%,690px)}
+.large .tile{font-size:22px}
+footer{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+footer button{width:100%;font-size:14px;min-height:44px;padding:5px}
+footer span{font-size:13px}footer strong{display:none}
+footer{font-size:0}footer button{font-size:14px}
+header{margin-bottom:8px}header button{font-size:14px}header small{margin-right:auto}
+aside{padding:12px}#status{font-size:14px}h1{font-size:22px}
+}
 </style>
-<main><header><h1><strong>✥</strong> Soundings</h1><small>v1.10</small><div id=status></div><button onclick="guide.showModal()">Field guide</button><button onclick="restart.showModal()">New map</button></header>
-<section><div><div id=map></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span> ■ Port　<strong>• Move</strong><button style="margin-left:auto" onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End turn →</button></footer><div id=events></div></div><aside id=panel></aside></section></main>
+<main><header><h1><strong>✥</strong> Soundings</h1><small>v1.11</small><div id=status></div><button onclick="guide.showModal()">Field guide</button><button onclick="restart.showModal()">New map</button></header>
+<section><div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span> ■ Port</span><strong>• Move</strong><button id=zoom onclick="toggleZoom()">Zoom in</button><button style="margin-left:auto" onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End turn →</button></footer><small id=saved></small></div><aside id=panel></aside></section><div id=events></div></main>
 <dialog id=restart><h2>Chart a new sea?</h2><p>This replaces your current campaign.</p><button onclick="restart.close()">Cancel</button> <button class=gold onclick="restart.close();start()">New campaign</button></dialog>
 <dialog id=guide><h2>Field guide</h2><p>Take five of nine ports or seize the enemy capital (★). At the end of round 40 the most ports wins. Equal totals draw.</p>
 <p>Select a turquoise unit and tap gold dots to move in four directions. Tap a dashed enemy to strike. Attacking ends movement. Damage is fixed, with no retaliation until the other side acts. White bars show health.</p>
@@ -31,7 +45,7 @@ for(let j of near(i))if(y(j)===y(i)&&(j===i+1||Math.random()<.65))land[j]=true
 if(r===1||Math.random()<.65)land[i+(r===2?-15:15)]=true
 }
 for(let s of [0,1]){let i=ports[1+6*s].i;add(i,s,0);add(near(i).find(j=>!land[j]),s,2)}
-sel=units[0].i;log('Ranger selected. Head north or south to find another port.');draw()}
+sel=units[0].i;log('Ranger selected. Head north or south to find another port.');draw();centerUnit()}
 function scan(s){
 let v=new Set()
 for(let a of [...units,...ports])if(a.s===s)for(let i of cells)if(dist(a.i,i)<=3)v.add(i)
@@ -83,13 +97,37 @@ if(result)return
 ai(1)
 if(!result&&round===40)result=count(0)===count(1)?'Draw':count(0)>count(1)?'Victory':'Defeat'
 if(!result){round++;refresh(0);refresh(1);sel=units.find(u=>!u.s)?.i??ports.find(p=>!p.s).i}
-draw()}
-function cycle(){let a=units.filter(u=>!u.s&&u.m);if(a.length)sel=a[(a.indexOf(unit(sel))+1)%a.length].i;draw()}
+draw();centerUnit()}
+function cycle(){let a=units.filter(u=>!u.s&&u.m);if(a.length)sel=a[(a.indexOf(unit(sel))+1)%a.length].i;draw();centerUnit()}
 function pick(i){
 let u=unit(sel)
 if(!result&&u?.s===0&&u.m&&options(u).includes(i)){act(u,i);sel=u.i}else sel=i
-draw()}
+draw();if($('chart').classList.contains('large'))centerUnit()}
 function build(t){let p=port(sel);if(p.t!==t){p.t=t;p.n=0}draw()}
+// Keep the selected tile in view on a magnified board.
+function centerUnit(){
+ const box=$('chart'),tile=$('map').children[sel]
+ if(!tile)return
+ const a=box.getBoundingClientRect(),b=tile.getBoundingClientRect()
+ box.scrollBy(b.left-a.left+(b.width-box.clientWidth)/2,b.top-a.top+(b.height-box.clientHeight)/2)
+}
+function toggleZoom(){
+ const on=$('chart').classList.toggle('large')
+ $('zoom').textContent=on?'Zoom out':'Zoom in'
+ centerUnit()
+}
+// Persist the entire campaign, including last-seen flags and production progress.
+const key='soundings.campaign.1'
+function resume(){
+ try{
+ const state=JSON.parse(localStorage.getItem(key))
+ if(state?.ports?.length===9 && state.units && state.land){
+ ;({land,ports,units,round,sel,seen,logs,result}=state)
+ draw();centerUnit();return
+ }
+ }catch{}
+ start()
+}
 function draw(){
 visible=scan(0)
 let u=visible.has(sel)&&unit(sel),p=port(sel),opts=!result&&u?.s===0&&u.m?options(u):[]
@@ -109,7 +147,12 @@ if(p&&sel in seen){html+='<hr><h2>'+p.name+'</h2><p>'+['Your','Rival','Neutral']
 if(!p.s&&!result)html+='<small>PRODUCTION · '+(p.n>=types[p.t][5]?'BLOCKED':(types[p.t][5]-p.n)+' TURNS LEFT')+'</small>'+types.map((t,k)=>'<button class="'+(k===p.t?'chosen':'')+'" onclick="build('+k+')">'+(k===p.t?'✓ ':'')+t[0]+' · '+t[5]+' turns</button>').join('')+'<p>Switching resets progress.</p>'}
 $('panel').innerHTML=html+'<hr><small>OBJECTIVE</small><p>Hold five ports or capture the rival capital ★.</p>'
 $('events').innerHTML=logs.slice(0,4).join('<br>')
+logs=logs.slice(0,30)
+try{
+ localStorage.setItem(key,JSON.stringify({land,ports,units,round,sel,seen,logs,result}))
+ $('saved').textContent='✓ Saved in this browser'
+}catch{$('saved').textContent='Storage unavailable · Keep this tab open'}
 }
 document.onkeydown=e=>{if(e.key==='n'&&!document.querySelector('dialog[open]'))cycle()}
-start()
+resume()
 </script></html>
