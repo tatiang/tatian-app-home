@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Animal Twins · v1.01</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:repeating-conic-gradient(from 5deg at 50% 43%,#fff4cc66 0deg 10deg,transparent 10deg 20deg),radial-gradient(#fff7d6,#ffdf88);color:#143f37;font:bold 18px system-ui;text-align:center;overflow:hidden;user-select:none}
+main{height:100dvh;display:grid;place-items:center;position:relative}button{cursor:pointer;touch-action:manipulation;color:inherit;font:inherit;border:0;background:none;transition:transform .12s}button:hover{transform:scale(1.045)}button:active{transform:scale(.96)}button:focus-visible{outline:4px solid #874adb}
+.panel{width:min(98vw,134dvh,1100px);aspect-ratio:1.38;position:relative;container-type:inline-size}
+h1{font:1000 15cqw/.85 'Arial Black',system-ui;letter-spacing:-.065em;margin:0;position:absolute;top:12%;width:100%;transform:rotate(-5deg);color:#168469;-webkit-text-stroke:1.45cqw #fffef1;paint-order:stroke fill;filter:drop-shadow(0 .65cqw #174839) drop-shadow(0 .6cqw 0 #d5a44466)}
+h1 span{display:block;font-size:17cqw;color:#ed642c}
+.menu{position:absolute;width:100%;top:57%;display:grid;justify-items:center;gap:1.8cqw}
+.pill,.icon{border:3px solid #143f37;border-radius:99px;background:#fffbed;box-shadow:0 5px #143f37;padding:.56em 1.2em;font-weight:900}
+.menu .pill{width:32cqw;font-size:2.6cqw;display:flex;align-items:center;justify-content:center;gap:.65em}
+.primary{background:#087961;color:white}
+svg{width:1.35em;height:1.35em;fill:currentColor;vertical-align:middle}
+.icon{padding:9px;position:fixed;top:15px;right:16px;z-index:4;box-shadow:0 3px}
+.help{text-decoration:underline;text-underline-offset:4px;font-size:max(16px,1.85cqw)}
+.sticker{position:absolute;width:19%;height:24%;object-fit:contain;filter:drop-shadow(4px 0 white) drop-shadow(-4px 0 white) drop-shadow(0 -4px white) drop-shadow(0 4px white) drop-shadow(0 6px #b4813540);transform:rotate(var(--r))}
+.leaf{position:fixed;bottom:-6vmin;left:-4vmin;width:24vmin;height:8vmin;background:#188568;border-radius:0 100%;transform-origin:left center;transform:rotate(-65deg);box-shadow:inset 0 -3vmin #116453}
+dialog{background:#fffbed;color:inherit;border:4px solid;border-radius:30px;max-width:min(425px,91vw);padding:26px;box-shadow:0 7px;line-height:1.5}dialog::backdrop{background:#143f37aa}h2{margin:0}dialog button{margin:6px}
+.arena{display:flex;gap:2vmin;align-items:center;justify-content:center}
+.card{position:relative;border-radius:50%;width:min(46vw,72dvh,570px);aspect-ratio:1;background:radial-gradient(at 45% 32%,#aeffea,#52ddc6 65%,#18aa99);border:solid .7vmin;box-shadow:inset 0 0 0 1vmin #fff9,0 .85vmin}
+.animal{position:absolute;width:30%;height:30%;padding:0;border-radius:50%;display:grid;place-items:center}
+.animal img{object-fit:contain;pointer-events:none}
+.hit{background:#ffe15b;outline:4px solid white}.miss{background:#ff876d}.miss:after{content:'×';position:absolute;background:#ac2626;color:white;border-radius:50%;width:1.5em}
+header,footer{position:absolute;left:0;width:100%;font-size:clamp(17px,3.3vmin,32px);font-weight:900}header{top:4%}footer{bottom:3%}
+@media(max-aspect-ratio: 1/1){.arena{flex-direction:column}.card{width:min(91vw,38dvh)}header{top:3%}footer{bottom:2%}.panel{width:min(98vw,64dvh);aspect-ratio:.65}h1{top:21%;font-size:21cqw}h1 span{font-size:24cqw}.menu{top:54%;gap:4cqw}.menu .pill{width:60cqw;font-size:5cqw}.sticker{height:15%;width:23%;left:var(--x)!important;top:var(--y)!important}.icon{font-size:15px;top:9px;right:9px}}
+.sheet{width:min(94vw,540px);max-height:95dvh;overflow:auto;background:#fffbee;border:3px solid;border-radius:28px;padding:clamp(14px,3vmin,28px);box-shadow:0 6px;font-size:clamp(15px,2.1vmin,19px)}
+.sheet button{margin:6px 2px}
+.sheet .choice{display:flex;align-items:center;text-align:left;gap:14px;width:98%;margin:12px auto;border-radius:18px;padding:10px;border:2px solid;background:white;box-shadow:0 3px}
+.choice img{width:48px;height:48px;object-fit:contain}
+.choice small{display:block;font-weight:550;margin-top:3px}
+.sheet .choice:first-of-type{background:#c9f6e5}
+.sheet p{font-size:.9em;line-height:1.45}
+.sheet h2{font-weight:1000;letter-spacing:-.04em}
+.sheet .result{background:#d9f7e9;border-radius:16px;padding:12px}
+.sheet strong{font-size:1.45em;display:block}
+header{top:1.4%;font-size:clamp(14px,2.65vmin,25px);font-variant-numeric:tabular-nums;line-height:1.4}
+header small{display:block;font-size:.86em}
+header span{display:inline-block;margin:0 .45em}
+footer{bottom:2%;font-size:clamp(15px,3vmin,25px)}
+.shadow .animal:not(.hit) img{filter:brightness(0)}
+
+body:has(.sheet) #music{display:none}
+@media(max-aspect-ratio:1/1){.card{width:min(91vw,36dvh)}header{top:2.5%}}
+@media(max-height:540px){.card{width:min(44vw,63dvh)}header{top:1%}.icon{padding:6px;top:6px}.sheet{max-height:92dvh}}
+@media(max-width:420px){header{font-size:13px}.icon{padding:6px}}
+</style>
+<div id="leaves"></div><main></main><button class="icon" id="music" aria-label="Title music"></button><dialog></dialog>
+<script src="game.js"></script></html>

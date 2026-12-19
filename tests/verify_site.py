@@ -81,8 +81,12 @@ assert len(dashboard) == 1
 assert Page(dashboard[0]).projects[0]['href'] == 'https://project-picker.tgleaf.chatgpt.site'
 assert 'Private · Sign-in required' in dashboard[0]
 preserved_source = preserved_source.replace(dashboard[0], '')
-assert len(Page(source).projects) == 27
-assert '>27 projects</span>' in source
+twins = re.findall(r'<article class="project " data-category="Games">(?:(?!</article>).)*project-title-28(?:(?!</article>).)*</article>\n', preserved_source)
+assert len(twins) == 1 and Page(twins[0]).projects[0]['href'] == 'animal-twins/'
+assert (ROOT/'animal-twins/index.html').is_file()
+preserved_source = preserved_source.replace(twins[0], '')
+assert len(Page(source).projects) == 28
+assert '>28 projects</span>' in source
 new = Page(preserved_source)
 assert len(new.projects) == baseline['project_count']
 assert [link['href'] for link in new.projects] == baseline['project_links'], 'Project destinations changed'
@@ -156,4 +160,4 @@ assert (ROOT/'assets/project-pickle-king-v3.06.webp').stat().st_size < 120_000
 story = (ROOT/'storytelling.html').read_text()
 assert 'https://www.youtube-nocookie.com/embed/i_mtjWgvwnU' in story
 assert 'https://youtu.be/i_mtjWgvwnU' in story
-print('PASS: 27 projects; Orbital Oddities verified; Fourth & Ten card verified; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
+print('PASS: 28 projects; Orbital Oddities verified; Fourth & Ten card verified; WhatchuMaking card verified; Wyrdmoor, Emberblade and The Pickle King’s Revenge game pages self-hosted; private meal planner entry and Storytelling page verified; 18 project records/links/details preserved; reading archive unchanged; local assets, anchors, IDs, external-link safety and image budgets valid.')
