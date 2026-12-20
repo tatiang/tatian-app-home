@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Soundings · v1.20</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Soundings · v1.21</title>
 <style>
 *{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.25)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:8%;display:grid;place-items:center;border:2px solid white;border-radius:25%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
 #chart{overflow:auto;border-radius:10px}
@@ -72,17 +72,19 @@ aside{padding:12px}#status{font-size:14px}h1{font-size:22px}
 .qty{display:flex;align-items:center;justify-content:space-between;margin:10px 0;letter-spacing:0;font:600 14px system-ui;color:#acebe5}
 .qty select{padding:7px 9px;background:#203d4b;border:1px solid #5ecabb;border-radius:6px;color:white}
 .stackbox{font-size:14px;padding:8px;background:#0b202e;border-radius:6px}
+#mini{display:block;width:100%;cursor:crosshair;background:#102b3c;border-radius:6px}#overview{margin-bottom:10px}#extent{letter-spacing:0}#restart button{margin:4px}
+.tile.blast{box-shadow:inset 0 0 0 3px #ff9859}.tile.blast:before{content:"";position:absolute;inset:0;background:#fc672944;z-index:3;pointer-events:none}
 </style>
-<button id=replay onclick="skip=true">Skip rival turn · Space</button><main><header><h1><strong>✥</strong> Soundings</h1><small>v1.20</small><div id=status></div><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Ports</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="restart.showModal()">New map</button></header>
-<section><div><div id=legend><span id=countReady></span><span><b class="badge">2</b> Moves left</span><span><b class="badge fire">⚔</b> Can attack</span><span><b class="badge done">✓</b> Done</span><span><b class="badge stuck">–</b> Blocked</span><span>⊕ Attack target</span></div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span> ⚓ Port</span><strong>• Move</strong><button id=zoom onclick="toggleZoom()">Zoom in</button><button id=clear style="margin-left:auto" onclick="deselect()">Deselect · Esc</button><button id=next onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End turn →</button></footer><small id=saved></small><div id=keys>Option-click · Select only　 Arrows / keypad · Move or attack　 N · Next unit　 P · Next port　 Z · Zoom　 Shift + Enter · End turn</div></div><aside id=panel></aside></section><div id=events></div></main>
+<button id=replay onclick="skip=true">Skip rival turn · Space</button><main><header><h1><strong>✥</strong> Soundings</h1><small>v1.21</small><div id=status></div><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Ports</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="restart.showModal()">New map</button></header>
+<section><div><div id=legend><span id=countReady></span><span><b class="badge">2</b> Moves left</span><span><b class="badge fire">⚔</b> Can attack</span><span><b class="badge done">✓</b> Done</span><span><b class="badge stuck">–</b> Blocked</span><span>⊕ Attack target</span></div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span> ⚓ Port</span><strong>• Move</strong><button id=zoom onclick="toggleZoom()">Zoom in</button><button id=clear style="margin-left:auto" onclick="deselect()">Deselect · Esc</button><button id=next onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End turn →</button></footer><small id=saved></small><div id=keys>Option-click · Select only　 Arrows / keypad · Move or attack　 N · Next unit　 P · Next port　 Z · Zoom　 Shift + Enter · End turn</div></div><div><div id=overview hidden><canvas id=mini title="Click to center the chart"></canvas><small id=extent></small></div><aside id=panel></aside></div></section><div id=events></div></main>
 <dialog id=prefs><h2>Settings</h2><p><button id=sound onclick="toggleAudio()">Sound on</button></p><label for=pace>Animation speed</label>
 <select id=pace onchange="setPace(this.value)"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value="0.5">Fast</option><option value="0">Instant</option></select>
 <p>Normal pauses after each visible enemy action. Speed also controls automatic routes. Press Space to skip playback.</p><form method=dialog><button class=gold>Done</button></form></dialog>
 <dialog id=yard><div id=orders></div><form method=dialog><button>Done</button></form></dialog>
-<dialog id=restart><h2>Chart a new sea?</h2><p>This replaces your current campaign.</p><p>Capital production <select id=first><option>Ranger</option><option>Guard</option><option>Cutter</option><option>Transport</option><option>Destroyer</option><option>Submarine</option><option>Battleship</option><option>Fighter</option><option>Bomber</option><option>Carrier</option></select></p><button onclick="restart.close()">Cancel</button> <button class=gold onclick="restart.close();start()">Grand sea · 25 × 15</button> <button onclick="restart.close();start(15)">Small · 15 × 9</button> <button onclick="restart.close();start(35)">Expedition · 35 × 21</button></dialog>
-<dialog id=guide><button autofocus style="float:right" onclick="guide.close()">Close</button><h2>Field guide</h2><p>Numbers show remaining movement. Crossed swords mean an enemy is in range now. Select that unit and click a crosshair to attack. An attack uses all remaining movement. Rangers and Guards on shore can fire at adjacent enemy ships, including transports, even diagonally in eight-direction campaigns.</p><p>Mountains and forests are both land. They have the same movement cost, visibility and defense.</p><h3>Troop stacks</h3><p>Option-click a tile to select it without issuing an order. Move Rangers onto friendly Rangers or Guards onto Guards. The × badge shows how many share the tile. Move or board defaults to all ready troops, up to the ship’s free capacity. Use the quantity menu to split them. Each attack uses one troop. Select a passenger type and quantity to land together for one ship move. Troops keep their own health and finish their turn on landing.</p><h3>Transport combat</h3><p>Adjacent loaded transports can fight. Put a Ranger or Guard first in the landing order, then click the enemy crosshair. The first defender takes troop damage. The hull takes none. Attacking ends the ship’s turn.</p><h3>Air operations</h3><p>Fighters and bombers cross land and water. Each move or attack costs one fuel. Finish a move or start a turn on or beside a friendly port or carrier to refill. At zero fuel away from a base the aircraft is lost. Aircraft require their own square. Aircraft cannot capture ports.</p><p>Fighters, cutters, destroyers and carriers can attack aircraft. Bombers attack surface units only. Carriers act as mobile refueling bases.</p><h3>Unit cheat sheet</h3><table><thead><tr><th>Unit</th><th>Build<br>turns</th><th>HP</th><th>Moves</th><th>Hit</th><th>Role</th></tr></thead><tbody id=stats></tbody></table>
+<dialog id=restart><h2>Chart a new sea?</h2><p>This replaces your current campaign.</p><p>Capital production <select id=first><option>Ranger</option><option>Guard</option><option>Cutter</option><option>Transport</option><option>Destroyer</option><option>Submarine</option><option>Battleship</option><option>Fighter</option><option>Bomber</option><option>Carrier</option></select></p><button onclick="restart.close()">Cancel</button> <button class=gold onclick="restart.close();start()">Grand sea · 25 × 15</button> <button onclick="restart.close();start(15)">Mini · 15 × 9</button> <button onclick="restart.close();start(35)">Expedition · 35 × 21</button><h3>Extended campaigns</h3><p>Click the overview to navigate. Use I, J, K, L to pan.</p><button onclick="restart.close();start(48)">Small · 48 × 32</button><button onclick="restart.close();start(96)">Medium · 96 × 64</button><button onclick="restart.close();start(124)">Large · 124 × 96</button></dialog>
+<dialog id=guide><button autofocus style="float:right" onclick="guide.close()">Close</button><h2>Field guide</h2><p>Numbers show remaining movement. Crossed swords mean an enemy is in range now. Select that unit and click a crosshair to attack. An attack uses all remaining movement. Rangers and Guards on shore can fire at adjacent enemy ships, including transports, even diagonally in eight-direction campaigns.</p><p>Mountains and forests are both land. They have the same movement cost, visibility and defense.</p><h3>Troop stacks</h3><p>Option-click a tile to select it without issuing an order. Move Rangers onto friendly Rangers or Guards onto Guards. The × badge shows how many share the tile. Move or board defaults to all ready troops, up to the ship’s free capacity. Use the quantity menu to split them. Each attack uses one troop. Select a passenger type and quantity to land together for one ship move. Troops keep their own health and finish their turn on landing.</p><h3>Transport combat</h3><p>Adjacent loaded transports can fight. Put a Ranger or Guard first in the landing order, then click the enemy crosshair. The first defender takes troop damage. The hull takes none. Attacking ends the ship’s turn.</p><h3>Air operations</h3><p>Fighters and bombers cross land and water. Each move or attack costs one fuel. Finish a move or start a turn on or beside a friendly port or carrier to refill. At zero fuel away from a base the aircraft is lost. Aircraft require their own square. Aircraft cannot capture ports.</p><p>Only fighters, destroyers and carriers can fire on adjacent aircraft. Cutters and ground units have no anti-air weapons. Bombers strike surface units in a 3 × 3 area. The center takes 4 damage, surrounding squares take 2, including friendly units. Aircraft and ports are unaffected. Carriers act as mobile refueling bases.</p><h3>Unit cheat sheet</h3><table><thead><tr><th>Unit</th><th>Build<br>turns</th><th>HP</th><th>Moves</th><th>Hit</th><th>Role</th></tr></thead><tbody id=stats></tbody></table>
 <p>Anchor badges mark ports. A star marks a capital. Your number counts turns until production completes. A zero means deployment is blocked.</p>
-<p><b>Go to (G)</b> then click a destination, or Shift-click a tile. A dotted path shows the planned route. Fog is assumed passable until explored. Routes continue after each rival turn and stop on contact with an adjacent enemy. Use Cancel route or X to stop. Boarding, landing and attacks require manual orders.</p><p>Take a majority of ports (11 of 21, 8 of 15 or 5 of 9) or seize the enemy capital (★). At the end of round 65 (40 on Small, 90 on Expedition) the most ports wins. Equal totals draw.</p>
+<p><b>Go to (G)</b> then click a destination, or Shift-click a tile. A dotted path shows the planned route. Fog is assumed passable until explored. Routes continue after each rival turn and stop on contact with an adjacent enemy. Use Cancel route or X to stop. Boarding, landing and attacks require manual orders.</p><p>Take a majority of ports or seize the enemy capital. At the turn limit shown above the chart, most ports wins. On extended maps click the overview or use I/J/K/L to pan. Equal totals draw.</p>
 <p>Select a turquoise unit and tap gold dots to move in eight directions (numeric keypad 1–9, except 5). Tap a dashed enemy to strike. Attacking ends movement. Damage is fixed, with no retaliation until the other side acts. White bars show health.</p>
 <p><b>Rangers and guards</b> capture ports on land. Move onto a friendly transport with space to board. Each ship carries up to three units and sails three tiles per turn. Select a loaded ship and click vacant land or matching troops to unload. Choose the next passenger in the sidebar. Each landing costs one ship move and ends the landed unit’s turn. Press H to hold a unit for this turn. Cargo is lost if the ship sinks. Older campaigns keep automatic ferries.</p>
 <p>Click a friendly port flag or right-click its tile to manage production while troops stay put. Use Ports to manage any of your cities.</p><p>Destroyers deal 5 damage to submarines. Submarines can only attack at sea. Battleships bombard visible enemies within two squares, including on land. Click a crosshair to fire.</p><p><b>Cutters</b> fight at sea and can hit adjacent land units. Ground troops can fire at adjacent vessels. Cutters cannot capture ports.</p>
@@ -91,19 +93,29 @@ aside{padding:12px}#status{font-size:14px}h1{font-size:22px}
 <script>
 let fleet=true
 let explored=[{},{}]
-let W,H,cells,target,limit
+let W,H,cells,target,limit,neighbors=[]
+// Render one tactical window. Keep absolute coordinates in orders and saves.
+let left=0,topRow=0,vw,vh,manualPan=false
+const sizes={48:[32,6,4,140],96:[64,10,7,240],124:[96,13,9,320]}
 function size(w){
+ neighbors=[];
  W=w; H=w===15?9:w===35?21:15;target=Math.ceil(w*3/10);limit=w===15?40:w===35?90:65
+ if(sizes[w]){
+ const [h,c,r,l]=sizes[w];H=h;target=Math.floor(c*r/2)+1;limit=l
+ }
+ vw=W>=48?25:W;vh=W>=48?15:H;left=topRow=0
+ $('overview').hidden=W<48
  cells=Array.from({length:W*H},(_,i)=>i)
- $('map').style.gridTemplateColumns='repeat('+W+',minmax(0,1fr))'
- $('map').style.setProperty('--wide',W*54+'px')
+ $('map').style.gridTemplateColumns='repeat('+vw+',minmax(0,1fr))'
+ $('map').style.setProperty('--wide',vw*54+'px')
 }
 const $=id=>document.getElementById(id), x=i=>i%W,y=i=>Math.floor(i/W),
-dist=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)),near=i=>[i-W,i+1,i+W,i-1,...(fleet?[i-W-1,i-W+1,i+W-1,i+W+1]:[])].filter(j=>j>=0&&j<W*H&&Math.max(Math.abs(x(i)-x(j)),Math.abs(y(i)-y(j)))===1),
+dist=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)),near=i=>neighbors[i]??= [i-W,i+1,i+W,i-1,...(fleet?[i-W-1,i-W+1,i+W-1,i+W+1]:[])].filter(j=>j>=0&&j<W*H&&Math.max(Math.abs(x(i)-x(j)),Math.abs(y(i)-y(j)))===1),
 types=[['Ranger','R',3,2,1,3],['Guard','G',5,1,2,5],['Cutter','⚓',4,3,2,4],['Transport','T',4,3,0,4],['Destroyer','D',5,4,2,6],['Submarine','S',3,3,4,7],['Battleship','B',9,2,3,10],['Fighter','F',3,6,2,6],['Bomber','B',4,4,4,9],['Carrier','C',8,2,1,10]],
 colors=['#62e0d5','#ff947e','#fff1cf'], names=['Haven','Kelp','Flint','Sable','Meridian','Skerry','Pine','Drift','Ember','Gale','Mist','Orca','Lark','Reef','Northstar','Lagoon','Cliff','Alder','Echo','Beacon','Shoal']
+let indexNow=null
 let land,ports,units,round,sel,seen,visible,logs,result
-const port=i=>ports.find(p=>p.i===i),unit=i=>units.find(u=>u.i===i&&u.m>0)||units.find(u=>u.i===i),count=s=>ports.filter(p=>p.s===s).length,
+const port=i=>ports.find(p=>p.i===i),unit=i=>indexNow?indexNow.get(i):units.find(u=>u.i===i&&u.m>0)||units.find(u=>u.i===i),count=s=>ports.filter(p=>p.s===s).length,
 boat=u=>u.t<2&&!land[u.i],speed=u=>boat(u)?1:types[u.t][3],log=m=>logs.unshift('T'+round+' · '+m)
 // Aircraft use a single board square. Friendly ports and carrier decks service nearby sorties.
 const air=a=>a?.t===7||a?.t===8
@@ -126,15 +138,16 @@ effects=[];aiming=null;fleet=true;size(w)
 explored=[{},{}];round=1;result='';logs=[];seen={};units=[];land=[];ports=[]
 // Jitter port centers, then grow irregular coasts. Reserve each harbor approach.
 const water=new Set()
-for(let c=0;c<W/5;c++)for(let r=0;r<3;r++){
- const i=W*(Math.floor(H/6)+r*H/3)+1+c*5+Math.floor(Math.random()*3)
- const s=r===1&&c===0?0:r===1&&c===W/5-1?1:2
- ports.push({i,s,t:0,n:0,name:names[ports.length],home:s!==2})
- water.add(i-W);for(let k=i-W;k>=0;k-=W)if(!ports.some(p=>p.i===k))water.add(k)
+const [,cols,rows]=sizes[w]||[H,W/5,3]
+for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){
+ const i=W*Math.floor((r+.5)*H/rows)+Math.floor((c+.5)*W/cols)+Math.floor(Math.random()*3)-1
+ const s=r===Math.floor(rows/2)&&c===0?0:r===Math.floor(rows/2)&&c===cols-1?1:2
+ ports.push({i,s,t:0,n:0,name:names[ports.length]||"Harbor "+(ports.length+1),home:s!==2})
+ water.add(i-W);for(let k=i-W;k>=0&&i-k<=Math.ceil(H/rows/2)*W;k-=W)if(!ports.some(p=>p.i===k))water.add(k)
  land[i]=land[i+1]=true
 }
 for(let p of ports){
- const coast=[p.i,p.i+1],steps=W===15?4:8+Math.random()*17
+ const coast=[p.i,p.i+1],steps=W>=48?38+Math.random()*55:W===15?4:8+Math.random()*17
  for(let n=0;n<steps;n++){
  const edge=near(coast[Math.floor(Math.random()*coast.length)])
  const j=edge[Math.floor(Math.random()*edge.length)]
@@ -157,7 +170,7 @@ for(let a of [...units,...ports])if(a.s===s){
 return v}
 // Cargo is stored in landing order. The first passenger disembarks next.
 const room=ship=>(ship.cargo?.length??0)<3
-const column=i=>(x(i)>=26?'A':'')+String.fromCharCode(65+x(i)%26)
+const column=i=>(x(i)>=26?String.fromCharCode(64+Math.floor(x(i)/26)):'')+String.fromCharCode(65+x(i)%26)
 // Keep each soldier as an independent record so splitting never refreshes HP or movement.
 const stack=i=>units.filter(a=>a.i===i)
 const compatible=(a,b)=>a&&b&&a.t<2&&a.t===b.t&&a.s===b.s&&land[b.i]
@@ -184,6 +197,7 @@ function hold(){
 }
 // Bombing is a separate order. Ordinary movement never initiates a strike.
 let bomber=null
+const blast=j=>units.filter(b=>!air(b)&&range(b.i,j)<=1)
 function bombTargets(a){
  if(!a||a.t!==8||!a.m||result)return []
  const sight=scan(a.s)
@@ -196,11 +210,15 @@ function targetBomb(){
 }
 function strike(a,j){
  if(!bombTargets(a).includes(j))return
- const victim=unit(j)
- if(!a.s&&!confirm('Bomb '+coord(j)+'? All enemy surface units on this square take 4 damage. Your bomber will be lost.'))return
+ const victims=blast(j)
+ const friends=victims.filter(b=>b.s===a.s).length
+ if(!a.s&&!confirm('Bomb '+coord(j)+'? 4 damage at center, 2 on surrounding squares. Friendly units at risk: '+friends+'. Your bomber will be lost.'))return
  if(!a.s||visible.has(j))effects.push({from:visible.has(a.i)?a.i:j,to:j,piece:a,hit:4,sunk:true})
- const victims=stack(j)
- for(const b of victims)b.h-=types[a.t][4]
+ for(const b of victims){
+  const hit=b.i===j?4:2
+  b.h-=hit
+  if(b.i!==j&&visible.has(b.i))effects.push({from:j,to:b.i,piece:a,hit,sunk:b.h<=0})
+ }
  units=units.filter(b=>b!==a&&b.h>0)
  a.m=0
  if(!a.s||visible.has(j))log((a.s?'Rival':'Your')+' bomber lost striking '+coord(j)+' · '+victims.length+' hit')
@@ -210,14 +228,14 @@ function options(u){
 // Bombardment reaches visible targets in a two-square radius, never empty water.
 const adjacent=near(u.i)
 if(u.t===6){
- const sight=scan(u.s)
+ const sight=u.s===0?visible:scan(u.s)
  for(const a of units)if(a.s!==u.s&&sight.has(a.i)&&Math.max(Math.abs(x(a.i)-x(u.i)),Math.abs(y(a.i)-y(u.i)))===2)adjacent.push(a.i)
 }
 return adjacent.filter(j=>{
  const e=unit(j)
  if(duel(u,e))return true
  if(e&&e.s!==u.s&&u.t===8)return false
- if(e&&e.s!==u.s&&air(e))return [2,4,7,9].includes(u.t)
+ if(e&&e.s!==u.s&&air(e))return [4,7,9].includes(u.t)
  if(e)return e.s===u.s?(compatible(u,e)||landing(u,e)||u.t<2&&e.t===3&&room(e)):u.t!==3&&!boat(u)&&(u.t!==5||!land[j])
  return air(u)|| (u.t===3?!land[j]||!!u.cargo:u.t>=2?!land[j]:!fleet||!!land[j])
 })}
@@ -280,7 +298,7 @@ function capture(u,p){
  if(p.home||count(u.s)>=target)result=(u.s?'Defeat':'Victory')+' · '+(p.home?'Capital captured':target+' ports held')
 }
 const damage=(a,b)=>duel(a,b)?types[a.cargo[0].t][4]:a.t===7&&air(b)?4:a.t===4&&b.t===5?5:types[a.t][4]
-const roles=['','', 'Escort transports and fire on adjacent enemies.','','Four moves. Deals 5 damage to submarines.','Torpedoes hit adjacent sea targets only.','Click a crosshair up to two tiles away to bombard it.','Fighter · 4 damage against aircraft.','Bomber · Single-use surface strike.','Mobile airbase · Refuels nearby aircraft.']
+const roles=['','', 'Surface targets only · No air defense.','','Four moves. Deals 5 damage to submarines.','Torpedoes hit adjacent sea targets only.','Click a crosshair up to two tiles away to bombard it.','Fighter · 4 damage against aircraft.','Bomber · Single-use surface strike.','AA · Airbase · Refuels nearby aircraft.']
 // Record visible orders before mutation, then animate them over the refreshed chart.
 let effects=[]
 function animateOrders(){
@@ -294,7 +312,7 @@ function animateOrders(){
  const map=$('map')
  let delay=0
  for(const {from,to,piece,hit} of queue){
- const a=map.children[from],b=map.children[to]
+ const a=map.children[viewIndex(from)],b=map.children[viewIndex(to)]
  if(!a||!b)continue
  const dx=b.offsetLeft-a.offsetLeft,dy=b.offsetTop-a.offsetTop
  const ghost=document.createElement('span')
@@ -354,9 +372,11 @@ u.m=!!land[u.i]!==!!land[j]?0:u.m-1;u.i=j
 capture(u,p)
 }
 // Breadth-first routes stop at occupied squares. The AI only targets visible enemies.
+// Cache occupancy for each decision, including pathfinding callbacks.
 function route(u,goal){
 let q=[[u.i,null]],visited=new Set([u.i])
 for(let [a,first] of q)for(let j of near(a)){
+if(W>=48&&visited.size>180)return
 if(visited.has(j))continue;visited.add(j)
 let step=first??j
 if(goal(j))return step
@@ -364,18 +384,35 @@ if(j in explored[u.s]&&!unit(j)&&(u.t>=2?!land[j]:!fleet||land[j]))q.push([j,ste
 }}
 // Yield after each visible rival order so the board reflects that exact step.
 function* rivalOrders(s){
+ try{yield* planOrders(s)}finally{indexNow=null}
+}
+function* planOrders(s){
+const assigned=new Set()
+const sharedSight=scan(s)
+for(const i of sharedSight)explored[s][i]=port(i)?.s??-1
+let sliceStart=performance.now()
 for(let u of units.slice().filter(a=>a.s===s)){
-while(u.m&&!result){
-const bomb=bombTargets(u)[0]
+if(performance.now()-sliceStart>50){indexNow=null;yield {pause:true};sliceStart=performance.now()}
+while(u.m&&!result&&units.includes(u)){
+indexNow=null
+const scoreBomb=j=>blast(j).reduce((v,b)=>v+(b.s===s?-2:1)*Math.min(b.h,b.i===j?4:2),0)
+const bomb=bombTargets(u).filter(j=>scoreBomb(j)>0).sort((a,b)=>scoreBomb(b)-scoreBomb(a))[0]
 if(bomb!=null){
  strike(u,bomb)
  if(visible.has(bomb))yield {i:bomb,text:'Bomber attacks · '+coord(bomb)}
  break
 }
-let opts=options(u),v=scan(s),j=opts.find(i=>unit(i)?.s===1-s)
+if(W>=48){
+ indexNow=new Map()
+ for(const b of units)if(!indexNow.get(b.i)?.m)indexNow.set(b.i,b)
+}
+let opts=options(u),v=sharedSight,j=opts.find(i=>unit(i)?.s===1-s)
 if(j===undefined){
 const memory=explored[s]
-for(const i of v)memory[i]=port(i)?.s??-1
+for(let row=Math.max(0,y(u.i)-3);row<=Math.min(H-1,y(u.i)+3);row++)for(let col=Math.max(0,x(u.i)-3);col<=Math.min(W-1,x(u.i)+3);col++){
+ const i=row*W+col
+ if(dist(i,u.i)<=3){memory[i]=port(i)?.s??-1;v.add(i)}
+}
 let targets=ports.filter(p=>memory[p.i]>=0&&memory[p.i]!==s)
 if(air(u)){
  const home=baseDistance(u)
@@ -387,6 +424,10 @@ if(air(u)){
  j=moves.sort((a,b)=>score(a)-score(b))[0]
  if(returning&&(j==null||score(j)>=home))break
 }else if(fleet&&u.t===3){
+ if(W>=48&&u.cargo&&targets.length){
+ const best=targets.sort((a,b)=>dist(a.i,u.i)-dist(b.i,u.i)+12*(Number(assigned.has(a.i)&&a.i!==u.task)-Number(assigned.has(b.i)&&b.i!==u.task)))[0]
+ u.task=best.i;assigned.add(best.i);targets=[best]
+ }
  const goal=i=>targets.some(p=>p.i===i)
  if(u.cargo){
  // Wait for another ready troop before sailing unless a landing is possible.
@@ -403,11 +444,12 @@ if(air(u)){
  if(!opts.includes(j))j=opts.find(i=>unit(i)?.t===3)
  if(j===undefined)j=route(u,i=>land[i]&&!unit(i)&&near(i).some(k=>unit(k)?.s===s&&unit(k).t===3&&room(unit(k))))
 }else j=route(u,i=>u.t>=2?(!land[i]&&!unit(i)&&near(i).some(k=>unit(k)?.s===1-s&&v.has(k))):targets.some(p=>p.i===i&&!unit(i)))
-if(j===undefined)j=route(u,i=>!unit(i)&&(u.t>=2?!land[i]:!fleet||land[i])&&near(i).some(k=>unit(k)?.s===1-s&&v.has(k)))
+if(j===undefined&&(W<48||units.some(b=>b.s!==s&&v.has(b.i)&&range(u.i,b.i)<12)))j=route(u,i=>!unit(i)&&(u.t>=2?!land[i]:!fleet||land[i])&&near(i).some(k=>unit(k)?.s===1-s&&v.has(k)))
 // Patrol the edge of charted territory when no known objective is reachable.
 if(j===undefined)j=route(u,i=>i in memory&&!unit(i)&&(u.t>=2?!land[i]:!fleet||land[i])&&near(i).some(k=>!(k in memory)))
 if(j===undefined)j=opts[Math.floor(Math.random()*opts.length)]
 }
+indexNow=null
 if(!opts.includes(j))break
 const show=visible.has(u.i)||visible.has(j)
 const action=unit(j)?.s===1-s?'attacks':u.t===3&&land[j]?'unloads':'moves'
@@ -417,6 +459,7 @@ if(s===1)for(const a of units)if(!a.s&&a.goal!=null)contact(a)
 }}
 }
 function refresh(s){
+indexNow=null
 for(let u of units)if(u.s===s){u.m=speed(u);if(air(u))refuel(u);if(ports.some(p=>p.s===s&&dist(u.i,p.i)<=1))u.h=Math.min(types[u.t][2],u.h+1)}
 for(let p of ports)if(p.s===s&&++p.n>=types[p.t][5]){
 let i=[p.i,...near(p.i)].find(j=>(!unit(j)||compatible(p,unit(j)))&&(p.t===7||p.t===8||!!land[j]===(p.t<2)))
@@ -513,6 +556,7 @@ main.inert=true
 $('replay').style.display='block'
 try{
  for(const event of rivalOrders(1)){
+ if(event.pause){await new Promise(r=>setTimeout(r,0));continue}
  if(skip||!pace){effects=[];continue}
  sel=event.i;draw();centerUnit()
  $('status').textContent='Rival turn · '+event.text
@@ -558,13 +602,42 @@ function build(t,i=sel){
  if($('yard').open)$('yard').close()
 }
 $('map').addEventListener('contextmenu',e=>{
- const i=[...$('map').children].indexOf(e.target.closest('.tile'))
+ const i=Number(e.target.closest('.tile')?.dataset.i)
  if(port(i)?.s===0){e.preventDefault();manage(i)}
 })
 
 // Keep the selected tile in view on a magnified board.
+function viewIndex(i){
+ if(i==null||x(i)<left||x(i)>=left+vw||y(i)<topRow||y(i)>=topRow+vh)return -1
+ return (y(i)-topRow)*vw+x(i)-left
+}
+function frame(cx,cy){
+ left=Math.max(0,Math.min(W-vw,cx-Math.floor(vw/2)))
+ topRow=Math.max(0,Math.min(H-vh,cy-Math.floor(vh/2)))
+}
+function pan(cx,cy){frame(cx,cy);manualPan=true;draw();manualPan=false}
+$('mini').onclick=e=>pan(Math.floor(W*e.offsetX/e.target.clientWidth),Math.floor(H*e.offsetY/e.target.clientHeight))
+function overview(){
+ const c=$('mini');c.width=W*4;c.height=H*4
+ const g=c.getContext('2d')
+ for(const id in seen){
+ const i=Number(id)
+ g.fillStyle=land[i]?'#73985e':'#286286'
+ g.fillRect(x(i)*4,y(i)*4,4,4)
+ if(seen[i]>=0){g.fillStyle=colors[seen[i]];g.fillRect(x(i)*4-1,y(i)*4-1,6,6)}
+ }
+ for(const a of units)if(visible.has(a.i)){g.fillStyle=colors[a.s];g.fillRect(x(a.i)*4,y(a.i)*4,4,4)}
+ g.strokeStyle='#ffdf92';g.lineWidth=3;g.strokeRect(left*4,topRow*4,vw*4,vh*4)
+ $('extent').textContent=W+' × '+H+' · Click to pan · I J K L'
+}
+$('map').onpointerover=e=>{
+ if(!bomber)return
+ const tile=e.target.closest('.tile')
+ for(const t of $('map').querySelectorAll('.tile'))t.classList.toggle('blast',!!tile?.classList.contains('attack')&&range(+tile.dataset.i,+t.dataset.i)<=1)
+}
+$('map').onpointerleave=()=>{for(const t of $('map').querySelectorAll('.blast'))t.classList.remove('blast')}
 function centerUnit(){
- const box=$('chart'),tile=$('map').children[sel]
+ const box=$('chart'),tile=$('map').children[viewIndex(sel)]
  if(!tile)return
  const a=box.getBoundingClientRect(),b=tile.getBoundingClientRect()
  box.scrollBy(b.left-a.left+(b.width-box.clientWidth)/2,b.top-a.top+(b.height-box.clientHeight)/2)
@@ -579,9 +652,9 @@ const key='soundings.campaign.1'
 function resume(){
  try{
  const state=JSON.parse(localStorage.getItem(key))
- if([9,15,21].includes(state?.ports?.length) && state.units && state.land){
+ if([9,15,21,24,70,117].includes(state?.ports?.length) && state.units && state.land){
  explored=state.explored??[{},{}]
- fleet=!!state.fleet;size(state.ports.length*5/3)
+ fleet=!!state.fleet;size(state.width||state.ports.length*5/3)
  ;({land,ports,units,round,sel,seen,logs,result}=state)
  for(const a of units)if(a.cargo&&!Array.isArray(a.cargo))a.cargo=[a.cargo]
  draw();centerUnit();return
@@ -638,7 +711,12 @@ if(aiming!==sel)aiming=null
 $('map').classList.toggle('aim',aiming!==null||!!bomber)
 for(const i of visible)seen[i]=port(i)?.s??-1
 const trail=new Set(u?.goal!=null?pathFor(u):[])
-$('map').innerHTML=cells.map(i=>{
+if(W>=48){
+ if(!manualPan&&sel!=null&&(viewIndex(sel)<0||x(sel)-left<2||left+vw-x(sel)<3||y(sel)-topRow<2||topRow+vh-y(sel)<3))frame(x(sel),y(sel))
+ overview()
+}
+const windowCells=W===vw?cells:Array.from({length:vw*vh},(_,k)=>(topRow+Math.floor(k/vw))*W+left+k%vw)
+$('map').innerHTML=windowCells.map(i=>{
 let v=visible.has(i),a=v&&unit(i),b=port(i)
 if(v)seen[i]=b?.s??-1
 let known=i in seen,flag=known&&b?'<em style="background:'+colors[seen[i]]+'">'+(b.home?'★':anchor)+(b.s===0?Math.max(0,types[b.t][5]-b.n):'')+'</em>':''
@@ -647,7 +725,7 @@ if(a&&a.t<2&&stack(i).length>1)icon+='<span class="pile">×'+stack(i).length+'</
 const r=states.get(i)
 if(r)icon+='<span class="badge '+r.mode+'">'+({done:'✓',stuck:'–',fire:'⚔',ready:a.m}[r.mode])+'</span>'
 let hint=(r?r.label+' · ':opts.includes(i)&&a?.s===1?'Attack · '+damage(u,a)+' damage · ':'')+(a?(a.s?'Rival ':'Your ')+(a.cargo?'Loaded transport':boat(a)?'Transport':types[a.t][0])+' · '+a.h+' HP  ':'')+(known&&b?b.name+(b.s===0?' · '+types[b.t][0]+' · '+Math.max(0,types[b.t][5]-b.n)+' turns':'')+' · ':'')+(known?land[i]?'Land':'Sea':'Uncharted')
-return '<button title="'+hint+'" aria-label="'+column(i)+(y(i)+1)+'" class="tile '+(r?.mode==='done'?'spent ':'')+(!known?'fog':land[i]?'land':near(i).some(j=>j in seen&&land[j])?'sea shallow':'sea')+(flag?' harbor':'')+(u?.goal===i?' goal':'')+(!v&&known?' dim':'')+(sel===i?' active':opts.includes(i)?a?.s===1?' attack':' move':'')+'" onclick="if(event.altKey){aiming=null;sel='+i+';draw()}else order('+i+',event.shiftKey,event.target.closest(\'em\'))">'+(known?terrain(i):'')+icon+flag+(trail.has(i)?'<span class="trail"></span>':'')+'</button>'
+return '<button data-i="'+i+'" title="'+hint+'" aria-label="'+column(i)+(y(i)+1)+'" class="tile '+(r?.mode==='done'?'spent ':'')+(!known?'fog':land[i]?'land':near(i).some(j=>j in seen&&land[j])?'sea shallow':'sea')+(flag?' harbor':'')+(u?.goal===i?' goal':'')+(!v&&known?' dim':'')+(sel===i?' active':opts.includes(i)?a?.s===1?' attack':' move':'')+'" onclick="if(event.altKey){aiming=null;sel='+i+';draw()}else order('+i+',event.shiftKey,event.target.closest(\'em\'))">'+(known?terrain(i):'')+icon+flag+(trail.has(i)?'<span class="trail"></span>':'')+'</button>'
 }).join('')
 $('status').innerHTML='<strong>Turn '+round+'/'+limit+'</strong>　Ports　'+count(0)+' – '+count(1)
 $('end').disabled=busy||!!result
@@ -658,7 +736,7 @@ if(result)html='<h2>'+result+'</h2><p>Final score · '+count(0)+' to '+count(1)+
 if(u)html+='<h2>'+(u.s?'Rival ':'')+types[u.t][0]+(u.cargo?' · '+u.cargo.length+'/3':boat(u)?' · Ferry':'')+'</h2><p>HP '+u.h+'/'+types[u.t][2]+'　Hit '+(boat(u)?0:types[u.t][4])+'</p>'+(!u.s?'<div class="readout '+states.get(sel).mode+'">'+states.get(sel).label+(states.get(sel).targets.length?u.t===8?'<br>Use B to target.':'<br>Click ⊕ to fire.':'')+'</div><p>'+(boat(u)?'Land on an open shore to fight.':roles[u.t]?roles[u.t]:u.t===3?(u.cargo?!u.m?'Unloading costs 1 move. Wait until next turn.':near(u.i).some(j=>land[j]&&(!unit(j)||landing(u,unit(j))))?'Click open land or a matching stack · 1 ship move.':'No vacant shore in reach. Sail alongside empty land.':'Move a ground unit onto this ship to board.'):fleet?'Board an adjacent transport or march over land.':'Enter water to embark. Move onto a port to claim it.')+'</p>':'')
 if(u?.t===8&&!u.s&&!result){
  const count=bombTargets(u).length
- html+='<button class="gold" onclick="targetBomb()" '+(count?'':'disabled')+'>'+(bomber?'Cancel targeting':count?'Choose bombing target · B':'No bombing targets')+'</button><p>'+(bomber?'Click a crosshair to confirm. ':'')+'Range 3 · Bomber lost on strike.</p>'
+ html+='<button class="gold" onclick="targetBomb()" '+(count?'':'disabled')+'>'+(bomber?'Cancel targeting':count?'Choose bombing target · B':'No bombing targets')+'</button><p>'+(bomber?'Click a crosshair to confirm. ':'')+'Range 3 · Center 4, surrounding 2. Friendly fire! Bomber lost.</p>'
 }
 if(u?.cargo&&!u.s&&opts.some(j=>duel(u,unit(j))))html+='<p>Click an enemy transport crosshair to attack its lead troop with your first passenger. Hulls are unaffected.</p>'
 if(air(u)&&!u.s){
@@ -684,7 +762,7 @@ $('panel').innerHTML=html+'<hr><small>OBJECTIVE</small><p>Hold '+target+' ports 
 $('events').innerHTML=logs.slice(0,4).join('<br>')
 animateOrders();if(busy)return;logs=logs.slice(0,30)
 try{
- localStorage.setItem(key,JSON.stringify({fleet,explored,land,ports,units,round,sel,seen,logs,result}))
+ localStorage.setItem(key,JSON.stringify({width:W,fleet,explored,land,ports,units,round,sel,seen,logs,result}))
  $('saved').textContent='✓ Saved in this browser'
 }catch{$('saved').textContent='Storage unavailable · Keep this tab open'}
 }
@@ -693,6 +771,7 @@ document.onkeydown=e=>{
  if(busy){if(e.code==='Space'){e.preventDefault();skip=true}return}
  if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  const k=e.key.toLowerCase()
+ if(W>=48&&'ijkl'.includes(k)&&k.length===1){pan(left+12+(k==='j'?-10:k==='l'?10:0),topRow+7+(k==='i'?-6:k==='k'?6:0));return}
  const offset={7:-W-1,9:-W+1,1:W-1,3:W+1,8:-W,2:W,4:-1,6:1,arrowleft:-1,arrowright:1,arrowup:-W,arrowdown:W}[k]
  if(offset){
  if(bomber)return
@@ -715,6 +794,6 @@ document.onkeydown=e=>{
  }
  if(k==='enter'&&e.shiftKey){e.preventDefault();finish()}
 }
-$('stats').innerHTML=types.map(([name,mark,h,m,d,t],i)=>'<tr><td>'+'<svg viewBox="0 0 32 32" fill="currentColor"><path d="'+shapes[i]+'"/></svg>'+name+'</td><td>'+t+'</td><td>'+h+'</td><td>'+m+'</td><td>'+d+'</td><td>'+['Fast capture','Heavy infantry','Coastal escort','Carries 3','5 vs subs','Sea targets only','Range 2','4 vs aircraft','Single use · range 3','Mobile airbase'][i]+'</td></tr>').join('')
+$('stats').innerHTML=types.map(([name,mark,h,m,d,t],i)=>'<tr><td>'+'<svg viewBox="0 0 32 32" fill="currentColor"><path d="'+shapes[i]+'"/></svg>'+name+'</td><td>'+t+'</td><td>'+h+'</td><td>'+m+'</td><td>'+d+'</td><td>'+['Fast capture','Heavy infantry','Surface only','Carries 3','AA · 5 vs subs','Sea targets only','Range 2','4 vs aircraft','Single use · range 3','AA · Airbase'][i]+'</td></tr>').join('')
 resume()
 </script></html>
