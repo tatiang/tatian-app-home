@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Soundings · v1.23</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Soundings · v1.24</title>
 <style>
 *{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.25)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:8%;display:grid;place-items:center;border:2px solid white;border-radius:25%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
 #chart{overflow:auto;border-radius:10px}
@@ -87,9 +87,22 @@ aside{padding:12px}#status{font-size:14px}h1{font-size:22px}
 .tile{aspect-ratio:1;width:100%}
 #victory,#wake{position:fixed;z-index:55;top:12%;left:50%;transform:translateX(-50%);background:#ffda86;color:#10263b;font-weight:bold;border-radius:10px;padding:14px 24px;box-shadow:0 6px 24px #0008}
 #victory{animation:raise .38s ease-out}#wake{top:4%}@keyframes raise{from{opacity:0;transform:translate(-50%,25px) scale(.85)}}
+#journal{background:#102938;border:1px solid #36586b;border-radius:11px;margin-bottom:10px;overflow:hidden}
+#journal summary{padding:9px 12px;cursor:pointer;font-weight:650;color:#fff4da;background:#183849}
+#total{float:right;font:12px/22px monospace;color:#99ddd8}
+#events{margin:0;max-height:195px;overflow:auto;overscroll-behavior:contain}
+#events button{display:grid;grid-template-columns:26px 1fr;gap:9px;width:100%;text-align:left;align-items:start;border:0;border-radius:0;border-top:1px solid #294654;background:transparent;padding:9px 10px;font:13px/1.35 system-ui;color:#eff7fa}
+#events button:hover,#events button:focus-visible,#events button.active{background:#214353;box-shadow:inset 3px 0 var(--ink)}
+#events i{font: bold 18px/26px system-ui;text-align:center;color:var(--ink);background:#071e2a;border-radius:7px}
+#events b{display:block;color:var(--ink);font: bold 11px/1.6 monospace;text-transform:uppercase;letter-spacing:.4px}
+#events em{float:right;font:12px/1.5 monospace;color:#c2dce7}
+#yard{right:max(10px,calc((100vw - 1200px)/2));left:auto;margin:auto 0;width:272px;padding:13px;max-height:96dvh;overflow:auto}
+#yard::backdrop{background:#03162338}
+#yard h2{font-size:21px}#yard p{margin:6px 0}#yard button{padding:5px 9px;font-size:14px;margin-top:4px}#yard small{margin:0;font:12px system-ui;color:#bed6df}#yard .chosen small{color:inherit}#yard form button{text-align:center;background:#ffd085;color:#102938;font-weight:bold}
+#chart{position:relative}.spray{position:absolute;pointer-events:none;z-index:15;overflow:visible}
 </style>
-<div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival turn · Space</button><main><header><h1><strong>✥</strong> Soundings</h1><small>v1.23</small><div id=status></div><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="restart.showModal()">New map</button></header>
-<section><div><div id=legend><span id=countReady></span><span><b class="badge">2</b> Moves left</span><span><b class="badge fire">⚔</b> Can attack</span><span><b class="badge done">✓</b> Done</span><span><b class="badge stuck">–</b> Blocked</span><span>⊕ Attack target</span></div><div id=nav><div><b id=mapName></b><div id=gesture></div></div><div class=tools><button id=minus aria-label="Zoom out" onclick="zoomBy(-1)">−</button><button id=plus aria-label="Zoom in" onclick="zoomBy(1)">+</button><button onclick="focusMap()">Center</button></div></div><div id=feedback role=status></div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span> ⚓ Port</span><strong>• Move</strong><button id=clear style="margin-left:auto" onclick="deselect()">Deselect · Esc</button><button id=next onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End turn →</button></footer><small id=saved></small><div id=keys>Option-click · Select only　 1–9 · Quantity　 W · Wake　 Right-click · Orders　 N · Next unit　 P · Next port　 +/− · Zoom　 Shift + Enter · End turn</div></div><div><div id=overview hidden><strong>Overview</strong><canvas id=mini title="Click to center the chart"></canvas><small id=extent></small></div><aside id=panel></aside></div></section><div id=events></div></main>
+<div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival turn · Space</button><main><header><h1><strong>✥</strong> Soundings</h1><small>v1.24</small><div id=status></div><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="restart.showModal()">New map</button></header>
+<section><div><div id=legend><span id=countReady></span><span><b class="badge">2</b> Moves left</span><span><b class="badge fire">⚔</b> Can attack</span><span><b class="badge done">✓</b> Done</span><span><b class="badge stuck">–</b> Blocked</span><span>⊕ Attack target</span></div><div id=nav><div><b id=mapName></b><div id=gesture></div></div><div class=tools><button id=minus aria-label="Zoom out" onclick="zoomBy(-1)">−</button><button id=plus aria-label="Zoom in" onclick="zoomBy(1)">+</button><button onclick="focusMap()">Center</button></div></div><div id=feedback role=status></div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span> ⚓ Port</span><strong>• Move</strong><button id=clear style="margin-left:auto" onclick="deselect()">Deselect · Esc</button><button id=next onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End turn →</button></footer><small id=saved></small><div id=keys>Option-click · Select only　 1–9 · Quantity　 W · Wake　 Right-click · Orders　 N · Next unit　 P · Next port　 +/− · Zoom　 Shift + Enter · End turn</div></div><div><div id=overview hidden><strong>Overview</strong><canvas id=mini title="Click to center the chart"></canvas><small id=extent></small></div><details open id=journal><summary>Event log <span id=total></span></summary><div id=events></div></details><aside id=panel></aside></div></section></main>
 <dialog id=prefs><h2>Settings</h2><p><button id=sound onclick="toggleAudio()">Sound on</button></p><label for=pace>Animation speed</label>
 <select id=pace onchange="setPace(this.value)"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value="0.5">Fast</option><option value="0">Instant</option></select>
 <p>Normal pauses after each visible enemy action. Speed also controls automatic routes. Press Space to skip playback.</p><form method=dialog><button class=gold>Done</button></form></dialog>
@@ -128,7 +141,10 @@ colors=['#62e0d5','#ff947e','#fff1cf'], names=['Haven','Kelp','Flint','Sable','M
 let indexNow=null
 let land,ports,units,round,sel,seen,visible,logs,result
 const port=i=>ports.find(p=>p.i===i),unit=i=>indexNow?indexNow.get(i):units.find(u=>u.i===i&&u.m>0)||units.find(u=>u.i===i),count=s=>ports.filter(p=>p.s===s).length,
-boat=u=>u.t<2&&!land[u.i],speed=u=>boat(u)?1:types[u.t][3],log=m=>logs.unshift('T'+round+' · '+m)
+boat=u=>u.t<2&&!land[u.i],speed=u=>boat(u)?1:types[u.t][3],log=(message,kind,...cells)=>{
+ logs.unshift({message,kind,turn:round,cells:[...new Set(cells)]})
+ logs.length=Math.min(logs.length,80)
+}
 // Aircraft use a single board square. Friendly ports and carrier decks service nearby sorties.
 const air=a=>a?.t===7||a?.t===8
 const capacity=a=>a.t===7?14:12
@@ -141,7 +157,7 @@ function spendFuel(a){
  a.fuel--;refuel(a)
  if(a.fuel<=0){
  a.m=0;delete a.goal;units.splice(units.indexOf(a),1)
- if(!a.s||visible.has(a.i))log(types[a.t][0]+' lost · fuel exhausted')
+ if(!a.s||visible.has(a.i)){losses.push(a.i);log((a.s?'Rival ':'Your ')+types[a.t][0]+' lost · fuel exhausted','Fuel',a.i)}
  }
 }
 function add(i,s,t){let u={i,s,t,h:types[t][2],m:0};if(air(u))u.fuel=capacity(u);units.push(u);u.m=speed(u)}
@@ -182,7 +198,7 @@ for(let n=0;n<Math.ceil(inland.length/4);n++){
  for(const j of near(inland[n].i))land[j]=true
 }
 for(let s of [0,1]){let i=ports.find(p=>p.s===s).i;add(i,s,0);add(i-W,s,3);if(!s)port(i).t=$('first').selectedIndex}
-sel=units[0].i;log('Board the ship north of your capital or explore on land.');draw();centerUnit()}
+sel=units[0].i;log('Board the ship north of your capital or explore on land.','Chart',sel);draw();centerUnit()}
 function scan(s){
 let v=new Set()
 for(let a of [...units,...ports])if(a.s===s){
@@ -254,7 +270,7 @@ function strike(a,j){
  }
  units=units.filter(b=>b!==a&&b.h>0)
  a.m=0
- if(!a.s||visible.has(j))log((a.s?'Rival':'Your')+' bomber lost striking '+coord(j)+' · '+victims.length+' hit')
+ if(!a.s||visible.has(j))log((a.s?'Rival':'Your')+' bomber lost striking '+coord(j)+' · '+victims.length+' hit','Strike',j)
 }
 const duel=(a,b)=>a?.t===3&&b?.t===3&&a.s!==b.s&&a.cargo?.length&&b.cargo?.length
 function options(u){
@@ -328,13 +344,79 @@ function capture(u,p){
  if(!p||p.s===u.s)return
  if(!u.s)pending.push(p.i)
  p.s=u.s;p.n=p.t=u.m=0
- log((u.s?'Rival took ':'You took ')+p.name)
+ log((u.s?'Rival took ':'You took ')+p.name,'Capture',p.i)
  if(p.home||count(u.s)>=target)result=(u.s?'Defeat':'Victory')+' · '+(p.home?'Capital captured':target+' ports held')
 }
 const damage=(a,b)=>duel(a,b)?types[a.cargo[0].t][4]:a.t===7&&air(b)?4:a.t===4&&b.t===5?5:types[a.t][4]
 const roles=['','', 'Surface targets only · No air defense.','','Four moves. Deals 5 damage to submarines.','Torpedoes hit adjacent sea targets only.','Click a crosshair up to two tiles away to bombard it.','Fighter · 4 damage against aircraft.','Bomber · Single-use surface strike.','AA · Airbase · Refuels nearby aircraft.']
 // Record visible orders before mutation, then animate them over the refreshed chart.
 let effects=[]
+// Old campaigns have plain text records with no map positions.
+const categories={Chart:['✥','#8addff'],Strike:['✹','#ffad82'],Combat:['⚔','#ff998c'],Capture:['⚑','#ffd17e'],Built:['⚙','#76e9cf'],Contact:['!', '#ffd17e'],Route:['↝','#bcc9ff'],Fuel:['≋','#81d9ff'],Archive:['·','#afc4ce']}
+let newest,losses=[]
+try{$('journal').open=localStorage.getItem('soundings.log')!=='closed'}catch{}
+$('journal').ontoggle=()=>{try{localStorage.setItem('soundings.log',$('journal').open?'open':'closed')}catch{}}
+function renderJournal(){
+ if(newest===logs[0])return
+ newest=logs[0]
+ const list=$('events')
+ $('total').textContent=logs.length+(logs.length===1?' entry':' entries')
+ list.replaceChildren()
+ for(const record of logs){
+ const {kind,message,turn,cells}=typeof record==='string'?{kind:'Archive',message:record,cells:[]}:record
+ const [icon,color]=categories[kind]
+ const row=document.createElement('button')
+ row.style.setProperty('--ink',color)
+ row.innerHTML='<i aria-hidden="true"></i><span><em></em><b></b></span>'
+ row.firstChild.textContent=icon
+ row.querySelector('b').textContent=turn?'T'+turn+' · '+kind:kind
+ row.querySelector('em').textContent=cells.map(coord).join(' → ')
+ row.lastChild.append(message)
+ row.disabled=!cells.length
+ row.title=cells.length?'Locate on map':'Location unavailable'
+ row.onclick=()=>{
+ if(busy)return
+ list.querySelector('.active')?.classList.remove('active');row.classList.add('active')
+ const end=cells.at(-1)
+ pan(Math.round((x(cells[0])+x(end))/2),Math.round((y(cells[0])+y(end))/2))
+ centerUnit(end)
+ for(const i of cells){
+ const tile=$('map').children[viewIndex(i)]
+ tile?.animate([{boxShadow:'inset 0 0 0 4px #fff6ad',backgroundColor:'#e69f42'},{boxShadow:'inset 0 0 0 3px #fff6ad',offset:.75},{}],1600)
+ }
+ }
+ list.append(row)
+ }
+ list.scrollTop=0
+}
+// The chart survives unit redraws during automatic travel.
+function splash(i){
+ const delay=pace* (busy?380:145)
+ if(soundOn&&bus){
+ const c=audioCtx,t=c.currentTime+delay/1000,src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain()
+ src.buffer=c.createBuffer(1,Math.floor(.65*c.sampleRate),c.sampleRate)
+ const samples=src.buffer.getChannelData(0)
+ for(let k=0;k<samples.length;k++)samples[k]=Math.random()*2-1
+ filter.frequency.setValueAtTime(500,t);filter.frequency.exponentialRampToValueAtTime(4100,t+.09);filter.frequency.exponentialRampToValueAtTime(350,t+.6)
+ gain.gain.setValueAtTime(.32,t);gain.gain.exponentialRampToValueAtTime(.001,t+.63)
+ src.connect(filter).connect(gain).connect(bus);src.start(t)
+ }
+ const tile=$('map').children[viewIndex(i)],box=$('chart')
+ if(!tile||!pace||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const r=tile.getBoundingClientRect(),b=box.getBoundingClientRect(),d=r.width
+ const layer=document.createElement('div')
+ layer.dataset.frame=[left,topRow,vw].join();layer.className='spray'
+ layer.style.left=r.left-b.left+box.scrollLeft+d/2+'px';layer.style.top=r.top-b.top+box.scrollTop+d*.62+'px'
+ box.append(layer)
+ for(let k=0;k<14;k++){
+ const dot=document.createElement('span'),ring=k<2,dx=Math.cos(k*2.4)*d*.85,h=d*(.45+k%5*.16)
+ dot.style.cssText='position:absolute;border-radius:50%;box-shadow:0 0 5px #32caff;'+(ring?'width:'+d+'px;height:'+d*.43+'px;border:3px solid white':'width:5px;height:8px;background:'+(k%2?'white':'#79ecff'))
+ layer.append(dot)
+ const pos='translate(-50%,-50%) '
+ dot.animate((ring?['scale(.1)','scale(1)','scale(1.85)']:['','translate('+dx*.6+'px,-'+h+'px)','translate('+dx+'px,3px)']).map((v,m)=>({transform:pos+v,opacity:m===2?0:1})),{duration:pace*620,delay:delay+(k===1?110:0)*pace,fill:'both'})
+ }
+ setTimeout(()=>layer.remove(),delay+760*pace)
+}
 function animateOrders(){
  const queue=effects.splice(0)
  let time=0
@@ -375,7 +457,7 @@ if(!u.s||visible.has(u.i)&&visible.has(j))effects.push({from:u.i,to:j,sunk:e&&!d
 if(duel(u,e)){
  const attacker=u.cargo[0],defender=e.cargo[0],hit=damage(u,e)
  defender.h-=hit;u.m=0
- if(!u.s||visible.has(j))log((u.s?'Rival':'Your')+' '+types[attacker.t][0]+' hit embarked '+types[defender.t][0]+' for '+hit+(defender.h<=0?' · defeated':' · '+defender.h+' HP left'))
+ if(!u.s||visible.has(j))log((u.s?'Rival':'Your')+' '+types[attacker.t][0]+' hit embarked '+types[defender.t][0]+' for '+hit+(defender.h<=0?' · defeated':' · '+defender.h+' HP left'),'Combat',u.i,j)
  if(defender.h<=0)e.cargo.shift()
  if(!e.cargo.length)delete e.cargo
  return
@@ -397,7 +479,7 @@ if(u.t===3&&land[j]){
 }
 if(compatible(u,e))e=null
 if(e){const hit=damage(u,e);e.h-=hit;u.m=0
-log((u.s?'Rival':'Your')+' '+types[u.t][0]+' hit '+types[e.t][0]+' for '+hit+(e.h<=0?' · destroyed':''))
+log((u.s?'Rival':'Your')+' '+types[u.t][0]+' hit '+types[e.t][0]+' for '+hit+(e.h<=0?' · destroyed':''),'Combat',u.i,j)
 if(e.h<=0)units.splice(units.indexOf(e),1)
 if(air(u))spendFuel(u)
 return}
@@ -498,7 +580,7 @@ for(let u of units)if(u.s===s){u.m=speed(u);if(air(u))refuel(u);if(ports.some(p=
 for(const p of ports)if(naval(p.t)&&!coastal(p)){p.t=0;p.n=0}
 for(let p of ports)if(p.s===s&&++p.n>=types[p.t][5]+(s?1-difficulty:0)){
 let i=[p.i,...near(p.i)].find(j=>(!unit(j)||compatible(p,unit(j)))&&(p.t===7||p.t===8||!!land[j]===(p.t<2)))
-if(i!==undefined){add(i,s,p.t);if(!s)log(p.name+' deployed a '+types[p.t][0]);p.n=0
+if(i!==undefined){add(i,s,p.t);if(!s)log(p.name+' deployed a '+types[p.t][0],'Built',p.i,i);p.n=0
 if(s)p.t=fleet&&units.filter(a=>a.s===s&&a.t===3).length*2<units.filter(a=>a.s===s&&a.t<2).length?3:fleet&&round%2===0?[4,5,6,2,7,8,9][(round/2+p.i)%7]:round%4===0?2:round%3===0?1:0
 if(naval(p.t)&&!coastal(p))p.t=round%3===0?7:0}
 }}
@@ -522,7 +604,7 @@ function pathFor(a){
 }
 function contact(a){
  if(a.goal==null||!near(a.i).some(i=>unit(i)?.s===1))return false
- notice=types[a.t][0]+' stopped at '+coord(a.i)+' · Enemy adjacent. Move one square manually to disengage.';log(notice)
+ notice=types[a.t][0]+' stopped at '+coord(a.i)+' · Enemy adjacent. Move one square manually to disengage.';log(notice,'Contact',a.i)
  delete a.goal
  return true
 }
@@ -535,7 +617,7 @@ function* travel(a,explicit=false){
  if(a.i===a.goal){delete a.goal;return}
  const next=pathFor(a)[0]
  if(next==null||!options(a).includes(next)||unit(next)&&!compatible(a,unit(next))||!air(a)&&a.t>=2&&land[next]){
- notice='No open route from '+coord(a.i)+'. Check terrain and occupied squares.';log(notice);delete a.goal;return
+ notice='No open route from '+coord(a.i)+'. Check terrain and occupied squares.';log(notice,'Route',a.i);delete a.goal;return
  }
  if(!a.m)return
  act(a,next)
@@ -750,8 +832,8 @@ $('map').onpointerover=e=>{
  for(const t of $('map').querySelectorAll('.tile'))t.classList.toggle('blast',!!tile?.classList.contains('attack')&&range(+tile.dataset.i,+t.dataset.i)<=1)
 }
 $('map').onpointerleave=()=>{for(const t of $('map').querySelectorAll('.blast'))t.classList.remove('blast')}
-function centerUnit(){
- const box=$('chart'),tile=$('map').children[viewIndex(sel)]
+function centerUnit(index=sel){
+ const box=$('chart'),tile=$('map').children[viewIndex(index)]
  if(!tile)return
  const a=box.getBoundingClientRect(),b=tile.getBoundingClientRect()
  box.scrollBy(b.left-a.left+(b.width-box.clientWidth)/2,b.top-a.top+(b.height-box.clientHeight)/2)
@@ -927,8 +1009,9 @@ if(p&&sel in seen){html+='<hr><h2>'+p.name+'</h2><p>'+['Your','Rival','Neutral']
 if(!p.s&&!result)html+='<button class="chosen" onclick="manage(sel)">Production · '+types[p.t][0]+'<br>'+(p.n>=types[p.t][5]?'Deployment blocked':(types[p.t][5]-p.n)+' turns left')+' · Change…</button>'}
 $('panel').innerHTML=html+'<hr><small>OBJECTIVE</small><p>Hold '+target+' ports or capture the rival capital ★.</p>'
 if(chosen&&chosen.i===sel&&$('quantity'))choose(chosen.n);else chosen=null
- $('events').innerHTML=logs.slice(0,4).join('<br>')
-animateOrders();announce();if(busy||manualPan)return;logs=logs.slice(0,30)
+ for(const layer of document.querySelectorAll('.spray'))if(layer.dataset.frame!==[left,topRow,vw].join())layer.remove()
+ renderJournal();for(const i of losses.splice(0))splash(i)
+animateOrders();announce();if(busy||manualPan)return
 try{
  localStorage.setItem(key,JSON.stringify({width:W,difficulty,zoomIndex,fleet,explored,land,ports,units,round,sel,seen,logs,result}))
  $('saved').textContent='✓ Saved in this browser'
