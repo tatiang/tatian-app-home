@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Soundings · v1.13</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Soundings · v1.14</title>
 <style>
 *{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.25)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:8%;display:grid;place-items:center;border:2px solid white;border-radius:25%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
 #chart{overflow:auto;border-radius:10px}
@@ -38,12 +38,12 @@ aside{padding:12px}#status{font-size:14px}h1{font-size:22px}
  #keys{color:#abc9d1;font-size:13px;margin-top:9px}
 }
 </style>
-<main><header><h1><strong>✥</strong> Soundings</h1><small>v1.13</small><div id=status></div><button onclick="guide.showModal()">Field guide</button><button onclick="restart.showModal()">New map</button></header>
+<main><header><h1><strong>✥</strong> Soundings</h1><small>v1.14</small><div id=status></div><button onclick="guide.showModal()">Field guide</button><button onclick="restart.showModal()">New map</button></header>
 <section><div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span> ■ Port</span><strong>• Move</strong><button id=zoom onclick="toggleZoom()">Zoom in</button><button style="margin-left:auto" onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End turn →</button></footer><small id=saved></small><div id=keys>Arrows / keypad · Move or attack　 N · Next unit　 P · Next port　 Z · Zoom　 Shift + Enter · End turn</div></div><aside id=panel></aside></section><div id=events></div></main>
-<dialog id=restart><h2>Chart a new sea?</h2><p>This replaces your current campaign.</p><p>Capital production <select id=first><option>Ranger</option><option>Guard</option><option>Cutter</option><option>Transport</option></select></p><button onclick="restart.close()">Cancel</button> <button class=gold onclick="restart.close();start()">Grand sea · 25 × 15</button> <button onclick="restart.close();start(15)">Small · 15 × 9</button></dialog>
-<dialog id=guide><h2>Field guide</h2><p>Take a majority of ports (8 of 15 or 5 of 9) or seize the enemy capital (★). At the end of round 65 (40 on small maps) the most ports wins. Equal totals draw.</p>
+<dialog id=restart><h2>Chart a new sea?</h2><p>This replaces your current campaign.</p><p>Capital production <select id=first><option>Ranger</option><option>Guard</option><option>Cutter</option><option>Transport</option></select></p><button onclick="restart.close()">Cancel</button> <button class=gold onclick="restart.close();start()">Grand sea · 25 × 15</button> <button onclick="restart.close();start(15)">Small · 15 × 9</button> <button onclick="restart.close();start(35)">Expedition · 35 × 21</button></dialog>
+<dialog id=guide><h2>Field guide</h2><p>Take a majority of ports (11 of 21, 8 of 15 or 5 of 9) or seize the enemy capital (★). At the end of round 65 (40 on Small, 90 on Expedition) the most ports wins. Equal totals draw.</p>
 <p>Select a turquoise unit and tap gold dots to move in eight directions (numeric keypad 1–9, except 5). Tap a dashed enemy to strike. Attacking ends movement. Damage is fixed, with no retaliation until the other side acts. White bars show health.</p>
-<p><b>Rangers and guards</b> capture ports on land. Move onto a friendly empty transport to board. Each ship carries one unit and sails three tiles per turn. Select a loaded ship and click empty land to unload. Landing ends both moves. Cargo is lost if the ship sinks. Older campaigns keep automatic ferries.</p>
+<p><b>Rangers and guards</b> capture ports on land. Move onto a friendly transport with space to board. Each ship carries up to three units and sails three tiles per turn. Select a loaded ship and click empty land to unload. Choose the next passenger in the sidebar. Each landing costs one ship move and ends the landed unit’s turn. Press H to hold a unit for this turn. Cargo is lost if the ship sinks. Older campaigns keep automatic ferries.</p>
 <p><b>Cutters</b> fight at sea and can hit adjacent land units. Ground troops can fire at adjacent vessels. Cutters cannot capture ports.</p>
 <p>Select a port to set repeating production. Switching resets progress. A blocked port waits for an empty adjacent tile of the right terrain. Units heal one point on or beside a friendly port each turn.</p>
 <p>Hatching hides unexplored tiles. Dim tiles retain the last known flag. Both sides must scout to discover ports. Press N to cycle ready units.</p><button class=gold onclick="guide.close()">Back to chart</button></dialog>
@@ -52,7 +52,7 @@ let fleet=true
 let explored=[{},{}]
 let W,H,cells,target,limit
 function size(w){
- W=w; H=w===15?9:15;target=w===15?5:8;limit=w===15?40:65
+ W=w; H=w===15?9:w===35?21:15;target=Math.ceil(w*3/10);limit=w===15?40:w===35?90:65
  cells=Array.from({length:W*H},(_,i)=>i)
  $('map').style.gridTemplateColumns='repeat('+W+',minmax(0,1fr))'
  $('map').style.setProperty('--wide',W*54+'px')
@@ -60,7 +60,7 @@ function size(w){
 const $=id=>document.getElementById(id), x=i=>i%W,y=i=>Math.floor(i/W),
 dist=(a,b)=>Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b)),near=i=>[i-W,i+1,i+W,i-1,...(fleet?[i-W-1,i-W+1,i+W-1,i+W+1]:[])].filter(j=>j>=0&&j<W*H&&Math.max(Math.abs(x(i)-x(j)),Math.abs(y(i)-y(j)))===1),
 types=[['Ranger','R',3,2,1,3],['Guard','G',5,1,2,5],['Cutter','⚓',4,3,2,4],['Transport','T',4,3,0,4]],
-colors=['#62e0d5','#ff947e','#fff1cf'], names=['Haven','Kelp','Flint','Sable','Meridian','Skerry','Pine','Drift','Ember','Gale','Mist','Orca','Lark','Reef','Northstar']
+colors=['#62e0d5','#ff947e','#fff1cf'], names=['Haven','Kelp','Flint','Sable','Meridian','Skerry','Pine','Drift','Ember','Gale','Mist','Orca','Lark','Reef','Northstar','Lagoon','Cliff','Alder','Echo','Beacon','Shoal']
 let land,ports,units,round,sel,seen,visible,logs,result
 const port=i=>ports.find(p=>p.i===i),unit=i=>units.find(u=>u.i===i),count=s=>ports.filter(p=>p.s===s).length,
 boat=u=>u.t<2&&!land[u.i],speed=u=>boat(u)?1:types[u.t][3],log=m=>logs.unshift('T'+round+' · '+m)
@@ -91,12 +91,31 @@ for(let s of [0,1]){let i=ports.find(p=>p.s===s).i;add(i,s,0);add(i-W,s,3);if(!s
 sel=units[0].i;log('Board the ship north of your capital or explore on land.');draw();centerUnit()}
 function scan(s){
 let v=new Set()
-for(let a of [...units,...ports])if(a.s===s)for(let i of cells)if(dist(a.i,i)<=3)v.add(i)
+for(let a of [...units,...ports])if(a.s===s){
+ const cx=x(a.i),cy=y(a.i)
+ for(let r=Math.max(0,cy-3);r<=Math.min(H-1,cy+3);r++){
+ const span=3-Math.abs(r-cy)
+ for(let c=Math.max(0,cx-span);c<=Math.min(W-1,cx+span);c++)v.add(r*W+c)
+ }
+}
 return v}
+// Cargo is stored in landing order. The first passenger disembarks next.
+const room=ship=>(ship.cargo?.length??0)<3
+const column=i=>(x(i)>=26?'A':'')+String.fromCharCode(65+x(i)%26)
+function prioritize(index){
+ const ship=unit(sel)
+ if(result||ship?.s!==0||!ship.cargo?.[index])return
+ ship.cargo.unshift(ship.cargo.splice(index,1)[0])
+ draw()
+}
+function hold(){
+ const u=unit(sel)
+ if(!result&&u?.s===0&&u.m){u.m=0;cycle()}
+}
 function options(u){
 return near(u.i).filter(j=>{
  const e=unit(j)
- if(e)return e.s===u.s?u.t<2&&e.t===3&&!e.cargo:u.t!==3&&!boat(u)
+ if(e)return e.s===u.s?u.t<2&&e.t===3&&room(e):u.t!==3&&!boat(u)
  return u.t===3?!land[j]||!!u.cargo:u.t===2?!land[j]:!fleet||!!land[j]
 })}
 function capture(u,p){
@@ -108,10 +127,10 @@ function capture(u,p){
 function act(u,j){
 let e=unit(j),p=port(j)
 // Embarked troops live only in their ship, so saves and sinking stay atomic.
-if(e?.s===u.s){e.cargo={t:u.t,h:u.h};u.m=0;units.splice(units.indexOf(u),1);return}
+if(e?.s===u.s){(e.cargo??=[]).push({t:u.t,h:u.h});u.m=0;units.splice(units.indexOf(u),1);return}
 if(u.t===3&&land[j]){
- const troop={...u.cargo,i:j,s:u.s,m:0}
- units.push(troop);delete u.cargo;u.m=0;capture(troop,p);return
+ const troop={...u.cargo.shift(),i:j,s:u.s,m:0}
+ units.push(troop);if(!u.cargo.length)delete u.cargo;u.m--;capture(troop,p);return
 }
 if(e){e.h-=types[u.t][4];u.m=0
 log((u.s?'Rival':'Your')+' '+types[u.t][0]+' hit '+types[e.t][0]+' for '+types[u.t][4]+(e.h<=0?' · destroyed':''))
@@ -140,6 +159,8 @@ let targets=ports.filter(p=>memory[p.i]>=0&&memory[p.i]!==s)
 if(fleet&&u.t===3){
  const goal=i=>targets.some(p=>p.i===i)
  if(u.cargo){
+ // Wait for another ready troop before sailing unless a landing is possible.
+ if(room(u)&&!opts.some(goal)&&near(u.i).some(k=>unit(k)?.s===s&&unit(k).t<2&&unit(k).m))break
  j=opts.find(goal)??route(u,i=>!land[i]&&!unit(i)&&near(i).some(goal))
  if(j===undefined)j=opts.find(i=>land[i]&&targets.some(p=>dist(i,p.i)<=2))
  }else{
@@ -150,7 +171,7 @@ if(fleet&&u.t===3){
 }else if(fleet&&u.t<2){
  j=route(u,i=>land[i]&&!unit(i)&&targets.some(p=>p.i===i))
  if(!opts.includes(j))j=opts.find(i=>unit(i)?.t===3)
- if(j===undefined)j=route(u,i=>land[i]&&!unit(i)&&near(i).some(k=>unit(k)?.s===s&&unit(k).t===3&&!unit(k).cargo))
+ if(j===undefined)j=route(u,i=>land[i]&&!unit(i)&&near(i).some(k=>unit(k)?.s===s&&unit(k).t===3&&room(unit(k))))
 }else j=route(u,i=>u.t===2?(!land[i]&&!unit(i)&&near(i).some(k=>unit(k)?.s===1-s&&v.has(k))):targets.some(p=>p.i===i&&!unit(i)))
 if(j===undefined)j=route(u,i=>!unit(i)&&(u.t>=2?!land[i]:!fleet||land[i])&&near(i).some(k=>unit(k)?.s===1-s&&v.has(k)))
 // Patrol the edge of charted territory when no known objective is reachable.
@@ -197,10 +218,11 @@ const key='soundings.campaign.1'
 function resume(){
  try{
  const state=JSON.parse(localStorage.getItem(key))
- if([9,15].includes(state?.ports?.length) && state.units && state.land){
+ if([9,15,21].includes(state?.ports?.length) && state.units && state.land){
  explored=state.explored??[{},{}]
- fleet=!!state.fleet;size(state.ports.length===9?15:25)
+ fleet=!!state.fleet;size(state.ports.length*5/3)
  ;({land,ports,units,round,sel,seen,logs,result}=state)
+ for(const a of units)if(a.cargo&&!Array.isArray(a.cargo))a.cargo=[a.cargo]
  draw();centerUnit();return
  }
  }catch{}
@@ -222,15 +244,19 @@ $('map').innerHTML=cells.map(i=>{
 let v=visible.has(i),a=v&&unit(i),b=port(i)
 if(v)seen[i]=b?.s??-1
 let known=i in seen,flag=known&&b?'<em style="background:'+colors[seen[i]]+'">'+(b.home?'★':'■')+'</em>':''
-let icon=a?'<b style="background:'+colors[a.s]+'">'+symbol(a)+(a.cargo?'<small style="position:absolute;color:white;background:#142837;bottom:0">'+types[a.cargo.t][1]+'</small>':'')+'</b><i style="width:'+76*a.h/types[a.t][2]+'%"></i>':known?land[i]?'⌃':'∿':''
+let icon=a?'<b style="background:'+colors[a.s]+'">'+symbol(a)+(a.cargo?'<small style="position:absolute;color:white;background:#142837;bottom:0">'+a.cargo.length+'</small>':'')+'</b><i style="width:'+76*a.h/types[a.t][2]+'%"></i>':known?land[i]?'⌃':'∿':''
 let hint=(a?(a.s?'Rival ':'Your ')+(a.cargo?'Loaded transport':boat(a)?'Transport':types[a.t][0])+' · '+a.h+' HP  ':'')+(known&&b?b.name+' · ':'')+(known?land[i]?'Land':'Sea':'Uncharted')
-return '<button title="'+hint+'" aria-label="'+String.fromCharCode(65+x(i))+(y(i)+1)+'" class="tile '+(!known?'fog':land[i]?'land':'sea')+(!v&&known?' dim':'')+(sel===i?' active':opts.includes(i)?a?.s===1?' attack':' move':'')+'" onclick="pick('+i+')">'+icon+flag+'</button>'
+return '<button title="'+hint+'" aria-label="'+column(i)+(y(i)+1)+'" class="tile '+(!known?'fog':land[i]?'land':'sea')+(!v&&known?' dim':'')+(sel===i?' active':opts.includes(i)?a?.s===1?' attack':' move':'')+'" onclick="pick('+i+')">'+icon+flag+'</button>'
 }).join('')
 $('status').innerHTML='<strong>Turn '+round+'/'+limit+'</strong>　Ports　'+count(0)+' – '+count(1)
 $('end').disabled=!!result
-let html='<small>'+String.fromCharCode(65+x(sel))+(y(sel)+1)+'　/　'+(!(sel in seen)?'UNKNOWN':land[sel]?'LAND':'SEA')+'</small>'
+let html='<small>'+column(sel)+(y(sel)+1)+'　/　'+(!(sel in seen)?'UNKNOWN':land[sel]?'LAND':'SEA')+'</small>'
 if(result)html='<h2>'+result+'</h2><p>Final score · '+count(0)+' to '+count(1)+'</p><button class=gold onclick="start()">Play again</button><hr>'+html
-if(u)html+='<h2>'+(u.s?'Rival ':'')+types[u.t][0]+(u.cargo?' + '+types[u.cargo.t][0]:boat(u)?' · Ferry':'')+'</h2><p>HP '+u.h+'/'+types[u.t][2]+'　Hit '+(boat(u)?0:types[u.t][4])+'</p>'+(!u.s?'<strong>'+(u.m?u.m+' moves left':'Orders complete')+'</strong><p>'+(boat(u)?'Land on an open shore to fight.':u.t===2?'Escort transports and fire on adjacent enemies.':u.t===3?(u.cargo?'Click open land to unload.':'Move a ground unit onto this ship to board.'):fleet?'Board an adjacent transport or march over land.':'Enter water to embark. Move onto a port to claim it.')+'</p>':'')
+if(u)html+='<h2>'+(u.s?'Rival ':'')+types[u.t][0]+(u.cargo?' · '+u.cargo.length+'/3':boat(u)?' · Ferry':'')+'</h2><p>HP '+u.h+'/'+types[u.t][2]+'　Hit '+(boat(u)?0:types[u.t][4])+'</p>'+(!u.s?'<strong>'+(u.m?u.m+' moves left':'Orders complete')+'</strong><p>'+(boat(u)?'Land on an open shore to fight.':u.t===2?'Escort transports and fire on adjacent enemies.':u.t===3?(u.cargo?'Choose a passenger, then click vacant land to unload.':'Move a ground unit onto this ship to board.'):fleet?'Board an adjacent transport or march over land.':'Enter water to embark. Move onto a port to claim it.')+'</p>':'')
+if(u?.cargo&&!u.s&&!result){
+ html+='<small>LANDING ORDER</small>'+u.cargo.map((a,k)=>'<button class="'+(k?'':'chosen')+'" onclick="prioritize('+k+')">'+(k?k+1+'. ':'Next · ')+types[a.t][0]+' · '+a.h+' HP</button>').join('')
+}
+if(u?.s===0&&u.m&&!result)html+='<button onclick="hold()">Hold this turn · H</button>'
 if(p&&sel in seen){html+='<hr><h2>'+p.name+'</h2><p>'+['Your','Rival','Neutral'][seen[sel]]+(p.home?' capital':' port')+'</p>'
 if(!p.s&&!result)html+='<small>PRODUCTION · '+(p.n>=types[p.t][5]?'BLOCKED':(types[p.t][5]-p.n)+' TURNS LEFT')+'</small>'+types.slice(0,fleet?4:3).map((t,k)=>'<button class="'+(k===p.t?'chosen':'')+'" onclick="build('+k+')">'+(k===p.t?'✓ ':'')+t[0]+' · '+t[5]+' turns</button>').join('')+'<p>Switching resets progress.</p>'}
 $('panel').innerHTML=html+'<hr><small>OBJECTIVE</small><p>Hold '+target+' ports or capture the rival capital ★.</p>'
@@ -252,6 +278,7 @@ document.onkeydown=e=>{
  return
  }
  if(e.repeat)return
+ if(k==='h')hold()
  if(k==='n')cycle()
  if(k==='z')toggleZoom()
  if(k==='p'){
