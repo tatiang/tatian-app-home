@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Tides of Command · v1.33</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Tides of Command · v1.34</title>
 <style>
 *{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.26)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:8%;display:grid;place-items:center;border:2px solid white;border-radius:25%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
 #chart{overflow:auto;border-radius:10px}
@@ -183,7 +183,7 @@ header button{padding:9px 8px}header{gap:8px}header h1{font-size:clamp(24px,2.25
 #panel .quickOrders button{font-size:13px;text-align:center;padding:7px 3px;margin-top:5px}
 #panel .quickOrders button:only-child{grid-column:1/-1}
 </style>
-<div id=peek hidden></div><div id=radar hidden role=status></div><div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival phase · Space</button><main><header><h1><strong>✥</strong> Tides of Command</h1><small>v1.33</small><div id=status></div><button onclick="openGames()">Save / Restore</button><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id="productionButton" title="Production overview · U" onclick="showIndustry()">Production</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="$('sizeChoice').value=96;restart.showModal()">New Game</button></header>
+<div id=peek hidden></div><div id=radar hidden role=status></div><div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival phase · Space</button><main><header><h1><strong>✥</strong> Tides of Command</h1><small>v1.34</small><div id=status></div><button onclick="openGames()">Save / Restore</button><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id="productionButton" title="Production overview · U" onclick="showIndustry()">Production</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="$('sizeChoice').value=96;restart.showModal()">New Game</button></header>
 <section><div><div id=legend><span id=countReady></span><span><b class="badge">2</b> Moves left</span><span><b class="badge fire">⚔</b> Can attack</span><span><b class="badge done">✓</b> Done</span><span><b class="badge stuck">–</b> Blocked</span><span>⊕ Attack target</span></div><div id=nav><div><b id=mapName></b><div id=gesture></div></div><div class=tools><button id=minus aria-label="Zoom out" onclick="zoomBy(-1)">−</button><button id=plus aria-label="Zoom in" onclick="zoomBy(1)">+</button><button onclick="focusMap()">Center</button></div></div><div id=feedback role=status></div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span class="tag owner0">⚓ Yours</span><span class="tag owner1">⚓ Rival</span><span class="tag owner2">⚓ Neutral</span><strong>• Move</strong><button id=clear style="margin-left:auto" onclick="deselect()">Deselect · Esc</button><button id=next onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End day →</button></footer><small id=saved></small><div id=keys>R · Patrol　 Shift-click · Route　 Option-click · Select only　 1–9 · Quantity　 Z · Sleep　 W · Wake　 Right-click · Orders　 N · Next unit　 P · Next port　 U · Production　 +/− · Zoom　 Shift + Enter · End day</div></div><div><div id=overview hidden><strong>Overview</strong><canvas id=mini title="Click to center the chart"></canvas><small id=extent></small></div><details open id=journal><summary>Event log <span id=total></span></summary><div id=events></div></details><aside id=panel></aside></div></section></main>
 <dialog id=prefs><h2>Settings</h2><p><button id=sound onclick="toggleAudio()">Sound on</button></p><label for=pace>Animation speed</label>
 <select id=pace onchange="setPace(this.value)"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value="0.5">Fast</option><option value="0">Instant</option></select>
@@ -200,8 +200,12 @@ header button{padding:9px 8px}header{gap:8px}header h1{font-size:clamp(24px,2.25
 <p id=productionHelp>Choose a unit type to filter. Click a city to locate it and change production.</p>
 </dialog>
 <dialog id=yard><button onclick="$('yard').close();showIndustry()">← All production</button><div id=orders></div><form method=dialog><button>Done</button></form></dialog>
+<dialog id="truce" style="width:min(420px,94vw)" aria-labelledby="offerTitle">
+<small>⚑ DIPLOMATIC MESSAGE</small><h2 id="offerTitle">The rival offers to surrender</h2>
+<p id="terms"></p><p>Accept to claim victory and reveal the full map. Keep playing to finish the campaign under normal rules.</p>
+<div class="row"><button autofocus onclick="resolveOffer(false)">Keep playing</button><button class="gold" onclick="resolveOffer(true)">Accept surrender</button></div></dialog>
 <dialog id=games><button style="float:right" onclick="games.close()">Done</button><h2>Saved games</h2>
-<p>Snapshots stay in this browser on this device. Autosave tracks your active campaign separately.</p>
+<p>Snapshots stay in this browser on this device. One autosave updates after orders and every 30 seconds during play. Starting or restoring a game replaces it. Named saves stay separate.</p>
 <form class=row onsubmit="event.preventDefault();saveGame()"><input id=gameName maxlength=48 placeholder="Campaign name (optional)" aria-label="Campaign name"><button class=gold id=storeGame>Save game</button></form>
 <p id=gameMsg role=status></p><div id=libraryList></div></dialog><dialog id=restart><h2>New Game</h2><p>Starting a new game replaces your current autosave. Named saves are kept. Estimated play times vary with difficulty and pace.</p><p>Difficulty <select id=level><option>Relaxed</option><option selected>Standard</option><option>Veteran</option></select></p><p>Rival production takes one extra day on Relaxed and one fewer on Veteran. Veteran also prioritizes vulnerable targets.</p><p>Capital production <select id=first><option>Ranger</option><option>Guard</option><option>Cutter</option><option>Transport</option><option>Destroyer</option><option>Submarine</option><option>Battleship</option><option>Fighter</option><option>Bomber</option><option>Carrier</option></select></p><label for=sizeChoice>Map size and estimated play time</label><p><select id=sizeChoice>
 <option value=25>Mini · 25 × 15 · 5–10 min</option>
@@ -274,7 +278,37 @@ function setRules(enabled){
  defenses=enabled
  $('fortGuide').hidden=!enabled
 }
+let declined=false
+const surrenderWin='Victory · Rival surrendered'
+// Compare remaining forces using construction time weighted by current HP.
+// Count embarked troops once, and include installed defenses.
+function strength(side){
+ const value=a=>types[a.t][5]*a.h/types[a.t][2]
+ return units.filter(a=>a.s===side).reduce((n,a)=>n+value(a)+(a.cargo||[]).reduce((m,b)=>m+value(b),0),0)
+ +ports.filter(p=>p.s===side).reduce((n,p)=>n+(p[10]?5:0)+(p[11]?6:0),0)
+}
+function checkOffer(){
+ if(result||declined||round<10||busy||celebrating||pending.length||document.querySelector('dialog[open]'))return
+ const sites=ports.filter(p=>p.s===1),n=sites.length
+ if(!n||count(0)<Math.max(4,3*n)||strength(0)<Math.max(12,2*strength(1)))return
+ const harbors=sites.filter(coastal).length, inland=n-harbors
+ $('terms').textContent='The rival holds '+n+' remaining site'+(n===1?'':'s')+' — '+harbors+' coastal port'+(harbors===1?'':'s')+' and '+inland+' inland '+(inland===1?'city':'cities')+'.'
+ $('truce').showModal()
+}
+function resolveOffer(accept){
+ if(!$('truce').open)return
+ $('truce').close()
+ if(accept){
+ result=surrenderWin
+ aiming=bomber=chosen=null
+ notice='Full map revealed · Pan or zoom to review'
+ log('Rival surrendered · '+count(1)+' sites remaining','Capture')
+ }else declined=true
+ draw()
+}
+$('truce').oncancel=e=>{e.preventDefault();resolveOffer(false)}
 function start(w=96){
+ declined=false
  setRules(true)
  pending=[];interrupt=false
 effects=[];notice="";difficulty=$("level").selectedIndex;aiming=null;fleet=true;size(w)
@@ -987,7 +1021,7 @@ try{
 }
 if(!result&&round===limit)result=count(0)===count(1)?'Draw':count(0)>count(1)?'Victory':'Defeat'
 if(!result){round++;refresh(0);refresh(1);await runRoutes(units.filter(a=>!a.s&&a.goal!=null));focusPiece=units.find(u=>!u.s&&!u.sleep&&readiness(u).legal.length)||null;sel=focusPiece?.i??ports.find(p=>!p.s).i}
-draw();centerUnit()}
+draw();centerUnit();checkOffer()}
 function cycle(){chosen=null;bomber=null;aiming=null;let a=units.filter(u=>!u.s&&!u.sleep&&layer(u.i,air(u))===u&&(u.m||activeShip(u))&&(options(u).length||bombTargets(u).length));if(a.length){focusPiece=a[(a.indexOf(unit(sel))+1)%a.length];sel=focusPiece.i};draw();centerUnit()}
 function pick(i){notice="";
 aiming=null
@@ -1040,6 +1074,10 @@ function locateCity(p){
 // Read the live orders on every opening, including after loading an older campaign.
 let jobType=-1
 const remaining=p=>Math.max(0,types[p.t][5]-p.n)
+function jobTime(p){const n=remaining(p);return n?n+(n===1?' day left':' days left'):'Blocked'}
+function jobMark(p){return !remaining(p)?'⚠':p.n>0?'◐':'○'}
+function jobLabel(p){const n=remaining(p);return jobMark(p)+' '+types[p.t][0]+' · '+(n?n+'d':'Blocked')}
+const jobKey='<div style="font:12px/1.5 system-ui;color:#b9d9e1;margin:6px 0">○ Not started　◐ In progress　⚠ Blocked</div>'
 function showIndustry(){
  if(busy||celebrating)return
  const mine=ports.filter(p=>p.s===0)
@@ -1073,7 +1111,7 @@ function renderJobs(){
  const box=$('jobs')
  box.scrollTop=0
  if(!items.length){box.textContent='No matching orders. Choose All units to see where you can switch production.';return}
- box.innerHTML='<table><thead><tr><th>City</th><th>Grid</th><th>Site</th><th>Building</th><th>Remaining</th></tr></thead><tbody></tbody></table>'
+ box.innerHTML=jobKey+'<table><thead><tr><th>City</th><th>Grid</th><th>Site</th><th>Building</th><th>Remaining</th></tr></thead><tbody></tbody></table>'
  for(const p of items){
  const row=box.querySelector('tbody').insertRow()
  const open=document.createElement('button')
@@ -1081,7 +1119,7 @@ function renderJobs(){
  open.onclick=()=>{$('industry').close();if(result)locateCity(p);else manage(p.i)}
  row.insertCell().append(open)
  const n=remaining(p)
- for(const value of [coord(p.i),cityKind(p),types[p.t][0],n?n+' day'+(n===1?'':'s'):'Blocked'])row.insertCell().textContent=value
+ for(const value of [coord(p.i),cityKind(p),jobMark(p)+' '+types[p.t][0],n?n+' day'+(n===1?'':'s'):'Blocked'])row.insertCell().textContent=value
  }
 }
 function installed(p){
@@ -1092,7 +1130,7 @@ function manage(i,captured=false){
  const p=mine.find(a=>a.i===(i??sel))||mine[0]
  if(!p||result)return
  inspected=p.i;fresh=captured?i:null;locateCity(p)
- $('orders').innerHTML='<h2>'+(captured?'Captured · ':'')+cityKind(p)+' production</h2>'+(coastal(p)?'':'<p>Landlocked · No ship production.</p>')+'<select aria-label="Port" onchange="manage(+this.value)">'+mine.map(a=>'<option value="'+a.i+'" '+(a===p?'selected':'')+'>'+a.name+' · '+column(a.i)+(y(a.i)+1)+'</option>').join('')+'</select><p>'+types[p.t][0]+' · '+Math.max(0,types[p.t][5]-p.n)+' days left</p>'+types.slice(0,defenses?12:fleet?10:3).map((t,k)=>k>=10?'<button '+(p[k]?'disabled':'')+' class="'+(p.t===k?'chosen':'')+'" onclick="build('+k+',inspected)">'+(p.t===k?'✓ ':'')+t[0]+' · '+(p[k]?'Installed':t[5]+' days')+'<small>Auto · 2 hit · '+(k===10?'Ground / sea · range 2':'Air · range 3')+'</small></button>':naval(k)&&!coastal(p)?'':'<button class="'+(p.t===k?'chosen':'')+'" onclick="build('+k+',inspected)">'+(k===p.t?'✓ ':'')+t[0]+' · '+t[5]+' days<small>'+t[2]+' HP · '+t[3]+' moves · '+t[4]+' hit</small></button>').join('')
+ $('orders').innerHTML='<h2>'+(captured?'Captured · ':'')+cityKind(p)+' production</h2>'+(coastal(p)?'':'<p>Landlocked · No ship production.</p>')+'<select aria-label="Port" onchange="manage(+this.value)">'+mine.map(a=>'<option value="'+a.i+'" '+(a===p?'selected':'')+'>'+jobMark(a)+' '+a.name+' · '+coord(a.i)+' · '+jobLabel(a).slice(2)+'</option>').join('')+'</select>'+jobKey+'<p>'+jobMark(p)+' '+types[p.t][0]+' · '+jobTime(p)+'</p>'+types.slice(0,defenses?12:fleet?10:3).map((t,k)=>k>=10?'<button '+(p[k]?'disabled':'')+' class="'+(p.t===k?'chosen':'')+'" onclick="build('+k+',inspected)">'+(p.t===k?jobMark(p)+' ':'')+t[0]+' · '+(p[k]?'Installed':p.t===k?jobTime(p):t[5]+' days')+'<small>Auto · 2 hit · '+(k===10?'Ground / sea · range 2':'Air · range 3')+'</small></button>':naval(k)&&!coastal(p)?'':'<button class="'+(p.t===k?'chosen':'')+'" onclick="build('+k+',inspected)">'+(k===p.t?jobMark(p)+' ':'')+t[0]+' · '+(p.t===k?jobTime(p):t[5]+' days')+'<small>'+t[2]+' HP · '+t[3]+' moves · '+t[4]+' hit</small></button>').join('')
  if(defenses){
  const box=$('orders'),first=box.querySelector('button')
  const heading=document.createElement('small')
@@ -1334,8 +1372,27 @@ chart.onpointercancel=chart.onpointerup=()=>{drag=null}
 chart.addEventListener('click',e=>{if(blockClick&&e.detail){e.stopPropagation();blockClick=false}},true)
 // Persist the entire campaign, including last-seen flags and production progress.
 const key='soundings.campaign.1'
+// A background tab must not overwrite a newer campaign from another tab.
+let lastWrite=null
+function autosave(){
+ if(busy||!units)return
+ try{
+ const stamp=Date.now()
+ const prior=localStorage.getItem(key)
+ if(lastWrite!==null&&prior&&JSON.parse(prior).stamp!==lastWrite){
+ $('saved').textContent='Autosave paused · Another tab saved a game. Reload or save manually.'
+ return
+ }
+ localStorage.setItem(key,JSON.stringify({...snapshot(),stamp}))
+ lastWrite=stamp
+ $('saved').textContent='✓ Autosaved · '+new Date(stamp).toLocaleTimeString()
+ }catch{$('saved').textContent='Autosave unavailable · Save manually before closing'}
+}
+setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))autosave()},30000)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave()})
+window.addEventListener('pagehide',autosave)
 function snapshot(){
- return {defenses,width:W,difficulty,zoomIndex,fleet,explored,land,ports,units,round,sel,seen,logs,result,leader:units.indexOf(unit(sel)),left,topRow}
+ return {declined,defenses,width:W,difficulty,zoomIndex,fleet,explored,land,ports,units,round,sel,seen,logs,result,leader:units.indexOf(unit(sel)),left,topRow}
 }
 // Snapshots are independent of the rotating localStorage autosave.
 function archive(mode,value){
@@ -1369,6 +1426,10 @@ async function listGames(){
  const list=$('libraryList');list.replaceChildren()
  try{
  const rows=await archive('getAll')
+ try{
+ const d=JSON.parse(localStorage.getItem(key))
+ if(d?.stamp===lastWrite&&lastWrite)rows.unshift({id:'auto',name:'Autosave · Current campaign',stamp:d.stamp,preview:$('mini').toDataURL(),state:d,height:H,limit})
+ }catch{}
  if(!rows.length)list.textContent='No snapshots yet.'
  for(const {id,name,stamp,preview,state:d,height,limit} of rows){
  const item=document.createElement('article')
@@ -1383,6 +1444,7 @@ async function listGames(){
  $('games').close();pending=[];effects=[];losses=[];chosen=bomber=aiming=focusPiece=null;notice='';indexNow=null
  resume(d)
  }
+ if(id==='auto')remove.remove()
  remove.onclick=async()=>{
  if(!confirm('Permanently delete '+name+'?'))return
  try{await archive('delete',id);await listGames()}catch{$('gameMsg').textContent='Could not delete snapshot.'}
@@ -1395,7 +1457,7 @@ function resume(savedState){
  try{
  const state=savedState||JSON.parse(localStorage.getItem(key))
  if([9,15,21,24,70,117].includes(state?.ports?.length) && state.units && state.land){
- setRules(state.defenses===true)
+ declined=state.declined===true;setRules(state.defenses===true)
  explored=state.explored??[{},{}]
  fleet=!!state.fleet;size(state.width||state.ports.length*5/3)
  difficulty=state.difficulty??1; $("level").selectedIndex=difficulty;configureZoom(state.zoomIndex??zoomIndex)
@@ -1493,7 +1555,7 @@ function unitCard(a){
 }
 function draw(){
 clearPeek();distances=null
-visible=scan(0)
+visible=result===surrenderWin?new Set(cells):scan(0)
 const states=new Map(units.filter(a=>!a.s&&unit(a.i)===a).map(a=>[a.i,readiness(a)]))
 for(const a of units)if(!a.s&&a!==unit(a.i)&&!a.sleep&&(a.m||activeShip(a))&&!states.get(-a.i-1)?.legal.length&&(air(a)!==air(unit(a.i))||!unit(a.i).m||unit(a.i).sleep))states.set(-a.i-1,readiness(a))
 const ready=[...states.values()].filter(r=>r.legal.length).length
@@ -1524,12 +1586,12 @@ if(r)icon+='<span class="badge '+r.mode+'">'+({asleep:'Zzz',done:'✓',stuck:'�
 let hint=(r?r.label+' · ':opts.includes(i)&&a?.s===1?'Attack · '+damage(u,a)+' damage · ':'')+(a?(a.s?'Rival ':'Your ')+(a.cargo?'Loaded transport':boat(a)?'Transport':types[a.t][0])+' · '+a.h+' HP  ':'')+(known&&b?['Your ','Rival ','Neutral '][seen[i]]+b.name+(b.s===0?' · '+types[b.t][0]+' · '+Math.max(0,types[b.t][5]-b.n)+' days':'')+' · ':'')+(known?land[i]?'Land':'Sea':'Uncharted')
 return '<button data-i="'+i+'" title="'+(known&&b||u&&!u.s&&sel!==i?'':hint)+'" aria-label="'+column(i)+(y(i)+1)+'" class="tile '+edge+' '+(r&&(a.sleep||!a.m)?'spent ':'')+(!known?'fog':land[i]?'land':near(i).some(j=>j in seen&&land[j])?'sea shallow':'sea')+(flag?' harbor side'+seen[i]:'')+(u?.goal===i||u?.patrol===i?' goal':'')+(!v&&known?' dim':'')+(sel===i?' active':opts.includes(i)?a?.s===1?' attack':' move':'')+'" onclick="if(event.altKey){aiming=null;sel='+i+';draw()}else order('+i+',event.shiftKey,event.target.closest(\'em\'))">'+(known?terrain(i):'')+icon+flag+(trail.has(i)?'<span class="trail"></span>':'')+'</button>'
 }).join('')
-$('status').innerHTML='<strong>Day '+round+'/'+limit+'</strong>　Your ports　'+count(0)
+$('status').innerHTML='<strong>Day '+round+'/'+limit+'</strong>　Your ports　'+count(0)+(result===surrenderWin?' · Victory ⚑':'')
 const routed=units.filter(a=>!a.s&&a.goal!=null).length
 $('routesButton').textContent='Routes · '+routed
 $('routesButton').disabled=!routed||!!result
 $('end').disabled=busy||!!result
-$('next').disabled=busy||!ready
+$('next').disabled=busy||!!result||!ready
 $('clear').disabled=busy||sel==null
 let html=sel==null?'<h2>No selection</h2><p>Select a unit or press N to cycle through available units.</p>':u?unitCard(u):'<small>'+column(sel)+(y(sel)+1)+'　/　'+(!(sel in seen)?'UNKNOWN':land[sel]?'LAND':'SEA')+'</small>'
 if(result)html='<h2>'+result+'</h2><p>Your ports · '+count(0)+'</p><button class=gold onclick="restart.showModal()">New Game</button><hr>'+html
@@ -1571,15 +1633,12 @@ if(u?.s===0&&!u.sleep&&u.m&&!result)html+='<button onclick="hold()">Hold today �
 if(p&&sel in seen){html+='<hr><h2>'+p.name+'</h2><p>'+['Your','Rival','Neutral'][seen[sel]]+(p.home?' capital':coastal(p)?' port':' inland city')+'</p>'
 if(visible.has(p.i)&&installed(p))html+='<p>Defenses · '+installed(p)+'</p>'
  if(!p.s&&!result)html+='<button class="chosen" onclick="manage(sel)">Production · '+types[p.t][0]+'<br>'+(p.n>=types[p.t][5]?'Deployment blocked':(types[p.t][5]-p.n)+' days left')+' · Change…</button>'}
-$('panel').innerHTML=html+'<hr><small>OBJECTIVE</small><p>Hold '+target+' ports or capture the rival capital ★.</p>'
+$('panel').innerHTML=html+(result===surrenderWin?'<hr><small>FINAL MAP</small><p>All territory revealed · '+count(1)+' rival sites remaining.</p>':'<hr><small>OBJECTIVE</small><p>Hold '+target+' ports or capture the rival capital ★.</p>')
 if(chosen&&chosen.i===sel&&$('quantity'))choose(chosen.n);else chosen=null
  for(const layer of document.querySelectorAll('.spray'))if(layer.dataset.frame!==[left,topRow,vw].join())layer.remove()
- spot();renderJournal();for(const i of losses.splice(0))splash(i)
+ if(result!==surrenderWin)spot();renderJournal();for(const i of losses.splice(0))splash(i)
 animateOrders();announce();if(busy||manualPan)return
-try{
- localStorage.setItem(key,JSON.stringify(snapshot()))
- $('saved').textContent='✓ Saved in this browser'
-}catch{$('saved').textContent='Storage unavailable · Keep this tab open'}
+autosave()
 }
 document.onkeydown=e=>{
  if(e.target.tagName==="SELECT"&&e.key!=="Escape")return
@@ -1602,6 +1661,7 @@ document.onkeydown=e=>{
  return
  }
  if(e.repeat)return
+ if(result&&!['escape','+','=','-','_','p','u'].includes(k))return
  if(k==='escape')deselect()
  if(k==='b')targetBomb()
  if(k==='r'&&unit(sel)?.s===0&&!result)aim(true)
