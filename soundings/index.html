@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Tides of Command · v1.40</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Tides of Command · v1.41</title>
 <style>
 *{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.26)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:8%;display:grid;place-items:center;border:2px solid white;border-radius:25%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
 #chart{overflow:auto;border-radius:10px}
@@ -274,12 +274,17 @@ header button{padding:9px 8px}header{gap:8px}header h1{font-size:clamp(24px,2.25
 .breakdown div{background:#081e2a;border-radius:7px;padding:10px;color:#bfd2dc;font-size:13px}
 .breakdown small{display:block;color:#a8c8d6;letter-spacing:1px;text-transform:uppercase}
 .breakdown b{margin-right:8px;color:#79ead5;font-size:22px}
+#replay.thinking{left:50%;background:#193747;border:1px solid #ffd78b;color:#ffe2a5;overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+ #replay.thinking:after{position:absolute;content:'';inset:auto 0 0;height:3px;background:#ffd78b;animation:thinking .72s ease-in-out infinite alternate}
+ @keyframes thinking{from{transform:translateX(-85%)}to{transform:translateX(85%)}}
+}
 </style>
-<div id=peek hidden></div><div id=radar hidden role=status></div><div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival phase · Space</button><main><header><h1><strong>✥</strong> Tides of Command</h1><small>v1.40</small><div id=status></div><button onclick="openGames()">Save / Restore</button><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id="productionButton" title="Production overview · U" onclick="showIndustry()">Production</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="$('sizeChoice').value=96;restart.showModal()">New Game</button></header>
+<div id=peek hidden></div><div id=radar hidden role=status></div><div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival phase · Space</button><main><header><h1><strong>✥</strong> Tides of Command</h1><small>v1.41</small><div id=status></div><button onclick="openGames()">Save / Restore</button><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id="productionButton" title="Production overview · U" onclick="showIndustry()">Production</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="$('sizeChoice').value=96;restart.showModal()">New Game</button></header>
 <section><div><div id=legend><label id="layers">Overlay <select id="overlay" onchange="changeOverlay(this.value)" title="Cycle overlays · T"><option value="off">Off</option><option value="move">Movement</option><option value="attack">Attack range</option><option value="fuel">Flight range</option><option value="surface">Surface threats</option><option value="sky">Air threats</option><option value="history">Last seen</option></select></label><button id="briefBtn" onclick="showIntel()">Intel · V</button><span id=countReady></span><span><b class="badge">2</b> Moves left</span><span><b class="badge fire">⚔</b> Can attack</span><span><b class="badge done">✓</b> Done</span><span><b class="badge stuck">–</b> Blocked</span><span>⊕ Attack target</span></div><div id=nav><div><b id=mapName></b><div id=gesture></div></div><div class=tools><button id=minus aria-label="Zoom out" onclick="zoomBy(-1)">−</button><button id=plus aria-label="Zoom in" onclick="zoomBy(1)">+</button><button onclick="focusMap()">Center</button><label id="rateLabel">Auto moves <select id="routePace" aria-label="Automatic movement speed"><option value="default">Match game</option><option value="1.6">Slow</option><option value="1">Normal</option><option value=".5">Fast</option><option value=".22">Rapid</option><option value="0">Instant</option></select></label></div></div><div id="layerKey" hidden></div><div id=feedback role=status></div><div id=pickBar hidden><span id=pickHint role=status></span><button onclick="finishPick()">Cancel · Esc</button></div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span class="tag owner0">⚓ Yours</span><span class="tag owner1">⚓ Rival</span><span class="tag owner2">⚓ Neutral</span><strong>• Move</strong><button id=clear style="margin-left:auto" onclick="deselect()">Deselect · Esc</button><button id=next onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End day →</button></footer><small id=saved></small><div id=keys><span><b>P</b> Patrol</span>　<span><b>Shift-click</b> Route</span>　<span><b>Option-click</b> Select only</span>　<span><b>1–9</b> Quantity</span>　<span><b>Z</b> Sleep</span>　<span><b>W</b> Wake</span>　<span><b>Right-click</b> Orders</span>　<span><b>N</b> Next unit</span>　<span><b>M</b> Next port/city</span>　<span><b>U</b> Production</span>　<span><b>+/−</b> Zoom</span>　<span><b>Shift + Enter</b> End day</span></div></div><div><div id=overview hidden><strong>Overview</strong><canvas id=mini title="Click to center the chart"></canvas><small id=extent></small></div><details open id=journal><summary>Event log <span id=total></span></summary><div id=events></div></details><aside id=panel></aside></div></section></main>
 <dialog id=prefs><h2>Settings</h2><p><button id=sound onclick="toggleAudio()">Sound on</button></p><label for=pace>Animation speed</label>
 <select id=pace onchange="setPace(this.value)"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value="0.5">Fast</option><option value="0">Instant</option></select>
-<p>Normal pauses after each visible enemy action. Speed also controls automatic routes. Press Space to skip playback.</p><form method=dialog><button class=gold>Done</button></form></dialog>
+<p>Normal pauses after each visible enemy action and briefly shows Enemy moves when no actions are visible. Instant skips these pauses. Speed also controls automatic routes. Press Space to skip playback.</p><form method=dialog><button class=gold>Done</button></form></dialog>
 <dialog id=industry aria-labelledby=industryTitle>
 <button style="float:right" onclick="$('industry').close()">Done</button>
 <h2 id=industryTitle>Production</h2>
@@ -409,6 +414,95 @@ function resolveOffer(accept){
  draw()
 }
 $('truce').oncancel=e=>{e.preventDefault();resolveOffer(false)}
+// Seed two comparable home islands. Fill the remaining sea with smaller,
+// irregular outlines. Keep a channel between islands even on diagonals.
+function archipelago(){
+ const rand=Math.random,mini=W<48
+ const total=sizes[W]?sizes[W][1]*sizes[W][2]:W/5*3
+ const count=({25:6,48:10,96:23,124:36})[W]||5
+ const radius=mini?3.55:W===48?6.25:W===96?10:11
+ const mid=Math.floor(H/2),inset=Math.ceil(radius+1)
+ const cores=[]
+ function seed(cx,cy,r){
+  const phase=rand()*6.28,stretch=.8+rand()*.45
+  cores.push({cx,cy,r,phase,stretch})
+ }
+ seed(inset,mid,radius);seed(W-1-inset,mid,radius)
+ // Insert the largest islands first in the widest open water.
+ while(cores.length<count){
+  let best=-Infinity,bx,by
+  for(let trial=0;trial<100;trial++){
+   const a=2+Math.floor(rand()*(W-4)),b=2+Math.floor(rand()*(H-4))
+   let gap=Math.min(a,b,W-1-a,H-1-b)*1.25
+   for(const c of cores)gap=Math.min(gap,Math.hypot(a-c.cx,b-c.cy)-c.r*.76)
+   if(gap>best){best=gap;bx=a;by=b}
+  }
+  if(best<1.65)break
+  seed(bx,by,Math.min(radius*1.28,best*(mini?.76+rand()*.19:.52+rand()*.3)))
+ }
+ const ids=new Int16Array(W*H).fill(-1)
+ for(const [id,c] of cores.entries()){
+  const {cx,cy,r,phase,stretch}=c
+  const center=cy*W+cx,q=[center],tested=new Set(q)
+  for(const i of q){
+   const dx=(x(i)-cx)*stretch,dy=(y(i)-cy)/stretch
+   const angle=Math.atan2(dy,dx)
+   const coast=r*(1+.16*Math.sin(3*angle+phase)+.1*Math.cos(5*angle-phase)+.06*Math.sin(8*angle+phase))+(rand()-.5)*.86
+   if(!x(i)||x(i)===W-1||!y(i)||y(i)===H-1||Math.hypot(dx,dy)>coast)continue
+   if(near(i).some(j=>ids[j]>=0&&ids[j]!==id))continue
+   ids[i]=id
+   for(const j of near(i))if(dist(i,j)===1&&!tested.has(j)){tested.add(j);q.push(j)}
+  }
+ }
+ // Only the ocean reached from the map edge can be a shipyard approach.
+ const ocean=new Set([0])
+ for(const i of ocean)for(const j of near(i))if(ids[j]<0)ocean.add(j)
+ land=cells.map(i=>!ocean.has(i))
+ const islands=[],used=new Set()
+ for(const i of cells)if(land[i]&&!used.has(i)){
+  const tiles=[i];used.add(i)
+  for(const t of tiles)for(const j of near(t))if(land[j]&&!used.has(j)){tiles.push(j);used.add(j)}
+  islands.push({tiles,towns:[],space:tiles.length})
+ }
+ const homes=cores.slice(0,2).map(c=>islands.find(b=>b.tiles.includes(c.cy*W+c.cx)))
+ function place(b,i,s=2){
+  ports.push({i,s,t:0,n:0,name:names[ports.length]||'Harbor '+(ports.length+1),home:s!==2,founder:s})
+  b.towns.push(i)
+ }
+ for(const [side,b] of homes.entries()){
+  const c=cores[side]
+  const cost=i=>Math.abs(x(i)-c.cx)+Math.abs(y(i)-mid)*.38
+  const candidates=b.tiles.filter(i=>!land[i-W]&&land[i+1]&&land[i+W])
+  const north=candidates.length?candidates:b.tiles.filter(i=>!land[i-W])
+  place(b,north.sort((a,d)=>cost(a)-cost(d))[0],side)
+ }
+ // Give both players the same number of settlements within walking distance.
+ const quota=mini?4:W===48?4:W===96?7:8
+ function populate(b){
+  const inland=b.towns.length>0&&(b.towns.length===1||rand()<.38)
+  let best=-Infinity,choice
+  for(const i of b.tiles){
+   if(b.towns.includes(i))continue
+   const separation=b.towns.length?Math.min(...b.towns.map(j=>Math.hypot(x(i)-x(j),y(i)-y(j)))):1
+   const shore=near(i).some(j=>!land[j])
+   const score=separation*(.8+.2*rand())+(shore!==inland?(inland?W<48?2.5:6:1.7):0)
+   if(score>best){choice=i;best=score}
+  }
+  if(choice!=null)place(b,choice)
+ }
+ const perHome=Math.min(quota,...homes.map(b=>Math.floor(b.space/4)))
+ for(let n=1;n<perHome;n++)for(const b of homes)populate(b)
+ const rest=islands.filter(b=>!homes.includes(b)&&b.space>=4)
+ // Apportion remaining cities by area with diminishing returns.
+ while(ports.length<total){
+  let choices=rest.filter(b=>b.towns.length<Math.max(1,Math.floor(b.space/6)))
+  if(!choices.length)choices=islands.filter(b=>b.towns.length<b.space)
+  const weight=b=>Math.sqrt(b.space)/(b.towns.length+.48)
+  const b=choices.sort((a,d)=>weight(d)-weight(a))[0]
+  populate(b)
+ }
+}
+
 function start(w=96){
  resetIntel()
  declined=false
@@ -416,35 +510,9 @@ function start(w=96){
  pending=[];interrupt=false
 effects=[];notice="";difficulty=$("level").selectedIndex;aiming=null;fleet=true;size(w)
 explored=[{},{}];round=1;result='';logs=[];seen={};units=[];land=[];ports=[]
-// Jitter port centers, then grow irregular coasts. Reserve each harbor approach.
-const water=new Set()
-const [,cols,rows]=sizes[w]||[H,W/5,3]
-for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){
- const i=W*Math.floor((r+.5)*H/rows)+Math.floor((c+.5)*W/cols)+Math.floor(Math.random()*3)-1
- const s=r===Math.floor(rows/2)&&c===0?0:r===Math.floor(rows/2)&&c===cols-1?1:2
- ports.push({i,s,t:0,n:0,name:names[ports.length]||"Harbor "+(ports.length+1),home:s!==2,founder:s})
- water.add(i-W);for(let k=i-W;k>=0&&i-k<=Math.ceil(H/rows/2)*W;k-=W)if(!ports.some(p=>p.i===k))water.add(k)
- land[i]=land[i+1]=true
-}
-for(let p of ports){
- const coast=[p.i,p.i+1],steps=W>=48?38+Math.random()*55:W===15?4:8+Math.random()*17
- for(let n=0;n<steps;n++){
- const edge=near(coast[Math.floor(Math.random()*coast.length)])
- const j=edge[Math.floor(Math.random()*edge.length)]
- if(!water.has(j)&&!land[j]&&x(j)>0&&x(j)<W-1&&y(j)>0&&y(j)<H-1){
- land[j]=true;coast.push(j)
- }
- }
-}
-// Fill the shore around some neutral settlements. Keep every capital's water approach.
-const inland=ports.filter(p=>!p.home&&ports.every(b=>b===p||range(b.i,p.i)>2))
-for(let n=0;n<Math.ceil(inland.length/4);n++){
- const k=n+Math.floor(Math.random()*(inland.length-n))
- ;[inland[k],inland[n]]=[inland[n],inland[k]]
- for(const j of near(inland[n].i))land[j]=true
-}
+archipelago()
 for(let s of [0,1]){let i=ports.find(p=>p.s===s).i;add(i,s,0);add(i-W,s,3);if(!s)port(i).t=[$('first').selectedIndex,12,13][Math.max(0,$('first').selectedIndex-9)]}
-sel=units[0].i;log('Board the ship north of your capital or explore on land.','Chart',sel);draw();centerUnit()}
+sel=units[0].i;log('Scout your home island for nearby cities. A transport waits north of your capital.','Chart',sel);draw();centerUnit()}
 function scan(s){
 let v=new Set()
 for(let a of [...units,...ports])if(a.s===s){
@@ -1242,6 +1310,11 @@ function* endDayOrders(){
  yield* rivalOrders(1)
  yield* defenseFire(0)
 }
+// The short hidden phase is independent of unit counts and undiscovered orders.
+async function hiddenPhase(started){
+ const until=started+Math.round(650*pace)
+ while(!skip&&performance.now()<until)await new Promise(done=>setTimeout(done,Math.min(40,until-performance.now())))
+}
 async function finish(){chosen=null;notice="";
 aiming=null
 if(result||busy)return
@@ -1249,18 +1322,29 @@ cue("turn");units.filter(a=>!a.s).forEach(contact)
 busy=true;skip=false
 const main=document.querySelector('main')
 main.inert=true
+const started=performance.now()
+let played=false
+$('status').textContent='Enemy moves…'
+$('replay').classList.add('thinking')
+$('replay').textContent='Enemy moves… · Space to skip'
 $('replay').style.display='block'
 try{
  for(const event of endDayOrders()){
  if(!event.pause){visible=scan(0);observe(visible);for(const i of visible)seen[i]=port(i)?.s??-1}
  if(event.pause){await new Promise(r=>setTimeout(r,0));continue}
  if(skip||!pace){effects=[];continue}
+ played=true
+ $('replay').classList.remove('thinking')
+ $('replay').textContent='Skip rival phase · Space'
  sel=event.i;draw();centerUnit()
  $('status').textContent='Rival phase · '+event.text
  $('panel').innerHTML='<small>RIVAL TURN</small><h2>'+event.text+'</h2><p>Watch the highlighted square.</p>'
  await new Promise(done=>setTimeout(done,pace*(event.text.includes('attacks')?1250:850)))
  }
+ if(!played&&pace&&!skip&&!result)await hiddenPhase(started)
 }finally{
+ $('replay').classList.remove('thinking')
+ $('replay').textContent='Skip rival phase · Space'
  busy=false;main.inert=false;$('replay').style.display='none'
 }
 if(!result&&round===limit)result=count(0)===count(1)?'Draw':count(0)>count(1)?'Victory':'Defeat'
