@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Tides of Command · v1.51</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Tides of Command · v1.52</title>
 <style>
 *{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.26)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:8%;display:grid;place-items:center;border:2px solid white;border-radius:25%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
 #chart{overflow:auto;border-radius:10px}
@@ -287,8 +287,47 @@ header button{padding:9px 8px}header{gap:8px}header h1{font-size:clamp(24px,2.25
 #orders .buildIcon{display:grid;place-items:center;float:left;width:32px;height:32px;margin:2px 9px 0 0;border-radius:7px;background:#74e5d2;color:#102735}
 #orders .fortIcon{background:#ffd185}
 #orders .buildIcon svg{width:27px;height:27px}
+#triumph{width:min(92vw,510px);max-height:94dvh;padding:clamp(22px,4vh,38px) 7px 28px;text-align:center;border:1px solid #e4b968;border-radius:20px;background:radial-gradient(ellipse at 50% 12%,#245759,#102f40 46%,#081d2a 90%);box-shadow:0 24px 90px #000b,inset 0 0 0 6px #102937,inset 0 0 0 7px #edcb8044}
+#triumph::backdrop{background:#02111ac9;backdrop-filter:blur(4px)}
+#triumph svg{display:block;height:clamp(92px,21vh,166px);width:100%;margin:auto}
+#triumph .honors{color:#91ebd9;letter-spacing:.23em;text-transform:uppercase;font:bold 11px system-ui}
+#triumph h2{font:normal clamp(52px,9vh,80px)/1.1 Georgia,serif;letter-spacing:-.04em;color:#ffe3a3;margin:4px 0 9px;text-shadow:0 3px 14px #06171e}
+#triumph p{margin:0 12px;font-size:16px;color:#effaf8}
+#tally{display:flex;margin:23px 8% 24px;padding:14px 0;border-block:1px solid #eed49042}
+#tally span{flex:1;font:600 11px system-ui;letter-spacing:.09em;text-transform:uppercase;color:#a6c6d2}
+#tally span+span{border-left:1px solid #eed49042}
+#tally b{display:block;font:30px Georgia;color:#ffedc4;margin-bottom:4px}
+#triumph button{background:linear-gradient(#ffe3a0,#edb759);color:#102333;font:bold 17px system-ui;padding:12px 0;width:62%;border:1px solid #fff1b5;box-shadow:0 5px 18px #040e1680}
+#triumph button:hover{filter:brightness(1.1)}
+@media(prefers-reduced-motion:no-preference){
+ #triumph[open]{animation:salute .46s ease-out}
+ #triumph[open] .rays{transform-origin:160px 84px;animation:sweep 65s linear infinite}
+ #triumph[open] .stars{animation:salute .65s .22s both}
+ @keyframes salute{from{opacity:0;transform:translateY(12px) scale(.92)}}
+ @keyframes sweep{to{transform:rotate(360deg)}}
+}
 </style>
-<div id=peek hidden></div><div id=radar hidden role=status></div><div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival phase · Space</button><main><header><h1><strong>✥</strong> Tides of Command</h1><small>v1.51</small><div id=status></div><button onclick="openGames()">Save / Restore</button><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id="productionButton" title="Production overview · U" onclick="showIndustry()">Production</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="$('sizeChoice').value=96;restart.showModal()">New Game</button></header>
+<dialog id="triumph" aria-labelledby="winTitle" aria-describedby="winReason">
+<div class="honors">Tides of Command</div>
+<svg viewBox="0 0 320 168" aria-hidden="true">
+<defs>
+<linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff4bd"/><stop offset=".52" stop-color="#ffc970"/><stop offset="1" stop-color="#c98739"/></linearGradient>
+<g id="sprig" fill="url(#brass)"><path d="M156 160Q69 135 86 49" fill="none" stroke="#e7b561" stroke-width="2"/>
+<path id="leaf" d="M0 0Q-17 -7 -14 -24Q-1 -16 0 0M0 0Q0 -17 13 -22Q13 -7 0 0"/>
+<use href="#leaf" transform="translate(84 71) rotate(7)"/><use href="#leaf" transform="translate(87 91) rotate(-9)"/><use href="#leaf" transform="translate(95 111) rotate(-24)"/><use href="#leaf" transform="translate(109 130) rotate(-39)"/><use href="#leaf" transform="translate(127 144) rotate(-54)"/><use href="#leaf" transform="translate(147 156) rotate(-65)"/></g>
+</defs>
+<g class="rays" id="sunburst"></g>
+<use href="#sprig"/><use href="#sprig" transform="translate(320 0) scale(-1 1)"/>
+<circle cx="160" cy="84" r="53" fill="#0b2937" stroke="url(#brass)" stroke-width="3"/>
+<circle cx="160" cy="84" r="46" fill="none" stroke="#ffc875" stroke-dasharray="1 5"/>
+<g stroke="url(#brass)" fill="none" stroke-width="7" stroke-linecap="round"><circle cx="160" cy="57" r="8"/><path d="M160 66V116M142 76H178M132 95Q160 135 188 95"/></g>
+<path fill="#edb75e" d="M127 86L128 104L144 92ZM193 86L192 104L176 92Z"/>
+<g class="stars" fill="#ffdd8c" text-anchor="middle"><text x="160" y="24" font-size="26">★</text><text x="126" y="30" font-size="16">★</text><text x="194" y="30" font-size="16">★</text></g>
+</svg>
+<h2 id="winTitle">Victory</h2><p id="winReason"></p><div id="tally"></div>
+<button autofocus onclick="$('triumph').close()">View map</button>
+</dialog>
+<div id=peek hidden></div><div id=radar hidden role=status></div><div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival phase · Space</button><main><header><h1><strong>✥</strong> Tides of Command</h1><small>v1.52</small><div id=status></div><button onclick="openGames()">Save / Restore</button><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id="productionButton" title="Production overview · U" onclick="showIndustry()">Production</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="$('sizeChoice').value=96;restart.showModal()">New Game</button></header>
 <section><div><div id=legend><label id="layers">Overlay <select id="overlay" onchange="changeOverlay(this.value)" title="Cycle overlays · T"><option value="off">Off</option><option value="move">Movement</option><option value="attack">Attack range</option><option value="fuel">Flight range</option><option value="surface">Surface threats</option><option value="sky">Air threats</option><option value="history">Last seen</option></select></label><button id="briefBtn" onclick="showIntel()">Intel · V</button><span id=countReady></span><span><b class="badge">2</b> Moves left</span><span><b class="badge fire">⚔</b> Can attack</span><span><b class="badge done">✓</b> Done</span><span><b class="badge stuck">–</b> Blocked</span><span>⊕ Attack target</span></div><div id=nav><div><b id=mapName></b><div id=gesture></div></div><div class=tools><button id=minus aria-label="Zoom out" onclick="zoomBy(-1)">−</button><button id=plus aria-label="Zoom in" onclick="zoomBy(1)">+</button><button onclick="focusMap()">Center</button><label id="rateLabel">Auto moves <select id="routePace" aria-label="Automatic movement speed"><option value="default">Match game</option><option value="1.6">Slow</option><option value="1">Normal</option><option value=".5">Fast</option><option value=".22">Rapid</option><option value="0">Instant</option></select></label></div></div><div id="layerKey" hidden></div><div id=feedback role=status></div><div id=pickBar hidden><span id=pickHint role=status></span><button onclick="finishPick()">Cancel · Esc</button></div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span class="tag owner0">⚓ Yours</span><span class="tag owner1">⚓ Rival</span><span class="tag owner2">⚓ Neutral</span><strong>• Move</strong><button id=clear style="margin-left:auto" onclick="deselect()">Deselect · Esc</button><button id=next onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End day →</button></footer><div><small id=saved></small><button id="resolveTabs" class="gold" hidden onclick="reviewTabs()">Compare saves</button></div><div id=keys><span><b>P</b> Patrol</span>　<span><b>Shift-click</b> Route</span>　<span><b>Option-click</b> Select only</span>　<span><b>1–9</b> Quantity</span>　<span><b>Z</b> Sleep</span>　<span><b>W</b> Wake</span>　<span><b>Right-click</b> Orders</span>　<span><b>N</b> Next unit</span>　<span><b>M</b> Next port/city</span>　<span><b>U</b> Production</span>　<span><b>+/−</b> Zoom</span>　<span><b>Shift + Enter</b> End day</span></div></div><div><div id=overview hidden><strong>Overview</strong><canvas id=mini title="Click to center the chart"></canvas><small id=extent></small></div><details open id=journal><summary>Event log <span id=total></span></summary><div id=events></div></details><aside id=panel></aside></div></section></main>
 <dialog id=prefs><h2>Settings</h2><p><button id=sound onclick="toggleAudio()">Sound on</button></p><label for=pace>Animation speed</label>
 <select id=pace onchange="setPace(this.value)"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value="0.5">Fast</option><option value="0">Instant</option></select>
@@ -758,6 +797,7 @@ function cue(kind,delay=0){
  const start=audioCtx.currentTime+delay
  if(kind==='hit'||kind==='sink'){texture(start,4200,290,.25,.28);texture(start+.035,260,65,kind==='sink'?.92:.6,.51)}
  const tones={
+ fanfare:[[392,392,.28],[523,523,.35,.15],[659,659,.38,.31],[784,784,.64,.49],[1046,1046,.88,.74],[523,523,.93,.74],[659,659,.91,.74]],
  spot:[[650,950,.15],[950,1460,.19,.17]],
  hit:[[75,26,.38,.08],[150,34,.28],[770,140,.08,.03]],sink:[[160,38,.38],[115,27,.45,.14]],
  port:[[392,392,.16],[494,494,.16,.11],[587,587,.28,.22]],
@@ -1590,7 +1630,20 @@ draw();if($('chart').classList.contains('large'))centerUnit()}
 // Keep the active unit and the inspected port independent.
 let inspected
 // Defer the prompt until playback ends. Queue multiple captures in one day.
+// Each campaign has its own ports array. Map redraws must never reopen a dismissed celebration.
+const celebratedMaps=new WeakSet()
+$('sunburst').innerHTML=Array.from({length:48},(_,i)=>'<path transform="rotate('+i*7.5+' 160 84)" fill="#ffdc88" opacity=".13" d="M158 32L160 '+(i%2?11:19)+'L162 32Z"/>').join('')
+function showVictory(){
+ if(!result?.startsWith('Victory')||busy||celebrating||celebratedMaps.has(ports)||document.querySelector('dialog[open]'))return
+ celebratedMaps.add(ports)
+ const held=count(0)
+ $('winReason').textContent=result===surrenderWin?'Your rival surrendered.':result.includes('Capital')?'You captured the rival capital.':result==='Victory'?'You held more sites when time ran out.':'You secured '+held+' ports and cities.'
+ $('tally').innerHTML=[[round,'Day'],[held,'Your sites'],[count(1),'Rival sites']].map(([n,label])=>'<span><b>'+n+'</b>'+label+'</span>').join('')
+ $('triumph').showModal()
+ if(pace)cue('fanfare')
+}
 function announce(){
+ if(result){pending=[];showVictory();return}
  if(picking)return
  if(busy||celebrating||!pending.length||document.querySelector('dialog[open]'))return
  const p=port(pending.shift())
