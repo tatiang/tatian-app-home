@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Tides of Command · v1.49</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#091924"><title>Tides of Command · v1.50</title>
 <style>
 *{box-sizing:border-box}body{background:#091924;color:#eff4ed;font:15px/1.45 system-ui;margin:0;padding:2vw}main{max-width:1200px;margin:auto}header,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:18px}h1,h2{margin:0;font-family:Georgia;font-weight:normal}h1{font-size:34px}h2{font-size:25px}small,label{font:bold 12px monospace;letter-spacing:1.5px;color:#9bbac4}button{font:inherit;color:inherit;background:#203d4b;border:1px solid #355363;border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.26)}.gold{background:#ffd085;color:#152936;font-weight:bold}section{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:16px}aside,dialog{background:#112a38;padding:18px;border:1px solid #305060;border-radius:13px;color:inherit}dialog{max-width:min(92vw,520px);color:#eef5ed}dialog::backdrop{background:#020f19cd}#map{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));border-radius:10px;overflow:hidden;background:#183e55}.tile{position:relative;min-width:0;line-height:1;padding:0;border:0;border-radius:0;aspect-ratio:1;box-shadow:inset 0 0 0 .5px #071b2c33;font-size:clamp(10px,2vw,26px)}.fog{background:repeating-linear-gradient(135deg,#163345 0 5px,#193749 5px 6px)}.sea{background:#236681;color:#4990a4}.land{background:#92b995;color:#618b71}.dim{filter:brightness(.66)}.tile b{position:absolute;inset:8%;display:grid;place-items:center;border:2px solid white;border-radius:25%;color:#102435;box-shadow:0 3px 4px #05233470}.tile i{position:absolute;left:12%;bottom:1%;height:6%;background:white}.tile em{position:absolute;top:0;right:0;font: bold .65em system-ui;color:#102435;padding:0 5%;border-radius:3px}.active{outline:3px solid #ffd085;outline-offset:-3px;z-index:1}.move:after{content:"";position:absolute;inset:37%;background:#ffdb93;border-radius:50%;box-shadow:0 0 0 2px #654e36}.attack{outline:3px dashed #ffac86;outline-offset:-3px}footer{margin:12px 0;color:#bcd0d6;font-size:14px}aside button{width:100%;margin-top:7px;text-align:left}hr{border:0;border-top:1px solid #36505d;margin:16px 0}p{margin:8px 0 14px}#events{color:#bdd2d8;font-size:14px}.chosen{border-color:#68e6dc;color:#68e6dc}#status{margin-left:auto}strong{color:#ffd085}@media(max-width:900px){section{display:block}h1{font-size:25px}header{gap:6px}button{padding:9px}#status{order:5;width:100%}.tile{font-size:3vw}aside{margin-top:12px}}
 #chart{overflow:auto;border-radius:10px}
@@ -288,7 +288,7 @@ header button{padding:9px 8px}header{gap:8px}header h1{font-size:clamp(24px,2.25
 #orders .fortIcon{background:#ffd185}
 #orders .buildIcon svg{width:27px;height:27px}
 </style>
-<div id=peek hidden></div><div id=radar hidden role=status></div><div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival phase · Space</button><main><header><h1><strong>✥</strong> Tides of Command</h1><small>v1.49</small><div id=status></div><button onclick="openGames()">Save / Restore</button><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id="productionButton" title="Production overview · U" onclick="showIndustry()">Production</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="$('sizeChoice').value=96;restart.showModal()">New Game</button></header>
+<div id=peek hidden></div><div id=radar hidden role=status></div><div id=victory hidden></div><button hidden id=wake onclick="interrupt=true">Wake · W</button><dialog id=routes></dialog><dialog id=context></dialog><button id=replay onclick="skip=true">Skip rival phase · Space</button><main><header><h1><strong>✥</strong> Tides of Command</h1><small>v1.50</small><div id=status></div><button onclick="openGames()">Save / Restore</button><button onclick="prefs.showModal()">Settings</button><button onclick="manage()">Cities</button><button id="productionButton" title="Production overview · U" onclick="showIndustry()">Production</button><button id=routesButton onclick="showRoutes()">Routes</button><button onclick="guide.showModal();guide.scrollTop=0">Field guide</button><button onclick="$('sizeChoice').value=96;restart.showModal()">New Game</button></header>
 <section><div><div id=legend><label id="layers">Overlay <select id="overlay" onchange="changeOverlay(this.value)" title="Cycle overlays · T"><option value="off">Off</option><option value="move">Movement</option><option value="attack">Attack range</option><option value="fuel">Flight range</option><option value="surface">Surface threats</option><option value="sky">Air threats</option><option value="history">Last seen</option></select></label><button id="briefBtn" onclick="showIntel()">Intel · V</button><span id=countReady></span><span><b class="badge">2</b> Moves left</span><span><b class="badge fire">⚔</b> Can attack</span><span><b class="badge done">✓</b> Done</span><span><b class="badge stuck">–</b> Blocked</span><span>⊕ Attack target</span></div><div id=nav><div><b id=mapName></b><div id=gesture></div></div><div class=tools><button id=minus aria-label="Zoom out" onclick="zoomBy(-1)">−</button><button id=plus aria-label="Zoom in" onclick="zoomBy(1)">+</button><button onclick="focusMap()">Center</button><label id="rateLabel">Auto moves <select id="routePace" aria-label="Automatic movement speed"><option value="default">Match game</option><option value="1.6">Slow</option><option value="1">Normal</option><option value=".5">Fast</option><option value=".22">Rapid</option><option value="0">Instant</option></select></label></div></div><div id="layerKey" hidden></div><div id=feedback role=status></div><div id=pickBar hidden><span id=pickHint role=status></span><button onclick="finishPick()">Cancel · Esc</button></div><div id=chart><div id=map></div></div><footer><span style="color:#6ee4dc">● You</span><span style="color:#ff9780">● Rival</span><span class="tag owner0">⚓ Yours</span><span class="tag owner1">⚓ Rival</span><span class="tag owner2">⚓ Neutral</span><strong>• Move</strong><button id=clear style="margin-left:auto" onclick="deselect()">Deselect · Esc</button><button id=next onclick="cycle()">Next unit</button><button class=gold id=end onclick="finish()">End day →</button></footer><div><small id=saved></small><button id="resolveTabs" class="gold" hidden onclick="reviewTabs()">Compare saves</button></div><div id=keys><span><b>P</b> Patrol</span>　<span><b>Shift-click</b> Route</span>　<span><b>Option-click</b> Select only</span>　<span><b>1–9</b> Quantity</span>　<span><b>Z</b> Sleep</span>　<span><b>W</b> Wake</span>　<span><b>Right-click</b> Orders</span>　<span><b>N</b> Next unit</span>　<span><b>M</b> Next port/city</span>　<span><b>U</b> Production</span>　<span><b>+/−</b> Zoom</span>　<span><b>Shift + Enter</b> End day</span></div></div><div><div id=overview hidden><strong>Overview</strong><canvas id=mini title="Click to center the chart"></canvas><small id=extent></small></div><details open id=journal><summary>Event log <span id=total></span></summary><div id=events></div></details><aside id=panel></aside></div></section></main>
 <dialog id=prefs><h2>Settings</h2><p><button id=sound onclick="toggleAudio()">Sound on</button></p><label for=pace>Animation speed</label>
 <select id=pace onchange="setPace(this.value)"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value="0.5">Fast</option><option value="0">Instant</option></select>
@@ -371,7 +371,7 @@ function spendFuel(a){
  a.fuel--;refuel(a)
  if(a.fuel<=0){
  a.m=0;wakeUnit(a);units.splice(units.indexOf(a),1)
- if(!a.s||visible.has(a.i)){losses.push(a.i);log((a.s?'Rival ':'Your ')+types[a.t][0]+' lost · fuel exhausted','Fuel',a.i)}
+ if(!a.s||visible.has(a.i)){losses.push(a.i);log((a.s?'Rival ':'Your ')+types[a.t][0]+(land[a.i]?' crashed on land':' splashed down')+' · fuel exhausted','Fuel',a.i)}
  }
 }
 function add(i,s,t){let u={i,s,t,h:types[t][2],m:0};if(air(u))u.fuel=capacity(u);units.push(u);u.m=speed(u)}
@@ -757,11 +757,7 @@ function cue(kind,delay=0){
  if(!soundOn||!bus)return
  const start=audioCtx.currentTime+delay
  if(kind==='hit'||kind==='sink'){texture(start,4200,290,.25,.28);texture(start+.035,260,65,kind==='sink'?.92:.6,.51)}
- if(kind==='sail')texture(start,580,2700,.42,.11)
- if(kind==='step')texture(start,940,135,.16,.14)
- if(kind==='fly')texture(start,380,1850,.37,.105)
  const tones={
- step:[[116,53,.11]],sail:[],fly:[[114,83,.23]],
  spot:[[650,950,.15],[950,1460,.19,.17]],
  hit:[[75,26,.38,.08],[150,34,.28],[770,140,.08,.03]],sink:[[160,38,.38],[115,27,.45,.14]],
  port:[[392,392,.16],[494,494,.16,.11],[587,587,.28,.22]],
@@ -771,7 +767,7 @@ function cue(kind,delay=0){
  const at=audioCtx.currentTime+delay+wait,o=audioCtx.createOscillator(),g=audioCtx.createGain()
  o.type=kind==='hit'||kind==='sink'?'triangle':'sine'
  o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(end,at+d)
- g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(kind==='fly'?.025:o.type==='sine'?.06:.12,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+d)
+ g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(o.type==='sine'?.06:.12,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+d)
  o.connect(g);g.connect(bus);o.start(at);o.stop(at+d+.01)
  }
 }
@@ -829,9 +825,94 @@ function renderJournal(){
  list.scrollTop=0
 }
 // The chart survives unit redraws during automatic travel.
-function splash(i){
- const delay=pace* (busy?380:145)
- if(soundOn&&bus){
+// Short engine envelopes overlap gently on consecutive squares. Route every
+// voice through the same mute control and limiter as combat and alerts.
+function engine(t,f,peak,end,d,level,type='sine'){
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain()
+ o.type=type
+ o.frequency.setValueAtTime(f,t)
+ o.frequency.exponentialRampToValueAtTime(peak,t+d*.42)
+ o.frequency.exponentialRampToValueAtTime(end,t+d)
+ g.gain.setValueAtTime(0,t)
+ g.gain.linearRampToValueAtTime(level,t+d*.18)
+ g.gain.linearRampToValueAtTime(level*.72,t+d*.54)
+ g.gain.exponentialRampToValueAtTime(.0001,t+d)
+ o.connect(g).connect(bus);o.start(t);o.stop(t+d+.01)
+}
+function movementSound(piece,delay){
+ if(!soundOn||!bus)return
+ const t=audioCtx.currentTime+delay
+ const motor=(hz,d,v)=>engine(t,hz,hz*1.21,hz*.9,d,v,'triangle')
+ const wash=(offset,hz,end,d,v)=>texture(t+offset,hz,end,d,v)
+ switch(boat(piece)?3:piece.t){
+ case 0: // Ranger boots
+  for(const n of [0,.135]){wash(n,1750,280,.16,.14);engine(t+n,140,90,58,.105,.055)}
+  break
+ case 1: // Diesel and alternating track links
+  motor(72,.51,.099);motor(144,.4,.034)
+  for(let j=0;j<7;j++)wash(j*.055,j%2?2150:1250,260,.085,.18)
+  break
+ case 2: // Cutter bow spray
+  motor(166,.37,.035);wash(0,720,4200,.31,.18);wash(.11,3400,640,.39,.14);break
+ case 3: // Transport propeller
+  motor(94,.54,.068)
+  for(let j=0;j<4;j++)wash(.093*j,430,190,.18,.21)
+  wash(.1,1400,410,.41,.085);break
+ case 4: // Destroyer turbines
+  motor(123,.45,.052);engine(t,330,415,351,.43,.017)
+  wash(0,2800,460,.52,.17);wash(.15,940,2500,.25,.1);break
+ case 5: // Submerged propeller and sonar
+  wash(0,390,105,.49,.22);engine(t+.035,960,955,948,.42,.022);break
+ case 6: // Battleship
+  motor(56,.63,.11);motor(113,.53,.047);wash(0,260,95,.56,.33);wash(.18,1150,240,.44,.16);break
+ case 7: // Jet pass, turbine whine and trailing exhaust
+  engine(t,360,740,290,.55,.027);engine(t,122,216,87,.54,.064,'triangle')
+  wash(0,450,2800,.44,.23);wash(.105,2100,180,.51,.23);break
+ case 8: // Twin bomber engines
+  motor(93,.63,.063);motor(99,.63,.055);motor(188,.62,.026)
+  wash(0,640,190,.61,.19);break
+ case 9: // Carrier machinery and broad wake
+  motor(81,.66,.071);motor(162,.62,.023)
+  wash(0,800,230,.63,.18);wash(.2,1900,660,.48,.14);break
+ case 12: // Rotor blade pulses
+  engine(t,330,390,314,.55,.016)
+  for(let j=0;j<6;j++){wash(j*.081,880,130,.14,.19);engine(t+j*.081,107,76,50,.12,.066)}
+  break
+ case 13: // Towed artillery wheel rattle
+  motor(115,.32,.035)
+  for(const n of [0,.045,.21,.255]){wash(n,2700,630,.074,.123);engine(t+n,510,275,210,.08,.032,'triangle')}
+ }
+}
+function crashSound(delay){
+ if(!soundOn||!bus)return
+ const t=audioCtx.currentTime+delay
+ engine(t,165,62,31,.57,.19,'triangle')
+ texture(t,4800,390,.31,.43);texture(t+.025,370,65,.81,.64)
+ for(const n of [.14,.22,.36])texture(t+n,3200,620,.13,.13)
+}
+function crashPlume(layer,d,delay){
+ // White impact, rising embers with gravity, then expanding smoke.
+ function particle(size,color,frames,offset,ms,glow='none'){
+  const el=document.createElement('span')
+  el.style.cssText='position:absolute;border-radius:50%;width:'+size+'px;height:'+size+'px;background:'+color+';box-shadow:'+glow
+  layer.append(el)
+  el.animate(frames.map(([x,y,s,opacity])=>({opacity,transform:'translate(-50%,-50%) translate('+x*d+'px,'+y*d+'px) scale('+s+')'})),{delay:delay+offset*pace,duration:ms*pace,fill:'both'})
+ }
+ for(let j=0;j<6;j++){
+  const drift=Math.sin(j*4)*.33
+  particle(d*.53,j%2?'#343342':'#625a58',[[0,0,.2,0],[drift,-.4,1,.86],[drift+.25,-1.35,1.65,0]],70+j*45,750)
+ }
+ particle(d,'radial-gradient(#fffbd4 15%,#ffb627 40%,#f54b0a 60%,transparent 72%)',[[0,0,.1,0],[0,-.13,1.25,1],[0,-.28,.68,0]],0,470)
+ for(let j=0;j<14;j++){
+  const vx=Math.cos(j*2.4)*.96,vy=.52+j%5*.16
+  particle(d*.076,'#ffec87',Array.from({length:9},(_,k)=>{const t=k/8;return [vx*t,-4*vy*t*(1-t)+.2*t,1-t*.65,k===0||k===8?0:1]}),j*5,450+j%4*55,'0 0 5px 2px #ff6312')
+ }
+ setTimeout(()=>layer.remove(),delay+1100*pace)
+}
+function aircraftLoss(i){
+ const delay=pace*(busy?570:220)
+ if(land[i])crashSound(delay/1000)
+ else if(soundOn&&bus){
  const c=audioCtx,t=c.currentTime+delay/1000,src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain()
  src.buffer=c.createBuffer(1,Math.floor(.65*c.sampleRate),c.sampleRate)
  const samples=src.buffer.getChannelData(0)
@@ -847,6 +928,7 @@ function splash(i){
  layer.dataset.frame=[left,topRow,vw].join();layer.className='spray'
  layer.style.left=r.left-b.left+box.scrollLeft+d/2+'px';layer.style.top=r.top-b.top+box.scrollTop+d*.62+'px'
  box.append(layer)
+ if(land[i])return crashPlume(layer,d,delay)
  for(let k=0;k<14;k++){
  const dot=document.createElement('span'),ring=k<2,dx=Math.cos(k*2.4)*d*.85,h=d*(.45+k%5*.16)
  dot.style.cssText='position:absolute;border-radius:50%;box-shadow:0 0 5px #32caff;'+(ring?'width:'+d+'px;height:'+d*.43+'px;border:3px solid white':'width:5px;height:8px;background:'+(k%2?'white':'#79ecff'))
@@ -885,7 +967,8 @@ function animateOrders(){
  const queue=effects.splice(0)
  let time=0
  for(const fx of queue){
- cue(fx.hit?(fx.sunk?'sink':'hit'):air(fx.piece)?'fly':land[fx.to]?'step':'sail',time+(fx.hit?(busy?.43:.18)*pace:0))
+ if(fx.hit)cue(fx.sunk?'sink':'hit',time+(busy?.43:.18)*pace)
+ else movementSound(fx.piece,time)
  time+=pace*Math.min(.21,1.5/queue.length)
  }
  if(!pace||matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -2545,7 +2628,7 @@ if(visible.has(p.i)&&installed(p))html+='<p>Defenses · '+installed(p)+'</p>'
 $('panel').innerHTML=html+(result?'<hr><small>FINAL MAP</small><p>All territory revealed · '+count(1)+' rival sites remaining.</p>'+crossingExample():'<hr><small>OBJECTIVE</small><p>Hold '+target+' ports or capture the rival capital ★.</p>')
 if(chosen&&chosen.i===sel&&$('quantity'))choose(chosen.n);else chosen=null
  for(const layer of document.querySelectorAll('.spray'))if(layer.dataset.frame!==[left,topRow,vw].join())layer.remove()
- if(!result)spot();renderJournal();for(const i of losses.splice(0))splash(i)
+ if(!result)spot();renderJournal();for(const i of losses.splice(0))aircraftLoss(i)
 animateOrders();announce();if(busy||manualPan)return
 autosave()
 }
