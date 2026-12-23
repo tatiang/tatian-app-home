@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Collection v3.07 -->
+<!-- Collection v3.08 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <meta name="description" content="Tatian Greenleaf — educator, maker, and creative technologist. A collection of useful tools, curious experiments, games, and things worth exploring.">
-  <meta name="portfolio-version" content="3.07">
+  <meta name="portfolio-version" content="3.08">
   <title>Tatian — Curious things. Made here.</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/fonts.css">
@@ -22,6 +22,12 @@
     .project-line[aria-labelledby="project-title-29"]::before {
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffdb8e' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='24' cy='12' r='4'/%3E%3Cpath d='M24 16V36M16 20H32M10 25Q24 47 38 25M10 32V25H17M31 25H38V32'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat, #102f40;
     }
+  
+    .filterbar {scroll-margin-top:24px}
+    .category-shortcuts:not([hidden]) {display:flex;flex-wrap:wrap;gap:7px;padding-block:14px;border-bottom:1px solid #25251f33}
+    .category-shortcuts button {font:inherit;font-size:.94rem;font-weight:500;color:#25251f;background:transparent;border:1px solid #25251f55;border-radius:2rem;padding:7px 15px;min-height:40px;cursor:pointer}
+    .category-shortcuts button:is(:hover,:focus-visible,[aria-pressed="true"]) {background:#25251f;color:#fffdf6}
+    @media(max-width:600px){.category-shortcuts button{font-size:.875rem;padding:6px 11px}}
   </style>
 </head>
 <body id="top">
@@ -31,6 +37,7 @@
   <p class="header-note">An ongoing experiment in curiosity.</p>
   <nav aria-label="Main navigation"><a href="#selected">Selected work <span>↘</span></a><a href="#projects">The collection <span>↗</span></a><a href="#about">About</a></nav>
 </header>
+<nav class="wrap category-shortcuts" aria-label="Browse projects by category" hidden></nav>
 <main id="main">
   <section class="hero wrap" aria-labelledby="hero-title">
     <div class="hero-copy">
@@ -126,5 +133,30 @@
 </div>
 </main>
 <footer class="site-footer wrap"><div class="footer-top"><a class="footer-wordmark" href="#top">Stay <em>curious.</em><span aria-hidden="true">↗</span></a><a class="text-link back-top" href="#top">Back to the beginning <span aria-hidden="true">↑</span></a></div><div class="footer-bottom"><span>© <span id="year">2026</span> Tatian Greenleaf</span><span>A personal corner of the internet.</span><span>Made here. Still making.</span></div></footer>
+<script>
+  // Reuse the collection controls so category names and filtering stay in sync.
+  document.addEventListener('DOMContentLoaded', () => {
+    const bar = document.querySelector('.category-shortcuts');
+    const filters = [...document.querySelectorAll('.filterbar [data-filter]')];
+    if (!filters.length || filters[0].closest('[hidden]')) return;
+    for (const filter of filters) {
+      const shortcut = document.createElement('button');
+      shortcut.type = 'button';
+      shortcut.textContent = filter.dataset.filter === 'All' ? 'All projects' : filter.textContent;
+      shortcut.setAttribute('aria-controls','project-list');
+      const sync = () => shortcut.setAttribute('aria-pressed', filter.getAttribute('aria-pressed'));
+      sync();
+      new MutationObserver(sync).observe(filter,{attributes:true,attributeFilter:['aria-pressed']});
+      shortcut.addEventListener('click', () => {
+        document.getElementById('project-search').value = '';
+        filter.click();
+        filter.focus({preventScroll:true});
+        document.querySelector('.filterbar').scrollIntoView({block:'start'});
+      });
+      bar.append(shortcut);
+    }
+    bar.hidden = false;
+  });
+</script>
 </body>
 </html>
