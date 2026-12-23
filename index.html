@@ -1,12 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Collection v3.08 -->
+<!-- Collection v3.09 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <meta name="description" content="Tatian Greenleaf — educator, maker, and creative technologist. A collection of useful tools, curious experiments, games, and things worth exploring.">
-  <meta name="portfolio-version" content="3.08">
+  <meta name="portfolio-version" content="3.09">
+  <script>
+  // Resolve before first paint, including when browser storage is unavailable.
+  (() => {
+    const key = 'tatian.app.theme';
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    let mode = 'system';
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved === 'dark' || saved === 'light') mode = saved;
+    } catch {}
+    function render() {
+      const dark = mode === 'dark' || (mode === 'system' && system.matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#121c1b' : '#f4f1e9';
+    }
+    render();
+    system.addEventListener('change', render);
+    document.addEventListener('DOMContentLoaded', () => {
+      const picker = document.getElementById('appearance');
+      picker.value = mode;
+      picker.onchange = () => {
+        mode = picker.value;
+        render();
+        try { localStorage.setItem(key, mode); } catch {}
+      };
+      picker.parentElement.hidden = false;
+    });
+  })();
+  </script>
   <title>Tatian — Curious things. Made here.</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/fonts.css">
@@ -28,6 +57,28 @@
     .category-shortcuts button {font:inherit;font-size:.94rem;font-weight:500;color:#25251f;background:transparent;border:1px solid #25251f55;border-radius:2rem;padding:7px 15px;min-height:40px;cursor:pointer}
     .category-shortcuts button:is(:hover,:focus-visible,[aria-pressed="true"]) {background:#25251f;color:#fffdf6}
     @media(max-width:600px){.category-shortcuts button{font-size:.875rem;padding:6px 11px}}
+  
+    .site-header nav{margin-left:auto}
+    .appearance{font-size:14px;font-weight:500}
+    #appearance{font:inherit;color:inherit;background:var(--paper);padding:8px 10px;border:1px solid var(--muted);border-radius:22px;margin-left:5px}
+    @media(max-width:760px){
+      .site-header.wrap{height:auto;flex-wrap:wrap;gap:0 6px;padding-top:14px}
+      .site-header nav{order:3;width:100%;justify-content:space-between;font-size:13px}
+      .site-header nav a:last-child{display:block}
+    }
+    html[data-theme=dark]{color-scheme:dark;--paper:#121c1b;--ink:#f5f2e7;--muted:#bdc9c3;--line:#465956;--green:#b0ead2;--sage:#334843;--coral:#ffa388;--cobalt:#a8baff;--panel:#1d2a29}
+    [data-theme=dark] .hero-art{mix-blend-mode:normal;mask-image:radial-gradient(ellipse closest-side,#000 58%,transparent 100%);filter:brightness(.86)}
+    [data-theme=dark] .one-step{color:#f4f1e9}
+    [data-theme=dark] .step-art{color:#152a26}
+    [data-theme=dark] .reading-art::after{background:linear-gradient(90deg,#121c1b 5%,#121c1bf5 35%,#121c1b55)}
+    [data-theme=dark] :is(.project,.search-wrap,.index-tools,.empty-state){background:var(--panel);border-color:var(--line)}
+    [data-theme=dark] :is(.project-status,.project-category,.project-text p,.filter,#count){color:var(--muted);border-color:var(--line)}
+    [data-theme=dark] :is(.category-shortcuts,.category-shortcuts button,.search-wrap input){color:var(--ink);border-color:#637673}
+    [data-theme=dark] :is(.category-shortcuts button:is(:hover,:focus-visible,[aria-pressed=true]),.filter.active,.filter:hover,.project-line:is(a):hover .project-arrow){background:var(--cobalt);color:#101b32}
+    [data-theme=dark] :is(.index-heading h2 em,.project-line:is(a):hover h3){color:var(--cobalt)}
+    [data-theme=dark] .project-line:focus-visible{background:var(--sage)}
+    [data-theme=dark] :is(.hero-cta:hover,.round-arrow){color:#121c1b}
+    [data-theme=dark] .reading .round-arrow{color:var(--ink)}
   </style>
 </head>
 <body id="top">
@@ -36,6 +87,9 @@
   <a class="wordmark" href="#top" aria-label="Tatian.app home">tatian<span class="wordmark-dot">.</span><span class="wordmark-app">app</span></a>
   <p class="header-note">An ongoing experiment in curiosity.</p>
   <nav aria-label="Main navigation"><a href="#selected">Selected work <span>↘</span></a><a href="#projects">The collection <span>↗</span></a><a href="#about">About</a></nav>
+  <label class="appearance" hidden>Theme
+    <select id="appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+  </label>
 </header>
 <nav class="wrap category-shortcuts" aria-label="Browse projects by category" hidden></nav>
 <main id="main">
