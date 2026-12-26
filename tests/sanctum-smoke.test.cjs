@@ -4,16 +4,16 @@ const script=[...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].m
 const gradient={addColorStop(){}};
 const ctx=new Proxy({}, {get(t,k){if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>gradient;if(k==='measureText')return ()=>({width:50});if(k==='getImageData'||k==='createImageData')return ()=>({data:new Uint8ClampedArray(64*64*4)});return t[k]||(t[k]=()=>{});},set(t,k,v){t[k]=v;return true;}});
 function element(id='',classes=''){
-  const cs=new Set(classes.split(/\s+/));return {id,style:{},width:320,height:240,offsetWidth:1,textContent:'',innerHTML:'',classList:{add:(...x)=>x.forEach(y=>cs.add(y)),remove:(...x)=>x.forEach(y=>cs.delete(y)),contains:x=>cs.has(x),toggle:(x,force)=>{if(force===undefined)force=!cs.has(x);if(force)cs.add(x);else cs.delete(x);return force;}},getContext:()=>ctx,getBoundingClientRect:()=>({width:400,height:300}),appendChild(){},append(){},remove(){},addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],setAttribute(){},select(){}};
+  const cs=new Set(classes.split(/\s+/));return {id,style:{setProperty(k,v){this[k]=v}},children:[],width:320,height:240,offsetWidth:1,textContent:'',innerHTML:'',classList:{add:(...x)=>x.forEach(y=>cs.add(y)),remove:(...x)=>x.forEach(y=>cs.delete(y)),contains:x=>cs.has(x),toggle:(x,force)=>{if(force===undefined)force=!cs.has(x);if(force)cs.add(x);else cs.delete(x);return force;}},getContext:()=>ctx,getBoundingClientRect:()=>({left:10,top:20,width:400,height:300}),appendChild(el){this.children.push(el)},append(){},remove(){},addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],setAttribute(){},select(){}};
 }
 const elements=new Map();for(const m of source.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)){if(!m[1].includes('$'))elements.set(m[1],element(m[1],m[0].match(/\bclass="([^"]*)"/)?.[1]||''))}
-const doc={getElementById:id=>elements.get(id)||null,createElement:()=>element(),querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}};
+const doc={getElementById:id=>elements.get(id)||(/^hero-card-\d+$|^enemy-\d+$/.test(id)?element(id):null),createElement:()=>element(),querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}};
 const local=new Map();const localStorage={getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v)};let scheduled=[];
 let confirmAnswer=true; const window={addEventListener(){},confirm(){return confirmAnswer}};
 const math=Object.create(Math);math.random=()=>0.4;
 const sand={window,document:doc,localStorage,Math:math,console,requestAnimationFrame:()=>0,setTimeout:fn=>{scheduled.push(fn);return scheduled.length},clearTimeout(){}};
 vm.createContext(sand);
-vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,get floors(){return FLOORS}};',sand);
+vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,openSkillProgress,promoteHero,openHeroProgress,get floors(){return FLOORS}};',sand);
 const g=window.testGame;
 const legacy=g.createInitialState();
 legacy.party[0].lv=3;legacy.party[0].xp=47;legacy.gold=321;
@@ -63,7 +63,7 @@ g.addItemToInventory('hp_potion');
 const qty=()=>g.state.inventory.find(i=>i.id==='hp_potion')?.qty||0;
 const before=qty(), actorHp=itemActor.hp;
 g.cmdItems();g.useBattleItem('hp_potion');assert.equal(g.battle.mode,'item_target');g.applyBattleItem(index);
-assert(target.hp>1);assert.equal(itemActor.hp,actorHp); assert.equal(qty(),before-1);g.applyBattleItem(index);assert.equal(qty(),before-1);
+assert(target.hp>1);assert(elements.get('target-fx-layer').children.some(f=>f.children[0].textContent.includes('+'+(target.hp-1)+' HP')));assert.equal(itemActor.hp,actorHp); assert.equal(qty(),before-1);g.applyBattleItem(index);assert.equal(qty(),before-1);
 g.advanceTurn();
 while(g.battle.mode!=='enemy'){g.cmdDefend();g.advanceTurn();}
 g.runEnemyTurn(g.battle.turnQueue[0].id);g.advanceTurn();
@@ -93,3 +93,22 @@ const preCharge=health();g.runEnemyTurn(0);assert(boss.charging);assert.equal(he
 while(g.battle.mode!=='enemy'){g.cmdDefend();g.advanceTurn();}
 const beforeNova=health();g.runEnemyTurn(0);assert(!boss.charging);assert(health()<beforeNova);
 console.log('PASS: boss telegraphs its area attack before dealing damage.');
+
+assert(elements.get('target-fx-layer').children.some(f=>f.children[0].textContent.startsWith('−')));
+g.startNewGame();
+g.startBattle(['slime']);
+g.cmdAttack();
+assert(elements.get('target-fx-layer').children.some(f=>f.children[0].textContent.includes('−')));
+g.startNewGame();
+g.state.party[0].lv=2;g.state.party[0].xp=g.state.party[0].nextXp-1;g.state.party[1].xp=g.state.party[1].nextXp-1;
+g.startBattle(['slime']);g.endBattle(true);
+assert(elements.get('modal-body').innerHTML.includes('Choose Class Upgrades'));
+assert(elements.get('modal-body').innerHTML.includes('Allocate Skill Points'));
+assert(elements.get('modal-body').innerHTML.includes('Class upgrade unlocked'));
+assert.equal(g.state.party[0].lv,3);
+g.openModal('promotion');assert(elements.get('modal-body').innerHTML.includes('promoteHero(0, 0, true)'));
+const sp=g.state.party[0].sp;confirmAnswer=false;g.promoteHero(0,0,true);assert(!g.state.party[0].promo);
+confirmAnswer=true;g.promoteHero(0,0,true);assert(g.state.party[0].promo);assert.equal(g.state.party[0].sp,sp+1);
+g.openSkillProgress(0);assert(elements.get('modal-body').innerHTML.includes('Available SP'));
+g.closeModal();g.openHeroProgress(1);assert(elements.get('modal-body').innerHTML.includes('Available SP'));
+console.log('PASS: target damage and healing effects, level-up skill navigation, class unlock, promotion confirmation and persistent progress access.');

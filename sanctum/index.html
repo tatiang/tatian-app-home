@@ -92,26 +92,22 @@
     }
     .shake { animation: shake 0.28s ease-in-out; }
 
-    @keyframes enemyHit {
-      0% { filter: brightness(1); transform: scale(1); }
-      30% { filter: brightness(3.2) sepia(1) hue-rotate(-30deg) saturate(4); transform: scale(0.94) translateX(6px); }
-      100% { filter: brightness(1); transform: scale(1); }
-    }
-    .enemy-hit { animation: enemyHit 0.28s ease-out; }
-
-    @keyframes floatUp {
-      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
-      15% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
-    }
-    .floating-num {
-      position: absolute;
-      pointer-events: none;
-      font-family: 'Cinzel', serif;
-      font-weight: 900;
-      text-shadow: 0 2px 6px #000, 0 0 12px rgba(0,0,0,0.85);
-      animation: floatUp 0.95s ease-out forwards;
-      z-index: 40;
+    /* Effects live outside the rerendered cards so each target keeps its animation. */
+    #target-fx-layer { position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden; }
+    .target-fx { position:absolute; pointer-events:none; color:var(--fx-color); }
+    .target-fx::before { content:""; position:absolute; inset:0; border-radius:10px;
+      border:2px solid currentColor; box-shadow:inset 0 0 24px currentColor,0 0 12px currentColor;
+      animation:targetFlash .52s ease-out forwards; }
+    .target-fx-number { position:absolute; top:50%; left:50%; white-space:nowrap;
+      font-family:'Cinzel', serif; font-weight:900; font-size:clamp(15px,2.4vw,25px);
+      text-shadow:0 2px 4px #000,0 0 8px #000,0 0 12px #000; animation:targetFloat .72s ease-out forwards; }
+    @keyframes targetFlash { 0% {opacity:.85;transform:scale(.98)} 100% {opacity:0;transform:scale(1.03)} }
+    @keyframes targetFloat { 0% {opacity:0;transform:translate(-50%,-25%) scale(.85)}
+      18% {opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+      65% {opacity:1} 100% {opacity:0;transform:translate(-50%,-105%) scale(1)} }
+    @media(prefers-reduced-motion:reduce) {
+      .target-fx::before {animation:none;opacity:.35}
+      .target-fx-number {animation:none;transform:translate(-50%,-50%)}
     }
 
     @keyframes pulseGlow {
@@ -135,7 +131,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v1.5.0 • Built Dec 25, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v1.5.1 • Built Dec 25, 2026</span>
       </div>
     </div>
 
@@ -363,6 +359,8 @@
   <footer class="glass-panel z-30 border-t px-2 py-1.5 sm:px-3 sm:py-2 shrink-0">
     <div id="party-strip" class="grid grid-cols-2 md:grid-cols-4 gap-1.5 sm:gap-2.5 max-w-7xl mx-auto"></div>
   </footer>
+
+  <div id="target-fx-layer" aria-hidden="true"></div>
 
   <!-- MODAL OVERLAY (Inventory / Party Stats / Full Map) -->
   <div id="modal-overlay" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
@@ -1605,7 +1603,7 @@ function renderPartyStrip() {
     const classIcon = (CLASS_TEMPLATES[h.role] && CLASS_TEMPLATES[h.role].icon) || '⚔️';
 
     return `
-      <div class="hero-card ${isActive ? 'active-turn' : ''} ${isDead ? 'dead' : ''} rounded-lg p-2 flex flex-col gap-1 cursor-pointer" onclick="openModal('party')">
+      <div id="hero-card-${state.party.indexOf(h)}" class="hero-card ${isActive ? 'active-turn' : ''} ${isDead ? 'dead' : ''} rounded-lg p-2 flex flex-col gap-1 cursor-pointer" onclick="openHeroProgress(${state.party.indexOf(h)})">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${h.color}; box-shadow:0 0 8px ${h.color}"></span>
@@ -1615,6 +1613,7 @@ function renderPartyStrip() {
           <div class="flex items-center gap-1 shrink-0">
             <span class="text-[9px] uppercase px-1 rounded bg-black/50 border border-amber-500/20 text-zinc-300">${h.row === 'front' ? 'FRT' : 'BCK'}</span>
             <span class="text-[10px] font-bold text-amber-300 tabular-nums">Lv${h.lv}</span>
+            ${!battle&&h.lv>=3&&!h.promo?'<span class="text-[9px] font-bold text-purple-300" title="Class upgrade available">↑CLASS</span>':!battle&&h.sp>0?`<span class="text-[9px] font-bold text-yellow-300" title="Unspent skill points">${h.sp}SP</span>`:''}
             ${h.poison?'<span class="text-[9px] text-emerald-300" title="Poisoned">POISON</span>':''}
             ${battle?.defending.has(h.id)?'<span class="text-[9px] text-sky-300" title="Guarding">GUARD</span>':''}
           </div>
@@ -1683,12 +1682,18 @@ function openModal(type) {
     return;
   }
 
+  if (type === 'promotion') {partyModalTab='promotion';type='party';}
   if (type === 'party') {
-    title.textContent = 'Party Roster, Equipment & Skill Trees';
+    title.textContent = 'Party & Progression';
     const tabBar = `<div class="flex gap-1.5 border-b border-amber-500/30 mb-3">
       <button onclick="partyModalTab='stats';openModal('party')" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab === 'stats' ? 'bg-amber-900/40 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400'}">Stats & Gear</button>
       <button onclick="partyModalTab='tree';openModal('party')" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab === 'tree' ? 'bg-amber-900/40 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400'}">Skill Trees</button>
+      <button onclick="partyModalTab='promotion';openModal('party')" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab==='promotion'?'bg-purple-900/40 border-purple-400 text-purple-200':'bg-black/40 border-amber-500/20 text-zinc-400'}">Class Upgrades ${state.party.some(h=>h.lv>=3&&!h.promo)?'•':''}</button>
     </div>`;
+    if(partyModalTab==='promotion'){
+      body.innerHTML=tabBar+renderPromotionOptions(true);
+      return;
+    }
 
     if (partyModalTab === 'tree') {
       const hero = state.party[selectedTreeHero];
@@ -1711,7 +1716,7 @@ function openModal(type) {
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/50 ${maxed ? 'text-emerald-300' : 'text-amber-300'}">${rank}/${n.max}</span>
               </div>
               <div class="text-[10px] text-zinc-400 mt-0.5">${n.desc}</div>
-              ${lockedPromo ? `<div class="text-[9px] text-purple-300 mt-1">Promote at Guildhall (Lv3+) to unlock</div>` : ''}
+              ${lockedPromo ? `<div class="text-[9px] text-purple-300 mt-1">Choose a class upgrade (Lv3+) to unlock</div>` : ''}
             </button>`;
           }).join('')}</div>
         </div>`;
@@ -1765,7 +1770,7 @@ function openModal(type) {
       return `<div class="rounded-lg border border-amber-500/30 bg-black/45 p-3 flex flex-col gap-2">
         <div class="flex items-center justify-between">
           <div>
-            <div class="font-display font-bold text-amber-200 flex items-center gap-1.5">${h.name} <span class="text-xs text-zinc-400 font-sans">Lv.${h.lv} ${h.promo || h.role}</span> ${canPromo ? `<button onclick="closeModal();requestTown('guild')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-700/80 text-purple-100 font-bold animate-pulse">PROMOTE!</button>` : ''}</div>
+            <div class="font-display font-bold text-amber-200 flex items-center gap-1.5">${h.name} <span class="text-xs text-zinc-400 font-sans">Lv.${h.lv} ${h.promo || h.role}</span> ${canPromo ? `<button onclick="openModal('promotion')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-700/80 text-purple-100 font-bold animate-pulse">PROMOTE!</button>` : ''}</div>
             <div class="text-[11px] text-zinc-400">XP: ${h.xp}/${h.nextXp} • SP: <b class="text-amber-300">${h.sp || 0}</b></div>
           </div>
           <button onclick="toggleHeroRow('${h.id}')" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${h.row} Row</button>
@@ -1960,16 +1965,29 @@ function getMonsterSVG(id, color) {
   </svg>`;
 }
 
-function spawnFloatingText(text, color = '#fff', xPct = 50, yPct = 42, size = 'text-xl sm:text-2xl') {
-  const layer = document.getElementById('fx-layer');
-  const el = document.createElement('div');
-  el.className = `floating-num ${size}`;
-  el.style.color = color;
-  el.style.left = `${xPct}%`;
-  el.style.top = `${yPct}%`;
-  el.textContent = text;
-  layer.appendChild(el);
-  setTimeout(() => el.remove(), 960);
+function targetEffect(side, target, label, kind) {
+  const index=side==='hero'?state.party.indexOf(target):target.uid;
+  const anchor=document.getElementById(side==='hero'?`hero-card-${index}`:`enemy-${index}`);
+  const layer=document.getElementById('target-fx-layer');
+  if(!anchor||!layer)return;
+  const rect=anchor.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const el=document.createElement('div');
+  el.className='target-fx';
+  const colors={damage:'#fb7185',critical:'#fde047',heal:'#86efac',mana:'#7dd3fc',poison:'#bef264'};
+  el.style.setProperty('--fx-color',colors[kind]||colors.damage);
+  Object.assign(el.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
+  const number=document.createElement('span');number.className='target-fx-number';number.textContent=label;
+  el.appendChild(number);layer.appendChild(el);
+  setTimeout(()=>el.remove(),740);
+}
+function heroRecoveryEffect(hero, oldHp, oldMp, wasPoisoned=false) {
+  const hp=hero.hp-oldHp, mp=hero.mp-oldMp;
+  const parts=[];
+  if(hp>0)parts.push((oldHp<=0?'REVIVE ':'')+'+'+hp+' HP');
+  if(mp>0)parts.push('+'+mp+' MP');
+  if(wasPoisoned&&!hero.poison)parts.push('CURED');
+  if(parts.length)targetEffect('hero',hero,parts.join(' · '),hp>0?'heal':mp>0?'mana':'heal');
 }
 
 function triggerShake() {
@@ -2051,7 +2069,8 @@ function processTurn() {
       battle.turnPrepared=true;battle.defending.delete(hero.id);
       if(hero.poison>0){
         const dmg=Math.max(1,Math.ceil(getHeroStats(hero).maxHp*.07));
-        hero.hp=Math.max(0,hero.hp-dmg);hero.poison--;
+        const actual=Math.min(hero.hp,dmg);hero.hp=Math.max(0,hero.hp-dmg);hero.poison--;
+        targetEffect('hero',hero,'−'+actual+' POISON','poison');
         battleMessage(`${hero.name} suffers ${dmg} poison damage.`);
         if(hero.hp<=0){renderBattle();battle.mode='resolving';document.getElementById('battle-commands').textContent='';scheduleBattle(advanceTurn);return;}
       }
@@ -2088,7 +2107,7 @@ function cancelBattleChoice() {
 function finishHeroTurn() {
   battle.mode='resolving';battle.selectedSkill=null;battle.selectedItem=null;
   document.getElementById('battle-commands').textContent='';renderPartyStrip();
-  scheduleBattle(advanceTurn,340);
+  scheduleBattle(advanceTurn,battle.enemies.every(e=>e.hp<=0)?650:420);
 }
 function usableItemOn(item,hero) {
   if(!item||!hero)return false;
@@ -2128,7 +2147,8 @@ function applyBattleItem(index) {
   if(!canHeroChoose('item_target'))return;
   const id=battle.selectedItem,item=ITEMS[id],hero=state.party[index];
   if(!usableItemOn(item,hero)||!removeItemFromInventory(id))return;
-  applyConsumable(item,hero);playSfx('heal');battleMessage(`Used ${item.name} on ${hero.name}!`);finishHeroTurn();
+  const oldHp=hero.hp,oldMp=hero.mp,wasPoisoned=!!hero.poison;
+  applyConsumable(item,hero);heroRecoveryEffect(hero,oldHp,oldMp,wasPoisoned);playSfx('heal');battleMessage(`Used ${item.name} on ${hero.name}!`);finishHeroTurn();
 }
 function cmdAttack() {
   if(!canHeroChoose('main'))return;
@@ -2185,12 +2205,14 @@ function executeHeroAction(index) {
         total+=Math.max(3,Math.floor((base*power-defense*.55)*rowFactor*(lucky?1.55:1)*(.94+Math.random()*.12)));
       }
       const actual=Math.min(e.hp,total);e.hp=Math.max(0,e.hp-total);dealt+=actual;
-      if(sk?.id==='shield_bash'&&e.hp>0&&Math.random()<(e.boss?.20:.55)){e.stun=1;e.charging=false;}
-      hitFlashEnemy(e.uid);spawnFloatingText((crit?'CRIT ':'')+total,magical?'#38bdf8':crit?'#facc15':'#fff',42+e.uid*12,36);
+      if(sk?.id==='shield_bash'&&e.hp>0&&Math.random()<(e.boss ? .20 : .55)){e.stun=1;e.charging=false;}
+      targetEffect('enemy',e,(crit?'CRIT ':'')+'−'+actual,crit?'critical':'damage');
       hitTexts.push(`${e.name} −${total}${e.stun?' (stunned)':''}`);
     });
+    const oldHp=hero.hp;
     if(sk?.lifesteal)hero.hp=Math.min(st.maxHp,hero.hp+Math.floor(dealt*sk.lifesteal));
     if(sk?.selfHeal)hero.hp=Math.min(st.maxHp,hero.hp+sk.selfHeal);
+    heroRecoveryEffect(hero,oldHp,hero.mp);
     playSfx(sk?'spell':'hit');triggerShake();battleMessage(`${hero.name} ${sk?'uses '+sk.name:'attacks'}: ${hitTexts.join(' · ')}`);
   } else {
     const targets=sk.target==='all_allies'?state.party:[state.party[index]].filter(Boolean);
@@ -2199,11 +2221,12 @@ function executeHeroAction(index) {
     let total=0;const amount=Math.floor((st[sk.stat]||st.mag)*sk.heal);
     targets.forEach(h=>{
       if(h.hp<=0&&!sk.reviveAll)return;
-      const old=h.hp;h.hp=Math.min(getHeroStats(h).maxHp,h.hp+amount);total+=h.hp-old;
+      const old=h.hp,wasPoisoned=!!h.poison;h.hp=Math.min(getHeroStats(h).maxHp,h.hp+amount);total+=h.hp-old;
       if(sk.reviveAll)h.poison=0;
       if(sk.id==='holy_aegis')battle.defending.add(h.id);
+      heroRecoveryEffect(h,old,h.mp,wasPoisoned);
     });
-    playSfx('heal');spawnFloatingText('+'+total,'#4ade80',50,62);
+    playSfx('heal');
     battleMessage(`${hero.name} casts ${sk.name} • ${total} HP restored${sk.id==='holy_aegis'?' · Party guarded':''}!`);
   }
   finishHeroTurn();
@@ -2212,18 +2235,16 @@ function cmdDefend() {
   if(!canHeroChoose('main'))return;
   const hero=currentHero(),st=getHeroStats(hero),old=hero.mp;
   hero.mp=Math.min(st.maxMp,hero.mp+3);battle.defending.add(hero.id);
+  heroRecoveryEffect(hero,hero.hp,old);
   battleMessage(`${hero.name} guards and recovers ${hero.mp-old} MP.`);finishHeroTurn();
-}
-function hitFlashEnemy(idx) {
-  const el=document.getElementById(`enemy-${idx}`);if(!el)return;
-  el.classList.remove('enemy-hit');void el.offsetWidth;el.classList.add('enemy-hit');
 }
 function enemyDamage(enemy,target,magical,power=1) {
   const st=getHeroStats(target);
   const guard=battle.defending.has(target.id) ? .5 : 1;
   const damage=Math.max(1,Math.floor(((magical?enemy.mag:enemy.atk)*1.06*power-(magical?st.res:st.def)*.60)*guard));
-  target.hp=Math.max(0,target.hp-damage);
-  return damage;
+  const actual=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
+  targetEffect('hero',target,'−'+actual,'damage');
+  return actual;
 }
 function runEnemyTurn(idx) {
   if(!battle||battle.mode!=='enemy'||battle.turnQueue[0]?.id!==idx)return;
@@ -2266,7 +2287,21 @@ function cmdFlee() {
 }
 let battleEndGuardUntil=0;
 
+function openSkillProgress(index) {
+  const eligible=state.party.findIndex(h=>h.sp>0);
+  selectedTreeHero=Number.isInteger(index)&&state.party[index]?index:Math.max(0,eligible);
+  partyModalTab='tree';openModal('party');
+}
+function openHeroProgress(index) {
+  if(battle){openModal('party');return;}
+  const hero=state.party[index];
+  if(hero?.lv>=3&&!hero.promo){selectedTreeHero=index;openModal('promotion');}
+  else if(hero?.sp>0)openSkillProgress(index);
+  else {partyModalTab='stats';openModal('party');}
+}
 function showLevelUpModal(leveledDetails) {
+  const promotion=leveledDetails.some(d=>d.unlockedPromo);
+  const first=state.party.findIndex(h=>h.id===leveledDetails[0].id);
   const overlay = document.getElementById('modal-overlay');
   const title = document.getElementById('modal-title');
   const body = document.getElementById('modal-body');
@@ -2289,9 +2324,14 @@ function showLevelUpModal(leveledDetails) {
           <div class="text-emerald-300">SPD <b>+${d.spd}</b></div>
           <div class="text-yellow-300">SP <b>+${d.sp}</b></div>
         </div>
+        ${d.unlockedPromo?'<div class="text-xs font-bold text-purple-300">✦ Class upgrade unlocked — choose an advanced class.</div>':''}
       </div>
     `).join('')}
-    <button onclick="closeModal()" class="gold-btn py-2 px-6 rounded-lg font-display font-bold text-xs uppercase self-center mt-1">Continue</button>
+    <div class="flex flex-col sm:flex-row gap-2 justify-center mt-1">
+      ${promotion?`<button onclick="openModal('promotion')" class="gold-btn py-2 px-5 rounded-lg font-display font-bold text-xs">Choose Class Upgrades</button>`:''}
+      <button onclick="openSkillProgress(${first})" class="${promotion?'nav-btn':'gold-btn'} py-2 px-5 rounded-lg font-display font-bold text-xs">Allocate Skill Points</button>
+      <button onclick="closeModal()" class="nav-btn py-2 px-4 rounded-lg text-xs">Later</button>
+    </div>
   </div>`;
 }
 
@@ -2337,7 +2377,7 @@ function endBattle(victory) {
       if (h.lv > oldLv) {
         leveled.push(h.name);
         leveledDetails.push({
-          name: h.name,
+          id:h.id, name: h.name, unlockedPromo:oldLv<3&&h.lv>=3&&!h.promo,
           icon: (CLASS_TEMPLATES[h.role] && CLASS_TEMPLATES[h.role].icon) || '⚔️',
           oldLv, newLv: h.lv, ...gains
         });
@@ -2348,7 +2388,8 @@ function endBattle(victory) {
     if (wasBoss) {
       state.bossDefeated = true;logJourney('Malakor defeated — Sanctum cleansed!');
       showEndScreen(true);
-      saveGame(false);
+      saveGame(false);updateHUD();
+      if(leveledDetails.length)showLevelUpModal(leveledDetails);
       return;
     }
     showMessage(`Victory! +${xp} XP, +${gold}G${rewardText}`, 3500);
@@ -2633,10 +2674,15 @@ function renderTownBody() {
       </div>
     </div>`;
   } else if (townTab === 'guild') {
-    body.innerHTML = `<div class="flex flex-col gap-3">
+    body.innerHTML = renderPromotionOptions(false);
+  }
+}
+
+function renderPromotionOptions(inModal) {
+  return `<div class="flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <p class="text-xs text-zinc-300">Heroes at <b>Level 3+</b> may promote into one of two advanced classes.</p>
-        <button onclick="partyModalTab='tree';openModal('party')" class="nav-btn px-3 py-1 rounded text-xs font-bold text-amber-200">Open Skill Trees</button>
+        <p class="text-xs text-zinc-300">Heroes at <b>Level 3+</b> may choose one of two advanced classes. This choice is permanent.</p>
+        <button onclick="openSkillProgress()" class="nav-btn px-3 py-1 rounded text-xs font-bold text-amber-200">Open Skill Trees</button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.party.map((h, i) => {
         const opts = PROMOTIONS[h.role] || [];
@@ -2645,10 +2691,10 @@ function renderTownBody() {
             <span class="font-display font-bold text-amber-200">${h.name}</span>
             <span class="text-xs text-zinc-400">Lv.${h.lv} ${h.promo ? `<b class="text-purple-300">${h.promo}</b>` : h.role}</span>
           </div>
-          ${h.promo ? `<div class="text-xs text-emerald-300">Promoted to <b>${h.promo}</b>. Unlock Tier 3 nodes in the Skill Tree!</div>`
+          ${h.promo ? `<div class="text-xs text-emerald-300">Class upgraded to <b>${h.promo}</b>. Unlock Tier 3 nodes in the Skill Tree!</div>`
             : h.lv < 3 ? `<div class="text-xs text-zinc-500">Reach Level 3 to unlock promotions.</div>`
             : `<div class="grid grid-cols-2 gap-2">${opts.map((p, oi) => `
-              <button onclick="promoteHero(${i}, ${oi})" class="gold-btn p-2 rounded-lg text-left flex flex-col gap-0.5">
+              <button onclick="promoteHero(${i}, ${oi}, ${inModal})" class="gold-btn p-2 rounded-lg text-left flex flex-col gap-0.5">
                 <span class="font-display text-xs font-bold text-amber-100">${p.name}</span>
                 <span class="text-[10px] text-zinc-300 leading-tight">${p.desc}</span>
               </button>
@@ -2656,7 +2702,6 @@ function renderTownBody() {
         </div>`;
       }).join('')}</div>
     </div>`;
-  }
 }
 
 function townRest(cost) {
@@ -2711,21 +2756,24 @@ function townSell(itemId, price) {
   }
 }
 
-function promoteHero(heroIdx, optionIdx) {
+function promoteHero(heroIdx, optionIdx, inModal=false) {
+  if(battle||!state)return;
   const hero = state.party[heroIdx];
-  const opt = (PROMOTIONS[hero.role] || [])[optionIdx];
+  const opt = (PROMOTIONS[hero?.role] || [])[optionIdx];
   if (!hero || !opt || hero.lv < 3 || hero.promo) return;
+  if(!window.confirm(`Upgrade ${hero.name} to ${opt.name}? This class choice is permanent.`))return;
   hero.promo = opt.name;
   hero.sp = (hero.sp || 0) + 1;
   Object.keys(opt.bonus).forEach(k => {
-    if (k === 'hp') { hero.maxHp += opt.bonus.hp; hero.hp = getHeroStats(hero).maxHp; }
-    else if (k === 'mp') { hero.maxMp += opt.bonus.mp; hero.mp = getHeroStats(hero).maxMp; }
+    if (k === 'hp') { hero.maxHp += opt.bonus.hp; if(hero.hp>0)hero.hp = Math.min(getHeroStats(hero).maxHp,hero.hp+opt.bonus.hp); }
+    else if (k === 'mp') { hero.maxMp += opt.bonus.mp; if(hero.hp>0)hero.mp = Math.min(getHeroStats(hero).maxMp,hero.mp+opt.bonus.mp); }
     else hero.base[k] = (hero.base[k] || 0) + opt.bonus[k];
   });
   if (opt.skill && !hero.skills.includes(opt.skill)) hero.skills.push(opt.skill);
   playSfx('victory');
   saveGame(false);
-  openTownHub('guild');
+  if(inModal){selectedTreeHero=heroIdx;renderPartyStrip();openModal('promotion');}
+  else openTownHub('guild');
   showMessage(`${hero.name} has been promoted to ${opt.name}! (+1 SP)`, 3200);
 }
 
@@ -2872,7 +2920,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v1.5.0</p>
+    <p class="text-right text-[10px] text-zinc-500">v1.5.1</p>
   </div>`;
 }
 

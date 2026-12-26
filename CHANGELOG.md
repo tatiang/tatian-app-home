@@ -1,5 +1,12 @@
 # Changelog
 
+Dec 25, 2026 — Sanctum of the Mad Overlord 1.5.1
+
+- Anchor brief damage, critical hits, healing, mana recovery, revival and poison effects over the actual combatant, including multiple targets. Respect reduced-motion preferences.
+- Give level-up notifications direct links to the relevant hero's skill tree and newly unlocked class upgrades. Show persistent progression indicators on party cards.
+- Make class upgrades available from the party screen as well as the Guildhall, with confirmation before permanent class changes; preserve existing party progression and saved games.
+- Add regression coverage for combat effects and the level-up/class progression workflow.
+
 Dec 25, 2026 — Sanctum of the Mad Overlord 1.5.0
 
 - Add Story, Adventurer, and Veteran modes, escalating encounter pressure, a gentler opening encounter, varied enemy groups, and a threat meter.
