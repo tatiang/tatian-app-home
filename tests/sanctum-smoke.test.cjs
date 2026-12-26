@@ -13,7 +13,7 @@ let confirmAnswer=true; const window={addEventListener(){},confirm(){return conf
 const math=Object.create(Math);math.random=()=>0.4;
 const sand={window,document:doc,localStorage,Math:math,console,requestAnimationFrame:()=>0,setTimeout:fn=>{scheduled.push(fn);return scheduled.length},clearTimeout(){}};
 vm.createContext(sand);
-vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,openSkillProgress,promoteHero,openHeroProgress,get floors(){return FLOORS}};',sand);
+vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,guardianPending,beginGuardian,validSnapshot,drawMinimap,skillDetails,openSkillProgress,promoteHero,openHeroProgress,get floors(){return FLOORS}};',sand);
 const g=window.testGame;
 const legacy=g.createInitialState();
 legacy.party[0].lv=3;legacy.party[0].xp=47;legacy.gold=321;
@@ -112,3 +112,46 @@ confirmAnswer=true;g.promoteHero(0,0,true);assert(g.state.party[0].promo);assert
 g.openSkillProgress(0);assert(elements.get('modal-body').innerHTML.includes('Available SP'));
 g.closeModal();g.openHeroProgress(1);assert(elements.get('modal-body').innerHTML.includes('Available SP'));
 console.log('PASS: target damage and healing effects, level-up skill navigation, class unlock, promotion confirmation and persistent progress access.');
+
+// Prove every floor is 20x20 and its objective, treasure and shrines are reachable.
+for (const [i,f] of g.floors.entries()) {
+  assert.equal(f.grid.length,20);assert(f.grid.every(row=>row.length===20));
+  const queue=[[f.startX,f.startY]],seen=new Set([f.startX+','+f.startY]);
+  for (let k=0;k<queue.length;k++){
+    const [x,y]=queue[k];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=x+dx,ny=y+dy,key=nx+','+ny,t=f.grid[ny]?.[nx];
+      if(t===undefined||t===1||t===2||seen.has(key))continue;seen.add(key);queue.push([nx,ny]);
+    }
+  }
+  assert(seen.has(f.exit.x+','+f.exit.y),'unreachable exit '+f.code);
+  assert(Object.keys(f.chests).every(k=>seen.has(k)),'unreachable chest '+f.code);
+  for(let y=0;y<20;y++)for(let x=0;x<20;x++)if(f.grid[y][x]===6)assert(seen.has(x+','+y),'unreachable shrine '+f.code);
+}
+console.log('PASS: six 20×20 maps; all stairs, shrines and treasures are reachable.');
+// Simulate original 1.5.x snapshot and restore without losing party, coordinates, fog or loot.
+g.startNewGame();
+const old=JSON.parse(JSON.stringify(g.snapshotGame()));
+delete old.dungeonVersion;delete old.defeatedGuardians;
+old.explored=old.explored.slice(0,3).map(f=>f.slice(0,12).map(r=>r.slice(0,12)));
+old.floor=1;old.x=3;old.y=9;old.explored[1][9][3]=true;old.gold=951;old.party[0].lv=5;
+assert(g.validSnapshot(old));
+local.set('sanctum_mad_overlord_save_v1',JSON.stringify(old));assert(g.restoreFromSave());
+assert.equal(g.state.floor,1);assert.equal(g.state.x,3);assert.equal(g.state.y,9);assert.equal(g.state.gold,951);assert.equal(g.state.party[0].lv,5);assert.equal(g.state.explored.length,6);assert(g.state.explored[1][9][3]);assert(g.state.defeatedGuardians[0]);
+old.floor=2;old.x=5;old.y=1;old.bossDefeated=true;old._save.screen='victory';
+local.set('sanctum_mad_overlord_save_v1',JSON.stringify(old));assert(g.restoreFromSave());assert(!g.state.bossDefeated);assert(g.state.defeatedGuardians[2]);
+assert(elements.get('end-screen').classList.contains('hidden'));
+console.log('PASS: legacy 12×12 saves migrate coordinates, party, gold, fog, and completed campaign progress.');
+g.startNewGame();
+for(let f=0;f<5;f++){
+  g.closeModal();g.state.floor=f;g.state.x=17;g.state.y=17;g.interact();
+  assert(g.battle&&g.battle.isBoss);assert.equal(g.battle.guardianFloor,f);
+  assert(g.battle.enemies[0].maxHp>=240);
+  g.endBattle(true);assert(g.state.defeatedGuardians[f]);assert(!g.state.bossDefeated);
+  g.closeModal();g.interact();assert.equal(g.state.floor,f+1);assert.equal(g.state.x,g.floors[f+1].startX);assert.equal(g.state.y,g.floors[f+1].startY);
+}
+g.state.x=17;g.state.y=17;g.interact();assert(g.battle.enemies[0].maxHp>=1420);g.endBattle(true);assert(g.state.bossDefeated);assert(!elements.get('end-screen').classList.contains('hidden'));
+assert(g.saveNamedGame('Six floors cleared'));const full=g.readNamedSaves().find(s=>s.name==='Six floors cleared');g.startNewGame();assert(g.restoreNamedGame(full.id));assert(g.state.bossDefeated);assert.equal(g.state.floor,5);
+console.log('PASS: five guardian gates unlock only upon victory, Malakor ends the campaign, deep-floor saves restore.');
+g.startNewGame();g.startBattle(['slime']);g.cmdSkills();
+assert(elements.get('battle-commands').innerHTML.includes('MP'));assert(elements.get('battle-commands').innerHTML.includes('one enemy')||elements.get('battle-commands').innerHTML.includes('One enemy')||elements.get('battle-commands').innerHTML.includes('All enemies')||elements.get('battle-commands').innerHTML.includes('One living ally'));
+console.log('PASS: visible skill descriptions and targeting.');

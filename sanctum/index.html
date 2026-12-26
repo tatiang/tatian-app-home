@@ -131,7 +131,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v1.5.1 • Built Dec 25, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v1.6.0 • Built Dec 25, 2026</span>
       </div>
     </div>
 
@@ -203,7 +203,7 @@
             Encounter!
           </div>
 
-          <div id="battle-commands" class="glass-panel rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 max-w-2xl w-full">
+          <div id="battle-commands" class="glass-panel rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 max-w-2xl w-full max-h-[34vh] overflow-y-auto">
             <!-- Dynamically populated commands -->
           </div>
         </div>
@@ -218,7 +218,7 @@
           </h1>
           <div class="w-40 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent mb-5"></div>
           <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-7 max-w-md">
-            Descend three treacherous levels beneath the ruined keep. Map the dark corridors, outfit your four-hero party, master tactical CTB combat, and banish the Arch-Lich Malakor.
+            Descend six treacherous 20 × 20 levels beneath the ruined keep. Map the dark corridors, outfit your four-hero party, master tactical CTB combat, and banish the Arch-Lich Malakor.
           </p>
           <div class="w-full max-w-md mb-3 flex flex-col gap-1 text-left">
             <label for="difficulty-picker" class="text-[11px] font-semibold text-amber-300 uppercase tracking-wider">Difficulty</label>
@@ -509,17 +509,25 @@ const ITEMS = {
   lucky_coin: { id: 'lucky_coin', name: 'Weighted Coin', type: 'accessory', rarity: 'uncommon', crit: 7, eva: 5, desc: 'Fortune favors the bold.' },
   archmage_sigil: { id: 'archmage_sigil', name: 'Archmage Sigil', type: 'accessory', rarity: 'epic', mag: 12, mp: 20, desc: 'Pulsing with ancient power.' },
 
+  // Relics from the deep floors
+  duskblade: {id:'duskblade',name:'Duskblade',type:'weapon',rarity:'epic',atk:34,crit:8,desc:'Obsidian edge forged beneath the vault.',price:520},
+  starfall_staff: {id:'starfall_staff',name:'Starfall Staff',type:'weapon',rarity:'epic',mag:34,res:8,mp:15,desc:'Channels the light of fallen stars.',price:560},
+  aurora_mace: {id:'aurora_mace',name:'Aurora Mace',type:'weapon',rarity:'epic',atk:24,mag:26,desc:'A radiant relic of the sunless deep.',price:535},
+  nightweave: {id:'nightweave',name:'Nightweave Mantle',type:'armor',rarity:'epic',def:16,res:19,mag:8,hp:18,desc:'Layers of spell-resistant midnight silk.',price:505},
+  sentinel_plate: {id:'sentinel_plate',name:'Sentinel Plate',type:'armor',rarity:'epic',def:27,hp:35,res:9,desc:'Armour hammered from ancient vault steel.',price:550},
+  eclipse_charm: {id:'eclipse_charm',name:'Eclipse Charm',type:'accessory',rarity:'epic',hp:30,mp:20,res:12,desc:'A shield against deep curses.',price:480},
+  greater_tonic: {id:'greater_tonic',name:'Greater Health Tonic',type:'consumable',rarity:'uncommon',healHp:110,price:80,desc:'Restores 110 HP to one ally.'},
   // Consumables
   hp_potion: { id: 'hp_potion', name: 'Health Potion', type: 'consumable', rarity: 'common', desc: 'Restores 55 HP to one ally.', healHp: 55, price: 25 },
   mp_potion: { id: 'mp_potion', name: 'Mana Potion', type: 'consumable', rarity: 'common', desc: 'Restores 35 MP to one ally.', healMp: 35, price: 30 },
   antidote: { id: 'antidote', name: 'Antidote', type: 'consumable', rarity: 'common', desc: 'Cures poison. Poison damages a hero for up to three turns.', cure: true, price: 18 },
   revive_elixir: { id: 'revive_elixir', name: 'Revive Elixir', type: 'consumable', rarity: 'uncommon', desc: 'Revives a fallen ally with 50% HP.', revive: true, price: 65 },
-  smoke_bomb: { id: 'smoke_bomb', name: 'Smoke Bomb', type: 'consumable', rarity: 'common', desc: 'Guarantees escape from ordinary battles; cannot escape Malakor.', flee: true, price: 22 },
+  smoke_bomb: { id: 'smoke_bomb', name: 'Smoke Bomb', type: 'consumable', rarity: 'common', desc: 'Guarantees escape from ordinary battles; cannot escape a guardian.', flee: true, price: 22 },
   iron_key: { id: 'iron_key', name: 'Crypt Key', type: 'key', rarity: 'uncommon', desc: 'Unlocks barred iron doors.' },
 };
 
 const MERCHANT_STOCK = [
-  'hp_potion', 'mp_potion', 'antidote', 'revive_elixir', 'smoke_bomb',
+  'hp_potion', 'greater_tonic', 'mp_potion', 'antidote', 'revive_elixir', 'smoke_bomb',
   'steel_claymore', 'twin_daggers', 'oak_mace', 'ash_staff',
   'chainmail', 'leather_vest', 'mage_robe', 'wood_shield',
   'silver_tome', 'brass_ring', 'lucky_coin'
@@ -541,7 +549,7 @@ function getItemPrice(itemId) {
 
 const SKILLS = {
   // Fighter
-  shield_bash: { id: 'shield_bash', name: 'Shield Bash', mp: 6, target: 'enemy', power: 1.35, stat: 'atk', desc: 'Heavy bash. 55% stun chance against ordinary enemies; disrupts charged spells.' },
+  shield_bash: { id: 'shield_bash', name: 'Shield Bash', mp: 6, target: 'enemy', power: 1.35, stat: 'atk', desc: 'Heavy bash. Stuns ordinary enemies 55% of the time and bosses 20%; interrupts charged attacks.' },
   cleave: { id: 'cleave', name: 'Cleave', mp: 10, target: 'all_enemies', power: 1.05, stat: 'atk', desc: 'Sweeps all foes.' },
   holy_aegis: { id: 'holy_aegis', name: 'Holy Aegis', mp: 12, target: 'all_allies', heal: 1.1, stat: 'def', desc: 'Heals all living allies and guards them until their next turn.' },
   blood_frenzy: { id: 'blood_frenzy', name: 'Blood Frenzy', mp: 14, target: 'enemy', power: 1.95, lifesteal: 0.35, stat: 'atk', desc: 'Savage strike that drains HP.' },
@@ -626,7 +634,15 @@ const MONSTERS = {
   skeleton: { id: 'skeleton', name: 'Skeleton Knight', hp: 68, atk: 21, def: 11, mag: 8, res: 7, spd: 10, xp: 45, gold: 38, color: '#e2e8f0' },
   wraith: { id: 'wraith', name: 'Shadow Wraith', hp: 78, atk: 20, def: 8, mag: 22, res: 14, spd: 15, xp: 62, gold: 52, color: '#a78bfa' },
   mimic: { id: 'mimic', name: 'Gilded Mimic', hp: 105, atk: 27, def: 14, mag: 10, res: 10, spd: 11, xp: 85, gold: 120, color: '#facc15' },
-  malakor: { id: 'malakor', name: 'Arch-Lich Malakor', hp: 340, atk: 34, def: 16, mag: 36, res: 18, spd: 16, xp: 500, gold: 500, color: '#c084fc', boss: true },
+  crypt_warden: {id:'crypt_warden',name:'Crypt Warden',hp:240,atk:20,def:10,mag:18,res:9,spd:10,xp:115,gold:125,color:'#94a3b8',boss:true,art:'skeleton',nova:'Grave Tremor',novaMagic:false},
+  ash_sentinel: {id:'ash_sentinel',name:'Ash Sentinel',hp:390,atk:29,def:15,mag:25,res:14,spd:14,xp:190,gold:210,color:'#fb923c',boss:true,art:'skeleton',nova:'Cinder Shock',novaMagic:true},
+  mirror_regent: {id:'mirror_regent',name:'Mirror Regent',hp:560,atk:34,def:20,mag:33,res:21,spd:16,xp:290,gold:300,color:'#a5b4fc',boss:true,art:'wraith',nova:'Shattered Reflections',novaMagic:true},
+  iron_revenant: {id:'iron_revenant',name:'Iron Revenant',hp:132,atk:32,def:21,mag:12,res:12,spd:13,xp:110,gold:90,color:'#a1a1aa',art:'skeleton'},
+  gloom_stalker: {id:'gloom_stalker',name:'Gloom Stalker',hp:115,atk:27,def:13,mag:29,res:22,spd:20,xp:122,gold:96,color:'#818cf8',art:'wraith'},
+  hollow_drake: {id:'hollow_drake',name:'Hollow Drake',hp:180,atk:39,def:24,mag:33,res:20,spd:18,xp:155,gold:145,color:'#f97316',art:'goblin'},
+  vault_colossus: {id:'vault_colossus',name:'Vault Colossus',hp:760,atk:42,def:29,mag:25,res:20,spd:14,xp:400,gold:420,color:'#fbbf24',boss:true,art:'skeleton',nova:'Vaultquake',novaMagic:false},
+  eclipse_oracle: {id:'eclipse_oracle',name:'Eclipse Oracle',hp:960,atk:43,def:26,mag:48,res:32,spd:22,xp:550,gold:550,color:'#f472b6',boss:true,art:'wraith',nova:'Black Eclipse',novaMagic:true},
+  malakor: { id: 'malakor', name: 'Arch-Lich Malakor', hp: 1420, atk: 55, def: 36, mag: 60, res: 38, spd: 25, xp: 900, gold: 1000, color: '#c084fc', boss: true, nova:'Sable Nova',novaMagic:true },
 };
 
 // Dungeon Tile Codes:
@@ -729,6 +745,65 @@ const FLOORS = [
   }
 ];
 
+// Expanded original layouts. Preserve every old treasure, door and entrance coordinate.
+// The old descent connects to a new wing; guarded stairs are at the end of the wing.
+const MAP_SIZE=20, DUNGEON_VERSION=2;
+function buildGrid(){return Array.from({length:MAP_SIZE},()=>Array(MAP_SIZE).fill(1));}
+function room(g,x1,y1,x2,y2){for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)g[y][x]=0;}
+function path(g,x1,y1,x2,y2){if(x1!==x2&&y1!==y2)throw Error('Corridor must be straight');for(let y=Math.min(y1,y2);y<=Math.max(y1,y2);y++)for(let x=Math.min(x1,x2);x<=Math.max(x1,x2);x++)g[y][x]=0;}
+function placeChest(f,x,y,loot,gold){f.grid[y][x]=5;f.chests[`${x},${y}`]={loot,gold,msg:'You found '+ITEMS[loot].name+'!'};}
+const wingBosses=['crypt_warden','ash_sentinel','mirror_regent'];
+const wingEntries=[[10,10],[10,1],[10,9]];
+for(let i=0;i<3;i++){
+  const f=FLOORS[i],old=f.grid,g=buildGrid();
+  for(let y=0;y<12;y++)for(let x=0;x<12;x++)g[y][x]=old[y][x]===7||old[y][x]===9?0:old[y][x];
+  room(g,12,1,18,6);room(g,12,8,18,13);room(g,12,15,18,18);
+  room(g,1,12,5,18);room(g,7,12,10,18);
+  path(g,15,6,15,8);g[7][15]=3;path(g,15,13,15,15);g[14][15]=3;
+  path(g,5,16,7,16);g[16][6]=3;path(g,10,16,12,16);g[16][11]=3;
+  const [x,y]=wingEntries[i];path(g,x+1,y,12,y);g[y][11]=3;
+  g[10][14]=2;g[11][17]=2;g[3][16]=2;g[16][3]=2;
+  g[17][17]=7;g[12][13]=6;
+  f.grid=g;f.guardian=wingBosses[i];f.exit={x:17,y:17};
+  placeChest(f,18,2,['greater_tonic','revive_elixir','eclipse_charm'][i],65+i*45);
+  placeChest(f,2,18,['mp_potion','brass_ring','greater_tonic'][i],70+i*50);
+  placeChest(f,8,13,['hp_potion','silver_tome','revive_elixir'][i],55+i*50);
+}
+FLOORS[2].name='B3F • Gallery of the Broken Mirror';
+function deepFloor(code,name,tints,guardian,encounters,variant,loot){
+  const g=buildGrid(), f={code,name,fogColor:tints[0],wallTint:tints[1],accentTint:tints[2],floorColor:tints[3],ceilColor:'#100d14',startX:1,startY:1,startDir:1,encounters,grid:g,chests:{},guardian,exit:{x:17,y:17}};
+  const starts=[1,7,13],ends=[5,11,18];
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++)room(g,starts[c],starts[r],ends[c],ends[r]);
+  // Each level has a different topology, with a loop and a side chamber.
+  const links=[
+    [[0,0,1,0],[1,0,1,1],[1,1,0,1],[0,1,0,2],[0,2,1,2],[1,2,2,2],[1,1,2,1],[2,1,2,0],[2,1,2,2]],
+    [[0,0,0,1],[0,1,1,1],[1,1,1,0],[1,0,2,0],[2,0,2,1],[2,1,2,2],[1,1,1,2],[1,2,0,2],[1,2,2,2]],
+    [[0,0,1,0],[1,0,2,0],[2,0,2,1],[2,1,1,1],[1,1,0,1],[0,1,0,2],[0,2,1,2],[1,2,2,2],[1,0,1,1]]][variant];
+  const centers=[3,9,15];
+  for(const [a,b,c,d] of links){
+    if(b===d){const x=ends[Math.min(a,c)]+1,y=centers[b];g[y][x]=3;}
+    else{const y=ends[Math.min(b,d)]+1,x=centers[a];g[y][x]=3;}
+  }
+  for(const [x,y] of [[4,4],[10,4],[16,4],[4,10],[10,10],[16,10],[4,16],[10,16]])g[y][x]=2;
+  g[1][1]=8;g[9][8]=6;g[17][17]=guardian==='malakor'?9:7;
+  for(let j=0;j<loot.length;j++){const [x,y,item,gold]=loot[j];placeChest(f,x,y,item,gold);}
+  return f;
+}
+FLOORS.push(
+  deepFloor('B4F','B4F • The Iron Vault',['#151a20','#677585','#9b7944','#171c22'],'vault_colossus',['iron_revenant','gloom_stalker','mimic'],0,[[17,2,'duskblade',180],[2,17,'sentinel_plate',180],[8,2,'greater_tonic',100],[17,11,'revive_elixir',100]]),
+  deepFloor('B5F','B5F • The Eclipse Labyrinth',['#160e24','#5c4679','#8e58af','#211729'],'eclipse_oracle',['gloom_stalker','hollow_drake','iron_revenant'],1,[[17,2,'starfall_staff',220],[2,17,'nightweave',220],[8,2,'aurora_mace',210],[17,11,'greater_tonic',140]]),
+  deepFloor('B6F','B6F • Sanctum of the Mad Overlord',['#1b0a18','#70445e','#b34a82','#24131d'],'malakor',['hollow_drake','gloom_stalker','iron_revenant'],2,[[17,2,'eclipse_charm',250],[2,17,'greater_tonic',160],[8,2,'revive_elixir',160],[17,11,'mp_potion',160]])
+);
+function guardianPending(f=state.floor){return !!FLOORS[f].guardian&&!state.defeatedGuardians?.[f];}
+function beginGuardian(){if(guardianPending())startBattle([FLOORS[state.floor].guardian],true,null,state.floor);}
+function floorObjective(){
+  const f=FLOORS[state.floor];
+  if(state.bossDefeated)return 'Malakor has fallen.';
+  if(state.floor===0&&!state.inventory.some(i=>i.id==='iron_key')&&!state.unlockedDoors['0:8,8'])return 'Find the Crypt Key, explore the eastern wing, and defeat the Crypt Warden.';
+  if(guardianPending())return `Find the ${MONSTERS[f.guardian].name} and defeat it ${state.floor===FLOORS.length-1?'to cleanse the Sanctum':'to unlock the descent'}.`;
+  return 'Guardian defeated. Find the stairs and descend.';
+}
+
 // Static dungeon layout; opening a door belongs to the current save, not the shared map.
 const BASE_DUNGEON_GRIDS = FLOORS.map(f => f.grid.map(row => [...row]));
 function resetDungeonDoors(opened = {}) {
@@ -787,6 +862,15 @@ function setCombatPacing(value) {
   try { localStorage.setItem('sanctum_combat_pacing',combatPacing); } catch(e) {}
 }
 function normalizeExpedition(s) {
+  if(s.dungeonVersion!==DUNGEON_VERSION){
+    const old=s.explored||[];
+    s.explored=FLOORS.map((f,i)=>f.grid.map((row,y)=>row.map((_,x)=>!!old[i]?.[y]?.[x])));
+    s.defeatedGuardians={};
+    for(let i=0;i<s.floor;i++)s.defeatedGuardians[i]=true;
+    if(s.bossDefeated){s.defeatedGuardians[2]=true;s.bossDefeated=false;if(s._save?.screen==='victory')s._save.screen='dungeon';}
+    s.dungeonVersion=DUNGEON_VERSION;
+  }
+  s.defeatedGuardians ||= {};
   s.difficulty = Object.prototype.hasOwnProperty.call(DIFFICULTIES,s.difficulty) ? s.difficulty : 'adventurer';
   s.events = s.events && typeof s.events === 'object' ? s.events : {};
   s.shrines = s.shrines && typeof s.shrines === 'object' ? s.shrines : {};
@@ -801,8 +885,8 @@ function logJourney(text) {
 }
 function encounterWindow() {
   const d=difficulty(), floor=state.floor;
-  const min=Math.max(3,Math.round((8-floor)/d.encounter));
-  return {min, max:min+Math.round(8/d.encounter)};
+  const min=Math.max(7,Math.round((13-Math.min(floor,4))/d.encounter));
+  return {min, max:min+Math.round(10/d.encounter)};
 }
 function encounterPressure() {
   const {min,max}=encounterWindow();
@@ -811,9 +895,9 @@ function encounterPressure() {
 function chooseEncounter() {
   const floor=state.floor;
   if (floor===0 && state.stats.wins===0) return [Math.random()<0.65?'slime':'goblin'];
-  const weights = floor===0 ? ['slime','slime','goblin','goblin','skeleton'] : floor===1 ? ['skeleton','skeleton','goblin','wraith','wraith','mimic'] : ['wraith','wraith','skeleton','mimic'];
+  const weights = floor===0?['slime','slime','goblin','goblin','skeleton']:FLOORS[floor].encounters;
   const roll=Math.random();
-  const count=roll<(floor===0?0.65:0.4)?1: roll<(floor===2?0.82:0.90)?2:3;
+  const count=roll<(floor===0?0.65:0.4)?1: roll<(floor>=2?0.82:0.90)?2:3;
   return Array.from({length:count},()=>weights[Math.floor(Math.random()*weights.length)]);
 }
 function currentEvent() {
@@ -845,7 +929,7 @@ function showJournal() {
   document.getElementById('modal-title').textContent='Expedition Journal';
   document.getElementById('modal-body').innerHTML=`<div class="flex flex-col gap-4">
     <div class="glass-panel p-3 rounded-lg border border-amber-500/30"><div class="font-display font-bold text-amber-200">${d.label} • ${floor.code}</div>
-      <p class="text-xs text-zinc-300 mt-1">${state.bossDefeated?'Malakor has fallen.':state.floor===0?(state.inventory.some(i=>i.id==='iron_key')?'Find the iron door and descend to the Halls of Ash.':'Search for the Crypt Key and find a way down.'):state.floor===1?'Find the stairs to the Sanctum.':'Prepare for Malakor; watch for his charged spell.'}</p>
+      <p class="text-xs text-zinc-300 mt-1">${floorObjective()}</p>
       <div class="grid grid-cols-3 gap-2 mt-3 text-center"><div><b class="text-amber-200">${state.stats.steps}</b><div class="text-[10px] text-zinc-400">Steps</div></div><div><b class="text-amber-200">${state.stats.wins}</b><div class="text-[10px] text-zinc-400">Victories</div></div><div><b class="text-amber-200">${state.stats.discoveries}</b><div class="text-[10px] text-zinc-400">Discoveries</div></div></div></div>
     <label class="text-xs text-zinc-300 flex items-center justify-between">Combat animation speed <select onchange="setCombatPacing(this.value)" class="nav-btn px-3 py-2 rounded" aria-label="Combat speed"><option value="normal" ${combatPacing==='normal'?'selected':''}>Normal</option><option value="fast" ${combatPacing==='fast'?'selected':''}>Fast</option></select></label>
     <div><h4 class="font-display text-sm font-bold text-amber-200 mb-2">Recent discoveries</h4><div class="flex flex-col gap-2">${state.journal.length?state.journal.map(entry=>`<div class="border-l-2 border-amber-500/40 pl-3 text-xs text-zinc-300">${escapeSaveText(entry)}</div>`).join(''):'<p class="text-xs text-zinc-400">No discoveries recorded yet.</p>'}</div></div></div>`;
@@ -872,8 +956,8 @@ function createInitialState() {
     gold: 120,
     blessed: false,
     stepsSinceBattle: 0,
-    bossDefeated: false,
-    explored: FLOORS.map(f => Array.from({ length: 12 }, () => Array(12).fill(false))),
+    bossDefeated: false, dungeonVersion:DUNGEON_VERSION, defeatedGuardians:{},
+    explored: FLOORS.map(f => f.grid.map(row=>row.map(()=>false))),
     openedChests: {},
     unlockedDoors: {},
     inventory: [
@@ -1026,54 +1110,46 @@ const TEX_MOSS = makeTexture(t => {
   }
 });
 
-const TEX_DOOR = makeTexture(t => {
-  // Stone archway frame
-  t.fillStyle = '#3b3e44';
-  t.fillRect(0, 0, 64, 64);
-  t.fillStyle = '#25272b';
-  t.fillRect(5, 4, 54, 60);
-  // Vertical oak planks
-  for (let x = 7; x < 57; x += 10) {
-    t.fillStyle = (x % 20 === 7) ? '#5a381e' : '#4a2d17';
-    t.fillRect(x, 6, 9, 58);
-    t.fillStyle = 'rgba(0,0,0,0.35)';
-    t.fillRect(x + 9, 6, 1, 58);
+// High-resolution, recessed oak door, complete with masonry, iron hinges and latch.
+function makeDoorTexture(locked){
+  const c=document.createElement('canvas');c.width=c.height=192;
+  const t=c.getContext('2d');t.scale(3,3);
+  t.drawImage(TEX_STONE,0,0,64,64);
+  const frame=t.createLinearGradient(0,0,64,0);frame.addColorStop(0,'#26282a');frame.addColorStop(.15,'#a9a398');frame.addColorStop(.5,'#56534d');frame.addColorStop(.85,'#a29a8c');frame.addColorStop(1,'#222326');
+  t.fillStyle=frame;t.fillRect(2,1,60,63);
+  // Carved lintel arch and dark recess.
+  t.fillStyle='#151314';t.beginPath();t.moveTo(7,64);t.lineTo(7,16);t.quadraticCurveTo(7,4,32,3);t.quadraticCurveTo(57,4,57,16);t.lineTo(57,64);t.closePath();t.fill();
+  t.save();t.beginPath();t.moveTo(10,63);t.lineTo(10,16);t.quadraticCurveTo(10,7,32,6);t.quadraticCurveTo(54,7,54,16);t.lineTo(54,63);t.closePath();t.clip();
+  for(let i=0;i<6;i++){
+    const x=10+i*7.35,wood=t.createLinearGradient(x,0,x+7,0);
+    wood.addColorStop(0,'#372115');wood.addColorStop(.3,i%2?'#96623b':'#b07744');wood.addColorStop(.75,'#70401f');wood.addColorStop(1,'#27160f');
+    t.fillStyle=wood;t.fillRect(x,5,7.35,59);
+    t.strokeStyle='rgba(35,19,10,.35)';t.lineWidth=.32;
+    for(let j=0;j<5;j++){const gx=x+.8+j*1.13;t.beginPath();t.moveTo(gx,9);t.bezierCurveTo(gx+1,24,gx-1,42,gx+.3,63);t.stroke();}
+    t.fillStyle='#d4a36a';t.fillRect(x+.6,8,.35,54);
   }
-  // Iron cross-straps with rivets
-  t.fillStyle = '#1f2329';
-  t.fillRect(7, 16, 50, 5);
-  t.fillRect(7, 46, 50, 5);
-  t.fillStyle = '#6b7280';
-  [12, 24, 36, 48].forEach(rx => {
-    t.fillRect(rx, 18, 2, 2);
-    t.fillRect(rx, 48, 2, 2);
-  });
-  // Forged iron ring handle
-  t.strokeStyle = '#c8a256';
-  t.lineWidth = 2;
-  t.beginPath();
-  t.arc(46, 33, 4, 0, Math.PI * 2);
-  t.stroke();
-  t.fillStyle = '#f0d080';
-  t.fillRect(45, 28, 2, 3);
-});
-
-const TEX_LOCKED_DOOR = makeTexture(t => {
-  t.drawImage(TEX_DOOR, 0, 0);
-  // Heavy iron lock plate
-  t.fillStyle = '#262930';
-  t.fillRect(24, 24, 16, 18);
-  t.strokeStyle = '#c8a256';
-  t.lineWidth = 1.5;
-  t.strokeRect(24, 24, 16, 18);
-  // Keyhole
-  t.fillStyle = '#090a0d';
-  t.beginPath();
-  t.arc(32, 31, 2.5, 0, Math.PI * 2);
-  t.fill();
-  t.fillRect(31, 32, 2, 6);
-});
-
+  // Two inset panel borders, visually legible even at very close range.
+  t.strokeStyle='#2e1c12';t.lineWidth=1.75;t.strokeRect(14,22,36,21);
+  t.strokeStyle='#bf9057';t.lineWidth=.55;t.strokeRect(15,23,34,19);
+  for(const y of [17,47]){
+    const metal=t.createLinearGradient(0,y,0,y+5);metal.addColorStop(0,'#b2b7bb');metal.addColorStop(.2,'#575b60');metal.addColorStop(.75,'#22272b');metal.addColorStop(1,'#0d1113');
+    t.fillStyle=metal;t.fillRect(10,y,44,5);t.fillStyle='#d0ccbc';
+    for(const x of [13,23,34,45,51]){t.beginPath();t.arc(x,y+2.4,.8,0,Math.PI*2);t.fill();}
+    t.fillStyle='#101316';t.fillRect(10,y-1,4,7);
+  }
+  // A brass plate, iron ring, and clearly visible keyhole on locked doors.
+  t.fillStyle='#1e1711';t.fillRect(41,28,9,13);
+  t.fillStyle=locked?'#d7a64b':'#88794f';t.fillRect(42,29,7,11);
+  t.strokeStyle='#e7d5a0';t.lineWidth=.55;t.strokeRect(42,29,7,11);
+  t.strokeStyle='#35291a';t.lineWidth=2.4;t.beginPath();t.arc(45.5,34.3,3.25,0,Math.PI*2);t.stroke();
+  t.strokeStyle='#ead299';t.lineWidth=1;t.beginPath();t.arc(45.5,33.9,3.25,0,Math.PI*2);t.stroke();
+  if(locked){t.fillStyle='#f1c66d';t.fillRect(28,29,10,12);t.strokeStyle='#392818';t.lineWidth=1;t.strokeRect(28,29,10,12);t.fillStyle='#21170f';t.beginPath();t.arc(33,33.3,1.7,0,Math.PI*2);t.fill();t.fillRect(32.3,34.2,1.4,4);}
+  t.restore();t.strokeStyle='#181719';t.lineWidth=.6;
+  for(let y=13;y<64;y+=8){t.beginPath();t.moveTo(2,y);t.lineTo(7,y);t.moveTo(57,y);t.lineTo(62,y);t.stroke();}
+  return c;
+}
+const TEX_DOOR=makeDoorTexture(false);
+const TEX_LOCKED_DOOR=makeDoorTexture(true);
 
 // Initialize floating dust motes
 for (let i = 0; i < 36; i++) {
@@ -1172,17 +1248,24 @@ function renderDungeon(time) {
 
     let hit = 0, side = 0, tile = 1;
     let steps = 0;
-    while (hit === 0 && steps < 24) {
+    while (hit === 0 && steps < MAP_SIZE*2+4) {
       steps++;
       if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
       else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
 
-      if (mapY < 0 || mapY >= 12 || mapX < 0 || mapX >= 12) { hit = 1; tile = 1; break; }
+      if (mapY < 0 || mapY >= grid.length || mapX < 0 || mapX >= grid[mapY].length) { hit = 1; tile = 1; break; }
       const t = grid[mapY][mapX];
       if (t === 1 || t === 2 || t === 3 || t === 4) { hit = 1; tile = t; }
     }
 
-    const perpWallDist = side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY);
+    let perpWallDist = side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY);
+    if(tile===3||tile===4){
+      const middle=side===0?(mapX+.5-camX)/rayDirX:(mapY+.5-camY)/rayDirY;
+      const cross=side===0?camY+middle*rayDirY:camX+middle*rayDirX;
+      const crossCell=side===0?mapY:mapX;
+      if(Number.isFinite(middle)&&middle>=perpWallDist&&cross>=crossCell&&cross<crossCell+1)perpWallDist=middle;
+      else tile=1;
+    }
     const safeDist = Math.max(0.1, perpWallDist);
     zBuffer[x] = safeDist;
 
@@ -1191,19 +1274,17 @@ function renderDungeon(time) {
 
     let wallX = side === 0 ? camY + safeDist * rayDirY : camX + safeDist * rayDirX;
     wallX -= Math.floor(wallX);
-    let texX = Math.floor(wallX * texSize);
-    if (side === 0 && rayDirX > 0) texX = texSize - texX - 1;
-    if (side === 1 && rayDirY < 0) texX = texSize - texX - 1;
-
-    let tex = TEX_STONE;
-    if (tile === 2) tex = TEX_MOSS;
-    else if (tile === 3) tex = TEX_DOOR;
-    else if (tile === 4) tex = TEX_LOCKED_DOOR;
-
-    ctx.drawImage(tex, texX, 0, 1, texSize, x, drawStart, 1, lineHeight);
+    let tex=TEX_STONE;
+    if(tile===2)tex=TEX_MOSS;
+    else if(tile===3)tex=TEX_DOOR;
+    else if(tile===4)tex=TEX_LOCKED_DOOR;
+    const width=tex.width;
+    let texX=Math.max(0,Math.min(width-1,Math.floor(wallX*width)));
+    if((side===0&&rayDirX>0)||(side===1&&rayDirY<0))texX=width-texX-1;
+    ctx.drawImage(tex,texX,0,1,tex.height,x,drawStart,1,lineHeight);
 
     // Subtle vertical seam lines between grid tiles for clearer spatial readability
-    if (texX === 0 || texX === texSize - 1) {
+    if (texX === 0 || texX === width - 1) {
       ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
       ctx.fillRect(x, drawStart, 1, lineHeight);
     }
@@ -1217,17 +1298,17 @@ function renderDungeon(time) {
 
   // Collect billboard sprites (Chests, Shrines, Stairs, Boss)
   const sprites = [];
-  for (let y = 0; y < 12; y++) {
-    for (let x = 0; x < 12; x++) {
+  for (let y = 0; y < grid.length; y++) {
+    for (let x = 0; x < grid[y].length; x++) {
       const t = grid[y][x];
       if (t === 5 && !state.openedChests[`${state.floor}:${x},${y}`]) {
         sprites.push({ x: x + 0.5, y: y + 0.5, type: 'chest' });
       } else if (t === 6) {
         sprites.push({ x: x + 0.5, y: y + 0.5, type: 'shrine' });
+      } else if ((t===7||t===9)&&guardianPending()) {
+        sprites.push({x:x+.5,y:y+.5,type:'boss'});
       } else if (t === 7 || t === 8) {
         sprites.push({ x: x + 0.5, y: y + 0.5, type: t === 7 ? 'down' : 'up' });
-      } else if (t === 9 && !state.bossDefeated) {
-        sprites.push({ x: x + 0.5, y: y + 0.5, type: 'boss' });
       }
     }
   }
@@ -1255,15 +1336,34 @@ function renderDungeon(time) {
     ctx.globalAlpha = alpha;
 
     if (s.type === 'chest') {
-      const cw = size * 0.42, ch = size * 0.28;
-      const cx = screenX - cw / 2, cy = midY + size * 0.14;
-      ctx.fillStyle = '#5a361a';
-      ctx.fillRect(cx, cy, cw, ch);
-      ctx.strokeStyle = '#f0d080';
-      ctx.lineWidth = Math.max(1.5, cw * 0.05);
-      ctx.strokeRect(cx, cy, cw, ch);
-      ctx.fillStyle = '#f0d080';
-      ctx.fillRect(cx + cw * 0.44, cy + ch * 0.35, cw * 0.12, ch * 0.22);
+      const cw=size*.48,ch=size*.29,x=screenX-cw/2,y=midY+size*.16;
+      ctx.save();ctx.translate(x,y);ctx.scale(cw,ch);
+      function poly(points,fill,stroke='#17100a',line=.012){
+        ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}
+      }
+      ctx.fillStyle='rgba(0,0,0,.58)';ctx.beginPath();ctx.ellipse(.55,1.03,.62,.14,0,0,Math.PI*2);ctx.fill();
+      const front=ctx.createLinearGradient(0,.3,0,1);front.addColorStop(0,'#b87d42');front.addColorStop(.5,'#70411e');front.addColorStop(1,'#362215');
+      poly([[.02,.37],[.88,.37],[.88,1],[.02,1]],front);
+      poly([[.88,.37],[1.07,.15],[1.07,.78],[.88,1]],'#4c2a15');
+      // Rounded lid, top and right side surfaces.
+      const lid=ctx.createLinearGradient(0,-.02,0,.4);lid.addColorStop(0,'#e2b171');lid.addColorStop(.35,'#a66832');lid.addColorStop(1,'#563018');
+      ctx.beginPath();ctx.moveTo(.02,.37);ctx.quadraticCurveTo(.02,.10,.16,.04);ctx.lineTo(.83,.04);ctx.quadraticCurveTo(.90,.15,.88,.37);ctx.closePath();ctx.fillStyle=lid;ctx.fill();ctx.strokeStyle='#2d1a10';ctx.lineWidth=.013;ctx.stroke();
+      poly([[.16,.04],[.35,-.17],[1.01,-.17],[.83,.04]],'#ad7842');
+      poly([[.83,.04],[1.01,-.17],[1.07,.15],[.88,.37]],'#805022');
+      // Wood grain and curved iron/brass binding.
+      ctx.strokeStyle='rgba(45,25,12,.65)';ctx.lineWidth=.009;
+      for(const yy of [.52,.70,.86]){ctx.beginPath();ctx.moveTo(.04,yy);ctx.bezierCurveTo(.30,yy-.05,.63,yy+.04,.86,yy);ctx.stroke();}
+      for(const bx of [.09,.73]){
+        ctx.fillStyle='#4a351b';ctx.fillRect(bx,.04,.11,.96);
+        ctx.fillStyle='#d9b15c';ctx.fillRect(bx+.012,.04,.08,.96);
+        ctx.fillStyle='#84602a';ctx.fillRect(bx+.077,.04,.027,.96);
+        poly([[bx,.04],[bx+.18,-.17],[bx+.28,-.17],[bx+.11,.04]],'#c49b49');
+        ctx.fillStyle='#fff0b6';for(const yy of [.16,.33,.53,.79,.94]){ctx.beginPath();ctx.ellipse(bx+.052,yy,.013,.02,0,0,Math.PI*2);ctx.fill();}
+      }
+      ctx.fillStyle='#3a2413';ctx.fillRect(.02,.36,.86,.045);ctx.fillStyle='#d5ad58';ctx.fillRect(.02,.38,.86,.02);
+      poly([[.39,.38],[.56,.38],[.56,.64],[.475,.70],[.39,.64]],'#e9c574','#5c3f20',.018);
+      ctx.fillStyle='#23150b';ctx.beginPath();ctx.ellipse(.475,.51,.028,.035,0,0,Math.PI*2);ctx.fill();ctx.fillRect(.46,.52,.03,.08);
+      ctx.restore();
     } else if (s.type === 'shrine') {
       const glow = ctx.createRadialGradient(screenX, midY, 2, screenX, midY, size * 0.4);
       glow.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
@@ -1339,7 +1439,7 @@ function markExplored() {
     for (let dx = -1; dx <= 1; dx++) {
       const nx = state.x + dx;
       const ny = state.y + dy;
-      if (nx >= 0 && nx < 12 && ny >= 0 && ny < 12) {
+      if (nx >= 0 && nx < MAP_SIZE && ny >= 0 && ny < MAP_SIZE) {
         state.explored[f][ny][nx] = true;
       }
     }
@@ -1350,14 +1450,14 @@ function drawMinimap(targetCanvas, fullMode = false) {
   const mctx = targetCanvas.getContext('2d');
   const w = targetCanvas.width;
   const h = targetCanvas.height;
-  const cell = w / 12;
+  const cell = w / MAP_SIZE;
   const floor = FLOORS[state.floor];
 
   mctx.fillStyle = '#07090d';
   mctx.fillRect(0, 0, w, h);
 
-  for (let y = 0; y < 12; y++) {
-    for (let x = 0; x < 12; x++) {
+  for (let y = 0; y < MAP_SIZE; y++) {
+    for (let x = 0; x < MAP_SIZE; x++) {
       if (!state.explored[state.floor][y][x]) continue;
       const t = floor.grid[y][x];
       if (t === 1 || t === 2) mctx.fillStyle = t === 2 ? '#34473b' : '#2a2f3a';
@@ -1374,12 +1474,11 @@ function drawMinimap(targetCanvas, fullMode = false) {
       } else if (t === 6) {
         mctx.fillStyle = (state.shrines[state.floor]||0)>=difficulty().shrine?'#64748b':'#38bdf8';
         mctx.beginPath(); mctx.arc(x * cell + cell / 2, y * cell + cell / 2, cell * 0.28, 0, Math.PI * 2); mctx.fill();
+      } else if ((t===7||t===9)&&guardianPending()) {
+        mctx.fillStyle='#ef4444';mctx.beginPath();mctx.arc(x*cell+cell/2,y*cell+cell/2,cell*.34,0,Math.PI*2);mctx.fill();
       } else if (t === 7 || t === 8) {
         mctx.fillStyle = t === 7 ? '#a855f7' : '#f0d080';
         mctx.fillRect(x * cell + cell * 0.22, y * cell + cell * 0.22, cell * 0.56, cell * 0.56);
-      } else if (t === 9 && !state.bossDefeated) {
-        mctx.fillStyle = '#ef4444';
-        mctx.beginPath(); mctx.arc(x * cell + cell / 2, y * cell + cell / 2, cell * 0.34, 0, Math.PI * 2); mctx.fill();
       }
     }
   }
@@ -1428,7 +1527,7 @@ function moveStep(fwd, strafe) {
   const r = DIR_VEC[(state.dir + 1) % 4];
   const nx = state.x + f.x * fwd + r.x * strafe;
   const ny = state.y + f.y * fwd + r.y * strafe;
-  if (nx < 0 || nx >= 12 || ny < 0 || ny >= 12) return;
+  if (nx < 0 || nx >= MAP_SIZE || ny < 0 || ny >= MAP_SIZE) return;
 
   const tile = FLOORS[state.floor].grid[ny][nx];
   if (tile === 1 || tile === 2) {
@@ -1448,8 +1547,8 @@ function moveStep(fwd, strafe) {
   markExplored();
   updateHUD();
 
-  if (tile === 9 && !state.bossDefeated) {
-    startBattle(['malakor'], true);
+  if (tile===9 && guardianPending()) {
+    beginGuardian();
     return;
   }
 
@@ -1471,7 +1570,7 @@ function getFrontTile() {
   const f = DIR_VEC[state.dir];
   const fx = state.x + f.x;
   const fy = state.y + f.y;
-  if (fx < 0 || fx >= 12 || fy < 0 || fy >= 12) return { tile: -1, x: fx, y: fy };
+  if (fx < 0 || fx >= MAP_SIZE || fy < 0 || fy >= MAP_SIZE) return { tile: -1, x: fx, y: fy };
   return { tile: FLOORS[state.floor].grid[fy][fx], x: fx, y: fy };
 }
 
@@ -1487,7 +1586,8 @@ function updateContextPrompt() {
   if (currentEvent()) { txt.textContent='Investigate'; wrap.classList.remove('hidden'); }
   else if (here === 5 && !state.openedChests[`${state.floor}:${state.x},${state.y}`]) { txt.textContent = 'Open Chest'; wrap.classList.remove('hidden'); }
   else if (here === 6) { txt.textContent = (state.shrines[state.floor]||0)>=difficulty().shrine?'Shrine Exhausted':'Drink from Shrine'; wrap.classList.remove('hidden'); }
-  else if (here === 7) { txt.textContent = 'Descend Stairs'; wrap.classList.remove('hidden'); }
+  else if (here===9&&guardianPending()) {txt.textContent='Challenge Malakor';wrap.classList.remove('hidden');}
+  else if (here === 7) { txt.textContent = guardianPending()?'Challenge '+MONSTERS[FLOORS[state.floor].guardian].name:'Descend Stairs'; wrap.classList.remove('hidden'); }
   else if (here === 8) { txt.textContent = state.floor===0?'Return to Oakhaven':'Ascend Stairs'; wrap.classList.remove('hidden'); }
   else if (front.tile === 3) { txt.textContent = 'Open Door'; wrap.classList.remove('hidden'); }
   else if (front.tile === 4) { txt.textContent = 'Unlock Door'; wrap.classList.remove('hidden'); }
@@ -1534,6 +1634,7 @@ function interact() {
     openTownHub();
     return;
   }
+  if ((here===7||here===9)&&guardianPending()){beginGuardian();return;}
   if (here === 7 && state.floor < FLOORS.length - 1) {
     state.floor++;
     state.stepsSinceBattle=0;
@@ -1675,8 +1776,8 @@ function openModal(type) {
   if (type === 'map') {
     title.textContent = `${FLOORS[state.floor].name} — Explored Map`;
     body.innerHTML = `<div class="flex flex-col items-center gap-3">
-      <canvas id="full-map-canvas" width="360" height="360" class="rounded-lg border border-amber-500/40 bg-black w-72 h-72 sm:w-96 sm:h-96"></canvas>
-      <div class="text-xs text-zinc-400">Gold: <span class="text-amber-300 font-bold">${state.gold}G</span> • Unexplored rooms remain hidden</div>
+      <canvas id="full-map-canvas" width="480" height="480" class="rounded-lg border border-amber-500/40 bg-black w-72 h-72 sm:w-96 sm:h-96"></canvas>
+      <div class="text-xs text-zinc-400">Gold: <span class="text-amber-300 font-bold">${state.gold}G</span> • 20 × 20 • Unexplored rooms remain hidden</div>
     </div>`;
     drawMinimap(document.getElementById('full-map-canvas'), true);
     return;
@@ -1731,7 +1832,7 @@ function openModal(type) {
       return;
     }
 
-    body.innerHTML = `${tabBar}<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${state.party.map((h, hIdx) => {
+    body.innerHTML = `${tabBar}<p class="text-[11px] text-zinc-400 mb-2"><b class="text-sky-200">RES</b> = magical resistance, reducing spell damage. <b class="text-amber-200">VIT</b> = vitality at character creation, increasing HP and DEF.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${state.party.map((h, hIdx) => {
       const st = getHeroStats(h);
       const canPromo = h.lv >= 3 && !h.promo;
       const equipSlots = ['weapon', 'offhand', 'armor', 'accessory'].map(slot => {
@@ -1772,6 +1873,7 @@ function openModal(type) {
           <div>
             <div class="font-display font-bold text-amber-200 flex items-center gap-1.5">${h.name} <span class="text-xs text-zinc-400 font-sans">Lv.${h.lv} ${h.promo || h.role}</span> ${canPromo ? `<button onclick="openModal('promotion')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-700/80 text-purple-100 font-bold animate-pulse">PROMOTE!</button>` : ''}</div>
             <div class="text-[11px] text-zinc-400">XP: ${h.xp}/${h.nextXp} • SP: <b class="text-amber-300">${h.sp || 0}</b></div>
+            <details class="text-xs mt-1"><summary class="text-sky-300 cursor-pointer">Known skills and spells</summary><div class="mt-1 space-y-1">${heroSkills(h).map(id=>`<div><b class="text-amber-200">${SKILLS[id].name} · ${SKILLS[id].mp} MP</b><div class="text-zinc-300 text-[10px]">${escapeSaveText(skillDetails(SKILLS[id]))}</div></div>`).join('')}</div></details>
           </div>
           <button onclick="toggleHeroRow('${h.id}')" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${h.row} Row</button>
         </div>
@@ -1779,7 +1881,7 @@ function openModal(type) {
           <div><span class="text-zinc-500">ATK</span> <b class="text-amber-100">${st.atk}</b></div>
           <div><span class="text-zinc-500">DEF</span> <b class="text-amber-100">${st.def}</b></div>
           <div><span class="text-zinc-500">MAG</span> <b class="text-sky-300">${st.mag}</b></div>
-          <div><span class="text-zinc-500">RES</span> <b class="text-sky-200">${st.res}</b></div>
+          <div><span class="text-zinc-500" title="Magical resistance reduces damage from spells. VIT is vitality: HP and physical defense.">RES (Magic)</span> <b class="text-sky-200">${st.res}</b></div>
           <div><span class="text-zinc-500">SPD</span> <b class="text-emerald-300">${st.spd}</b></div>
           <div><span class="text-zinc-500">CRT</span> <b class="text-rose-300">${st.crit}%</b></div>
         </div>
@@ -2003,11 +2105,11 @@ function buildTurnQueue() {
   battle.enemies.forEach((e,i)=>{if(e.hp>0)units.push({side:'enemy',id:i,name:e.name,spd:e.spd+Math.random()*2});});
   return units.sort((a,b)=>b.spd-a.spd);
 }
-function startBattle(enemyIds,isBoss=false,eventId=null) {
+function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null) {
   if(battle||!state)return;
   const d=difficulty();
   battle={
-    isBoss,eventId,round:1,turnPrepared:false,token:0,
+    isBoss,eventId,guardianFloor,round:1,turnPrepared:false,token:0,
     enemies:enemyIds.map((id,i)=>{
       const base=MONSTERS[id]; const hp=Math.round(base.hp*d.hp);
       return {...base,uid:i,maxHp:hp,hp,atk:Math.round(base.atk*d.attack),mag:Math.round(base.mag*d.attack),xp:Math.round(base.xp*d.reward),gold:Math.round(base.gold*d.reward),stun:0,charging:false,turns:0};
@@ -2017,7 +2119,7 @@ function startBattle(enemyIds,isBoss=false,eventId=null) {
   state.stepsSinceBattle=0;
   battle.turnQueue=buildTurnQueue();
   document.getElementById('battle-overlay').classList.remove('hidden');
-  battleMessage(isBoss?'Arch-Lich Malakor rises from his throne!':eventId?'The challenge awakens its guardians!':'Monsters approach the party!');
+  battleMessage(isBoss?MONSTERS[enemyIds[0]].name+' challenges the party! Prepare for a prolonged battle.':eventId?'The challenge awakens its guardians!':'Monsters approach the party!');
   playSfx('hit');processTurn();
 }
 function battleMessage(message) {
@@ -2045,7 +2147,7 @@ function renderBattle() {
     if(e.hp<=0)return '';
     const pct=Math.max(0,Math.round(e.hp/e.maxHp*100)), targetable=battle.mode==='target_enemy';
     return `<button type="button" id="enemy-${i}" ${targetable?`onclick="selectEnemyTarget(${i})"`:'disabled'} class="flex flex-col items-center gap-1 min-w-0 rounded-lg p-1 transition ${targetable?'cursor-pointer ring-1 ring-amber-300 hover:bg-amber-900/30':'opacity-100'}" aria-label="${e.name}, ${Math.max(0,e.hp)} of ${e.maxHp} health">
-      ${getMonsterSVG(e.id,e.color)}
+      ${getMonsterSVG(e.art||e.id,e.color)}
       <div class="glass-panel rounded px-2 py-1 text-center w-full">
         <div class="font-display text-[11px] font-bold text-amber-100 leading-tight">${targetable?'['+(i+1)+'] ':''}${e.name}</div>
         <div class="text-[10px] text-zinc-300 tabular-nums">${Math.max(0,e.hp)}/${e.maxHp} HP</div>
@@ -2137,7 +2239,7 @@ function useBattleItem(itemId) {
   if(!canHeroChoose('items'))return;
   const item=ITEMS[itemId];
   if(!item||!battleItems().some(e=>e.id===itemId))return;
-  if(item.flee){if(battle.isBoss){battleMessage('Malakor seals the exits!');return;}removeItemFromInventory(itemId);escapeBattle('You vanish in a cloud of smoke!');return;}
+  if(item.flee){if(battle.isBoss){battleMessage('The guardian seals the exits!');return;}removeItemFromInventory(itemId);escapeBattle('You vanish in a cloud of smoke!');return;}
   if(!state.party.some(h=>usableItemOn(item,h))){battleMessage('No valid target for '+item.name+'.');return;}
   battle.selectedItem=itemId;battle.mode='item_target';
   battleMessage('Choose who receives '+item.name+'.');
@@ -2160,13 +2262,19 @@ function cmdAttack() {
   renderBattle();
 }
 function heroSkills(hero) {return [...new Set(hero.skills)].filter(id=>SKILLS[id]);}
+function skillDetails(sk){
+  const targeting={enemy:'One enemy',all_enemies:'All enemies',ally:'One living ally',all_allies:'All living allies'}[sk.target]||'Target';
+  const stat=sk.stat.toUpperCase();
+  const scaling=sk.heal?`Restores about ${sk.heal} × ${stat} HP`:`${stat}-based damage${sk.hits>1?' · '+sk.hits+' hits':''}`;
+  return `${sk.desc} ${sk.reviveAll?'All allies, including fallen':targeting}. ${scaling}.`;
+}
 function cmdSkills() {
   if(!canHeroChoose('main','target_ally','target_enemy'))return;
   battle.mode='skills';battle.selectedSkill=null;
   const hero=currentHero();
   document.getElementById('battle-commands').innerHTML=heroSkills(hero).map((id,i)=>{
     const sk=SKILLS[id];
-    return `<button onclick="pickSkill('${id}')" ${hero.mp>=sk.mp?'':'disabled'} title="${escapeSaveText(sk.desc)}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${sk.name} <span class="text-sky-300">${sk.mp}MP</span></button>`;
+    return `<button onclick="pickSkill('${id}')" ${hero.mp>=sk.mp?'':'disabled'} title="${escapeSaveText(skillDetails(sk))}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold text-left max-w-[260px]"><span class="block">[${i+1}] ${sk.name} <span class="text-sky-300">${sk.mp} MP</span></span><span class="block text-[10px] leading-tight font-normal opacity-90 mt-1">${escapeSaveText(skillDetails(sk))}</span></button>`;
   }).join('')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
 }
 function pickSkill(id) {
@@ -2253,11 +2361,11 @@ function runEnemyTurn(idx) {
   if(enemy.stun>0){enemy.stun--;enemy.charging=false;battleMessage(`${enemy.name} is stunned and loses its turn!`);}
   else if(enemy.charging){
     enemy.charging=false;enemy.turns++;
-    const damages=living.map(h=>`${h.name} −${enemyDamage(enemy,h,true,.8)}`);
-    playSfx('spell');triggerShake();battleMessage('Malakor unleashes Sable Nova! '+damages.join(' · '));
-  } else if(enemy.boss&&enemy.hp<=enemy.maxHp*.55&&(enemy.turns%3===0||!enemy.phaseTwo)){
+    const damages=living.map(h=>`${h.name} −${enemyDamage(enemy,h,enemy.novaMagic!==false,enemy.id==='malakor' ? .95 : .8)}`);
+    playSfx('spell');triggerShake();battleMessage(enemy.name+' unleashes '+enemy.nova+'! '+damages.join(' · '));
+  } else if(enemy.boss&&((enemy.hp<=enemy.maxHp*.55&&(enemy.turns%3===0||!enemy.phaseTwo))||(enemy.id==='malakor'&&enemy.turns>0&&enemy.turns%(enemy.hp<=enemy.maxHp*.25?2:4)===0))){
     enemy.phaseTwo=true;enemy.charging=true;enemy.turns++;
-    battleMessage('Malakor gathers a storm of shadow! Defend before his next turn.');
+    battleMessage(enemy.name+' prepares '+enemy.nova+'! Defend before the next enemy turn.');
   } else {
     enemy.turns++;
     const magical=enemy.mag>enemy.atk;
@@ -2336,7 +2444,7 @@ function showLevelUpModal(leveledDetails) {
 }
 
 function endBattle(victory) {
-  const wasBoss = battle.isBoss, eventId=battle.eventId;
+  const wasBoss = battle.isBoss, eventId=battle.eventId, guardianFloor=battle.guardianFloor, defeatedName=battle.enemies[0].name;
   battleEndGuardUntil = Date.now() + 650;
   if (victory) {
     const xp = battle.enemies.reduce((s, e) => s + e.xp, 0);
@@ -2349,7 +2457,7 @@ function endBattle(victory) {
       state.events[event.id]='challenge';state.stats.discoveries++;addItemToInventory(event.reward);state.gold+=event.rewardGold;
       rewardText=' · '+ITEMS[event.reward].name+' +'+event.rewardGold+'G';logJourney(event.title+' — Challenge completed. Found '+ITEMS[event.reward].name+'.');
     } else if(!wasBoss&&Math.random()<.28) {
-      const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
+      const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:state.floor>=3?['greater_tonic','mp_potion','revive_elixir','smoke_bomb']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
       const drop=pool[Math.floor(Math.random()*pool.length)];addItemToInventory(drop);rewardText=' · Loot: '+ITEMS[drop].name;
     }
     logJourney(`Victory on ${FLOORS[state.floor].code}: +${xp} XP, +${gold}G${rewardText}`);
@@ -2385,7 +2493,17 @@ function endBattle(victory) {
     });
     document.getElementById('battle-overlay').classList.add('hidden');
     battle = null;
-    if (wasBoss) {
+    if(wasBoss&&guardianFloor!==null){
+      state.defeatedGuardians[guardianFloor]=true;
+      if(guardianFloor!==FLOORS.length-1){
+        logJourney(defeatedName+' defeated — stairs unlocked.');
+        showMessage(defeatedName+' defeated! The stairs are unlocked.',4000);
+        updateHUD();saveGame(false);
+        if(leveledDetails.length)showLevelUpModal(leveledDetails);
+        return;
+      }
+    }
+    if (wasBoss && (guardianFloor===FLOORS.length-1||defeatedName==='Arch-Lich Malakor')) {
       state.bossDefeated = true;logJourney('Malakor defeated — Sanctum cleansed!');
       showEndScreen(true);
       saveGame(false);updateHUD();
@@ -2792,13 +2910,14 @@ function escapeSaveText(value) {
 
 function validSnapshot(s) {
   return !!s && Number.isInteger(s.floor) && s.floor >= 0 && s.floor < FLOORS.length &&
-    Number.isInteger(s.x) && Number.isInteger(s.y) && s.x >= 0 && s.x < 12 && s.y >= 0 && s.y < 12 &&
+    Number.isInteger(s.x) && Number.isInteger(s.y) && s.x >= 0 && s.x < MAP_SIZE && s.y >= 0 && s.y < MAP_SIZE &&
     Number.isInteger(s.dir) && s.dir >= 0 && s.dir < 4 && Number.isFinite(s.gold) &&
     Array.isArray(s.party) && s.party.length === 4 && s.party.every(h =>
       h && typeof h.name === 'string' && CLASS_TEMPLATES[h.role] && h.base && h.equip &&
       Array.isArray(h.skills) && Number.isFinite(h.lv) && Number.isFinite(h.hp) && Number.isFinite(h.mp)) &&
-    Array.isArray(s.inventory) && Array.isArray(s.explored) && s.explored.length === FLOORS.length &&
-    s.explored.every(f => Array.isArray(f) && f.length === 12 && f.every(row => Array.isArray(row) && row.length === 12));
+    Array.isArray(s.inventory) && Array.isArray(s.explored) &&
+    ((s.dungeonVersion===DUNGEON_VERSION&&s.explored.length===FLOORS.length&&s.explored.every(f=>Array.isArray(f)&&f.length===MAP_SIZE&&f.every(row=>Array.isArray(row)&&row.length===MAP_SIZE)))||
+    (s.dungeonVersion!==DUNGEON_VERSION&&s.floor<3&&s.x<12&&s.y<12&&s.explored.length===3&&s.explored.every(f=>Array.isArray(f)&&f.length===12&&f.every(row=>Array.isArray(row)&&row.length===12))));
 }
 
 function readAutosave() {
@@ -2920,7 +3039,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v1.5.1</p>
+    <p class="text-right text-[10px] text-zinc-500">v1.6.0</p>
   </div>`;
 }
 

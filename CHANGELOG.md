@@ -1,5 +1,14 @@
 # Changelog
 
+Dec 25, 2026 — Sanctum of the Mad Overlord 1.6.0
+
+- Expand the original three floors to 20×20 and add three original 20×20 floors: The Iron Vault, The Eclipse Labyrinth and the relocated Sanctum. Preserve existing treasure, door and entrance coordinates.
+- Guard every descent with a distinct boss, move Malakor to B6 and raise his base HP from 340 to 1,420 with more frequent telegraphed attacks. Add deeper enemies, equipment, tonics and adjust encounter pacing for larger maps.
+- Redraw close-up doors with recessed oak, iron hinges, lockplates and ring handles. Render dimensional treasure chests with curved lids, brass bands, keyholes, wood grain and shadows.
+- Display spell and skill descriptions, targeting, and stat scaling in combat and in party profiles. Clarify RES as magical resistance, distinct from VIT.
+- Migrate legacy 12×12 save maps to 20×20 while retaining party progression, explored cells, loot and doors. Former completed campaigns resume at B3 with prior guardians marked defeated.
+- Validate connectivity, guardian gates, floor transitions, legacy saves, final victory, and skill descriptions in regression tests.
+
 Dec 25, 2026 — Sanctum of the Mad Overlord 1.5.1
 
 - Anchor brief damage, critical hits, healing, mana recovery, revival and poison effects over the actual combatant, including multiple targets. Respect reduced-motion preferences.
