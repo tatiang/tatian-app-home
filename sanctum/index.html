@@ -135,7 +135,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v1.4.2 • Built Dec 25, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v1.5.0 • Built Dec 25, 2026</span>
       </div>
     </div>
 
@@ -157,9 +157,10 @@
       <button onclick="openModal('map')" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide" title="Full Map (M)">
         <span class="hidden sm:inline">Map</span> <span class="text-amber-300/80">[M]</span>
       </button>
-      <button onclick="openTownHub()" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide border-amber-400/45 text-amber-200" title="Return to Oakhaven Town Hub (T)">
+      <button onclick="requestTown()" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide border-amber-400/45 text-amber-200" title="Return to Oakhaven Town Hub (T)">
         <span class="hidden sm:inline">Town</span> <span class="text-amber-300/80">[T]</span>
       </button>
+      <button onclick="openModal('journal')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Expedition Journal (J)" aria-label="Expedition Journal">J</button>
       <button onclick="openModal('save')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Save & Restore Progress">💾</button>
       <button id="mute-btn" onclick="toggleMute()" class="nav-btn px-2 py-1 rounded text-[11px]" title="Toggle Audio">🔊</button>
     </div>
@@ -198,11 +199,11 @@
         </div>
 
         <!-- Enemy Stage -->
-        <div id="enemy-stage" class="flex-1 flex items-center justify-center gap-3 sm:gap-8 px-4 py-2 overflow-hidden"></div>
+        <div id="enemy-stage" class="flex-1 flex items-center justify-center gap-2 sm:gap-6 px-2 py-2 overflow-y-auto min-h-0"></div>
 
         <!-- Battle Command Bar -->
         <div class="p-2.5 sm:p-3 flex flex-col items-center gap-2">
-          <div id="battle-log" class="text-xs sm:text-sm text-amber-100/95 bg-black/70 border border-amber-500/30 rounded-full px-4 py-1 max-w-xl text-center truncate">
+          <div id="battle-log" class="text-xs sm:text-sm text-amber-100/95 bg-black/70 border border-amber-500/30 rounded-full px-4 py-1 max-w-xl text-center" role="status" aria-live="polite">
             Encounter!
           </div>
 
@@ -223,6 +224,11 @@
           <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-7 max-w-md">
             Descend three treacherous levels beneath the ruined keep. Map the dark corridors, outfit your four-hero party, master tactical CTB combat, and banish the Arch-Lich Malakor.
           </p>
+          <div class="w-full max-w-md mb-3 flex flex-col gap-1 text-left">
+            <label for="difficulty-picker" class="text-[11px] font-semibold text-amber-300 uppercase tracking-wider">Difficulty</label>
+            <select id="difficulty-picker" onchange="selectDifficulty(this.value)" class="nav-btn p-2 rounded-lg text-sm w-full"><option value="story">Story</option><option value="adventurer" selected>Adventurer</option><option value="veteran">Veteran</option></select>
+            <p id="difficulty-description" class="text-[11px] text-zinc-400">A balanced expedition with meaningful resource decisions.</p>
+          </div>
           <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-md">
             <button onclick="startNewGame()" class="gold-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase">
               Quick Start
@@ -239,7 +245,7 @@
             <span><b class="text-amber-300/90">A / D</b> Turn 90°</span>
             <span><b class="text-amber-300/90">Q / E</b> Strafe</span>
             <span><b class="text-amber-300/90">Space</b> Interact</span>
-            <span><b class="text-amber-300/90">I / C / M / T</b> Menus</span>
+            <span><b class="text-amber-300/90">I / C / M / T / J</b> Menus</span>
           </div>
         </div>
       </div>
@@ -321,17 +327,21 @@
         </div>
       </div>
 
+      <div class="hidden lg:flex w-full flex-col gap-1 px-1" aria-label="Encounter pressure">
+        <div class="flex justify-between items-center text-[10px]"><span class="text-zinc-400">Threat</span><span id="threat-label" class="text-amber-200">Quiet</span></div>
+        <div class="h-1.5 rounded-full bg-black overflow-hidden border border-amber-500/20"><div id="threat-meter" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500" style="width:0%"></div></div>
+      </div>
       <!-- On-screen Navigation Pad -->
       <div class="flex-1 lg:flex-none lg:w-full flex flex-col items-center justify-center gap-1.5">
         <div class="hidden lg:block w-full text-center font-display text-[10px] uppercase tracking-widest text-amber-400/70 mb-0.5">Navigation</div>
         <div class="grid grid-cols-3 gap-1.5 w-full max-w-[210px]">
-          <button onclick="turnPlayer(-1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Left (Q)">↺</button>
+          <button onclick="turnPlayer(-1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Left (A)">↺</button>
           <button onclick="moveStep(1, 0)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Forward (W)">▲</button>
-          <button onclick="turnPlayer(1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Right (E)">↻</button>
+          <button onclick="turnPlayer(1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Right (D)">↻</button>
 
-          <button onclick="moveStep(0, -1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Left (A)">◀</button>
+          <button onclick="moveStep(0, -1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Left (Q)">◀</button>
           <button onclick="interact()" class="gold-btn h-10 rounded-lg text-xs font-display font-bold flex items-center justify-center" title="Interact (Space)">ACT</button>
-          <button onclick="moveStep(0, 1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Right (D)">▶</button>
+          <button onclick="moveStep(0, 1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Right (E)">▶</button>
 
           <div></div>
           <button onclick="moveStep(-1, 0)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Back (S)">▼</button>
@@ -504,14 +514,14 @@ const ITEMS = {
   // Consumables
   hp_potion: { id: 'hp_potion', name: 'Health Potion', type: 'consumable', rarity: 'common', desc: 'Restores 55 HP to one ally.', healHp: 55, price: 25 },
   mp_potion: { id: 'mp_potion', name: 'Mana Potion', type: 'consumable', rarity: 'common', desc: 'Restores 35 MP to one ally.', healMp: 35, price: 30 },
-  antidote: { id: 'antidote', name: 'Antidote', type: 'consumable', rarity: 'common', desc: 'Cures poison status.', cure: true, price: 18 },
+  antidote: { id: 'antidote', name: 'Antidote', type: 'consumable', rarity: 'common', desc: 'Cures poison. Poison damages a hero for up to three turns.', cure: true, price: 18 },
   revive_elixir: { id: 'revive_elixir', name: 'Revive Elixir', type: 'consumable', rarity: 'uncommon', desc: 'Revives a fallen ally with 50% HP.', revive: true, price: 65 },
-  smoke_bomb: { id: 'smoke_bomb', name: 'Smoke Bomb', type: 'consumable', rarity: 'common', desc: 'Guarantees escape from battle.', flee: true, price: 22 },
+  smoke_bomb: { id: 'smoke_bomb', name: 'Smoke Bomb', type: 'consumable', rarity: 'common', desc: 'Guarantees escape from ordinary battles; cannot escape Malakor.', flee: true, price: 22 },
   iron_key: { id: 'iron_key', name: 'Crypt Key', type: 'key', rarity: 'uncommon', desc: 'Unlocks barred iron doors.' },
 };
 
 const MERCHANT_STOCK = [
-  'hp_potion', 'mp_potion', 'revive_elixir', 'smoke_bomb',
+  'hp_potion', 'mp_potion', 'antidote', 'revive_elixir', 'smoke_bomb',
   'steel_claymore', 'twin_daggers', 'oak_mace', 'ash_staff',
   'chainmail', 'leather_vest', 'mage_robe', 'wood_shield',
   'silver_tome', 'brass_ring', 'lucky_coin'
@@ -533,9 +543,9 @@ function getItemPrice(itemId) {
 
 const SKILLS = {
   // Fighter
-  shield_bash: { id: 'shield_bash', name: 'Shield Bash', mp: 6, target: 'enemy', power: 1.35, stat: 'atk', desc: 'Heavy bash with stun chance.' },
+  shield_bash: { id: 'shield_bash', name: 'Shield Bash', mp: 6, target: 'enemy', power: 1.35, stat: 'atk', desc: 'Heavy bash. 55% stun chance against ordinary enemies; disrupts charged spells.' },
   cleave: { id: 'cleave', name: 'Cleave', mp: 10, target: 'all_enemies', power: 1.05, stat: 'atk', desc: 'Sweeps all foes.' },
-  holy_aegis: { id: 'holy_aegis', name: 'Holy Aegis', mp: 12, target: 'all_allies', heal: 1.1, stat: 'def', desc: 'Paladin shield & minor heal.' },
+  holy_aegis: { id: 'holy_aegis', name: 'Holy Aegis', mp: 12, target: 'all_allies', heal: 1.1, stat: 'def', desc: 'Heals all living allies and guards them until their next turn.' },
   blood_frenzy: { id: 'blood_frenzy', name: 'Blood Frenzy', mp: 14, target: 'enemy', power: 1.95, lifesteal: 0.35, stat: 'atk', desc: 'Savage strike that drains HP.' },
   // Rogue
   twin_strike: { id: 'twin_strike', name: 'Twin Strike', mp: 8, target: 'enemy', power: 0.9, hits: 2, stat: 'atk', desc: 'Two rapid slashes.' },
@@ -606,8 +616,8 @@ const SKILL_TREES = {
 };
 
 const CLASS_TEMPLATES = {
-  Fighter: { icon: '⚔️', role: 'Frontline Tank', color: '#ef4444', maxHp: 36, maxMp: 6,  base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 }, equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null }, skills: ['shield_bash', 'cleave'] },
-  Rogue:   { icon: '🗡️', role: 'Critical Striker', color: '#22c55e', maxHp: 28, maxMp: 10, base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 }, equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null }, skills: ['twin_strike', 'shadowstep'] },
+  Fighter: { icon: '⚔️', role: 'Frontline Tank', color: '#ef4444', maxHp: 36, maxMp: 12,  base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 }, equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null }, skills: ['shield_bash', 'cleave'] },
+  Rogue:   { icon: '🗡️', role: 'Critical Striker', color: '#22c55e', maxHp: 28, maxMp: 16, base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 }, equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null }, skills: ['twin_strike', 'shadowstep'] },
   Cleric:  { icon: '✝️', role: 'Healer & Support', color: '#facc15', maxHp: 26, maxMp: 18, base: { atk: 7, def: 7, mag: 12, res: 11, spd: 11, crit: 5, eva: 6 }, equip: { weapon: 'oak_mace', armor: 'acolyte_robe', offhand: 'wood_shield', accessory: null }, skills: ['mend', 'radiant_pulse', 'turn_undead'] },
   Mage:    { icon: '🔮', role: 'Arcane Blaster', color: '#38bdf8', maxHp: 22, maxMp: 24, base: { atk: 5, def: 4, mag: 15, res: 10, spd: 13, crit: 8, eva: 7 }, equip: { weapon: 'ash_staff', armor: 'mage_robe', offhand: 'silver_tome', accessory: null }, skills: ['frostbolt', 'fireball'] },
 };
@@ -636,7 +646,7 @@ const FLOORS = [
     encounters: ['slime', 'goblin', 'skeleton'],
     grid: [
       [1,1,1,1,1,1,1,1,1,1,1,1],
-      [1,0,0,0,1,5,0,0,0,0,6,1],
+      [1,8,0,0,1,5,0,0,0,0,6,1],
       [1,0,1,0,1,1,1,3,1,1,0,1],
       [1,0,1,0,0,0,0,0,0,1,0,1],
       [1,3,1,1,1,3,1,1,0,1,0,1],
@@ -754,8 +764,111 @@ let dustMotes = [];
 let messageTimer = null;
 let keyLock = false;
 
+// Expedition rules are stored per run; older saves acquire the normal defaults.
+const DIFFICULTIES = {
+  story: {label:'Story', detail:'Gentler enemies, fewer encounters, reusable shrines.', hp:0.78, attack:0.75, encounter:0.70, reward:1, flee:0.85, recall:0, shrine:Infinity},
+  adventurer: {label:'Adventurer', detail:'A balanced expedition with meaningful resource decisions.', hp:1, attack:1, encounter:1, reward:1, flee:0.72, recall:8, shrine:2},
+  veteran: {label:'Veteran', detail:'Stronger foes, more pressure and richer spoils.', hp:1.23, attack:1.20, encounter:1.2, reward:1.2, flee:0.55, recall:14, shrine:1}
+};
+let newDifficulty = 'adventurer';
+let combatPacing = 'normal';
+const EXPEDITION_EVENTS = [
+  {id:'lantern', floor:0, x:3, y:3, title:'The Drowned Lantern', clue:'A pale light leaks from a bronze lantern. Something taps against its glass, waiting to be freed.', safe:'Study the lantern', safeText:'The light traces a hidden inscription. A small cache contains a Mana Potion and 20 gold.', safeLoot:'mp_potion', safeGold:20, challenge:'Break the seal', foes:['slime','goblin'], reward:'lucky_coin', rewardGold:45},
+  {id:'reliquary', floor:1, x:5, y:5, title:'The Ashbound Reliquary', clue:'A soot-black coffer whispers the names of fallen travelers. Its bronze clasp is still warm.', safe:'Search the alcove', safeText:'You recover a Revive Elixir and 35 gold from the rubble.', safeLoot:'revive_elixir', safeGold:35, challenge:'Open the reliquary', foes:['mimic','skeleton'], reward:'runed_buckler', rewardGold:80},
+  {id:'watcher', floor:2, x:7, y:4, title:'Echo of the Watcher', clue:'A silver reflection moves against the direction of your torch. The mirror offers a gift, or a trial.', safe:'Accept the small gift', safeText:'The reflection leaves a Mana Potion and 50 gold behind.', safeLoot:'mp_potion', safeGold:50, challenge:'Face the reflection', foes:['wraith','mimic'], reward:'archmage_sigil', rewardGold:120}
+];
+function difficulty() { return DIFFICULTIES[state?.difficulty] || DIFFICULTIES.adventurer; }
+function selectDifficulty(id) {
+  if (!Object.prototype.hasOwnProperty.call(DIFFICULTIES,id)) return;
+  newDifficulty = id;
+  const el = document.getElementById('difficulty-description');
+  if (el) el.textContent=DIFFICULTIES[id].detail;
+}
+function setCombatPacing(value) {
+  combatPacing = value === 'fast' ? 'fast' : 'normal';
+  try { localStorage.setItem('sanctum_combat_pacing',combatPacing); } catch(e) {}
+}
+function normalizeExpedition(s) {
+  s.difficulty = Object.prototype.hasOwnProperty.call(DIFFICULTIES,s.difficulty) ? s.difficulty : 'adventurer';
+  s.events = s.events && typeof s.events === 'object' ? s.events : {};
+  s.shrines = s.shrines && typeof s.shrines === 'object' ? s.shrines : {};
+  s.stats = {...{steps:0,wins:0,escapes:0,discoveries:0},...(s.stats || {})};
+  s.journal = Array.isArray(s.journal) ? s.journal.slice(0,30) : [];
+  s.party.forEach(h => { h.poison = Math.max(0,Math.min(3,Number(h.poison)||0)); });
+  return s;
+}
+function logJourney(text) {
+  state.journal.unshift(text);
+  state.journal = state.journal.slice(0,30);
+}
+function encounterWindow() {
+  const d=difficulty(), floor=state.floor;
+  const min=Math.max(3,Math.round((8-floor)/d.encounter));
+  return {min, max:min+Math.round(8/d.encounter)};
+}
+function encounterPressure() {
+  const {min,max}=encounterWindow();
+  return Math.max(0,Math.min(1,(state.stepsSinceBattle-min+1)/(max-min+1)));
+}
+function chooseEncounter() {
+  const floor=state.floor;
+  if (floor===0 && state.stats.wins===0) return [Math.random()<0.65?'slime':'goblin'];
+  const weights = floor===0 ? ['slime','slime','goblin','goblin','skeleton'] : floor===1 ? ['skeleton','skeleton','goblin','wraith','wraith','mimic'] : ['wraith','wraith','skeleton','mimic'];
+  const roll=Math.random();
+  const count=roll<(floor===0?0.65:0.4)?1: roll<(floor===2?0.82:0.90)?2:3;
+  return Array.from({length:count},()=>weights[Math.floor(Math.random()*weights.length)]);
+}
+function currentEvent() {
+  return EXPEDITION_EVENTS.find(e=>e.floor===state.floor && e.x===state.x && e.y===state.y && !state.events[e.id]);
+}
+function openExpeditionEvent() {
+  const e=currentEvent(); if(!e || battle || !canExplore()) return;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('modal-title').textContent=e.title;
+  document.getElementById('modal-body').innerHTML=`<div class="flex flex-col gap-4 max-w-lg mx-auto">
+    <div class="rounded-xl border border-purple-400/35 bg-purple-950/35 p-5 text-center"><div class="text-3xl text-purple-300 mb-2">✧</div><p class="text-sm text-zinc-200 leading-relaxed">${e.clue}</p></div>
+    <button onclick="resolveExpeditionEvent('safe')" class="nav-btn p-3 rounded-lg text-left"><b class="text-amber-200">${e.safe}</b><span class="block text-xs text-zinc-400">Take supplies without risking a fight.</span></button>
+    <button onclick="resolveExpeditionEvent('challenge')" class="gold-btn p-3 rounded-lg text-left"><b>${e.challenge}</b><span class="block text-xs opacity-80">Risk a special encounter for a rarer reward.</span></button>
+    <button onclick="closeModal()" class="nav-btn px-3 py-2 rounded-lg text-xs self-center">Leave it for now</button></div>`;
+}
+function resolveExpeditionEvent(choice) {
+  const e=currentEvent(); if (!e || battle) return;
+  closeModal();
+  if(choice==='challenge') {
+    startBattle(e.foes,false,e.id);
+  } else if(choice==='safe') {
+    state.events[e.id]='safe'; state.stats.discoveries++;
+    addItemToInventory(e.safeLoot); state.gold+=e.safeGold;
+    logJourney(e.title+': '+e.safeText); showMessage(e.safeText,3700); playSfx('chest');updateHUD();saveGame(false);
+  }
+}
+function showJournal() {
+  const d=difficulty(), floor=FLOORS[state.floor];
+  document.getElementById('modal-title').textContent='Expedition Journal';
+  document.getElementById('modal-body').innerHTML=`<div class="flex flex-col gap-4">
+    <div class="glass-panel p-3 rounded-lg border border-amber-500/30"><div class="font-display font-bold text-amber-200">${d.label} • ${floor.code}</div>
+      <p class="text-xs text-zinc-300 mt-1">${state.bossDefeated?'Malakor has fallen.':state.floor===0?(state.inventory.some(i=>i.id==='iron_key')?'Find the iron door and descend to the Halls of Ash.':'Search for the Crypt Key and find a way down.'):state.floor===1?'Find the stairs to the Sanctum.':'Prepare for Malakor; watch for his charged spell.'}</p>
+      <div class="grid grid-cols-3 gap-2 mt-3 text-center"><div><b class="text-amber-200">${state.stats.steps}</b><div class="text-[10px] text-zinc-400">Steps</div></div><div><b class="text-amber-200">${state.stats.wins}</b><div class="text-[10px] text-zinc-400">Victories</div></div><div><b class="text-amber-200">${state.stats.discoveries}</b><div class="text-[10px] text-zinc-400">Discoveries</div></div></div></div>
+    <label class="text-xs text-zinc-300 flex items-center justify-between">Combat animation speed <select onchange="setCombatPacing(this.value)" class="nav-btn px-3 py-2 rounded" aria-label="Combat speed"><option value="normal" ${combatPacing==='normal'?'selected':''}>Normal</option><option value="fast" ${combatPacing==='fast'?'selected':''}>Fast</option></select></label>
+    <div><h4 class="font-display text-sm font-bold text-amber-200 mb-2">Recent discoveries</h4><div class="flex flex-col gap-2">${state.journal.length?state.journal.map(entry=>`<div class="border-l-2 border-amber-500/40 pl-3 text-xs text-zinc-300">${escapeSaveText(entry)}</div>`).join(''):'<p class="text-xs text-zinc-400">No discoveries recorded yet.</p>'}</div></div></div>`;
+}
+function requestTown(tab) {
+  if (!state || battle || !document.getElementById('end-screen').classList.contains('hidden')) return;
+  if (!document.getElementById('town-screen').classList.contains('hidden')) {openTownHub(tab);return;}
+  const atEntrance=state.floor===0 && state.x===1 && state.y===1;
+  const cost=atEntrance?0:difficulty().recall*(state.floor+1);
+  if(state.gold<cost){showMessage(`Recall costs ${cost}G. Return to the entrance for free.`,3000);return;}
+  if(cost && !window.confirm(`Recall to Oakhaven for ${cost}G? You can resume from this location.`))return;
+  state.gold-=cost;openTownHub(tab);
+}
+function canExplore() {
+  return !!state && !battle && isModalClosed() && ['title-screen','char-create-screen','town-screen','end-screen'].every(id=>document.getElementById(id).classList.contains('hidden'));
+}
+
+
 function createInitialState() {
   return {
+    difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
     floor: 0,
     x: 1, y: 1, dir: 1,
     gold: 120,
@@ -776,7 +889,7 @@ function createInitialState() {
     party: [
       {
         id: 'fighter', name: 'Vaelen', role: 'Fighter', promo: null, sp: 1, tree: {}, row: 'front', lv: 1, xp: 0, nextXp: 80,
-        hp: 36, maxHp: 36, mp: 6, maxMp: 6,
+        hp: 36, maxHp: 36, mp: 12, maxMp: 12,
         base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 },
         equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null },
         skills: ['shield_bash', 'cleave'],
@@ -784,7 +897,7 @@ function createInitialState() {
       },
       {
         id: 'rogue', name: 'Lyra', role: 'Rogue', promo: null, sp: 1, tree: {}, row: 'front', lv: 1, xp: 0, nextXp: 80,
-        hp: 28, maxHp: 28, mp: 10, maxMp: 10,
+        hp: 28, maxHp: 28, mp: 16, maxMp: 16,
         base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 },
         equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null },
         skills: ['twin_strike', 'shadowstep'],
@@ -1247,18 +1360,21 @@ function drawMinimap(targetCanvas, fullMode = false) {
 
   for (let y = 0; y < 12; y++) {
     for (let x = 0; x < 12; x++) {
-      if (!state.explored[state.floor][y][x] && !fullMode) continue;
+      if (!state.explored[state.floor][y][x]) continue;
       const t = floor.grid[y][x];
       if (t === 1 || t === 2) mctx.fillStyle = t === 2 ? '#34473b' : '#2a2f3a';
       else if (t === 3 || t === 4) mctx.fillStyle = t === 4 ? '#b45309' : '#78350f';
       else mctx.fillStyle = '#141923';
       mctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
 
-      if (t === 5 && !state.openedChests[`${state.floor}:${x},${y}`]) {
+      const discovery=EXPEDITION_EVENTS.find(e=>e.floor===state.floor&&e.x===x&&e.y===y&&!state.events[e.id]);
+      if(discovery) {
+        mctx.fillStyle='#f0abfc'; mctx.fillRect(x*cell+cell*.32,y*cell+cell*.32,cell*.36,cell*.36);
+      } else if (t === 5 && !state.openedChests[`${state.floor}:${x},${y}`]) {
         mctx.fillStyle = '#facc15';
         mctx.fillRect(x * cell + cell * 0.28, y * cell + cell * 0.28, cell * 0.44, cell * 0.44);
       } else if (t === 6) {
-        mctx.fillStyle = '#38bdf8';
+        mctx.fillStyle = (state.shrines[state.floor]||0)>=difficulty().shrine?'#64748b':'#38bdf8';
         mctx.beginPath(); mctx.arc(x * cell + cell / 2, y * cell + cell / 2, cell * 0.28, 0, Math.PI * 2); mctx.fill();
       } else if (t === 7 || t === 8) {
         mctx.fillStyle = t === 7 ? '#a855f7' : '#f0d080';
@@ -1293,12 +1409,15 @@ function updateHUD() {
   document.getElementById('hud-gold').textContent = state.gold;
   document.getElementById('hud-compass').textContent = DIR_VEC[state.dir].label;
   document.getElementById('hud-coords').textContent = `(${state.x}, ${state.y})`;
+  const pressure=encounterPressure();
+  document.getElementById('threat-meter').style.width=(pressure*100)+'%';
+  document.getElementById('threat-label').textContent=pressure>.74?'Danger close':pressure>.3?'Uneasy':'Quiet';
   drawMinimap(document.getElementById('minimap-canvas'));
   renderPartyStrip();
 }
 
 function turnPlayer(delta) {
-  if (battle || !isModalClosed()) return;
+  if (!canExplore()) return;
   state.dir = (state.dir + delta + 4) % 4;
   playSfx('step');
   updateHUD();
@@ -1306,7 +1425,7 @@ function turnPlayer(delta) {
 }
 
 function moveStep(fwd, strafe) {
-  if (battle || !isModalClosed()) return;
+  if (!canExplore()) return;
   const f = DIR_VEC[state.dir];
   const r = DIR_VEC[(state.dir + 1) % 4];
   const nx = state.x + f.x * fwd + r.x * strafe;
@@ -1326,6 +1445,7 @@ function moveStep(fwd, strafe) {
   state.x = nx;
   state.y = ny;
   state.stepsSinceBattle++;
+  state.stats.steps++;
   playSfx('step');
   markExplored();
   updateHUD();
@@ -1335,14 +1455,16 @@ function moveStep(fwd, strafe) {
     return;
   }
 
-  // Random encounter check
-  if (tile === 0 && state.stepsSinceBattle >= 4 && Math.random() < 0.22) {
-    state.stepsSinceBattle = 0;
-    const pool = FLOORS[state.floor].encounters;
-    const count = Math.random() < 0.45 ? 1 : (Math.random() < 0.78 ? 2 : 3);
-    const chosen = Array.from({ length: count }, () => pool[Math.floor(Math.random() * pool.length)]);
-    startBattle(chosen, false);
+  // Escalating encounter pressure leaves breathing room after each fight.
+  const {min,max}=encounterWindow();
+  const pressure=encounterPressure();
+  if(currentEvent()) showMessage('An unusual presence. Investigate with SPACE.',2500);
+  if (tile === 0 && !currentEvent() && state.stepsSinceBattle >= min &&
+      (state.stepsSinceBattle>=max || Math.random() < 0.14+pressure*0.42)) {
+    state.stepsSinceBattle=0;
+    startBattle(chooseEncounter());
   } else {
+    if(state.stepsSinceBattle===max-2)showMessage('Something stirs in the darkness...',1800);
     saveGame(false);
   }
 }
@@ -1358,23 +1480,25 @@ function getFrontTile() {
 function updateContextPrompt() {
   const wrap = document.getElementById('context-prompt');
   const txt = document.getElementById('context-prompt-text');
-  if (battle || !isModalClosed() || !document.getElementById('title-screen').classList.contains('hidden')) {
+  if (!canExplore()) {
     wrap.classList.add('hidden');
     return;
   }
   const here = FLOORS[state.floor].grid[state.y][state.x];
   const front = getFrontTile();
-  if (front.tile === 3) { txt.textContent = 'Open Door'; wrap.classList.remove('hidden'); }
-  else if (front.tile === 4) { txt.textContent = 'Unlock Door'; wrap.classList.remove('hidden'); }
+  if (currentEvent()) { txt.textContent='Investigate'; wrap.classList.remove('hidden'); }
   else if (here === 5 && !state.openedChests[`${state.floor}:${state.x},${state.y}`]) { txt.textContent = 'Open Chest'; wrap.classList.remove('hidden'); }
-  else if (here === 6) { txt.textContent = 'Drink from Shrine'; wrap.classList.remove('hidden'); }
+  else if (here === 6) { txt.textContent = (state.shrines[state.floor]||0)>=difficulty().shrine?'Shrine Exhausted':'Drink from Shrine'; wrap.classList.remove('hidden'); }
   else if (here === 7) { txt.textContent = 'Descend Stairs'; wrap.classList.remove('hidden'); }
-  else if (here === 8) { txt.textContent = 'Ascend Stairs'; wrap.classList.remove('hidden'); }
+  else if (here === 8) { txt.textContent = state.floor===0?'Return to Oakhaven':'Ascend Stairs'; wrap.classList.remove('hidden'); }
+  else if (front.tile === 3) { txt.textContent = 'Open Door'; wrap.classList.remove('hidden'); }
+  else if (front.tile === 4) { txt.textContent = 'Unlock Door'; wrap.classList.remove('hidden'); }
   else { wrap.classList.add('hidden'); }
 }
 
 function interact() {
-  if (battle || !isModalClosed()) return;
+  if (!canExplore()) return;
+  if (currentEvent()) {openExpeditionEvent();return;}
   const floor = FLOORS[state.floor];
   const here = floor.grid[state.y][state.x];
   const front = getFrontTile();
@@ -1386,6 +1510,7 @@ function interact() {
     state.openedChests[`${state.floor}:${key}`] = true;
     state.gold += chest.gold;
     addItemToInventory(chest.loot, 1);
+    state.stats.discoveries++;logJourney(floor.code+' — '+chest.msg);
     playSfx('chest');
     showMessage(`${chest.msg} (+${chest.gold}G)`, 3200);
     saveGame(false);
@@ -1393,11 +1518,14 @@ function interact() {
     return;
   }
   if (here === 6) {
+    if((state.shrines[state.floor]||0)>=difficulty().shrine){showMessage('The shrine has gone silent.',2000);return;}
+    state.shrines[state.floor]=(state.shrines[state.floor]||0)+1;
     state.party.forEach(h => {
       const st = getHeroStats(h);
       h.hp = st.maxHp;
-      h.mp = st.maxMp;
+      h.mp = st.maxMp;h.poison=0;
     });
+    logJourney(floor.code+' — Restored at the shrine.');
     playSfx('heal');
     showMessage('The shrine’s radiant waters restore the party!', 3000);
     saveGame(false);
@@ -1410,7 +1538,9 @@ function interact() {
   }
   if (here === 7 && state.floor < FLOORS.length - 1) {
     state.floor++;
+    state.stepsSinceBattle=0;
     const nf = FLOORS[state.floor];
+    logJourney('Descended to '+nf.name);
     state.x = nf.startX; state.y = nf.startY; state.dir = nf.startDir;
     camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
     markExplored();
@@ -1422,8 +1552,11 @@ function interact() {
   }
   if (here === 8 && state.floor > 0) {
     state.floor--;
+    state.stepsSinceBattle=0;
     const nf = FLOORS[state.floor];
-    state.x = nf.startX; state.y = nf.startY; state.dir = nf.startDir;
+    const y=nf.grid.findIndex(row=>row.includes(7));
+    state.x = y>=0?nf.grid[y].indexOf(7):nf.startX; state.y = y>=0?y:nf.startY;
+    const facing=DIR_VEC.findIndex(v=>[0,5,6,7,8].includes(nf.grid[state.y+v.y]?.[state.x+v.x]));state.dir=facing>=0?facing:nf.startDir;
     camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
     markExplored();
     playSfx('door');
@@ -1482,6 +1615,8 @@ function renderPartyStrip() {
           <div class="flex items-center gap-1 shrink-0">
             <span class="text-[9px] uppercase px-1 rounded bg-black/50 border border-amber-500/20 text-zinc-300">${h.row === 'front' ? 'FRT' : 'BCK'}</span>
             <span class="text-[10px] font-bold text-amber-300 tabular-nums">Lv${h.lv}</span>
+            ${h.poison?'<span class="text-[9px] text-emerald-300" title="Poisoned">POISON</span>':''}
+            ${battle?.defending.has(h.id)?'<span class="text-[9px] text-sky-300" title="Guarding">GUARD</span>':''}
           </div>
         </div>
         <div class="flex flex-col gap-0.5 tabular-nums">
@@ -1523,7 +1658,8 @@ let partyEquipPicker = null; // { heroId, slot }
 
 function openModal(type) {
   if (type !== 'save' && !state) return;
-  if (type === 'save' && battle) { showMessage('Finish the battle before saving or restoring.'); return; }
+  if (type !== 'save' && !document.getElementById('title-screen').classList.contains('hidden')) return;
+  if (battle) { showMessage('Finish the battle before opening this menu.'); return; }
   const overlay = document.getElementById('modal-overlay');
   const title = document.getElementById('modal-title');
   const body = document.getElementById('modal-body');
@@ -1535,11 +1671,13 @@ function openModal(type) {
     return;
   }
 
+  if (type === 'journal') {showJournal();return;}
+
   if (type === 'map') {
-    title.textContent = `${FLOORS[state.floor].name} — Full Map`;
+    title.textContent = `${FLOORS[state.floor].name} — Explored Map`;
     body.innerHTML = `<div class="flex flex-col items-center gap-3">
       <canvas id="full-map-canvas" width="360" height="360" class="rounded-lg border border-amber-500/40 bg-black w-72 h-72 sm:w-96 sm:h-96"></canvas>
-      <div class="text-xs text-zinc-400">Gold: <span class="text-amber-300 font-bold">${state.gold}G</span> • Steps since encounter: ${state.stepsSinceBattle}</div>
+      <div class="text-xs text-zinc-400">Gold: <span class="text-amber-300 font-bold">${state.gold}G</span> • Unexplored rooms remain hidden</div>
     </div>`;
     drawMinimap(document.getElementById('full-map-canvas'), true);
     return;
@@ -1627,7 +1765,7 @@ function openModal(type) {
       return `<div class="rounded-lg border border-amber-500/30 bg-black/45 p-3 flex flex-col gap-2">
         <div class="flex items-center justify-between">
           <div>
-            <div class="font-display font-bold text-amber-200 flex items-center gap-1.5">${h.name} <span class="text-xs text-zinc-400 font-sans">Lv.${h.lv} ${h.promo || h.role}</span> ${canPromo ? `<button onclick="closeModal();openTownHub('guild')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-700/80 text-purple-100 font-bold animate-pulse">PROMOTE!</button>` : ''}</div>
+            <div class="font-display font-bold text-amber-200 flex items-center gap-1.5">${h.name} <span class="text-xs text-zinc-400 font-sans">Lv.${h.lv} ${h.promo || h.role}</span> ${canPromo ? `<button onclick="closeModal();requestTown('guild')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-700/80 text-purple-100 font-bold animate-pulse">PROMOTE!</button>` : ''}</div>
             <div class="text-[11px] text-zinc-400">XP: ${h.xp}/${h.nextXp} • SP: <b class="text-amber-300">${h.sp || 0}</b></div>
           </div>
           <button onclick="toggleHeroRow('${h.id}')" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${h.row} Row</button>
@@ -1685,7 +1823,7 @@ function openModal(type) {
             </div>
             <div class="shrink-0">
               ${isEquip ? `<button onclick="equipItem(${selectedInvHero}, '${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Equip</button>` : ''}
-              ${it.type === 'consumable' && (it.healHp || it.healMp) ? `<button onclick="useConsumableOut(${selectedInvHero}, '${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Use</button>` : ''}
+              ${it.type === 'consumable' && (it.healHp || it.healMp || it.cure || it.revive) ? `<button onclick="useConsumableOut(${selectedInvHero}, '${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Use</button>` : ''}
             </div>
           </div>`;
         }).join('');
@@ -1737,12 +1875,13 @@ function toggleHeroRow(heroId) {
 function equipItem(heroIdx, itemId) {
   const hero = state.party[heroIdx];
   const it = ITEMS[itemId];
-  if (!hero || !it) return;
+  if (battle || !hero || !it || !['weapon','armor','offhand','accessory'].includes(it.type) || !state.inventory.some(e=>e.id===itemId&&e.qty>0)) return;
   const slot = it.type;
   const prev = hero.equip[slot];
   if (prev) addItemToInventory(prev, 1);
   hero.equip[slot] = itemId;
   removeItemFromInventory(itemId, 1);
+  const stats=getHeroStats(hero);hero.hp=Math.min(hero.hp,stats.maxHp);hero.mp=Math.min(hero.mp,stats.maxMp);
   playSfx('hit');
   saveGame(false);
   openModal('inventory');
@@ -1755,22 +1894,17 @@ function unequipItem(heroIdx, slot) {
   if (!prev) return;
   addItemToInventory(prev, 1);
   hero.equip[slot] = null;
+  const stats=getHeroStats(hero);hero.hp=Math.min(hero.hp,stats.maxHp);hero.mp=Math.min(hero.mp,stats.maxMp);
   saveGame(false);
   openModal('inventory');
   renderPartyStrip();
 }
 
 function useConsumableOut(heroIdx, itemId) {
-  const hero = state.party[heroIdx];
-  const it = ITEMS[itemId];
-  const st = getHeroStats(hero);
-  if (it.healHp) hero.hp = Math.min(st.maxHp, hero.hp + it.healHp);
-  if (it.healMp) hero.mp = Math.min(st.maxMp, hero.mp + it.healMp);
-  removeItemFromInventory(itemId, 1);
-  playSfx('heal');
-  saveGame(false);
-  openModal('inventory');
-  renderPartyStrip();
+  if(battle)return;
+  const hero=state.party[heroIdx],item=ITEMS[itemId];
+  if(!usableItemOn(item,hero)||!removeItemFromInventory(itemId)){showMessage('This item is not needed by that hero.',1800);return;}
+  applyConsumable(item,hero);playSfx('heal');saveGame(false);openModal('inventory');renderPartyStrip();
 }
 
 /* ============================================================================
@@ -1846,336 +1980,291 @@ function triggerShake() {
 }
 
 function buildTurnQueue() {
-  const units = [];
-  state.party.forEach(h => {
-    if (h.hp > 0) units.push({ side: 'hero', id: h.id, name: h.name, spd: getHeroStats(h).spd + Math.random() * 2 });
-  });
-  battle.enemies.forEach((e, idx) => {
-    if (e.hp > 0) units.push({ side: 'enemy', id: idx, name: e.name, spd: e.spd + Math.random() * 2 });
-  });
-  units.sort((a, b) => b.spd - a.spd);
-  return units;
+  const units=[];
+  state.party.forEach(h=>{if(h.hp>0)units.push({side:'hero',id:h.id,name:h.name,spd:getHeroStats(h).spd+Math.random()*2});});
+  battle.enemies.forEach((e,i)=>{if(e.hp>0)units.push({side:'enemy',id:i,name:e.name,spd:e.spd+Math.random()*2});});
+  return units.sort((a,b)=>b.spd-a.spd);
 }
-
-function startBattle(enemyIds, isBoss = false) {
-  battle = {
-    isBoss,
-    enemies: enemyIds.map((id, i) => {
-      const base = MONSTERS[id];
-      return { ...base, uid: i, maxHp: base.hp };
+function startBattle(enemyIds,isBoss=false,eventId=null) {
+  if(battle||!state)return;
+  const d=difficulty();
+  battle={
+    isBoss,eventId,round:1,turnPrepared:false,token:0,
+    enemies:enemyIds.map((id,i)=>{
+      const base=MONSTERS[id]; const hp=Math.round(base.hp*d.hp);
+      return {...base,uid:i,maxHp:hp,hp,atk:Math.round(base.atk*d.attack),mag:Math.round(base.mag*d.attack),xp:Math.round(base.xp*d.reward),gold:Math.round(base.gold*d.reward),stun:0,charging:false,turns:0};
     }),
-    turnQueue: [],
-    defending: new Set(),
-    selectedSkill: null,
-    mode: 'main' // main | skills | target_enemy | target_ally
+    turnQueue:[],defending:new Set(),selectedSkill:null,selectedItem:null,mode:'main', history:[]
   };
-  battle.turnQueue = buildTurnQueue();
+  state.stepsSinceBattle=0;
+  battle.turnQueue=buildTurnQueue();
   document.getElementById('battle-overlay').classList.remove('hidden');
-  document.getElementById('battle-log').textContent = isBoss ? 'Arch-Lich Malakor rises from his throne!' : 'Monsters ambush the party!';
-  playSfx('hit');
-  renderBattle();
-  processTurn();
+  battleMessage(isBoss?'Arch-Lich Malakor rises from his throne!':eventId?'The challenge awakens its guardians!':'Monsters approach the party!');
+  playSfx('hit');processTurn();
 }
-
+function battleMessage(message) {
+  if(!battle)return;
+  battle.history.push(message);
+  battle.history=battle.history.slice(-6);
+  document.getElementById('battle-log').textContent=message;
+}
+function scheduleBattle(fn,ms=360) {
+  const ref=battle,token=ref?.token;
+  setTimeout(()=>{if(battle===ref&&battle?.token===token)fn();},combatPacing==='fast'?Math.round(ms*.42):ms);
+}
+function currentHero() {
+  const turn=battle?.turnQueue[0];
+  return turn?.side==='hero'?state.party.find(h=>h.id===turn.id&&h.hp>0):null;
+}
+function canHeroChoose(...modes) {
+  return !!currentHero() && modes.includes(battle.mode);
+}
 function renderBattle() {
   if (!battle) return;
-  // CTB Bar
-  const ctb = document.getElementById('ctb-bar');
-  ctb.innerHTML = battle.turnQueue.slice(0, 8).map((u, i) => `
-    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${u.side === 'hero' ? 'bg-amber-900/60 text-amber-200 border border-amber-400/50' : 'bg-rose-950/70 text-rose-200 border border-rose-500/40'} ${i === 0 ? 'ring-1 ring-amber-300 scale-105' : 'opacity-75'}">${u.name}</span>
-  `).join('');
-
-  // Enemy Stage
-  const stage = document.getElementById('enemy-stage');
-  stage.innerHTML = battle.enemies.map((e, i) => {
-    if (e.hp <= 0) return '';
-    const pct = Math.max(0, Math.round((e.hp / e.maxHp) * 100));
-    const isTargetable = battle.mode === 'target_enemy';
-    return `<div id="enemy-${i}" class="flex flex-col items-center gap-1 transition-transform ${isTargetable ? 'cursor-pointer hover:scale-110' : ''}" onclick="${isTargetable ? `selectEnemyTarget(${i})` : ''}">
-      ${getMonsterSVG(e.id, e.color)}
-      <div class="glass-panel rounded px-2 py-0.5 text-center min-w-[96px]">
-        <div class="font-display text-[11px] font-bold text-amber-100 leading-tight">${e.name}</div>
-        <div class="h-1.5 w-full bg-black/70 rounded-full overflow-hidden mt-0.5 border border-white/10">
-          <div class="h-full bg-gradient-to-r from-red-600 to-amber-500 transition-all duration-300" style="width:${pct}%"></div>
-        </div>
-      </div>
-    </div>`;
+  document.getElementById('ctb-bar').innerHTML = `<span class="text-[10px] text-zinc-400 shrink-0">R${battle.round}</span>`+battle.turnQueue.slice(0,8).map((u,i)=>`
+    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${u.side==='hero'?'bg-amber-900/60 text-amber-200 border border-amber-400/50':'bg-rose-950/70 text-rose-200 border border-rose-500/40'} ${i===0?'ring-1 ring-amber-300':'opacity-75'}">${escapeSaveText(u.name)}</span>`).join('');
+  document.getElementById('enemy-stage').innerHTML=battle.enemies.map((e,i)=>{
+    if(e.hp<=0)return '';
+    const pct=Math.max(0,Math.round(e.hp/e.maxHp*100)), targetable=battle.mode==='target_enemy';
+    return `<button type="button" id="enemy-${i}" ${targetable?`onclick="selectEnemyTarget(${i})"`:'disabled'} class="flex flex-col items-center gap-1 min-w-0 rounded-lg p-1 transition ${targetable?'cursor-pointer ring-1 ring-amber-300 hover:bg-amber-900/30':'opacity-100'}" aria-label="${e.name}, ${Math.max(0,e.hp)} of ${e.maxHp} health">
+      ${getMonsterSVG(e.id,e.color)}
+      <div class="glass-panel rounded px-2 py-1 text-center w-full">
+        <div class="font-display text-[11px] font-bold text-amber-100 leading-tight">${targetable?'['+(i+1)+'] ':''}${e.name}</div>
+        <div class="text-[10px] text-zinc-300 tabular-nums">${Math.max(0,e.hp)}/${e.maxHp} HP</div>
+        <div class="h-1.5 w-full bg-black/70 rounded-full overflow-hidden mt-0.5"><div class="h-full bg-gradient-to-r from-red-600 to-amber-500" style="width:${pct}%"></div></div>
+        ${e.charging?'<div class="text-[10px] font-bold text-rose-300">⚠ CHARGING</div>':e.stun?'<div class="text-[10px] text-sky-300">STUNNED</div>':''}
+      </div></button>`;
   }).join('');
-
   renderPartyStrip();
 }
-
 function processTurn() {
-  if (!battle) return;
-  // Check victory
-  if (battle.enemies.every(e => e.hp <= 0)) {
-    endBattle(true);
-    return;
-  }
-  // Check defeat
-  if (state.party.every(h => h.hp <= 0)) {
-    endBattle(false);
-    return;
-  }
-  // Prune dead
-  battle.turnQueue = battle.turnQueue.filter(u => {
-    if (u.side === 'hero') return state.party.find(h => h.id === u.id).hp > 0;
-    return battle.enemies[u.id].hp > 0;
-  });
-  if (battle.turnQueue.length === 0) battle.turnQueue = buildTurnQueue();
-
-  renderBattle();
-  const current = battle.turnQueue[0];
-  if (current.side === 'hero') {
-    battle.mode = 'main';
-    battle.defending.delete(current.id);
-    renderHeroCommands(state.party.find(h => h.id === current.id));
+  if(!battle)return;
+  if(battle.enemies.every(e=>e.hp<=0)){endBattle(true);return;}
+  if(state.party.every(h=>h.hp<=0)){endBattle(false);return;}
+  battle.turnQueue=battle.turnQueue.filter(u=>u.side==='hero'?state.party.some(h=>h.id===u.id&&h.hp>0):battle.enemies[u.id]?.hp>0);
+  if(!battle.turnQueue.length){battle.round++;battle.turnQueue=buildTurnQueue();battle.turnPrepared=false;}
+  const turn=battle.turnQueue[0];
+  if(turn.side==='hero') {
+    const hero=currentHero();
+    battle.mode='main';battle.selectedSkill=null;battle.selectedItem=null;
+    if(!battle.turnPrepared){
+      battle.turnPrepared=true;battle.defending.delete(hero.id);
+      if(hero.poison>0){
+        const dmg=Math.max(1,Math.ceil(getHeroStats(hero).maxHp*.07));
+        hero.hp=Math.max(0,hero.hp-dmg);hero.poison--;
+        battleMessage(`${hero.name} suffers ${dmg} poison damage.`);
+        if(hero.hp<=0){renderBattle();battle.mode='resolving';document.getElementById('battle-commands').textContent='';scheduleBattle(advanceTurn);return;}
+      }
+    }
+    renderBattle();renderHeroCommands(hero);
   } else {
-    battle.mode = 'enemy';
-    document.getElementById('battle-commands').innerHTML = `<div class="text-xs text-zinc-400 italic py-1.5">Enemy turn...</div>`;
-    setTimeout(() => runEnemyTurn(current.id), 650);
+    // Ignore duplicate calls for an enemy already waiting on its animation.
+    if(battle.turnPrepared)return;
+    battle.turnPrepared=true;battle.mode='enemy';
+    renderBattle();document.getElementById('battle-commands').innerHTML='<div class="text-xs text-zinc-400 italic py-1.5">Enemy turn…</div>';
+    scheduleBattle(()=>runEnemyTurn(turn.id),460);
   }
 }
-
 function advanceTurn() {
-  if (!battle) return;
-  const done = battle.turnQueue.shift();
-  if (done) battle.turnQueue.push(done);
+  if(!battle)return;
+  battle.turnQueue.shift();battle.turnPrepared=false;battle.token++;
   processTurn();
 }
-
 function renderHeroCommands(hero) {
-  const box = document.getElementById('battle-commands');
-  const icon = (CLASS_TEMPLATES[hero.role] && CLASS_TEMPLATES[hero.role].icon) || '⚔️';
-  box.innerHTML = `
-    <span class="font-display text-xs text-amber-300 font-bold mr-1 flex items-center gap-1"><span>${icon}</span><span>${hero.name}</span></span>
-    <button onclick="cmdAttack()" class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold">Attack <span class="opacity-65 text-[10px]">[A]</span></button>
-    <button onclick="cmdSkills()" class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold">Skills <span class="opacity-65 text-[10px]">[S]</span></button>
-    <button onclick="cmdItems()" class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold">Items <span class="opacity-65 text-[10px]">[I]</span></button>
-    <button onclick="cmdDefend()" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold">Defend <span class="opacity-65 text-[10px]">[D]</span></button>
-    <button onclick="cmdFlee()" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold">Flee <span class="opacity-65 text-[10px]">[R]</span></button>
-  `;
+  const box=document.getElementById('battle-commands'),icon=CLASS_TEMPLATES[hero.role]?.icon||'⚔️';
+  box.innerHTML=`
+    <span class="font-display text-xs text-amber-300 font-bold flex items-center gap-1"><span>${icon}</span><span>${escapeSaveText(hero.name)}</span></span>
+    <button onclick="cmdAttack()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Attack [A]</button>
+    <button onclick="cmdSkills()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Skills [S]</button>
+    <button onclick="cmdItems()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Items [I]</button>
+    <button onclick="cmdDefend()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold" title="Halve damage until next turn; recover 3 MP">Defend [D]</button>
+    <button onclick="cmdFlee()" ${battle.isBoss?'disabled':''} class="nav-btn px-3 py-2 rounded-lg text-xs font-bold">Flee [R]</button>`;
 }
-
+function cancelBattleChoice() {
+  if(!canHeroChoose('main','skills','items','target_enemy','target_ally','item_target'))return;
+  battle.selectedSkill=null;battle.selectedItem=null;battle.mode='main';
+  renderBattle();renderHeroCommands(currentHero());
+}
+function finishHeroTurn() {
+  battle.mode='resolving';battle.selectedSkill=null;battle.selectedItem=null;
+  document.getElementById('battle-commands').textContent='';renderPartyStrip();
+  scheduleBattle(advanceTurn,340);
+}
+function usableItemOn(item,hero) {
+  if(!item||!hero)return false;
+  if(item.revive)return hero.hp<=0;
+  if(hero.hp<=0)return false;
+  const st=getHeroStats(hero);
+  return !!((item.healHp&&hero.hp<st.maxHp)||(item.healMp&&hero.mp<st.maxMp)||(item.cure&&hero.poison>0));
+}
+function applyConsumable(item,hero) {
+  const st=getHeroStats(hero);
+  if(item.revive)hero.hp=Math.max(1,Math.floor(st.maxHp*.5));
+  if(item.healHp)hero.hp=Math.min(st.maxHp,hero.hp+item.healHp);
+  if(item.healMp)hero.mp=Math.min(st.maxMp,hero.mp+item.healMp);
+  if(item.cure||item.revive)hero.poison=0;
+}
+function battleItems() {return state.inventory.filter(e=>e.qty>0&&ITEMS[e.id]?.type==='consumable');}
 function cmdItems() {
-  battle.mode = 'items';
-  const box = document.getElementById('battle-commands');
-  const cons = state.inventory.filter(e => ITEMS[e.id] && ITEMS[e.id].type === 'consumable');
-  if (cons.length === 0) {
-    box.innerHTML = `<span class="text-xs text-zinc-400">No items!</span><button onclick="processTurn()" class="nav-btn px-2.5 py-1 rounded text-xs">Back</button>`;
-    return;
-  }
-  box.innerHTML = cons.slice(0, 4).map((e, i) => {
-    const it = ITEMS[e.id];
-    return `<button onclick="useBattleItem('${e.id}')" class="gold-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">[${i+1}] ${it.name} x${e.qty}</button>`;
-  }).join('') + `<button onclick="processTurn()" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs">Back [Esc]</button>`;
+  if(!canHeroChoose('main','item_target'))return;
+  battle.mode='items';battle.selectedItem=null;
+  const cons=battleItems(), box=document.getElementById('battle-commands');
+  box.innerHTML=(cons.length?cons.map((entry,i)=>{
+    const it=ITEMS[entry.id],enabled=it.flee?!battle.isBoss:state.party.some(h=>usableItemOn(it,h));
+    return `<button onclick="useBattleItem('${entry.id}')" ${enabled?'':'disabled'} title="${escapeSaveText(it.desc)}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${it.name} ×${entry.qty}</button>`;
+  }).join(''):'<span class="text-xs text-zinc-400">No usable items.</span>')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
 }
-
 function useBattleItem(itemId) {
-  const it = ITEMS[itemId];
-  if (!it) return;
-  if (it.flee) {
-    removeItemFromInventory(itemId, 1);
-    document.getElementById('battle-overlay').classList.add('hidden');
-    battle = null;
-    showMessage('You vanish in a cloud of smoke!');
-    updateHUD();
-    saveGame(false);
-    return;
-  }
-  const alive = state.party.filter(h => it.revive ? h.hp <= 0 : h.hp > 0);
-  if (alive.length === 0) { showMessage('No valid target!'); return; }
-  const target = alive[0];
-  const tst = getHeroStats(target);
-  if (it.revive) target.hp = Math.floor(tst.maxHp * 0.5);
-  if (it.healHp) target.hp = Math.min(tst.maxHp, target.hp + it.healHp);
-  if (it.healMp) target.mp = Math.min(tst.maxMp, target.mp + it.healMp);
-  removeItemFromInventory(itemId, 1);
-  playSfx('heal');
-  document.getElementById('battle-log').textContent = `Used ${it.name} on ${target.name}!`;
-  battle.mode = 'resolving';
-  document.getElementById('battle-commands').textContent = '';
-  setTimeout(advanceTurn, 420);
+  if(!canHeroChoose('items'))return;
+  const item=ITEMS[itemId];
+  if(!item||!battleItems().some(e=>e.id===itemId))return;
+  if(item.flee){if(battle.isBoss){battleMessage('Malakor seals the exits!');return;}removeItemFromInventory(itemId);escapeBattle('You vanish in a cloud of smoke!');return;}
+  if(!state.party.some(h=>usableItemOn(item,h))){battleMessage('No valid target for '+item.name+'.');return;}
+  battle.selectedItem=itemId;battle.mode='item_target';
+  battleMessage('Choose who receives '+item.name+'.');
+  document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="applyBattleItem(${i})" ${usableItemOn(item,h)?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${escapeSaveText(h.name)} <span class="opacity-70">${h.hp}/${getHeroStats(h).maxHp} HP</span></button>`).join('')+'<button onclick="cmdItems()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back</button>';
 }
-
+function applyBattleItem(index) {
+  if(!canHeroChoose('item_target'))return;
+  const id=battle.selectedItem,item=ITEMS[id],hero=state.party[index];
+  if(!usableItemOn(item,hero)||!removeItemFromInventory(id))return;
+  applyConsumable(item,hero);playSfx('heal');battleMessage(`Used ${item.name} on ${hero.name}!`);finishHeroTurn();
+}
 function cmdAttack() {
-  battle.selectedSkill = null;
-  const living = battle.enemies.map((e, i) => ({ e, i })).filter(x => x.e.hp > 0);
-  if (living.length === 1) {
-    executeHeroAction(living[0].i);
-    return;
-  }
-  battle.mode = 'target_enemy';
-  document.getElementById('battle-log').textContent = 'Select a target enemy [1-4]!';
-  document.getElementById('battle-commands').innerHTML = `<button onclick="processTurn()" class="nav-btn px-3 py-1 rounded text-xs">Cancel [Esc]</button>`;
+  if(!canHeroChoose('main'))return;
+  battle.selectedSkill=null;
+  const alive=battle.enemies.filter(e=>e.hp>0);
+  if(alive.length===1){executeHeroAction(alive[0].uid);return;}
+  battle.mode='target_enemy';battleMessage('Select an enemy or press its number.');
+  document.getElementById('battle-commands').innerHTML='<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Cancel [Esc]</button>';
   renderBattle();
 }
-
+function heroSkills(hero) {return [...new Set(hero.skills)].filter(id=>SKILLS[id]);}
 function cmdSkills() {
-  battle.mode = 'skills';
-  const hero = state.party.find(h => h.id === battle.turnQueue[0].id);
-  const box = document.getElementById('battle-commands');
-  box.innerHTML = hero.skills.map((sid, i) => {
-    const sk = SKILLS[sid];
-    const canAfford = hero.mp >= sk.mp;
-    return `<button onclick="pickSkill('${sid}')" ${canAfford ? '' : 'disabled'} class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
-      <span class="opacity-65 text-[10px]">[${i+1}]</span> <span>${sk.name}</span> <span class="text-sky-300 text-[10px]">${sk.mp}MP</span>
-    </button>`;
-  }).join('') + `<button onclick="processTurn()" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs">Back [Esc]</button>`;
+  if(!canHeroChoose('main','target_ally','target_enemy'))return;
+  battle.mode='skills';battle.selectedSkill=null;
+  const hero=currentHero();
+  document.getElementById('battle-commands').innerHTML=heroSkills(hero).map((id,i)=>{
+    const sk=SKILLS[id];
+    return `<button onclick="pickSkill('${id}')" ${hero.mp>=sk.mp?'':'disabled'} title="${escapeSaveText(sk.desc)}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${sk.name} <span class="text-sky-300">${sk.mp}MP</span></button>`;
+  }).join('')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
 }
-
-function pickSkill(sid) {
-  const sk = SKILLS[sid];
-  battle.selectedSkill = sk;
-  if (sk.target === 'all_enemies' || sk.target === 'all_allies') {
-    executeHeroAction(0);
-  } else if (sk.target === 'ally') {
-    battle.mode = 'target_ally';
-    const box = document.getElementById('battle-commands');
-    box.innerHTML = state.party.map((h, i) => `
-      <button onclick="executeHeroAction(${i})" class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold">[${i+1}] ${h.name}</button>
-    `).join('') + `<button onclick="cmdSkills()" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs">Back</button>`;
+function pickSkill(id) {
+  const hero=currentHero(),sk=SKILLS[id];
+  if(!canHeroChoose('skills')||!sk||!heroSkills(hero).includes(id)||hero.mp<sk.mp)return;
+  battle.selectedSkill=sk;
+  if(sk.target==='all_enemies'||sk.target==='all_allies'){executeHeroAction(0);return;}
+  if(sk.target==='ally') {
+    battle.mode='target_ally';
+    document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="executeHeroAction(${i})" ${h.hp>0?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${escapeSaveText(h.name)} <span class="opacity-70">${h.hp}/${getHeroStats(h).maxHp} HP</span></button>`).join('')+'<button onclick="cmdSkills()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back</button>';
   } else {
-    const living = battle.enemies.map((e, i) => ({ e, i })).filter(x => x.e.hp > 0);
-    if (living.length === 1) {
-      executeHeroAction(living[0].i);
-      return;
-    }
-    battle.mode = 'target_enemy';
-    document.getElementById('battle-log').textContent = `Choose target for ${sk.name} [1-4]!`;
-    renderBattle();
+    const alive=battle.enemies.filter(e=>e.hp>0);
+    if(alive.length===1){executeHeroAction(alive[0].uid);return;}
+    battle.mode='target_enemy';battleMessage(`Choose a target for ${sk.name}.`);
+    document.getElementById('battle-commands').innerHTML='<button onclick="cmdSkills()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';renderBattle();
   }
 }
-
-function selectEnemyTarget(idx) {
-  executeHeroAction(idx);
-}
-
-function executeHeroAction(targetIdx) {
-  const hero = state.party.find(h => h.id === battle.turnQueue[0].id);
-  const st = getHeroStats(hero);
-  const sk = battle.selectedSkill;
-
-  if (!sk) {
-    // Standard attack
-    const e = battle.enemies[targetIdx];
-    const isCrit = Math.random() * 100 < st.crit;
-    const rowBonus = hero.row === 'front' ? 1.15 : 0.85;
-    let dmg = Math.max(4, Math.floor((st.atk * 1.45 - e.def * 0.55) * rowBonus * (isCrit ? 1.65 : 1)));
-    e.hp -= dmg;
-    playSfx('hit');
-    triggerShake();
-    hitFlashEnemy(targetIdx);
-    spawnFloatingText(isCrit ? `CRIT ${dmg}!` : `${dmg}`, isCrit ? '#facc15' : '#fff', 50 + (Math.random() * 14 - 7), 38);
-    document.getElementById('battle-log').textContent = `${hero.name} strikes ${e.name} for ${dmg} damage!`;
+function selectEnemyTarget(idx){if(canHeroChoose('target_enemy'))executeHeroAction(idx);}
+function executeHeroAction(index) {
+  if(!canHeroChoose('main','skills','target_enemy','target_ally'))return;
+  const hero=currentHero(),st=getHeroStats(hero),sk=battle.selectedSkill;
+  if(sk&&hero.mp<sk.mp)return;
+  if(!sk||!sk.heal){
+    const targets=sk?.target==='all_enemies'?battle.enemies.filter(e=>e.hp>0):[battle.enemies[index]].filter(e=>e?.hp>0);
+    if(!targets.length)return;
+    if(sk)hero.mp-=sk.mp;
+    let dealt=0;const hitTexts=[];
+    targets.forEach(e=>{
+      const magical=sk?.stat==='mag';
+      const base=magical?st.mag:st.atk, defense=magical?e.res:e.def;
+      const rowFactor=magical?1:hero.row==='front'?1.13:.84;
+      let total=0, crit=false;
+      for(let i=0;i<(sk?.hits||1);i++){
+        const lucky=Math.random()*100<Math.min(75,st.crit+(sk?.critBonus||0));crit||=lucky;
+        const power=sk?sk.power*1.25:1.32;
+        total+=Math.max(3,Math.floor((base*power-defense*.55)*rowFactor*(lucky?1.55:1)*(.94+Math.random()*.12)));
+      }
+      const actual=Math.min(e.hp,total);e.hp=Math.max(0,e.hp-total);dealt+=actual;
+      if(sk?.id==='shield_bash'&&e.hp>0&&Math.random()<(e.boss?.20:.55)){e.stun=1;e.charging=false;}
+      hitFlashEnemy(e.uid);spawnFloatingText((crit?'CRIT ':'')+total,magical?'#38bdf8':crit?'#facc15':'#fff',42+e.uid*12,36);
+      hitTexts.push(`${e.name} −${total}${e.stun?' (stunned)':''}`);
+    });
+    if(sk?.lifesteal)hero.hp=Math.min(st.maxHp,hero.hp+Math.floor(dealt*sk.lifesteal));
+    if(sk?.selfHeal)hero.hp=Math.min(st.maxHp,hero.hp+sk.selfHeal);
+    playSfx(sk?'spell':'hit');triggerShake();battleMessage(`${hero.name} ${sk?'uses '+sk.name:'attacks'}: ${hitTexts.join(' · ')}`);
   } else {
-    hero.mp -= sk.mp;
-    if (sk.heal) {
-      playSfx('heal');
-      const targets = sk.target === 'all_allies' ? state.party : [state.party[targetIdx]];
-      targets.forEach(t => {
-        if (t.hp <= 0) return;
-        const tst = getHeroStats(t);
-        const amt = Math.floor(st.mag * sk.heal);
-        t.hp = Math.min(tst.maxHp, t.hp + amt);
-      });
-      spawnFloatingText(`+${Math.floor(st.mag * sk.heal)}`, '#4ade80', 50, 62);
-      document.getElementById('battle-log').textContent = `${hero.name} casts ${sk.name}!`;
-    } else {
-      playSfx('spell');
-      triggerShake();
-      const targets = sk.target === 'all_enemies' ? battle.enemies : [battle.enemies[targetIdx]];
-      targets.forEach(e => {
-        if (e.hp <= 0) return;
-        const hits = sk.hits || 1;
-        let total = 0;
-        for (let i = 0; i < hits; i++) {
-          const baseStat = sk.stat === 'mag' ? st.mag : st.atk;
-          const defStat = sk.stat === 'mag' ? e.res : e.def;
-          const isCrit = Math.random() * 100 < (st.crit + (sk.critBonus || 0));
-          total += Math.max(5, Math.floor((baseStat * sk.power * 1.35 - defStat * 0.4) * (isCrit ? 1.55 : 1)));
-        }
-        e.hp -= total;
-        hitFlashEnemy(e.uid);
-        spawnFloatingText(`${total}`, sk.stat === 'mag' ? '#38bdf8' : '#fbbf24', 45 + e.uid * 10, 36);
-      });
-      document.getElementById('battle-log').textContent = `${hero.name} unleashes ${sk.name}!`;
-    }
+    const targets=sk.target==='all_allies'?state.party:[state.party[index]].filter(Boolean);
+    if(!targets.some(h=>h.hp>0||sk.reviveAll))return;
+    hero.mp-=sk.mp;
+    let total=0;const amount=Math.floor((st[sk.stat]||st.mag)*sk.heal);
+    targets.forEach(h=>{
+      if(h.hp<=0&&!sk.reviveAll)return;
+      const old=h.hp;h.hp=Math.min(getHeroStats(h).maxHp,h.hp+amount);total+=h.hp-old;
+      if(sk.reviveAll)h.poison=0;
+      if(sk.id==='holy_aegis')battle.defending.add(h.id);
+    });
+    playSfx('heal');spawnFloatingText('+'+total,'#4ade80',50,62);
+    battleMessage(`${hero.name} casts ${sk.name} • ${total} HP restored${sk.id==='holy_aegis'?' · Party guarded':''}!`);
   }
-  battle.mode = 'resolving';
-  document.getElementById('battle-commands').textContent = '';
-  setTimeout(advanceTurn, 420);
+  finishHeroTurn();
 }
-
 function cmdDefend() {
-  const hero = state.party.find(h => h.id === battle.turnQueue[0].id);
-  const st = getHeroStats(hero);
-  hero.mp = Math.min(st.maxMp, hero.mp + 2);
-  battle.defending.add(hero.id);
-  document.getElementById('battle-log').textContent = `${hero.name} defends and recovers MP!`;
-  battle.mode = 'resolving';
-  document.getElementById('battle-commands').textContent = '';
-  setTimeout(advanceTurn, 420);
+  if(!canHeroChoose('main'))return;
+  const hero=currentHero(),st=getHeroStats(hero),old=hero.mp;
+  hero.mp=Math.min(st.maxMp,hero.mp+3);battle.defending.add(hero.id);
+  battleMessage(`${hero.name} guards and recovers ${hero.mp-old} MP.`);finishHeroTurn();
 }
-
-// Restore the missing handlers referenced by the supplied combat interface.
 function hitFlashEnemy(idx) {
-  const el = document.getElementById(`enemy-${idx}`);
-  if (!el) return;
-  el.classList.remove('enemy-hit');
-  void el.offsetWidth;
-  el.classList.add('enemy-hit');
+  const el=document.getElementById(`enemy-${idx}`);if(!el)return;
+  el.classList.remove('enemy-hit');void el.offsetWidth;el.classList.add('enemy-hit');
 }
-
+function enemyDamage(enemy,target,magical,power=1) {
+  const st=getHeroStats(target);
+  const guard=battle.defending.has(target.id) ? .5 : 1;
+  const damage=Math.max(1,Math.floor(((magical?enemy.mag:enemy.atk)*1.06*power-(magical?st.res:st.def)*.60)*guard));
+  target.hp=Math.max(0,target.hp-damage);
+  return damage;
+}
 function runEnemyTurn(idx) {
-  if (!battle) return;
-  const enemy = battle.enemies[idx];
-  const living = state.party.filter(h => h.hp > 0);
-  if (!enemy || enemy.hp <= 0 || !living.length) {
-    advanceTurn();
-    return;
-  }
-  const magical = enemy.mag > enemy.atk;
-  const front = living.filter(h => h.row === 'front');
-  const targets = !magical && front.length ? front : living;
-  const target = targets[Math.floor(Math.random() * targets.length)];
-  const st = getHeroStats(target);
-  if (Math.random() * 100 < st.eva) {
-    document.getElementById('battle-log').textContent = `${target.name} evades ${enemy.name}!`;
+  if(!battle||battle.mode!=='enemy'||battle.turnQueue[0]?.id!==idx)return;
+  const enemy=battle.enemies[idx],living=state.party.filter(h=>h.hp>0);
+  if(!enemy||enemy.hp<=0||!living.length){advanceTurn();return;}
+  if(enemy.stun>0){enemy.stun--;enemy.charging=false;battleMessage(`${enemy.name} is stunned and loses its turn!`);}
+  else if(enemy.charging){
+    enemy.charging=false;enemy.turns++;
+    const damages=living.map(h=>`${h.name} −${enemyDamage(enemy,h,true,.8)}`);
+    playSfx('spell');triggerShake();battleMessage('Malakor unleashes Sable Nova! '+damages.join(' · '));
+  } else if(enemy.boss&&enemy.hp<=enemy.maxHp*.55&&(enemy.turns%3===0||!enemy.phaseTwo)){
+    enemy.phaseTwo=true;enemy.charging=true;enemy.turns++;
+    battleMessage('Malakor gathers a storm of shadow! Defend before his next turn.');
   } else {
-    const guard = battle.defending.has(target.id) ? 0.5 : 1;
-    const damage = Math.max(1, Math.floor(((magical ? enemy.mag : enemy.atk) * 1.1 - (magical ? st.res : st.def) * 0.55) * guard));
-    target.hp = Math.max(0, target.hp - damage);
-    playSfx('hit');
-    triggerShake();
-    document.getElementById('battle-log').textContent = `${enemy.name} hits ${target.name} for ${damage} damage!`;
-    renderPartyStrip();
+    enemy.turns++;
+    const magical=enemy.mag>enemy.atk;
+    const front=living.filter(h=>h.row==='front');
+    const targets=!magical&&front.length?front:living;
+    const target=targets[Math.floor(Math.random()*targets.length)],st=getHeroStats(target);
+    if(Math.random()*100<Math.min(65,st.eva)){battleMessage(`${target.name} evades ${enemy.name}!`);}
+    else {
+      const damage=enemyDamage(enemy,target,magical);
+      let poisoned=false;
+      if(enemy.id==='slime'&&target.hp>0&&Math.random()<.35){target.poison=3;poisoned=true;}
+      playSfx('hit');triggerShake();
+      battleMessage(`${enemy.name} hits ${target.name} for ${damage}!${poisoned?' Poisoned!':''}`);
+    }
   }
-  setTimeout(advanceTurn, 420);
+  renderBattle();scheduleBattle(advanceTurn,360);
 }
-
+function escapeBattle(message) {
+  document.getElementById('battle-overlay').classList.add('hidden');
+  battle=null;state.stepsSinceBattle=0;state.stats.escapes++;
+  battleEndGuardUntil=Date.now()+500;showMessage(message);updateHUD();saveGame(false);
+}
 function cmdFlee() {
-  if (!battle || battle.mode !== 'main') return;
-  if (battle.isBoss) {
-    document.getElementById('battle-log').textContent = 'You cannot flee this battle!';
-    return;
-  }
-  if (Math.random() < 0.65) {
-    document.getElementById('battle-overlay').classList.add('hidden');
-    battle = null;
-    battleEndGuardUntil = Date.now() + 650;
-    showMessage('The party escapes!');
-    updateHUD();
-    saveGame(false);
-  } else {
-    document.getElementById('battle-log').textContent = 'Escape failed!';
-    battle.mode = 'resolving';
-    document.getElementById('battle-commands').textContent = '';
-    setTimeout(advanceTurn, 420);
-  }
+  if(!canHeroChoose('main')||battle.isBoss)return;
+  if(Math.random()<difficulty().flee)escapeBattle('The party escapes!');
+  else {battleMessage('Escape failed!');finishHeroTurn();}
 }
-
-let battleEndGuardUntil = 0;
+let battleEndGuardUntil=0;
 
 function showLevelUpModal(leveledDetails) {
   const overlay = document.getElementById('modal-overlay');
@@ -2207,17 +2296,28 @@ function showLevelUpModal(leveledDetails) {
 }
 
 function endBattle(victory) {
-  const wasBoss = battle.isBoss;
+  const wasBoss = battle.isBoss, eventId=battle.eventId;
   battleEndGuardUntil = Date.now() + 650;
   if (victory) {
     const xp = battle.enemies.reduce((s, e) => s + e.xp, 0);
     const gold = battle.enemies.reduce((s, e) => s + e.gold, 0);
     state.gold += gold;
+    state.stats.wins++;state.stepsSinceBattle=0;
+    let rewardText='';
+    const event=EXPEDITION_EVENTS.find(e=>e.id===eventId);
+    if(event&&!state.events[event.id]) {
+      state.events[event.id]='challenge';state.stats.discoveries++;addItemToInventory(event.reward);state.gold+=event.rewardGold;
+      rewardText=' · '+ITEMS[event.reward].name+' +'+event.rewardGold+'G';logJourney(event.title+' — Challenge completed. Found '+ITEMS[event.reward].name+'.');
+    } else if(!wasBoss&&Math.random()<.28) {
+      const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
+      const drop=pool[Math.floor(Math.random()*pool.length)];addItemToInventory(drop);rewardText=' · Loot: '+ITEMS[drop].name;
+    }
+    logJourney(`Victory on ${FLOORS[state.floor].code}: +${xp} XP, +${gold}G${rewardText}`);
     playSfx('victory');
     const leveled = [];
     const leveledDetails = [];
     state.party.forEach(h => {
-      if (h.hp <= 0) h.hp = 1;
+      const fallen=h.hp<=0;
       const oldLv = h.lv;
       const gains = { hp: 0, mp: 0, atk: 0, def: 0, mag: 0, res: 0, spd: 0, sp: 0 };
       h.xp += xp;
@@ -2228,8 +2328,8 @@ function endBattle(victory) {
         h.nextXp = Math.floor(h.nextXp * 1.38);
         const hpGain = h.role === 'Fighter' ? 7 : h.role === 'Rogue' ? 5 : h.role === 'Cleric' ? 5 : 4;
         const mpGain = h.role === 'Mage' ? 5 : h.role === 'Cleric' ? 4 : h.role === 'Rogue' ? 2 : 1;
-        h.maxHp += hpGain; h.hp = getHeroStats(h).maxHp;
-        h.maxMp += mpGain; h.mp = getHeroStats(h).maxMp;
+        h.maxHp += hpGain; if(!fallen)h.hp = getHeroStats(h).maxHp;
+        h.maxMp += mpGain; if(!fallen)h.mp = getHeroStats(h).maxMp;
         h.base.atk += 2; h.base.def += 1; h.base.mag += 2; h.base.res += 1; h.base.spd += 1;
         gains.hp += hpGain; gains.mp += mpGain;
         gains.atk += 2; gains.def += 1; gains.mag += 2; gains.res += 1; gains.spd += 1; gains.sp += 1;
@@ -2246,12 +2346,12 @@ function endBattle(victory) {
     document.getElementById('battle-overlay').classList.add('hidden');
     battle = null;
     if (wasBoss) {
-      state.bossDefeated = true;
+      state.bossDefeated = true;logJourney('Malakor defeated — Sanctum cleansed!');
       showEndScreen(true);
       saveGame(false);
       return;
     }
-    showMessage(`Victory! +${xp} XP, +${gold}G`, 2600);
+    showMessage(`Victory! +${xp} XP, +${gold}G${rewardText}`, 3500);
     saveGame(false);
     updateHUD();
     if (leveledDetails.length > 0) showLevelUpModal(leveledDetails);
@@ -2388,7 +2488,7 @@ function modDraftStat(idx, key, delta) {
 
 function finishCharCreate() {
   resetDungeonDoors();
-  state = createInitialState();
+  state = normalizeExpedition(createInitialState());
   state.party = charDraft.map((d, i) => {
     const tpl = CLASS_TEMPLATES[d.role];
     const rb = d.randBase || { str: 0, dex: 0, int: 0, vit: 0, spd: 0 };
@@ -2426,6 +2526,7 @@ function finishCharCreate() {
       color: tpl.color
     };
   });
+  normalizeExpedition(state);
   camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
   markExplored();
   document.getElementById('char-create-screen').classList.add('hidden');
@@ -2563,7 +2664,7 @@ function townRest(cost) {
   state.gold -= cost;
   state.party.forEach(h => {
     const st = getHeroStats(h);
-    h.hp = st.maxHp; h.mp = st.maxMp;
+    h.hp = st.maxHp; h.mp = st.maxMp;h.poison=0;
   });
   playSfx('heal');
   saveGame(false);
@@ -2719,7 +2820,7 @@ function saveInfo(snapshot) {
   const at = snapshot._save?.savedAt;
   const date = at && !Number.isNaN(new Date(at).getTime()) ? new Date(at).toLocaleString([], {year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : 'Date unavailable (legacy save)';
   const location = snapshot._save?.screen === 'town' ? 'Oakhaven • Town' : snapshot._save?.screen === 'victory' ? 'Sanctum Cleansed' : snapshot._save?.screen === 'defeat' ? 'Party Fallen' : `${FLOORS[snapshot.floor].code} • (${snapshot.x}, ${snapshot.y})`;
-  return `<div class="text-[11px] text-zinc-400">${escapeSaveText(date)} · ${escapeSaveText(location)} · ${snapshot.gold}G</div>
+  return `<div class="text-[11px] text-zinc-400">${escapeSaveText(date)} · ${escapeSaveText(location)} · ${snapshot.gold}G · ${(DIFFICULTIES[snapshot.difficulty]||DIFFICULTIES.adventurer).label}</div>
     <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-amber-100">${snapshot.party.map(h => `<span>${escapeSaveText(h.name)} <b class="text-amber-300">Lv.${h.lv}</b></span>`).join('')}</div>`;
 }
 
@@ -2771,7 +2872,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v1.4.2</p>
+    <p class="text-right text-[10px] text-zinc-500">v1.5.0</p>
   </div>`;
 }
 
@@ -2814,7 +2915,9 @@ function deleteNamedGame(id) {
 
 function restoreSnapshot(snapshot, label) {
   if (battle || !validSnapshot(snapshot)) throw new Error('Cannot restore this snapshot.');
-  state = JSON.parse(JSON.stringify(snapshot)); // Never mutate a named snapshot in storage.
+  state = normalizeExpedition(JSON.parse(JSON.stringify(snapshot))); // Never mutate a named snapshot in storage.
+  selectDifficulty(state.difficulty);
+  document.getElementById('difficulty-picker').value=state.difficulty;
   state.openedChests ||= {};
   state.unlockedDoors ||= {};
   resetDungeonDoors(state.unlockedDoors);
@@ -2851,8 +2954,9 @@ function restoreNamedGame(id) {
 }
 
 function startNewGame() {
+  closeModal();
   resetDungeonDoors();
-  state = createInitialState();
+  state = normalizeExpedition(createInitialState());
   camX = state.x + 0.5;
   camY = state.y + 0.5;
   camAngle = angleToTarget(state.dir);
@@ -2914,36 +3018,28 @@ window.addEventListener('keydown', e => {
   if (!isModalClosed()) { if (k === 'escape') closeModal(); return; }
   if (e.target?.matches?.('input,textarea,select,[contenteditable]')) return;
 
-  // Battle keyboard shortcuts
+  // Battle keyboard shortcuts. Every command checks the current actor and mode.
   if (battle) {
-    if (battle.mode === 'enemy' || battle.mode === 'resolving') return;
-    if (k === 'escape') { processTurn(); return; }
-    if (battle.mode === 'main') {
-      if (k === 'a') cmdAttack();
-      else if (k === 's') cmdSkills();
-      else if (k === 'i') cmdItems();
-      else if (k === 'd') cmdDefend();
-      else if (k === 'r') cmdFlee();
-    } else if (['1','2','3','4'].includes(k)) {
-      const idx = parseInt(k, 10) - 1;
-      if (battle.mode === 'target_enemy' && battle.enemies[idx] && battle.enemies[idx].hp > 0) executeHeroAction(idx);
-      else if (battle.mode === 'target_ally' && state.party[idx]) executeHeroAction(idx);
-      else if (battle.mode === 'skills') {
-        const hero = state.party.find(h => h.id === battle.turnQueue[0].id);
-        if (hero && hero.skills[idx]) pickSkill(hero.skills[idx]);
-      } else if (battle.mode === 'items') {
-        const cons = state.inventory.filter(x => ITEMS[x.id] && ITEMS[x.id].type === 'consumable');
-        if (cons[idx]) useBattleItem(cons[idx].id);
-      }
-    }
-    return;
+    if (e.repeat || battle.mode==='enemy' || battle.mode==='resolving') return;
+    if (k==='escape') {cancelBattleChoice();return;}
+    if(battle.mode==='main'){
+      if(k==='a')cmdAttack();else if(k==='s')cmdSkills();else if(k==='i')cmdItems();else if(k==='d')cmdDefend();else if(k==='r')cmdFlee();
+    } else if(/^[1-9]$/.test(k)){
+      const idx=Number(k)-1;
+      if(battle.mode==='target_enemy')selectEnemyTarget(idx);
+      else if(battle.mode==='target_ally')executeHeroAction(idx);
+      else if(battle.mode==='item_target')applyBattleItem(idx);
+      else if(battle.mode==='skills'){const id=heroSkills(currentHero())[idx];if(id)pickSkill(id);}
+      else if(battle.mode==='items'){const entry=battleItems()[idx];if(entry)useBattleItem(entry.id);}
+    } return;
   }
 
   if (k === 'escape') { closeModal(); return; }
   if (k === 'i') { openModal('inventory'); return; }
   if (k === 'c') { openModal('party'); return; }
   if (k === 'm') { openModal('map'); return; }
-  if (k === 't') { openTownHub(); return; }
+  if (k === 't') { requestTown(); return; }
+  if (k === 'j') { openModal('journal'); return; }
   if (!document.getElementById('town-screen').classList.contains('hidden')) return;
   if (!isModalClosed()) return;
   if (Date.now() < battleEndGuardUntil) return;
@@ -2951,6 +3047,7 @@ window.addEventListener('keydown', e => {
   keyLock = true;
   setTimeout(() => { keyLock = false; }, 110);
 
+  if(['arrowup','arrowdown','arrowleft','arrowright',' ','enter'].includes(k))e.preventDefault();
   if (k === 'w' || k === 'arrowup') moveStep(1, 0);
   else if (k === 's' || k === 'arrowdown') moveStep(-1, 0);
   else if (k === 'a' || k === 'arrowleft') turnPlayer(-1);
@@ -2969,7 +3066,7 @@ function gameLoop(time) {
 
 window.onload = function () {
   resizeCanvas();
-  try { migrateLegacySave(); } catch (e) { /* The save manager will show the error. */ }
+  try { migrateLegacySave();setCombatPacing(localStorage.getItem('sanctum_combat_pacing')); } catch (e) { /* The save manager will show the error. */ }
   requestAnimationFrame(gameLoop);
 };
 </script>

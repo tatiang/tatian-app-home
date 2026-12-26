@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 25, 2026 — Sanctum of the Mad Overlord 1.5.0
+
+- Add Story, Adventurer, and Veteran modes, escalating encounter pressure, a gentler opening encounter, varied enemy groups, and a threat meter.
+- Add three optional discoveries with safe rewards or challenge encounters, random victory loot, and a persistent expedition journal with combat speed control.
+- Rework combat initiative, targeting, consumables, mana checks, skill effects, poison, guarding, and the boss's telegraphed area attack. Keep fallen heroes down until revived.
+- Improve keyboard shortcuts, map fog, stair return positions, town recall, and shrine limits. Preserve older named saves and autosaves; persist difficulty, discoveries, shrine use, journal, and status effects.
+- Extend smoke tests for save compatibility, turn guards, healing targets, difficulty, events, stairs, and the boss warning.
+
 Dec 25, 2026 — Sanctum of the Mad Overlord 1.4.2
 
 - Add named saved-game snapshots with party levels, location, gold and date in a restore list; support explicit overwrite and delete confirmations.

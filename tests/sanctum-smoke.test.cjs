@@ -13,7 +13,7 @@ let confirmAnswer=true; const window={addEventListener(){},confirm(){return conf
 const math=Object.create(Math);math.random=()=>0.4;
 const sand={window,document:doc,localStorage,Math:math,console,requestAnimationFrame:()=>0,setTimeout:fn=>{scheduled.push(fn);return scheduled.length},clearTimeout(){}};
 vm.createContext(sand);
-vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,get floors(){return FLOORS}};',sand);
+vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,get floors(){return FLOORS}};',sand);
 const g=window.testGame;
 const legacy=g.createInitialState();
 legacy.party[0].lv=3;legacy.party[0].xp=47;legacy.gold=321;
@@ -52,5 +52,44 @@ g.descendFromTown();g.state.gold=456;g.saveGame(false);g.state.gold=1;assert(g.r
 confirmAnswer=false;assert(!g.deleteNamedGame(second.id));confirmAnswer=true;assert(g.deleteNamedGame(second.id));assert(!g.readNamedSaves().some(s=>s.id===second.id));
 assert(g.readNamedSaves().some(s=>s.id==='legacy-v1'));console.log('PASS: legacy migration, independent named snapshots, complete party/inventory/map restoration, overwrite/delete confirmations, town restoration and separate autosave.');
 g.startNewGame();
-g.startBattle(['slime']);assert(g.battle);assert(!g.saveNamedGame('During combat'));assert.equal(g.battle.turnQueue[0].side,'hero');g.cmdDefend();assert.equal(g.battle.mode,'resolving');assert.equal(g.battle.defending.size,1);
-g.runEnemyTurn(0);assert(g.battle);g.processTurn();g.cmdAttack();assert(['resolving','target_enemy'].includes(g.battle.mode));g.processTurn();math.random=()=>0;g.cmdFlee();assert.equal(g.battle,null);console.log('PASS: initialization, character creation, town, first dungeon render, battle, defend, enemy turn, attack and flee.');
+g.startBattle(['slime']);assert(g.battle);assert(!g.saveNamedGame('During combat'));assert.equal(g.battle.turnQueue[0].side,'hero');
+const actor=g.currentHero(), hp=g.battle.enemies[0].hp;
+g.cmdDefend();assert.equal(g.battle.mode,'resolving');assert(g.battle.defending.has(actor.id));
+g.cmdAttack();assert.equal(g.battle.enemies[0].hp,hp);
+g.advanceTurn();
+const itemActor=g.currentHero();assert(itemActor);
+const target=g.state.party.find(h=>h.id!==itemActor.id), index=g.state.party.indexOf(target);target.hp=1;
+g.addItemToInventory('hp_potion');
+const qty=()=>g.state.inventory.find(i=>i.id==='hp_potion')?.qty||0;
+const before=qty(), actorHp=itemActor.hp;
+g.cmdItems();g.useBattleItem('hp_potion');assert.equal(g.battle.mode,'item_target');g.applyBattleItem(index);
+assert(target.hp>1);assert.equal(itemActor.hp,actorHp); assert.equal(qty(),before-1);g.applyBattleItem(index);assert.equal(qty(),before-1);
+g.advanceTurn();
+while(g.battle.mode!=='enemy'){g.cmdDefend();g.advanceTurn();}
+g.runEnemyTurn(g.battle.turnQueue[0].id);g.advanceTurn();
+while(g.battle.mode==='enemy'){g.runEnemyTurn(g.battle.turnQueue[0].id);g.advanceTurn();}
+const skillHero=g.currentHero(), oldMP=skillHero.mp;skillHero.mp=0;
+g.cmdSkills();g.pickSkill(skillHero.skills[0]);assert.equal(g.battle.mode,'skills');assert.equal(skillHero.mp,0);g.cancelBattleChoice();skillHero.mp=oldMP;
+math.random=()=>0;g.cmdFlee();assert.equal(g.battle,null);console.log('PASS: guarded turns, targeted consumables, enemy turns, skill mana validation and flee.');
+math.random=()=>0.4;
+g.selectDifficulty('story');g.startNewGame();assert.equal(g.state.difficulty,'story');const storyWindow=g.encounterWindow();
+assert.equal(g.chooseEncounter().length,1);
+g.startBattle(['slime']);const storyHP=g.battle.enemies[0].maxHp;math.random=()=>0;g.cmdFlee();assert.equal(g.battle,null);
+g.selectDifficulty('veteran');g.startNewGame();assert.equal(g.state.difficulty,'veteran');assert(g.encounterWindow().min<storyWindow.min);
+g.startBattle(['slime']);assert(g.battle.enemies[0].maxHp>storyHP);g.cmdFlee();
+g.selectDifficulty('adventurer');g.startNewGame();
+g.state.x=3;g.state.y=3;const money=g.state.gold;assert.equal(g.currentEvent().id,'lantern');
+g.resolveExpeditionEvent('safe');assert.equal(g.state.gold,money+20);assert.equal(g.state.events.lantern,'safe');g.resolveExpeditionEvent('safe');assert.equal(g.state.gold,money+20);
+g.state.floor=1;g.state.x=5;g.state.y=5;
+g.resolveExpeditionEvent('challenge');assert.equal(g.battle.eventId,'reliquary');g.endBattle(true);assert.equal(g.state.events.reliquary,'challenge');assert(g.state.inventory.some(i=>i.id==='runed_buckler'));
+g.closeModal();g.state.x=1;g.state.y=10;g.interact();assert.equal(g.state.floor,0);assert.equal(g.floors[0].grid[g.state.y][g.state.x],7);
+assert(g.saveNamedGame('Discovery checkpoint'));const slot=g.readNamedSaves().find(s=>s.name==='Discovery checkpoint');g.startNewGame();g.restoreNamedGame(slot.id);assert.equal(g.state.events.reliquary,'challenge');assert.equal(g.state.events.lantern,'safe');
+console.log('PASS: difficulty scaling, first encounter, repeat-safe discoveries, challenge rewards, stairs and persisted expedition state.');
+g.startNewGame();g.startBattle(['malakor'],true);
+const boss=g.battle.enemies[0];boss.hp=Math.floor(boss.maxHp*.50);
+while(g.battle.mode!=='enemy'){g.cmdDefend();g.advanceTurn();}
+const health=()=>g.state.party.reduce((sum,h)=>sum+h.hp,0);
+const preCharge=health();g.runEnemyTurn(0);assert(boss.charging);assert.equal(health(),preCharge);g.advanceTurn();
+while(g.battle.mode!=='enemy'){g.cmdDefend();g.advanceTurn();}
+const beforeNova=health();g.runEnemyTurn(0);assert(!boss.charging);assert(health()<beforeNova);
+console.log('PASS: boss telegraphs its area attack before dealing damage.');
