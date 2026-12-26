@@ -4,7 +4,7 @@ const script=[...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].m
 const gradient={addColorStop(){}};
 const ctx=new Proxy({}, {get(t,k){if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>gradient;if(k==='measureText')return ()=>({width:50});if(k==='getImageData'||k==='createImageData')return ()=>({data:new Uint8ClampedArray(64*64*4)});return t[k]||(t[k]=()=>{});},set(t,k,v){t[k]=v;return true;}});
 function element(id='',classes=''){
-  const cs=new Set(classes.split(/\s+/));return {id,style:{setProperty(k,v){this[k]=v}},children:[],width:320,height:240,offsetWidth:1,textContent:'',innerHTML:'',classList:{add:(...x)=>x.forEach(y=>cs.add(y)),remove:(...x)=>x.forEach(y=>cs.delete(y)),contains:x=>cs.has(x),toggle:(x,force)=>{if(force===undefined)force=!cs.has(x);if(force)cs.add(x);else cs.delete(x);return force;}},getContext:()=>ctx,getBoundingClientRect:()=>({left:10,top:20,width:400,height:300}),appendChild(el){this.children.push(el)},append(){},remove(){},addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],setAttribute(){},select(){}};
+  const cs=new Set(classes.split(/\s+/));return {id,style:{setProperty(k,v){this[k]=v}},children:[],width:320,height:240,offsetWidth:1,textContent:'',innerHTML:'',classList:{add:(...x)=>x.forEach(y=>cs.add(y)),remove:(...x)=>x.forEach(y=>cs.delete(y)),contains:x=>cs.has(x),toggle:(x,force)=>{if(force===undefined)force=!cs.has(x);if(force)cs.add(x);else cs.delete(x);return force;}},getContext:()=>ctx,getBoundingClientRect:()=>({left:10,top:20,width:400,height:300}),appendChild(el){this.children.push(el)},insertAdjacentHTML(pos,html){this.innerHTML=html+this.innerHTML},append(){},remove(){},addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],setAttribute(){},select(){}};
 }
 const elements=new Map();for(const m of source.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)){if(!m[1].includes('$'))elements.set(m[1],element(m[1],m[0].match(/\bclass="([^"]*)"/)?.[1]||''))}
 const doc={getElementById:id=>elements.get(id)||(/^hero-card-\d+$|^enemy-\d+$/.test(id)?element(id):null),createElement:()=>element(),querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}};
@@ -13,7 +13,7 @@ let confirmAnswer=true; const window={addEventListener(){},confirm(){return conf
 const math=Object.create(Math);math.random=()=>0.4;
 const sand={window,document:doc,localStorage,Math:math,console,requestAnimationFrame:()=>0,setTimeout:fn=>{scheduled.push(fn);return scheduled.length},clearTimeout(){}};
 vm.createContext(sand);
-vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,guardianPending,beginGuardian,validSnapshot,drawMinimap,skillDetails,openSkillProgress,promoteHero,openHeroProgress,get floors(){return FLOORS}};',sand);
+vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,guardianPending,beginGuardian,validSnapshot,drawMinimap,skillDetails,xpRequired,gainExperience,combatXP,learnSpell,availableSpells,openSpellbook,castFieldSpell,spendSkillPoint,collectExplorationXP,enemyDamage,openSkillProgress,promoteHero,openHeroProgress,get floors(){return FLOORS}};',sand);
 const g=window.testGame;
 const legacy=g.createInitialState();
 legacy.party[0].lv=3;legacy.party[0].xp=47;legacy.gold=321;
@@ -155,3 +155,34 @@ console.log('PASS: five guardian gates unlock only upon victory, Malakor ends th
 g.startNewGame();g.startBattle(['slime']);g.cmdSkills();
 assert(elements.get('battle-commands').innerHTML.includes('MP'));assert(elements.get('battle-commands').innerHTML.includes('one enemy')||elements.get('battle-commands').innerHTML.includes('One enemy')||elements.get('battle-commands').innerHTML.includes('All enemies')||elements.get('battle-commands').innerHTML.includes('One living ally'));
 console.log('PASS: visible skill descriptions and targeting.');
+
+g.startNewGame();
+const [f,r,c,m]=g.state.party;
+assert(r.nextXp<f.nextXp&&f.nextXp<c.nextXp&&c.nextXp<m.nextXp);
+assert(f.nextXp>80);assert(!m.skills.includes('fireball'));assert(m.skills.includes('arcane_dart'));assert(!c.skills.includes('radiant_pulse'));
+f.hp=1;f.mp=0;c.hp=0;g.gainExperience(140);
+assert.equal(f.lv,2);assert.equal(r.lv,2);assert.equal(c.lv,1);assert.equal(m.lv,1);
+assert.equal(f.hp,8);assert.equal(f.mp,2);assert.equal(c.hp,0);
+assert(g.combatXP({lv:15},[{id:'slime',xp:24}])<g.combatXP({lv:1},[{id:'slime',xp:24}]));
+g.gainExperience(50);assert.equal(c.lv,2);assert.equal(m.lv,2);assert.equal(c.hp,0);assert.equal(m.spellPicks,1);
+assert(!g.learnSpell(3,'fireball'));assert(g.learnSpell(3,'drowse'));assert.equal(m.spellPicks,0);assert(!g.learnSpell(3,'drowse'));
+g.closeModal();g.gainExperience(400);assert(m.lv>=3);assert(m.spellPicks>0);assert(g.learnSpell(3,'reveal_secrets'));
+assert(elements.get('modal-body').innerHTML.includes('Reveal Secrets'));
+g.closeModal();const mp=m.mp;g.state.x=3;g.state.y=3;assert(g.castFieldSpell(3,'reveal_secrets',0));assert.equal(m.mp,mp-6);assert(g.state.explored[0][3][6]);
+const milestone=g.collectExplorationXP();assert.equal(g.collectExplorationXP(),0);
+console.log('PASS: class thresholds, staggered levels, resource preservation, weak-enemy XP, spell picks, tier locking, field reveal and one-time exploration rewards.');
+g.startNewGame();
+const mh=g.state.party[3];mh.lv=5;mh.spellPicks=2;assert(g.learnSpell(3,'ice_prison'));assert(g.learnSpell(3,'mana_ward'));g.closeModal();
+g.startBattle(['mimic']);g.battle.turnQueue=[{side:'hero',id:mh.id,name:mh.name}];g.battle.mode='main';math.random=()=>0.2;g.cmdSkills();g.pickSkill('ice_prison');assert(g.battle.enemies[0].stun===2);assert.equal(g.battle.mode,'resolving');
+g.startNewGame();const mageWard=g.state.party[3];mageWard.lv=3;mageWard.spellPicks=1;g.learnSpell(3,'mana_ward');g.closeModal();
+g.startBattle(['slime']);g.battle.turnQueue=[{side:'hero',id:mageWard.id,name:mageWard.name}];g.battle.mode='main';g.cmdSkills();g.pickSkill('mana_ward');assert.equal(g.battle.mode,'target_ally');
+// cast via the real targeted action
+vm.runInContext('executeHeroAction(0)',sand);assert(g.battle.wards[g.state.party[0].id]>0);
+const tank=g.state.party[0],enemy={mag:20,atk:20};tank.hp=100;const warded=g.enemyDamage(enemy,tank,true);g.battle.wards[tank.id]=0;tank.hp=100;assert(g.enemyDamage(enemy,tank,true)>warded);
+g.startNewGame();const cl=g.state.party[2];g.state.party[0].hp=1;const oldMana=cl.mp;assert(g.castFieldSpell(2,'mend',0));assert(g.state.party[0].hp>1);assert.equal(cl.mp,oldMana-7);
+g.closeModal();const spBefore=g.state.party[0].sp;g.spendSkillPoint(0,'f_wall');assert.equal(g.state.party[0].sp,spBefore);g.state.party[0].lv=3;g.spendSkillPoint(0,'f_disarm');assert(g.state.party[0].skills.includes('disarm'));
+console.log('PASS: actual stun, magic ward reduction, out-of-combat healing and level/promotion-gated skills.');
+const prior=JSON.parse(JSON.stringify(g.snapshotGame()));prior.party[3].lv=5;prior.party[3].xp=40;prior.party[3].nextXp=80;prior.party[3].skills=['frostbolt','fireball'];delete prior.party[3].progressionVersion;delete prior.party[3].spellPicks;
+local.set('sanctum_mad_overlord_save_v1',JSON.stringify(prior));assert(g.restoreFromSave());const migrated=g.state.party[3];assert.equal(migrated.lv,5);assert(migrated.skills.includes('fireball'));assert.equal(migrated.spellPicks,4);assert.equal(migrated.xp,Math.floor(migrated.nextXp/2));
+g.saveNamedGame('Progression test');const progressSlot=g.readNamedSaves().find(s=>s.name==='Progression test');g.startNewGame();g.restoreNamedGame(progressSlot.id);assert.equal(g.state.party[3].spellPicks,4);assert(g.state.party[3].skills.includes('fireball'));
+console.log('PASS: legacy percentage XP migration, retained legacy spells, retroactive choices and named-save round trip.');

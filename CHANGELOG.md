@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 26, 2026 — Sanctum of the Mad Overlord 1.7.0
+
+- Slow character advancement with a 140 base XP threshold, 1.40 per-level growth, and Rogue/Fighter/Cleric/Mage class weights of 90/100/115/130%. Reduce XP from weak enemies and reward unique exploration milestones, treasures, and optional discoveries.
+- Learn spells through separate level-up spell choices; five spell tiers unlock at levels 1, 3, 5, 8, and 11. Expand the spellbook with combat effects, field healing, poison curing, revival and map revelation. Preserve known spells from old saves.
+- Add gated martial skills and promoted-class mastery; level-ups increase HP and mana capacity without fully healing or reviving.
+- Persist and migrate class progression, choices, learned spells and exploration rewards, preserving legacy level and relative XP progress. Add regression tests for the new mechanics.
+- Store project README, roadmap, and Claude Code maintenance instructions alongside the canonical source.
+
 Dec 25, 2026 — Sanctum of the Mad Overlord 1.6.0
 
 - Expand the original three floors to 20×20 and add three original 20×20 floors: The Iron Vault, The Eclipse Labyrinth and the relocated Sanctum. Preserve existing treasure, door and entrance coordinates.

@@ -1,0 +1,88 @@
+# Sanctum of the Mad Overlord — roadmap
+
+Last updated: 2026-12-26 • Current release: v1.7.0
+
+## Design direction
+
+Build an original, replayable party-based dungeon RPG with the deliberate exploration and character development of classic dungeon crawlers. The world, characters, maps, encounters, writing, art, and audio must remain original. Prioritize interesting choices, exploration, and character growth over grinding. Keep existing saved games compatible and test changes before shipping.
+
+## Release plan
+
+| Release | Status | Scope |
+| --- | --- | --- |
+| 1.7 | Implemented (balance playtest pending) | Class-specific XP, slower advancement, spell tiers and spellbook, field spells, expanded level-gated skill trees, exploration XP |
+| 1.8 | Next | Tactical combat, distinct enemy behavior, elemental damage, status conditions, initiative, counterattacks, enemy morale, boss phases |
+| 1.9 | Planned | Living dungeon, NPCs, traveling merchants, rival adventurers, ambushes, dynamic events and discoveries |
+| 2.0 | Planned | Story and quests, branching decisions, NPC reputation and lasting consequences |
+| 2.1 | Planned | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
+| 2.2 | Planned | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
+| 2.3 | Planned | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
+
+## 1.7 — progression and spellcasting (implemented)
+
+- Base XP to level 2: 140 Fighter, 126 Rogue, 161 Cleric, 182 Mage. Per-level base grows by 1.40; class weights are 100%, 90%, 115%, and 130%.
+- Award one skill point per level and a separate spell choice to Cleric and Mage characters. Choices may be saved for later tiers.
+- Spell tiers: Apprentice (1), Adept (3), Expert (5), Master (8), Grandmaster (11). Starter spellcasters know two spells; promotion spells remain distinct. Known legacy spells are never removed.
+- Spellbook includes costs, targeting, descriptions, locked/known states, field casting, and level-up notifications. New spells include stun, ward, initiative delay, healing, resurrection, and Reveal Secrets.
+- Progression gives XP for one-time exploration milestones, treasure and optional discoveries; weak enemies gradually yield reduced experience.
+- Level-up adds resource capacity without fully restoring HP or MP or reviving fallen heroes.
+- Skill trees have real level and class gates, new martial techniques and promoted-class mastery nodes.
+- Migrate pre-1.7 saves by retaining level, gear, known spells, skill points and the percentage progress to the next level; award accrued spell choices. Maintain independent named saves and autosave.
+- Follow-up: measure actual fights/level and time-to-floor in playtests. Aim for meaningful advancement without grinding; adjust thresholds, rewards, monster stats and recovery economy together.
+
+## 1.8 — tactical combat
+
+- Enemy attack selection: protect healers, use front/back rows, reinforcements, surrender, escape, summoning.
+- Elemental and weapon-type resistance/weakness; communicate the interaction and avoid opaque damage rules.
+- Add meaningful effects (burning, freezing, bleeding, silence, blind, fear), duration, counters, resist chances.
+- Tactical synergy, guard/protect an ally, interrupts, counterattacks, surprise rounds and ambushes.
+- Distinct guardian phases with telegraphed attacks and counterplay. Avoid making bosses merely larger health pools.
+- Keep turn order and damage/heal overlays accurate; test single and multi-target effects.
+
+## 1.9 — living dungeon
+
+- Combine authored, fixed-room discoveries with weighted dynamic encounters based on floor, threat, party history and context.
+- Friendly/neutral/hostile NPCs: lost adventurers, merchants, prisoners, rival parties, wandering spirits, suspicious strangers.
+- Non-combat choices (investigate, talk, help, trade, withdraw) alongside combat.
+- Monster patrols and camps, clues, abandoned supplies and magic anomalies.
+- Persist resolution states; don't repeat unique rewards or produce nonsensical encounters.
+
+## 2.0 — narrative and quests
+
+- Gradually reveal the original mystery of Malakor and the ruined kingdom through journals, dialogue, murals and artifacts.
+- Example questlines: The Missing Cartographer, A Debt to the Dead, The Merchant's Secret, The Forgotten Heir, The Broken Seal, The Lich's Betrayal.
+- Quest journal with active/completed states, clues, varied rewards and optional objectives.
+- Choices change access, NPC behavior, reputation, merchant stock, shortcuts, spells and boss assistance.
+- Let consequences unfold without requiring one correct choice.
+
+## 2.1 — exploration and unique floor identities
+
+- B1 Sunken Crypt: flooded passages and submerged treasure.
+- B2 Halls of Ash: heat, fire hazards and movable barriers.
+- B3 Gallery of the Broken Mirror: illusions, false walls and teleportation.
+- B4 Iron Vault: mechanical traps and pressure plates.
+- B5 Eclipse Labyrinth: darkness and shifting passages.
+- B6 Sanctum: magical seals and ritual chambers.
+- Add hidden passages, trap disarming, environmental puzzles, secret rooms, optional bosses, dungeon shortcuts, map annotations.
+- Use NPC clues and utility spells; avoid mandatory puzzle softlocks. Test reachability after changes.
+
+## 2.2 — loot, town, companions
+
+- Rare equipment has distinct mechanics, not just higher stats: Emberfang (ignite), Shield of Echoes (reflection), Whisperstep Boots (ambush mitigation), Lantern of Truth (illusions), Ring of the Phoenix (one-use protection), rare grimoires.
+- Identify items, cursed loot, sets, enchantments; inspect all stats before equipping.
+- Evolve Oakhaven: contracts, tavern rumors, blacksmith, alchemist, arcane academy, temple, rescued NPCs.
+- Recruit or replace companions; save their progression; make returning to town meaningful.
+
+## 2.3 — atmosphere and balancing
+
+- Original monster art, animated objects, elemental spell effects, unique guardian introductions, torchlight, original sound design.
+- More contextual journal and bestiary.
+- Test Story/Adventurer/Veteran from beginning to final guardian, including mobile/desktop controls, animation timing, accessibility/reduced motion, and save restores.
+- Evaluate difficulty by decisions and counterplay, not time spent repeating trivial fights.
+
+## Cross-release acceptance checklist
+
+- Existing saves restore correctly, including location, fog, doors, loot, guardian states, party build, advancement choices and progression.
+- New mechanics are fully implemented and described; never show a decorative control or spell that does nothing.
+- Regression tests cover new state, costs, gating, consequences, and recovery from edge cases.
+- Playtest the live build after every release; record balance issues and keep scope manageable.

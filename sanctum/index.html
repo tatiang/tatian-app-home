@@ -131,7 +131,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v1.6.0 • Built Dec 25, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v1.7.0 • Built Dec 26, 2026</span>
       </div>
     </div>
 
@@ -559,17 +559,68 @@ const SKILLS = {
   execute: { id: 'execute', name: 'Assassinate', mp: 15, target: 'enemy', power: 2.25, critBonus: 40, stat: 'atk', desc: 'Lethal backstab against foes.' },
   war_ballad: { id: 'war_ballad', name: 'War Ballad', mp: 12, target: 'all_allies', heal: 1.25, stat: 'mag', desc: 'Bardic melody heals the party.' },
   // Cleric
-  mend: { id: 'mend', name: 'Mending Light', mp: 7, target: 'ally', heal: 2.2, stat: 'mag', desc: 'Heals one ally.' },
-  radiant_pulse: { id: 'radiant_pulse', name: 'Radiant Pulse', mp: 14, target: 'all_allies', heal: 1.5, stat: 'mag', desc: 'Heals the whole party.' },
+  mend: { id: 'mend', name: 'Mending Light', mp: 7, target: 'ally', heal: 2.2, stat: 'mag', field:'heal', desc: 'Heals one ally.' },
+  radiant_pulse: { id: 'radiant_pulse', name: 'Radiant Pulse', mp: 14, target: 'all_allies', heal: 1.5, stat: 'mag', field:'heal', desc: 'Heals the whole party.' },
   turn_undead: { id: 'turn_undead', name: 'Turn Undead', mp: 10, target: 'all_enemies', power: 1.35, stat: 'mag', desc: 'Holy blast against foes.' },
   divine_smite: { id: 'divine_smite', name: 'Divine Smite', mp: 12, target: 'enemy', power: 1.8, stat: 'atk', desc: 'Templar mace blow + minor heal.', selfHeal: 18 },
-  sanctuary: { id: 'sanctuary', name: 'Sanctuary', mp: 18, target: 'all_allies', heal: 2.3, reviveAll: true, stat: 'mag', desc: 'Oracle mass heal & revives fallen.' },
+  sanctuary: { id: 'sanctuary', name: 'Sanctuary', mp: 18, target: 'all_allies', heal: 2.3, reviveAll: true, stat: 'mag', field:'heal', desc: 'Oracle mass heal & revives fallen.' },
   // Mage
   frostbolt: { id: 'frostbolt', name: 'Frostbolt', mp: 7, target: 'enemy', power: 1.65, stat: 'mag', desc: 'Piercing shard of ice.' },
   fireball: { id: 'fireball', name: 'Fireball', mp: 14, target: 'all_enemies', power: 1.45, stat: 'mag', desc: 'Scorches all enemies.' },
   tempest: { id: 'tempest', name: 'Arcane Tempest', mp: 20, target: 'all_enemies', power: 2.05, stat: 'mag', desc: 'Archmage elemental cataclysm.' },
   soul_drain: { id: 'soul_drain', name: 'Soul Drain', mp: 13, target: 'enemy', power: 1.9, lifesteal: 0.45, stat: 'mag', desc: 'Warlock shadow bolt draining HP.' },
+  arcane_dart:{id:'arcane_dart',name:'Arcane Dart',mp:3,target:'enemy',power:1.05,stat:'mag',desc:'A reliable low-cost projectile.'},
+  drowse:{id:'drowse',name:'Drowse',mp:5,target:'enemy',power:.45,stat:'mag',stunChance:.75,bossStunChance:.12,desc:'Light damage; 75% chance to interrupt and stun ordinary enemies for one turn (12% against bosses).'},
+  lightning_arc:{id:'lightning_arc',name:'Lightning Arc',mp:10,target:'all_enemies',power:1.15,stat:'mag',desc:'Lightning jumps between every foe.'},
+  reveal_secrets:{id:'reveal_secrets',name:'Reveal Secrets',mp:6,target:'field',stat:'mag',field:'reveal',desc:'In the dungeon, reveals nearby map squares and hints at unopened treasure and discoveries.'},
+  mana_ward:{id:'mana_ward',name:'Mana Ward',mp:9,target:'ally',stat:'mag',ward:2,desc:'Halves magical damage received by one ally for their next two turns.'},
+  ice_prison:{id:'ice_prison',name:'Ice Prison',mp:15,target:'enemy',power:.85,stat:'mag',stunChance:1,bossStunChance:.3,stunTurns:2,desc:'Freezes ordinary enemies for two turns and interrupts charged attacks. Bosses have a 30% chance to lose one turn.'},
+  firestorm:{id:'firestorm',name:'Firestorm',mp:22,target:'all_enemies',power:2.1,stat:'mag',desc:'A devastating wave of flame.'},
+  time_distortion:{id:'time_distortion',name:'Time Distortion',mp:23,target:'all_enemies',power:.7,stat:'mag',delay:true,desc:'Deals light damage and moves each unacted enemy to the end of the current round.'},
+  meteor:{id:'meteor',name:'Meteor',mp:32,target:'all_enemies',power:2.65,stat:'mag',desc:'Calls down a catastrophic meteor shower.'},
+  star_lance:{id:'star_lance',name:'Star Lance',mp:27,target:'enemy',power:3.15,stat:'mag',desc:'Concentrates immense arcane power on one foe.'},
+  holy_spark:{id:'holy_spark',name:'Holy Spark',mp:4,target:'enemy',power:1.05,stat:'mag',desc:'A low-cost bolt of radiant light.'},
+  purify:{id:'purify',name:'Purify',mp:5,target:'ally',heal:.45,stat:'mag',cure:true,field:'heal',desc:'Cures poison and restores a little health.'},
+  guardian_spirit:{id:'guardian_spirit',name:'Guardian Spirit',mp:10,target:'ally',stat:'mag',guard:true,desc:'Grants one ally damage reduction until their next turn.'},
+  cleansing_wave:{id:'cleansing_wave',name:'Cleansing Wave',mp:15,target:'all_allies',heal:.8,stat:'mag',cure:true,field:'heal',desc:'Restores health and cures poison for the living party.'},
+  radiant_spear:{id:'radiant_spear',name:'Radiant Spear',mp:15,target:'enemy',power:2.2,stat:'mag',desc:'Pierces one enemy with radiant magic.'},
+  resurrection:{id:'resurrection',name:'Resurrection',mp:22,target:'ally',heal:1.85,stat:'mag',reviveAll:true,field:'heal',desc:'Revives a fallen ally or heals a living ally.'},
+  divine_bulwark:{id:'divine_bulwark',name:'Divine Bulwark',mp:23,target:'all_allies',heal:1.3,stat:'mag',guard:true,ward:2,desc:'Heals and guards every living ally, halving magical damage for two turns.'},
+  dawn_miracle:{id:'dawn_miracle',name:'Dawn Miracle',mp:32,target:'all_allies',heal:3.0,stat:'mag',reviveAll:true,cure:true,field:'heal',desc:'Restores health, revives the fallen and cures poison.'},
+  radiant_judgment:{id:'radiant_judgment',name:'Radiant Judgment',mp:29,target:'all_enemies',power:2.5,stat:'mag',desc:'A brilliant wave of holy energy.'},
+  disarm:{id:'disarm',name:'Disarm',mp:8,target:'enemy',power:1.2,stat:'atk',stunChance:.65,bossStunChance:.20,desc:'Deflects a foe’s weapon and interrupts its attack on a successful stun.'},
+  iron_wall:{id:'iron_wall',name:'Iron Wall',mp:14,target:'all_allies',heal:.65,stat:'def',guard:true,desc:'Guards the living party and restores a little health.'},
+  blade_storm:{id:'blade_storm',name:'Blade Storm',mp:22,target:'all_enemies',power:1.8,stat:'atk',desc:'Strikes every foe with a powerful blade sweep.'},
+  feint:{id:'feint',name:'Feint',mp:6,target:'enemy',power:.8,stat:'atk',stunChance:.7,bossStunChance:.15,desc:'A deceptive strike that can stun an enemy.'},
+  shadow_blades:{id:'shadow_blades',name:'Shadow Blades',mp:18,target:'all_enemies',power:1.25,stat:'atk',critBonus:15,desc:'Throws a fan of blades at every foe.'},
+  phantom_strike:{id:'phantom_strike',name:'Phantom Strike',mp:23,target:'enemy',power:2.6,stat:'atk',critBonus:30,desc:'A devastating precision strike.'},
+
 };
+
+// XP cost is the amount required to advance FROM the current level.
+const PROGRESSION_VERSION=1, XP_MULTIPLIER={Rogue:.90,Fighter:1,Cleric:1.15,Mage:1.30};
+const SPELL_TIERS=[
+  {level:1,name:'Apprentice',Mage:['arcane_dart','frostbolt','drowse'],Cleric:['mend','holy_spark','purify']},
+  {level:3,name:'Adept',Mage:['lightning_arc','reveal_secrets','mana_ward'],Cleric:['radiant_pulse','turn_undead','guardian_spirit']},
+  {level:5,name:'Expert',Mage:['fireball','ice_prison'],Cleric:['cleansing_wave','radiant_spear']},
+  {level:8,name:'Master',Mage:['firestorm','time_distortion'],Cleric:['resurrection','divine_bulwark']},
+  {level:11,name:'Grandmaster',Mage:['meteor','star_lance'],Cleric:['dawn_miracle','radiant_judgment']}
+];
+const STARTER_SPELLS={Mage:['arcane_dart','frostbolt'],Cleric:['mend','holy_spark']};
+const MONSTER_LEVEL={slime:1,goblin:2,skeleton:3,wraith:4,mimic:5,iron_revenant:6,gloom_stalker:7,hollow_drake:9};
+function xpRequired(role,level){return Math.max(1,Math.round(140*(XP_MULTIPLIER[role]||1)*Math.pow(1.40,Math.max(0,level-1))));}
+function spellcaster(h){return !!STARTER_SPELLS[h?.role];}
+function initializeProgression(h,fresh=false){
+  if(h.progressionVersion===PROGRESSION_VERSION)return;
+  const oldNext=Math.max(1,Number(h.nextXp)||80),oldXp=Math.max(0,Number(h.xp)||0);
+  h.nextXp=xpRequired(h.role,h.lv);
+  // Preserve the fraction of the next level already earned on migration; never remove learned skills.
+  h.xp=fresh?0:Math.min(h.nextXp-1,Math.floor(oldXp/oldNext*h.nextXp));
+  if(fresh)h.skills=[...(STARTER_SPELLS[h.role]||({Fighter:['shield_bash'],Rogue:['twin_strike']}[h.role]||h.skills))];
+  h.spellPicks=spellcaster(h)?(fresh?0:Math.max(0,h.lv-1)):0;
+  h.progressionVersion=PROGRESSION_VERSION;
+}
+function availableSpells(h){return SPELL_TIERS.filter(t=>h.lv>=t.level).flatMap(t=>t[h.role]||[]).filter(id=>!h.skills.includes(id));}
 
 const PROMOTIONS = {
   Fighter: [
@@ -608,24 +659,46 @@ const SKILL_TREES = {
   Cleric: [
     { id: 'c_faith', tier: 1, name: 'Devotion', max: 3, type: 'passive', stat: 'mag', perRank: 3, desc: '+3 MAG per rank.' },
     { id: 'c_ward', tier: 1, name: 'Sacred Ward', max: 3, type: 'passive', stat: 'res', perRank: 3, desc: '+3 RES per rank.' },
-    { id: 'c_pulse', tier: 2, name: 'Radiant Pulse', max: 1, type: 'skill', skillId: 'radiant_pulse', desc: 'Unlocks party-wide heal.' },
+    { id: 'c_pulse', tier: 2, name: 'Healing Focus', max: 3, type: 'passive', stat: 'mag', perRank: 2, desc: '+2 MAG per rank. Learn Radiant Pulse in the spellbook.' },
     { id: 'c_mana', tier: 2, name: 'Deep Wellspring', max: 3, type: 'passive', stat: 'maxMp', perRank: 12, desc: '+12 Max MP per rank.' },
     { id: 'c_ult', tier: 3, name: 'Divine Grace', max: 3, type: 'passive', stat: 'mag', perRank: 5, promoOnly: true, desc: '+5 MAG per rank (Lv3+ Promo).' },
   ],
   Mage: [
     { id: 'm_focus', tier: 1, name: 'Arcane Focus', max: 3, type: 'passive', stat: 'mag', perRank: 4, desc: '+4 MAG per rank.' },
     { id: 'm_mana', tier: 1, name: 'Mana Conduit', max: 3, type: 'passive', stat: 'maxMp', perRank: 14, desc: '+14 Max MP per rank.' },
-    { id: 'm_fire', tier: 2, name: 'Fireball Mastery', max: 1, type: 'skill', skillId: 'fireball', desc: 'Unlocks Fireball AoE.' },
+    { id: 'm_fire', tier: 2, name: 'Spell Ward', max: 3, type: 'passive', stat: 'res', perRank: 3, desc: '+3 RES per rank. Learn Fireball in the spellbook.' },
     { id: 'm_haste', tier: 2, name: 'Quick Chant', max: 3, type: 'passive', stat: 'spd', perRank: 2, desc: '+2 SPD per rank.' },
     { id: 'm_ult', tier: 3, name: 'Arch-Power', max: 3, type: 'passive', stat: 'mag', perRank: 6, promoOnly: true, desc: '+6 MAG per rank (Lv3+ Promo).' },
   ],
 };
 
+// Higher-tier martial techniques and passives; spellcasters learn new spells in the spellbook.
+SKILL_TREES.Fighter.push(
+  {id:'f_disarm',tier:2,name:'Disarm',max:1,type:'skill',skillId:'disarm',desc:'Interrupt a foe with a trained weapon strike.'},
+  {id:'f_wall',tier:4,name:'Iron Wall',max:1,type:'skill',skillId:'iron_wall',promo:'Paladin',desc:'Protect the entire party.'},
+  {id:'f_storm',tier:4,name:'Blade Storm',max:1,type:'skill',skillId:'blade_storm',promo:'Berserker',desc:'Sweep all foes with a powerful attack.'},
+  {id:'f_legend',tier:5,name:'Legendary Endurance',max:3,type:'passive',stat:'maxHp',perRank:22,desc:'+22 Max HP per rank.'});
+SKILL_TREES.Rogue.push(
+  {id:'r_feint',tier:2,name:'Feint',max:1,type:'skill',skillId:'feint',desc:'Deceive and interrupt an enemy.'},
+  {id:'r_phantom',tier:4,name:'Phantom Strike',max:1,type:'skill',skillId:'phantom_strike',promo:'Assassin',desc:'Devastating single-target precision attack.'},
+  {id:'r_blades',tier:4,name:'Shadow Blades',max:1,type:'skill',skillId:'shadow_blades',promo:'Bard',desc:'Strike every foe with thrown blades.'},
+  {id:'r_legend',tier:5,name:'Untouchable',max:3,type:'passive',stat:'eva',perRank:6,desc:'+6% evasion per rank.'});
+SKILL_TREES.Cleric.push(
+  {id:'c_templar',tier:4,name:'Templar Resolve',max:3,type:'passive',stat:'def',perRank:5,promo:'Templar',desc:'+5 DEF per rank.'},
+  {id:'c_oracle',tier:4,name:'Oracle Insight',max:3,type:'passive',stat:'maxMp',perRank:15,promo:'Oracle',desc:'+15 Max MP per rank.'},
+  {id:'c_legend',tier:5,name:'Radiant Soul',max:3,type:'passive',stat:'res',perRank:6,desc:'+6 RES per rank.'});
+SKILL_TREES.Mage.push(
+  {id:'m_archmage',tier:4,name:'Archmage Mastery',max:3,type:'passive',stat:'mag',perRank:5,promo:'Archmage',desc:'+5 MAG per rank.'},
+  {id:'m_warlock',tier:4,name:'Warlock Vitality',max:3,type:'passive',stat:'maxHp',perRank:20,promo:'Warlock',desc:'+20 Max HP per rank.'},
+  {id:'m_legend',tier:5,name:'Arcane Reservoir',max:3,type:'passive',stat:'maxMp',perRank:18,desc:'+18 Max MP per rank.'});
+const SKILL_LEVELS=[0,1,3,5,8,11];
+function skillNodeLocked(h,n){return h.lv<SKILL_LEVELS[n.tier]||(n.promoOnly&&!h.promo)||(n.promo&&h.promo!==n.promo);}
+function skillNodeRequirement(n){return 'Level '+SKILL_LEVELS[n.tier]+(n.promo?' · '+n.promo:n.promoOnly?' · Class upgrade':'');}
 const CLASS_TEMPLATES = {
-  Fighter: { icon: '⚔️', role: 'Frontline Tank', color: '#ef4444', maxHp: 36, maxMp: 12,  base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 }, equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null }, skills: ['shield_bash', 'cleave'] },
-  Rogue:   { icon: '🗡️', role: 'Critical Striker', color: '#22c55e', maxHp: 28, maxMp: 16, base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 }, equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null }, skills: ['twin_strike', 'shadowstep'] },
-  Cleric:  { icon: '✝️', role: 'Healer & Support', color: '#facc15', maxHp: 26, maxMp: 18, base: { atk: 7, def: 7, mag: 12, res: 11, spd: 11, crit: 5, eva: 6 }, equip: { weapon: 'oak_mace', armor: 'acolyte_robe', offhand: 'wood_shield', accessory: null }, skills: ['mend', 'radiant_pulse', 'turn_undead'] },
-  Mage:    { icon: '🔮', role: 'Arcane Blaster', color: '#38bdf8', maxHp: 22, maxMp: 24, base: { atk: 5, def: 4, mag: 15, res: 10, spd: 13, crit: 8, eva: 7 }, equip: { weapon: 'ash_staff', armor: 'mage_robe', offhand: 'silver_tome', accessory: null }, skills: ['frostbolt', 'fireball'] },
+  Fighter: { icon: '⚔️', role: 'Frontline Tank', color: '#ef4444', maxHp: 36, maxMp: 12,  base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 }, equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null }, skills: ['shield_bash'] },
+  Rogue:   { icon: '🗡️', role: 'Critical Striker', color: '#22c55e', maxHp: 28, maxMp: 16, base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 }, equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null }, skills: ['twin_strike'] },
+  Cleric:  { icon: '✝️', role: 'Healer & Support', color: '#facc15', maxHp: 26, maxMp: 18, base: { atk: 7, def: 7, mag: 12, res: 11, spd: 11, crit: 5, eva: 6 }, equip: { weapon: 'oak_mace', armor: 'acolyte_robe', offhand: 'wood_shield', accessory: null }, skills: ['mend', 'holy_spark'] },
+  Mage:    { icon: '🔮', role: 'Arcane Blaster', color: '#38bdf8', maxHp: 22, maxMp: 24, base: { atk: 5, def: 4, mag: 15, res: 10, spd: 13, crit: 8, eva: 7 }, equip: { weapon: 'ash_staff', armor: 'mage_robe', offhand: 'silver_tome', accessory: null }, skills: ['arcane_dart', 'frostbolt'] },
 };
 
 const MONSTERS = {
@@ -876,8 +949,52 @@ function normalizeExpedition(s) {
   s.shrines = s.shrines && typeof s.shrines === 'object' ? s.shrines : {};
   s.stats = {...{steps:0,wins:0,escapes:0,discoveries:0},...(s.stats || {})};
   s.journal = Array.isArray(s.journal) ? s.journal.slice(0,30) : [];
-  s.party.forEach(h => { h.poison = Math.max(0,Math.min(3,Number(h.poison)||0)); });
+  if(!s.explorationMilestones)s.explorationMilestones=FLOORS.map((f,i)=>Math.floor(countMapped(s,i)/25));
+  s.party.forEach(h => { h.poison = Math.max(0,Math.min(3,Number(h.poison)||0)); initializeProgression(h); });
+
   return s;
+}
+function countMapped(s,f){return (s.explored[f]||[]).reduce((sum,row,y)=>sum+row.filter((v,x)=>v&&![1,2].includes(FLOORS[f].grid[y]?.[x])).length,0);}
+function collectExplorationXP(){
+  const f=state.floor,earned=Math.floor(countMapped(state,f)/25),old=state.explorationMilestones[f]||0;
+  if(earned<=old)return 0;
+  state.explorationMilestones[f]=earned;
+  const xp=(earned-old)*(24+f*12);
+  logJourney(`Exploration milestone on ${FLOORS[f].code}: +${xp} XP.`);
+  return xp;
+}
+function combatXP(h,enemies){return enemies.reduce((sum,e)=>{
+  const weakness=e.boss?0:Math.max(0,h.lv-(MONSTER_LEVEL[e.id]||1)-2);
+  return sum+Math.max(1,Math.round(e.xp*Math.max(.20,1-weakness*.16)));
+},0);}
+function gainExperience(amount){
+  const details=[];
+  state.party.forEach(h=>{
+    const oldLv=h.lv,fallen=h.hp<=0;
+    const gains={hp:0,mp:0,atk:0,def:0,mag:0,res:0,spd:0,sp:0,spells:0};
+    h.xp+=Math.max(0,Math.round(typeof amount==='function'?amount(h):amount));
+    while(h.xp>=h.nextXp&&h.lv<99){
+      h.xp-=h.nextXp;h.lv++;h.nextXp=xpRequired(h.role,h.lv);h.sp=(h.sp||0)+1;
+      if(spellcaster(h)){h.spellPicks++;gains.spells++;}
+      const hpGain={Fighter:7,Rogue:5,Cleric:5,Mage:4}[h.role],mpGain={Fighter:2,Rogue:2,Cleric:4,Mage:5}[h.role];
+      h.maxHp+=hpGain;h.maxMp+=mpGain;
+      // Preserve wounds and spent mana, granting only the increase in maximum resources.
+      if(!fallen){h.hp=Math.min(getHeroStats(h).maxHp,h.hp+hpGain);h.mp=Math.min(getHeroStats(h).maxMp,h.mp+mpGain);}
+      h.base.atk+=2;h.base.def++;h.base.mag+=2;h.base.res++;h.base.spd++;
+      gains.hp+=hpGain;gains.mp+=mpGain;gains.atk+=2;gains.def++;gains.mag+=2;gains.res++;gains.spd++;gains.sp++;
+    }
+    if(h.lv>oldLv)details.push({id:h.id,name:h.name,icon:CLASS_TEMPLATES[h.role].icon,oldLv,newLv:h.lv,unlockedPromo:oldLv<3&&h.lv>=3&&!h.promo,...gains});
+  });
+  return details;
+}
+function awardExpeditionXP(xp,reason){
+  if(!xp)return false;
+  const details=gainExperience(xp);
+  if(reason)logJourney(reason+' — +'+xp+' XP.');
+  updateHUD();saveGame(false);
+  if(details.length)showLevelUpModal(details);
+  else showMessage((reason||'Exploration milestone')+' · +'+xp+' XP',2200);
+  return details.length>0;
 }
 function logJourney(text) {
   state.journal.unshift(text);
@@ -921,7 +1038,7 @@ function resolveExpeditionEvent(choice) {
   } else if(choice==='safe') {
     state.events[e.id]='safe'; state.stats.discoveries++;
     addItemToInventory(e.safeLoot); state.gold+=e.safeGold;
-    logJourney(e.title+': '+e.safeText); showMessage(e.safeText,3700); playSfx('chest');updateHUD();saveGame(false);
+    logJourney(e.title+': '+e.safeText); showMessage(e.safeText,3700); playSfx('chest');updateHUD();saveGame(false);awardExpeditionXP(35+state.floor*15,'Discovery resolved');
   }
 }
 function showJournal() {
@@ -949,8 +1066,8 @@ function canExplore() {
 
 
 function createInitialState() {
-  return {
-    difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
+  const initial={
+    explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
     floor: 0,
     x: 1, y: 1, dir: 1,
     gold: 120,
@@ -1003,6 +1120,7 @@ function createInitialState() {
       }
     ]
   };
+  initial.party.forEach(h=>initializeProgression(h,true));return initial;
 }
 
 function getHeroStats(hero) {
@@ -1562,7 +1680,7 @@ function moveStep(fwd, strafe) {
     startBattle(chooseEncounter());
   } else {
     if(state.stepsSinceBattle===max-2)showMessage('Something stirs in the darkness...',1800);
-    saveGame(false);
+    const exploreXP=collectExplorationXP();if(exploreXP)awardExpeditionXP(exploreXP,'New area mapped');else saveGame(false);
   }
 }
 
@@ -1611,8 +1729,7 @@ function interact() {
     state.stats.discoveries++;logJourney(floor.code+' — '+chest.msg);
     playSfx('chest');
     showMessage(`${chest.msg} (+${chest.gold}G)`, 3200);
-    saveGame(false);
-    updateHUD();
+    saveGame(false);updateHUD();awardExpeditionXP(15+state.floor*8,'Treasure discovered');
     return;
   }
   if (here === 6) {
@@ -1714,9 +1831,11 @@ function renderPartyStrip() {
           <div class="flex items-center gap-1 shrink-0">
             <span class="text-[9px] uppercase px-1 rounded bg-black/50 border border-amber-500/20 text-zinc-300">${h.row === 'front' ? 'FRT' : 'BCK'}</span>
             <span class="text-[10px] font-bold text-amber-300 tabular-nums">Lv${h.lv}</span>
+            ${!battle&&h.spellPicks>0&&availableSpells(h).length?`<span class="text-[9px] font-bold text-sky-300" title="New spells available">${h.spellPicks}✦</span>`:''}
             ${!battle&&h.lv>=3&&!h.promo?'<span class="text-[9px] font-bold text-purple-300" title="Class upgrade available">↑CLASS</span>':!battle&&h.sp>0?`<span class="text-[9px] font-bold text-yellow-300" title="Unspent skill points">${h.sp}SP</span>`:''}
             ${h.poison?'<span class="text-[9px] text-emerald-300" title="Poisoned">POISON</span>':''}
             ${battle?.defending.has(h.id)?'<span class="text-[9px] text-sky-300" title="Guarding">GUARD</span>':''}
+            ${battle?.wards[h.id]>0?'<span class="text-[9px] text-sky-300" title="Magic ward active">WARD</span>':''}
           </div>
         </div>
         <div class="flex flex-col gap-0.5 tabular-nums">
@@ -1754,6 +1873,7 @@ function closeModal() {
 let selectedInvHero = 0;
 let partyModalTab = 'stats'; // stats | tree
 let selectedTreeHero = 0;
+let selectedSpellHero=0;
 let partyEquipPicker = null; // { heroId, slot }
 
 function openModal(type) {
@@ -1786,11 +1906,13 @@ function openModal(type) {
   if (type === 'promotion') {partyModalTab='promotion';type='party';}
   if (type === 'party') {
     title.textContent = 'Party & Progression';
-    const tabBar = `<div class="flex gap-1.5 border-b border-amber-500/30 mb-3">
+    const tabBar = `<div class="flex flex-wrap gap-1.5 border-b border-amber-500/30 mb-3">
       <button onclick="partyModalTab='stats';openModal('party')" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab === 'stats' ? 'bg-amber-900/40 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400'}">Stats & Gear</button>
       <button onclick="partyModalTab='tree';openModal('party')" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab === 'tree' ? 'bg-amber-900/40 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400'}">Skill Trees</button>
+      <button onclick="openSpellbook()" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab==='spells'?'bg-sky-900/40 border-sky-400 text-sky-200':'bg-black/40 border-amber-500/20 text-zinc-400'}">Spellbook ${state.party.some(h=>h.spellPicks>0&&availableSpells(h).length)?'•':''}</button>
       <button onclick="partyModalTab='promotion';openModal('party')" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab==='promotion'?'bg-purple-900/40 border-purple-400 text-purple-200':'bg-black/40 border-amber-500/20 text-zinc-400'}">Class Upgrades ${state.party.some(h=>h.lv>=3&&!h.promo)?'•':''}</button>
     </div>`;
+    if(partyModalTab==='spells'){body.innerHTML=tabBar+renderSpellbook();return;}
     if(partyModalTab==='promotion'){
       body.innerHTML=tabBar+renderPromotionOptions(true);
       return;
@@ -1802,22 +1924,22 @@ function openModal(type) {
         <button onclick="selectedTreeHero=${i};openModal('party')" class="px-2.5 py-1 rounded text-xs font-bold border ${i === selectedTreeHero ? 'bg-amber-900/50 border-amber-400 text-amber-200' : 'bg-black/40 border-white/10 text-zinc-400'}">${h.name} <span class="text-amber-400">(${h.sp || 0} SP)</span></button>
       `).join('');
       const nodes = SKILL_TREES[hero.role] || [];
-      const tiers = [1, 2, 3].map(t => {
+      const tiers = [1,2,3,4,5].map(t => {
         const tNodes = nodes.filter(n => n.tier === t);
         return `<div class="flex flex-col gap-2">
-          <div class="text-[10px] uppercase tracking-widest text-amber-400/80 font-bold text-center">Tier ${t}${t === 3 ? ' • Promotion' : ''}</div>
+          <div class="text-[10px] uppercase tracking-widest text-amber-400/80 font-bold text-center">Tier ${t} · Level ${SKILL_LEVELS[t]}+</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${tNodes.map(n => {
             const rank = (hero.tree && hero.tree[n.id]) || 0;
-            const lockedPromo = n.promoOnly && !hero.promo;
-            const maxed = rank >= n.max;
+            const lockedPromo = skillNodeLocked(hero,n);
+            const maxed = rank >= n.max||(n.type==='skill'&&hero.skills.includes(n.skillId));
             const canBuy = !lockedPromo && !maxed && (hero.sp || 0) >= 1;
             return `<button onclick="spendSkillPoint(${selectedTreeHero}, '${n.id}')" ${canBuy ? '' : 'disabled'} class="text-left p-2.5 rounded-lg border transition-all ${maxed ? 'bg-emerald-950/35 border-emerald-400/50' : lockedPromo ? 'bg-black/40 border-zinc-700 opacity-50' : canBuy ? 'bg-amber-950/30 border-amber-400/60 hover:bg-amber-900/40' : 'bg-black/50 border-white/10 opacity-75'}">
               <div class="flex items-center justify-between gap-1">
                 <span class="font-display text-xs font-bold text-amber-100">${n.name}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/50 ${maxed ? 'text-emerald-300' : 'text-amber-300'}">${rank}/${n.max}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/50 ${maxed ? 'text-emerald-300' : 'text-amber-300'}">${maxed?n.max:rank}/${n.max}</span>
               </div>
               <div class="text-[10px] text-zinc-400 mt-0.5">${n.desc}</div>
-              ${lockedPromo ? `<div class="text-[9px] text-purple-300 mt-1">Choose a class upgrade (Lv3+) to unlock</div>` : ''}
+              ${lockedPromo ? `<div class="text-[9px] text-purple-300 mt-1">Requires ${skillNodeRequirement(n)}</div>` : ''}
             </button>`;
           }).join('')}</div>
         </div>`;
@@ -1872,7 +1994,7 @@ function openModal(type) {
         <div class="flex items-center justify-between">
           <div>
             <div class="font-display font-bold text-amber-200 flex items-center gap-1.5">${h.name} <span class="text-xs text-zinc-400 font-sans">Lv.${h.lv} ${h.promo || h.role}</span> ${canPromo ? `<button onclick="openModal('promotion')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-700/80 text-purple-100 font-bold animate-pulse">PROMOTE!</button>` : ''}</div>
-            <div class="text-[11px] text-zinc-400">XP: ${h.xp}/${h.nextXp} • SP: <b class="text-amber-300">${h.sp || 0}</b></div>
+            <div class="text-[11px] text-zinc-400">XP: ${h.xp}/${h.nextXp} (${Math.round(XP_MULTIPLIER[h.role]*100)}% class rate) • SP: <b class="text-amber-300">${h.sp || 0}</b></div>
             <details class="text-xs mt-1"><summary class="text-sky-300 cursor-pointer">Known skills and spells</summary><div class="mt-1 space-y-1">${heroSkills(h).map(id=>`<div><b class="text-amber-200">${SKILLS[id].name} · ${SKILLS[id].mp} MP</b><div class="text-zinc-300 text-[10px]">${escapeSaveText(skillDetails(SKILLS[id]))}</div></div>`).join('')}</div></details>
           </div>
           <button onclick="toggleHeroRow('${h.id}')" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${h.row} Row</button>
@@ -1955,10 +2077,10 @@ function spendSkillPoint(heroIdx, nodeId) {
   if (!hero || (hero.sp || 0) < 1) return;
   const node = (SKILL_TREES[hero.role] || []).find(n => n.id === nodeId);
   if (!node) return;
-  if (node.promoOnly && !hero.promo) return;
+  if (skillNodeLocked(hero,node)||battle) return;
   if (!hero.tree) hero.tree = {};
   const rank = hero.tree[nodeId] || 0;
-  if (rank >= node.max) return;
+  if (rank >= node.max||(node.type==='skill'&&hero.skills.includes(node.skillId))) return;
   hero.tree[nodeId] = rank + 1;
   hero.sp--;
   if (node.type === 'skill' && node.skillId && !hero.skills.includes(node.skillId)) {
@@ -2114,7 +2236,7 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null) {
       const base=MONSTERS[id]; const hp=Math.round(base.hp*d.hp);
       return {...base,uid:i,maxHp:hp,hp,atk:Math.round(base.atk*d.attack),mag:Math.round(base.mag*d.attack),xp:Math.round(base.xp*d.reward),gold:Math.round(base.gold*d.reward),stun:0,charging:false,turns:0};
     }),
-    turnQueue:[],defending:new Set(),selectedSkill:null,selectedItem:null,mode:'main', history:[]
+    turnQueue:[],defending:new Set(),wards:{},selectedSkill:null,selectedItem:null,mode:'main', history:[]
   };
   state.stepsSinceBattle=0;
   battle.turnQueue=buildTurnQueue();
@@ -2168,7 +2290,7 @@ function processTurn() {
     const hero=currentHero();
     battle.mode='main';battle.selectedSkill=null;battle.selectedItem=null;
     if(!battle.turnPrepared){
-      battle.turnPrepared=true;battle.defending.delete(hero.id);
+      battle.turnPrepared=true;battle.defending.delete(hero.id);if(battle.wards[hero.id]>0)battle.wards[hero.id]--;
       if(hero.poison>0){
         const dmg=Math.max(1,Math.ceil(getHeroStats(hero).maxHp*.07));
         const actual=Math.min(hero.hp,dmg);hero.hp=Math.max(0,hero.hp-dmg);hero.poison--;
@@ -2262,29 +2384,31 @@ function cmdAttack() {
   renderBattle();
 }
 function heroSkills(hero) {return [...new Set(hero.skills)].filter(id=>SKILLS[id]);}
+function combatSkills(hero){return heroSkills(hero).filter(id=>SKILLS[id].target!=='field');}
 function skillDetails(sk){
-  const targeting={enemy:'One enemy',all_enemies:'All enemies',ally:'One living ally',all_allies:'All living allies'}[sk.target]||'Target';
+  const targeting={enemy:'One enemy',all_enemies:'All enemies',ally:'One ally',all_allies:'All living allies',field:'Exploration only'}[sk.target]||'Target';
   const stat=sk.stat.toUpperCase();
-  const scaling=sk.heal?`Restores about ${sk.heal} × ${stat} HP`:`${stat}-based damage${sk.hits>1?' · '+sk.hits+' hits':''}`;
-  return `${sk.desc} ${sk.reviveAll?'All allies, including fallen':targeting}. ${scaling}.`;
+  const scaling=sk.heal?`Restores about ${sk.heal} × ${stat} HP`:sk.power?`${stat}-based damage${sk.hits>1?' · '+sk.hits+' hits':''}`:'';
+  return `${sk.desc} ${sk.reviveAll?(sk.target==='ally'?'One ally, including fallen':'All allies, including fallen'):targeting}.${scaling?' '+scaling+'.':''}${sk.field==='heal'?' Also usable outside combat.':''}`;
 }
-function cmdSkills() {
-  if(!canHeroChoose('main','target_ally','target_enemy'))return;
+function cmdSkills(page=0) {
+  if(!canHeroChoose('main','skills','target_ally','target_enemy'))return;
   battle.mode='skills';battle.selectedSkill=null;
   const hero=currentHero();
-  document.getElementById('battle-commands').innerHTML=heroSkills(hero).map((id,i)=>{
+  const list=combatSkills(hero);battle.skillPage=Math.max(0,Math.min(Math.floor((list.length-1)/9),page));
+  document.getElementById('battle-commands').innerHTML=list.slice(battle.skillPage*9,battle.skillPage*9+9).map((id,i)=>{
     const sk=SKILLS[id];
     return `<button onclick="pickSkill('${id}')" ${hero.mp>=sk.mp?'':'disabled'} title="${escapeSaveText(skillDetails(sk))}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold text-left max-w-[260px]"><span class="block">[${i+1}] ${sk.name} <span class="text-sky-300">${sk.mp} MP</span></span><span class="block text-[10px] leading-tight font-normal opacity-90 mt-1">${escapeSaveText(skillDetails(sk))}</span></button>`;
-  }).join('')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
+  }).join('')+(list.length>9?`<button onclick="cmdSkills(${battle.skillPage-1})" ${battle.skillPage===0?'disabled':''} class="nav-btn px-2 py-1 rounded text-xs">Previous</button><button onclick="cmdSkills(${battle.skillPage+1})" ${(battle.skillPage+1)*9>=list.length?'disabled':''} class="nav-btn px-2 py-1 rounded text-xs">Next</button>`:'')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
 }
 function pickSkill(id) {
   const hero=currentHero(),sk=SKILLS[id];
-  if(!canHeroChoose('skills')||!sk||!heroSkills(hero).includes(id)||hero.mp<sk.mp)return;
+  if(!canHeroChoose('skills')||!sk||!combatSkills(hero).includes(id)||hero.mp<sk.mp)return;
   battle.selectedSkill=sk;
   if(sk.target==='all_enemies'||sk.target==='all_allies'){executeHeroAction(0);return;}
   if(sk.target==='ally') {
     battle.mode='target_ally';
-    document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="executeHeroAction(${i})" ${h.hp>0?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${escapeSaveText(h.name)} <span class="opacity-70">${h.hp}/${getHeroStats(h).maxHp} HP</span></button>`).join('')+'<button onclick="cmdSkills()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back</button>';
+    document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="executeHeroAction(${i})"  ${h.hp>0||sk.reviveAll?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${escapeSaveText(h.name)} <span class="opacity-70">${h.hp}/${getHeroStats(h).maxHp} HP</span></button>`).join('')+'<button onclick="cmdSkills()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back</button>';
   } else {
     const alive=battle.enemies.filter(e=>e.hp>0);
     if(alive.length===1){executeHeroAction(alive[0].uid);return;}
@@ -2297,7 +2421,7 @@ function executeHeroAction(index) {
   if(!canHeroChoose('main','skills','target_enemy','target_ally'))return;
   const hero=currentHero(),st=getHeroStats(hero),sk=battle.selectedSkill;
   if(sk&&hero.mp<sk.mp)return;
-  if(!sk||!sk.heal){
+  if(!sk||sk.power){
     const targets=sk?.target==='all_enemies'?battle.enemies.filter(e=>e.hp>0):[battle.enemies[index]].filter(e=>e?.hp>0);
     if(!targets.length)return;
     if(sk)hero.mp-=sk.mp;
@@ -2313,7 +2437,9 @@ function executeHeroAction(index) {
         total+=Math.max(3,Math.floor((base*power-defense*.55)*rowFactor*(lucky?1.55:1)*(.94+Math.random()*.12)));
       }
       const actual=Math.min(e.hp,total);e.hp=Math.max(0,e.hp-total);dealt+=actual;
-      if(sk?.id==='shield_bash'&&e.hp>0&&Math.random()<(e.boss ? .20 : .55)){e.stun=1;e.charging=false;}
+      const chance=sk?.id==='shield_bash'?(e.boss ? .2 : .55):e.boss?(sk?.bossStunChance||0):(sk?.stunChance||0);
+      if(e.hp>0&&chance&&Math.random()<chance){e.stun=Math.max(e.stun,e.boss?1:(sk.stunTurns||1));e.charging=false;}
+      if(e.hp>0&&sk?.delay){const pos=battle.turnQueue.findIndex(u=>u.side==='enemy'&&u.id===e.uid);if(pos>0)battle.turnQueue.push(...battle.turnQueue.splice(pos,1));}
       targetEffect('enemy',e,(crit?'CRIT ':'')+'−'+actual,crit?'critical':'damage');
       hitTexts.push(`${e.name} −${total}${e.stun?' (stunned)':''}`);
     });
@@ -2326,16 +2452,17 @@ function executeHeroAction(index) {
     const targets=sk.target==='all_allies'?state.party:[state.party[index]].filter(Boolean);
     if(!targets.some(h=>h.hp>0||sk.reviveAll))return;
     hero.mp-=sk.mp;
-    let total=0;const amount=Math.floor((st[sk.stat]||st.mag)*sk.heal);
+    let total=0;const amount=Math.floor((st[sk.stat]||st.mag)*(sk.heal||0));
     targets.forEach(h=>{
       if(h.hp<=0&&!sk.reviveAll)return;
       const old=h.hp,wasPoisoned=!!h.poison;h.hp=Math.min(getHeroStats(h).maxHp,h.hp+amount);total+=h.hp-old;
-      if(sk.reviveAll)h.poison=0;
-      if(sk.id==='holy_aegis')battle.defending.add(h.id);
+      if(sk.reviveAll||sk.cure)h.poison=0;
+      if(sk.id==='holy_aegis'||sk.guard)battle.defending.add(h.id);
+      if(sk.ward)battle.wards[h.id]=sk.ward+1;
       heroRecoveryEffect(h,old,h.mp,wasPoisoned);
     });
     playSfx('heal');
-    battleMessage(`${hero.name} casts ${sk.name} • ${total} HP restored${sk.id==='holy_aegis'?' · Party guarded':''}!`);
+    battleMessage(`${hero.name} casts ${sk.name}${sk.heal?' • '+total+' HP restored':''}${sk.guard||sk.id==='holy_aegis'?' · Guarded':''}${sk.ward?' · Magic ward active':''}!`);
   }
   finishHeroTurn();
 }
@@ -2349,7 +2476,8 @@ function cmdDefend() {
 function enemyDamage(enemy,target,magical,power=1) {
   const st=getHeroStats(target);
   const guard=battle.defending.has(target.id) ? .5 : 1;
-  const damage=Math.max(1,Math.floor(((magical?enemy.mag:enemy.atk)*1.06*power-(magical?st.res:st.def)*.60)*guard));
+  const ward=magical&&battle.wards[target.id]>0 ? .5 : 1;
+  const damage=Math.max(1,Math.floor(((magical?enemy.mag:enemy.atk)*1.06*power-(magical?st.res:st.def)*.60)*guard*ward));
   const actual=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
   targetEffect('hero',target,'−'+actual,'damage');
   return actual;
@@ -2395,6 +2523,64 @@ function cmdFlee() {
 }
 let battleEndGuardUntil=0;
 
+function openSpellbook(index){
+  const candidates=state.party.map((h,i)=>({h,i})).filter(c=>spellcaster(c.h));
+  if(!candidates.length)return;
+  selectedSpellHero=Number.isInteger(index)&&spellcaster(state.party[index])?index:(candidates.find(c=>c.h.spellPicks>0&&availableSpells(c.h).length)||candidates[0]).i;
+  partyModalTab='spells';openModal('party');
+}
+function renderSpellbook(){
+  const hero=state.party[selectedSpellHero];
+  if(!hero||!spellcaster(hero))return '<p>No spellcasters in the party.</p>';
+  const hTabs=state.party.map((h,i)=>spellcaster(h)?`<button onclick="openSpellbook(${i})" class="nav-btn px-3 py-2 rounded text-xs font-bold ${i===selectedSpellHero?'border-sky-400 text-sky-200':''}">${escapeSaveText(h.name)} · Lv${h.lv} · ${h.spellPicks||0} picks</button>`:'').join('');
+  const tierHTML=SPELL_TIERS.map(t=>`<section class="rounded-lg p-3 bg-black/40 border border-sky-500/20"><h4 class="font-display font-bold text-sm ${hero.lv>=t.level?'text-sky-200':'text-zinc-500'} mb-2">${t.name} · Level ${t.level}+</h4><div class="grid sm:grid-cols-2 gap-2">${(t[hero.role]||[]).map(id=>{
+    const sk=SKILLS[id],known=hero.skills.includes(id),eligible=hero.lv>=t.level&&(hero.spellPicks||0)>0;
+    const action=known?(sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button class="nav-btn px-2 py-1 rounded text-xs text-sky-200" onclick="chooseFieldSpell(${selectedSpellHero},'${id}')">Cast</button>`:'<span class="text-emerald-300 text-[10px]">KNOWN</span>'):eligible?`<button class="gold-btn px-2 py-1 rounded text-xs" onclick="learnSpell(${selectedSpellHero},'${id}')">Learn</button>`:'<span class="text-zinc-500 text-[10px]">'+(hero.lv<t.level?'LOCKED':'No picks')+'</span>';
+    return `<div class="p-2 rounded border border-white/10 ${known?'bg-emerald-950/20':'bg-black/30'}"><div class="flex justify-between gap-2 items-center"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP</b>${action}</div><p class="text-[11px] text-zinc-300 mt-1">${escapeSaveText(skillDetails(sk))}</p></div>`;
+  }).join('')}</div></section>`).join('');
+  const tierIds=new Set(SPELL_TIERS.flatMap(t=>t[hero.role]||[]));
+  const extra=heroSkills(hero).filter(id=>!tierIds.has(id));
+  const extraHTML=extra.length?`<section class="rounded-lg p-3 bg-black/40 border border-purple-500/20"><h4 class="font-display text-sm text-purple-200 font-bold mb-2">Other known spells</h4>${extra.map(id=>{const sk=SKILLS[id];return `<div class="rounded border border-white/10 p-2 mb-1"><div class="flex items-center justify-between gap-2"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP</b>${sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button onclick="chooseFieldSpell(${selectedSpellHero},'${id}')" class="nav-btn px-2 py-1 rounded text-xs">Cast</button>`:''}</div><p class="text-xs text-zinc-300">${escapeSaveText(skillDetails(sk))}</p></div>`;}).join('')}</section>`:'';
+  return `<div class="flex flex-col gap-3"><div class="flex flex-wrap gap-2">${hTabs}</div><div class="glass-panel rounded-lg p-3"><b class="text-sky-200">${hero.spellPicks||0} unspent spell choices</b> <span class="text-xs text-zinc-300">• ${hero.mp}/${getHeroStats(hero).maxMp} MP</span><p class="text-xs text-zinc-300 mt-1">Earn one choice per level. Learn any unlocked spell or save choices for higher tiers. Known legacy and promotion spells remain usable.</p></div>${tierHTML}${extraHTML}</div>`;
+}
+function learnSpell(index,id){
+  const h=state.party[index];
+  if(battle||!h||!spellcaster(h)||h.spellPicks<1||!availableSpells(h).includes(id))return false;
+  h.spellPicks--;h.skills.push(id);logJourney(h.name+' learned '+SKILLS[id].name+'.');
+  playSfx('heal');updateHUD();saveGame(false);openSpellbook(index);return true;
+}
+function chooseFieldSpell(index,id){
+  const h=state.party[index],sk=SKILLS[id];
+  if(battle||!h||!h.skills.includes(id)||!sk?.field||h.hp<=0||h.mp<sk.mp)return;
+  if(sk.field==='reveal'||sk.target==='all_allies'){castFieldSpell(index,id,0);return;}
+  const body=document.getElementById('modal-body');
+  body.innerHTML=`<div class="flex flex-col gap-2"><h4 class="font-display text-amber-200">${sk.name} · Choose an ally</h4>${state.party.map((a,i)=>`<button onclick="castFieldSpell(${index},'${id}',${i})" ${a.hp<=0&&!sk.reviveAll?'disabled':''} class="nav-btn p-3 rounded text-left text-xs">${escapeSaveText(a.name)} · ${a.hp}/${getHeroStats(a).maxHp} HP${a.poison?' · Poisoned':''}</button>`).join('')}<button onclick="openSpellbook(${index})" class="nav-btn p-2 rounded text-xs">Back</button></div>`;
+}
+function castFieldSpell(index,id,targetIndex){
+  const h=state.party[index],sk=SKILLS[id];
+  if(battle||!h||!h.skills.includes(id)||!sk?.field||h.hp<=0||h.mp<sk.mp||!document.getElementById('end-screen').classList.contains('hidden'))return false;
+  if(sk.field==='reveal'){
+    if(!document.getElementById('town-screen').classList.contains('hidden')||!document.getElementById('end-screen').classList.contains('hidden')){showMessage('Reveal Secrets works only inside the dungeon.');return false;}
+    const f=state.floor,near=[];
+    for(let y=Math.max(0,state.y-3);y<=Math.min(MAP_SIZE-1,state.y+3);y++)for(let x=Math.max(0,state.x-3);x<=Math.min(MAP_SIZE-1,state.x+3);x++){
+      if(Math.abs(x-state.x)+Math.abs(y-state.y)>3)continue;
+      state.explored[f][y][x]=true;
+      if(FLOORS[f].grid[y][x]===5&&!state.openedChests[`${f}:${x},${y}`])near.push('treasure at '+x+','+y);
+      if(EXPEDITION_EVENTS.some(e=>e.floor===f&&e.x===x&&e.y===y&&!state.events[e.id]))near.push('unusual presence at '+x+','+y);
+    }
+    h.mp-=sk.mp;closeModal();playSfx('spell');updateHUD();saveGame(false);
+    const xp=collectExplorationXP();if(xp)awardExpeditionXP(xp,'Magic revealed new passages');
+    if(near.length)logJourney('Reveal Secrets: '+near.join(' · '));
+    saveGame(false);if(!xp||near.length)showMessage(near.length?'Magic reveals '+near.join(' · '):'Magic reveals nearby passages.',3500);
+    return true;
+  }
+  const targets=sk.target==='all_allies'?state.party:[state.party[targetIndex]].filter(Boolean);
+  const eligible=targets.filter(a=>(a.hp>0||sk.reviveAll)&&(a.hp<getHeroStats(a).maxHp||(sk.cure&&a.poison)));
+  if(!eligible.length){openSpellbook(index);document.getElementById('modal-body').insertAdjacentHTML('afterbegin','<p class="text-xs text-amber-300 mb-2">No ally needs this spell; mana was not spent.</p>');return false;}
+  h.mp-=sk.mp;const amount=Math.floor(getHeroStats(h)[sk.stat]*sk.heal);
+  let restored=0;eligible.forEach(a=>{const before=a.hp;a.hp=Math.min(getHeroStats(a).maxHp,a.hp+amount);restored+=a.hp-before;if(sk.cure||sk.reviveAll)a.poison=0;});
+  playSfx('heal');updateHUD();saveGame(false);openSpellbook(index);document.getElementById('modal-body').insertAdjacentHTML('afterbegin',`<p class="text-sm text-emerald-300 mb-2">${sk.name}: ${restored} HP restored.</p>`);return true;
+}
 function openSkillProgress(index) {
   const eligible=state.party.findIndex(h=>h.sp>0);
   selectedTreeHero=Number.isInteger(index)&&state.party[index]?index:Math.max(0,eligible);
@@ -2403,12 +2589,14 @@ function openSkillProgress(index) {
 function openHeroProgress(index) {
   if(battle){openModal('party');return;}
   const hero=state.party[index];
-  if(hero?.lv>=3&&!hero.promo){selectedTreeHero=index;openModal('promotion');}
+  if(hero?.spellPicks>0&&availableSpells(hero).length)openSpellbook(index);
+  else if(hero?.lv>=3&&!hero.promo){selectedTreeHero=index;openModal('promotion');}
   else if(hero?.sp>0)openSkillProgress(index);
   else {partyModalTab='stats';openModal('party');}
 }
 function showLevelUpModal(leveledDetails) {
   const promotion=leveledDetails.some(d=>d.unlockedPromo);
+  const learns=leveledDetails.some(d=>d.spells>0);
   const first=state.party.findIndex(h=>h.id===leveledDetails[0].id);
   const overlay = document.getElementById('modal-overlay');
   const title = document.getElementById('modal-title');
@@ -2432,10 +2620,12 @@ function showLevelUpModal(leveledDetails) {
           <div class="text-emerald-300">SPD <b>+${d.spd}</b></div>
           <div class="text-yellow-300">SP <b>+${d.sp}</b></div>
         </div>
+        ${d.spells?`<div class="text-xs font-bold text-sky-300">+${d.spells} spell choice(s) • Learn new spells in the spellbook.</div>`:''}
         ${d.unlockedPromo?'<div class="text-xs font-bold text-purple-300">✦ Class upgrade unlocked — choose an advanced class.</div>':''}
       </div>
     `).join('')}
     <div class="flex flex-col sm:flex-row gap-2 justify-center mt-1">
+      ${learns?`<button onclick="openSpellbook()" class="gold-btn py-2 px-5 rounded-lg font-display font-bold text-xs">Learn Spells</button>`:''}
       ${promotion?`<button onclick="openModal('promotion')" class="gold-btn py-2 px-5 rounded-lg font-display font-bold text-xs">Choose Class Upgrades</button>`:''}
       <button onclick="openSkillProgress(${first})" class="${promotion?'nav-btn':'gold-btn'} py-2 px-5 rounded-lg font-display font-bold text-xs">Allocate Skill Points</button>
       <button onclick="closeModal()" class="nav-btn py-2 px-4 rounded-lg text-xs">Later</button>
@@ -2447,12 +2637,11 @@ function endBattle(victory) {
   const wasBoss = battle.isBoss, eventId=battle.eventId, guardianFloor=battle.guardianFloor, defeatedName=battle.enemies[0].name;
   battleEndGuardUntil = Date.now() + 650;
   if (victory) {
-    const xp = battle.enemies.reduce((s, e) => s + e.xp, 0);
-    const gold = battle.enemies.reduce((s, e) => s + e.gold, 0);
+        const gold = battle.enemies.reduce((s, e) => s + e.gold, 0);
     state.gold += gold;
     state.stats.wins++;state.stepsSinceBattle=0;
     let rewardText='';
-    const event=EXPEDITION_EVENTS.find(e=>e.id===eventId);
+    const event=EXPEDITION_EVENTS.find(e=>e.id===eventId&&!state.events[e.id]);
     if(event&&!state.events[event.id]) {
       state.events[event.id]='challenge';state.stats.discoveries++;addItemToInventory(event.reward);state.gold+=event.rewardGold;
       rewardText=' · '+ITEMS[event.reward].name+' +'+event.rewardGold+'G';logJourney(event.title+' — Challenge completed. Found '+ITEMS[event.reward].name+'.');
@@ -2460,37 +2649,12 @@ function endBattle(victory) {
       const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:state.floor>=3?['greater_tonic','mp_potion','revive_elixir','smoke_bomb']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
       const drop=pool[Math.floor(Math.random()*pool.length)];addItemToInventory(drop);rewardText=' · Loot: '+ITEMS[drop].name;
     }
-    logJourney(`Victory on ${FLOORS[state.floor].code}: +${xp} XP, +${gold}G${rewardText}`);
     playSfx('victory');
-    const leveled = [];
-    const leveledDetails = [];
-    state.party.forEach(h => {
-      const fallen=h.hp<=0;
-      const oldLv = h.lv;
-      const gains = { hp: 0, mp: 0, atk: 0, def: 0, mag: 0, res: 0, spd: 0, sp: 0 };
-      h.xp += xp;
-      while (h.xp >= h.nextXp) {
-        h.xp -= h.nextXp;
-        h.lv++;
-        h.sp = (h.sp || 0) + 1;
-        h.nextXp = Math.floor(h.nextXp * 1.38);
-        const hpGain = h.role === 'Fighter' ? 7 : h.role === 'Rogue' ? 5 : h.role === 'Cleric' ? 5 : 4;
-        const mpGain = h.role === 'Mage' ? 5 : h.role === 'Cleric' ? 4 : h.role === 'Rogue' ? 2 : 1;
-        h.maxHp += hpGain; if(!fallen)h.hp = getHeroStats(h).maxHp;
-        h.maxMp += mpGain; if(!fallen)h.mp = getHeroStats(h).maxMp;
-        h.base.atk += 2; h.base.def += 1; h.base.mag += 2; h.base.res += 1; h.base.spd += 1;
-        gains.hp += hpGain; gains.mp += mpGain;
-        gains.atk += 2; gains.def += 1; gains.mag += 2; gains.res += 1; gains.spd += 1; gains.sp += 1;
-      }
-      if (h.lv > oldLv) {
-        leveled.push(h.name);
-        leveledDetails.push({
-          id:h.id, name: h.name, unlockedPromo:oldLv<3&&h.lv>=3&&!h.promo,
-          icon: (CLASS_TEMPLATES[h.role] && CLASS_TEMPLATES[h.role].icon) || '⚔️',
-          oldLv, newLv: h.lv, ...gains
-        });
-      }
-    });
+    const exploreXP=collectExplorationXP(),discoveryXP=event?45+state.floor*18:0;
+    const partyXp=state.party.map(h=>combatXP(h,battle.enemies)+exploreXP+discoveryXP);
+    const leveledDetails=gainExperience(h=>partyXp[state.party.indexOf(h)]);
+    const xpRange=Math.min(...partyXp)===Math.max(...partyXp)?String(partyXp[0]):Math.min(...partyXp)+'–'+Math.max(...partyXp);
+    logJourney(`Victory on ${FLOORS[state.floor].code}: +${xpRange} XP, +${gold}G${rewardText}`);
     document.getElementById('battle-overlay').classList.add('hidden');
     battle = null;
     if(wasBoss&&guardianFloor!==null){
@@ -2510,7 +2674,7 @@ function endBattle(victory) {
       if(leveledDetails.length)showLevelUpModal(leveledDetails);
       return;
     }
-    showMessage(`Victory! +${xp} XP, +${gold}G${rewardText}`, 3500);
+    showMessage(`Victory! +${xpRange} XP, +${gold}G${rewardText}`, 3500);
     saveGame(false);
     updateHUD();
     if (leveledDetails.length > 0) showLevelUpModal(leveledDetails);
@@ -2685,7 +2849,7 @@ function finishCharCreate() {
       color: tpl.color
     };
   });
-  normalizeExpedition(state);
+  state.party.forEach(h=>initializeProgression(h,true));normalizeExpedition(state);
   camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
   markExplored();
   document.getElementById('char-create-screen').classList.add('hidden');
@@ -3039,7 +3203,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v1.6.0</p>
+    <p class="text-right text-[10px] text-zinc-500">v1.7.0</p>
   </div>`;
 }
 
@@ -3196,7 +3360,7 @@ window.addEventListener('keydown', e => {
       if(battle.mode==='target_enemy')selectEnemyTarget(idx);
       else if(battle.mode==='target_ally')executeHeroAction(idx);
       else if(battle.mode==='item_target')applyBattleItem(idx);
-      else if(battle.mode==='skills'){const id=heroSkills(currentHero())[idx];if(id)pickSkill(id);}
+      else if(battle.mode==='skills'){const id=combatSkills(currentHero())[(battle.skillPage||0)*9+idx];if(id)pickSkill(id);}
       else if(battle.mode==='items'){const entry=battleItems()[idx];if(entry)useBattleItem(entry.id);}
     } return;
   }
