@@ -1,0 +1,18 @@
+@import url('style_v3.06.css');
+/* Project-specific screenshots and editorial illustrations. */
+.project-line[aria-labelledby="project-title-25"]::before { background-image:url("assets/project-fourth-ten-v3.07.webp"); background-size:cover; background-position:center; background-color:#111728; }
+.project-line[aria-labelledby="project-title-28"]::before { background-image:url("assets/project-animal-twins-v3.07.webp"); background-size:cover; background-position:center; background-color:#ffe8a1; }
+.project-line[aria-labelledby="project-title-29"]::before { background-image:url("assets/project-tides-command-v3.07.webp"); background-size:cover; background-position:center; background-color:#112936; }
+.project-line[aria-labelledby="project-title-30"]::before { background-image:url("assets/project-sanctum-v3.07.webp"); background-size:cover; background-position:center; background-color:#171717; }
+.project-line[aria-labelledby="project-title-16"]::before { background-image:url("assets/project-mbot-vr-v3.07.webp"); background-size:cover; background-position:center; background-color:#e5edf4; }
+.project-line[aria-labelledby="project-title-18"]::before { background-image:url("assets/project-mission-control-v3.07.webp"); background-size:cover; background-position:center; background-color:#dceefa; }
+.project-line[aria-labelledby="project-title-26"]::before { background-image:url("assets/project-orbital-oddities-v3.07.webp"); background-size:cover; background-position:center; background-color:#241736; }
+.project-line[aria-labelledby="project-title-24"]::before { background-image:url("assets/project-whatchumaking-v3.07.webp"); background-size:cover; background-position:center; background-color:#151515; }
+.project-line[aria-labelledby="project-title-11"]::before { background-image:url("assets/project-multicolor-bitsy-v3.07.svg"); background-size:cover; background-position:center; background-color:#e7dbec; }
+.project-line[aria-labelledby="project-title-12"]::before { background-image:url("assets/project-custom-gems-v3.07.svg"); background-size:cover; background-position:center; background-color:#e9e0f7; }
+.project-line[aria-labelledby="project-title-13"]::before { background-image:url("assets/project-icloud-albums-v3.07.svg"); background-size:cover; background-position:center; background-color:#d9e6ed; }
+.project-line[aria-labelledby="project-title-14"]::before { background-image:url("assets/project-photo-galleries-v3.07.svg"); background-size:cover; background-position:center; background-color:#e6e5d8; }
+.project-line[aria-labelledby="project-title-15"]::before { background-image:url("assets/project-bucket-list-v3.07.svg"); background-size:cover; background-position:center; background-color:#e9dfcd; }
+.project-line[aria-labelledby="project-title-17"]::before { background-image:url("assets/project-amazon-price-drop-v3.07.svg"); background-size:cover; background-position:center; background-color:#e5eadf; }
+.project-line[aria-labelledby="project-title-20"]::before { background-image:url("assets/project-meal-planner-v3.07.svg"); background-size:cover; background-position:center; background-color:#dae8d8; }
+.project-line[aria-labelledby="project-title-27"]::before { background-image:url("assets/project-project-dashboard-v3.07.svg"); background-size:cover; background-position:center; background-color:#dce3e8; }

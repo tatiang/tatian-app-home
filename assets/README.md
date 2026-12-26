@@ -85,3 +85,6 @@ Prompt: Use case: stylized-concept. Asset: wide website project thumbnail, lands
 ## Wyrdmoor (v3.04)
 
 `project-wyrdmoor-v3.04.webp` is an unedited in-game capture of Wyrdmoor (the Cinderreach biome, interface hidden), resized to 960×384 and saved as WebP at quality 80. The game’s source is in the private repository `tatiang/wyrdmoor`. Its engine, fonts and licenses live in `wyrdmoor/` here: three.js 0.147.0 from the npm package, and the Latin subsets of Alegreya Sans and Grenze Gotisch from Google Fonts.
+
+## v3.07 — project thumbnails
+Eight WebP captures from actual game/app screens: Fourth & Ten, Animal Twins, Tides of Command (Quick Start), Sanctum (first-floor battle), mBot VR, Mission Control, Orbital Oddities (title screen), and Whatchumaking (synthetic-data native shopping demo). Captures were created in isolated sessions and cropped for portfolio cards. Eight SVG editorial illustrations uniquely depict the currently unlisted or private Multicolor Bitsy, Custom Gems, iCloud Albums, Photo Galleries, Bucket List, AmazonPriceDrop, Hope’s Meal Planner and Project Dashboard; they are conceptual artwork, not screenshots or personal photographs. Existing project-specific art is retained.
