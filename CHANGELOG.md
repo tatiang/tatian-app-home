@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 25, 2026 — Sanctum of the Mad Overlord 1.4.2
+
+- Add named saved-game snapshots with party levels, location, gold and date in a restore list; support explicit overwrite and delete confirmations.
+- Keep autosave separate and preserve the previous browser save on migration. Keep backup import/export available.
+- Save full party and inventory state, persist opened doors, and restore town/dungeon state; update autosave after movement, equipment changes and other safe actions.
+
 Dec 25, 2026 — Collection 3.10 / Sanctum of the Mad Overlord 1.4.1
 
 - Add Sanctum of the Mad Overlord to Games with its browser-game icon and a self-contained HTML page (existing external Tailwind and font resources retained).

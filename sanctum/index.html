@@ -135,7 +135,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v1.4.1 • Built Dec 25, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v1.4.2 • Built Dec 25, 2026</span>
       </div>
     </div>
 
@@ -230,8 +230,8 @@
             <button onclick="openCharCreate()" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-amber-400/70 text-amber-200">
               Create Party
             </button>
-            <button id="continue-btn" onclick="continueGame()" class="hidden nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-emerald-400/50 text-emerald-200">
-              Continue
+            <button id="continue-btn" onclick="continueGame()" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-emerald-400/50 text-emerald-200">
+              Saved Games
             </button>
           </div>
           <div class="mt-6 text-[11px] text-zinc-400 flex flex-wrap justify-center gap-x-4 gap-y-1">
@@ -304,6 +304,7 @@
         <button onclick="startNewGame()" class="gold-btn py-2.5 px-8 rounded-lg font-display font-bold tracking-widest text-sm uppercase">
           Descend Again
         </button>
+        <button onclick="continueGame()" class="nav-btn mt-3 px-5 py-2 rounded-lg font-display text-xs font-bold">Saved Games</button>
       </div>
     </main>
 
@@ -354,7 +355,7 @@
   </footer>
 
   <!-- MODAL OVERLAY (Inventory / Party Stats / Full Map) -->
-  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+  <div id="modal-overlay" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
     <div class="glass-panel rounded-xl border border-amber-400/50 w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-amber-500/30 bg-black/40">
         <h3 id="modal-title" class="font-display text-lg font-bold tracking-wider text-amber-200">Modal</h3>
@@ -719,6 +720,21 @@ const FLOORS = [
     }
   }
 ];
+
+// Static dungeon layout; opening a door belongs to the current save, not the shared map.
+const BASE_DUNGEON_GRIDS = FLOORS.map(f => f.grid.map(row => [...row]));
+function resetDungeonDoors(opened = {}) {
+  FLOORS.forEach((floor, f) => {
+    floor.grid = BASE_DUNGEON_GRIDS[f].map(row => [...row]);
+  });
+  for (const key of Object.keys(opened)) {
+    if (!opened[key]) continue;
+    const match = /^(\d+):(\d+),(\d+)$/.exec(key);
+    if (!match) continue;
+    const [f,x,y] = match.slice(1).map(Number);
+    if ([3,4].includes(FLOORS[f]?.grid[y]?.[x])) FLOORS[f].grid[y][x] = 0;
+  }
+}
 
 const DIR_VEC = [
   { x: 0, y: -1, label: 'N' }, // 0 North
@@ -1286,6 +1302,7 @@ function turnPlayer(delta) {
   state.dir = (state.dir + delta + 4) % 4;
   playSfx('step');
   updateHUD();
+  saveGame(false);
 }
 
 function moveStep(fwd, strafe) {
@@ -1325,6 +1342,8 @@ function moveStep(fwd, strafe) {
     const count = Math.random() < 0.45 ? 1 : (Math.random() < 0.78 ? 2 : 3);
     const chosen = Array.from({ length: count }, () => pool[Math.floor(Math.random() * pool.length)]);
     startBattle(chosen, false);
+  } else {
+    saveGame(false);
   }
 }
 
@@ -1417,6 +1436,8 @@ function interact() {
   // Facing door
   if (front.tile === 3) {
     floor.grid[front.y][front.x] = 0;
+    state.unlockedDoors[`${state.floor}:${front.x},${front.y}`] = true;
+    saveGame(false);
     playSfx('door');
     showMessage('The wooden door creaks open.');
     updateHUD();
@@ -1424,6 +1445,8 @@ function interact() {
     const hasKey = state.inventory.some(i => i.id === 'iron_key');
     if (hasKey) {
       floor.grid[front.y][front.x] = 0;
+      state.unlockedDoors[`${state.floor}:${front.x},${front.y}`] = true;
+      saveGame(false);
       playSfx('chest');
       showMessage('Unlocked with the Crypt Key!', 2600);
       updateHUD();
@@ -1500,30 +1523,15 @@ let partyEquipPicker = null; // { heroId, slot }
 
 function openModal(type) {
   if (type !== 'save' && !state) return;
+  if (type === 'save' && battle) { showMessage('Finish the battle before saving or restoring.'); return; }
   const overlay = document.getElementById('modal-overlay');
   const title = document.getElementById('modal-title');
   const body = document.getElementById('modal-body');
   overlay.classList.remove('hidden');
 
   if (type === 'save') {
-    title.textContent = 'Save & Restore Progress';
-    const hasSave = !!localStorage.getItem(SAVE_KEY);
-    body.innerHTML = `<div class="flex flex-col gap-3">
-      <div class="text-xs text-zinc-400">Version <b class="text-amber-300">v1.4.1</b> • Build Timestamp: <span class="font-mono text-zinc-300">2026-12-25 18:41 PST</span></div>
-      ${hasSave
-        ? `<div class="text-[11px] text-emerald-300 bg-emerald-950/35 border border-emerald-500/30 rounded px-2.5 py-1.5">✓ Browser save detected. Click <b>Restore Saved Game</b> to resume.</div>`
-        : `<div class="text-[11px] text-amber-200/80 bg-black/50 border border-amber-500/25 rounded px-2.5 py-1.5">No browser save found yet. Start a game and click <b>Save to Browser</b>, or paste a JSON backup code below.</div>`}
-      <div class="flex flex-wrap gap-2">
-        <button onclick="saveGame(true)" ${state ? '' : 'disabled'} class="gold-btn px-4 py-2 rounded-lg text-xs font-bold">💾 Save to Browser</button>
-        <button onclick="restoreFromSave()" ${hasSave ? '' : 'disabled'} class="nav-btn px-4 py-2 rounded-lg text-xs font-bold">↺ Restore Saved Game</button>
-        <button onclick="exportSaveCode()" ${state ? '' : 'disabled'} class="nav-btn px-4 py-2 rounded-lg text-xs font-bold text-amber-200">📋 Copy Backup Code</button>
-      </div>
-      <div class="flex flex-col gap-1.5 mt-1">
-        <label class="text-[11px] uppercase tracking-wider text-amber-300 font-display font-bold">Import / Backup Code (JSON)</label>
-        <textarea id="save-json-box" rows="5" placeholder="Paste a previously copied backup code here, then click Import..." class="w-full rounded-lg bg-black/60 border border-amber-500/35 p-2.5 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-amber-300"></textarea>
-        <button onclick="importSaveCode()" class="gold-btn px-4 py-1.5 rounded-lg text-xs font-bold self-start">Import & Restore Code</button>
-      </div>
-    </div>`;
+    title.textContent = 'Saved Games';
+    renderSaveManager();
     return;
   }
 
@@ -1721,6 +1729,7 @@ function toggleHeroRow(heroId) {
   const h = state.party.find(x => x.id === heroId);
   if (!h) return;
   h.row = h.row === 'front' ? 'back' : 'front';
+  saveGame(false);
   openModal('party');
   renderPartyStrip();
 }
@@ -1735,6 +1744,7 @@ function equipItem(heroIdx, itemId) {
   hero.equip[slot] = itemId;
   removeItemFromInventory(itemId, 1);
   playSfx('hit');
+  saveGame(false);
   openModal('inventory');
   renderPartyStrip();
 }
@@ -1745,6 +1755,7 @@ function unequipItem(heroIdx, slot) {
   if (!prev) return;
   addItemToInventory(prev, 1);
   hero.equip[slot] = null;
+  saveGame(false);
   openModal('inventory');
   renderPartyStrip();
 }
@@ -1757,6 +1768,7 @@ function useConsumableOut(heroIdx, itemId) {
   if (it.healMp) hero.mp = Math.min(st.maxMp, hero.mp + it.healMp);
   removeItemFromInventory(itemId, 1);
   playSfx('heal');
+  saveGame(false);
   openModal('inventory');
   renderPartyStrip();
 }
@@ -1968,6 +1980,7 @@ function useBattleItem(itemId) {
     battle = null;
     showMessage('You vanish in a cloud of smoke!');
     updateHUD();
+    saveGame(false);
     return;
   }
   const alive = state.party.filter(h => it.revive ? h.hp <= 0 : h.hp > 0);
@@ -2235,6 +2248,7 @@ function endBattle(victory) {
     if (wasBoss) {
       state.bossDefeated = true;
       showEndScreen(true);
+      saveGame(false);
       return;
     }
     showMessage(`Victory! +${xp} XP, +${gold}G`, 2600);
@@ -2373,6 +2387,7 @@ function modDraftStat(idx, key, delta) {
 }
 
 function finishCharCreate() {
+  resetDungeonDoors();
   state = createInitialState();
   state.party = charDraft.map((d, i) => {
     const tpl = CLASS_TEMPLATES[d.role];
@@ -2416,7 +2431,6 @@ function finishCharCreate() {
   document.getElementById('char-create-screen').classList.add('hidden');
   initAudio();
   resizeCanvas();
-  saveGame(false);
   openTownHub('inn');
 }
 
@@ -2433,6 +2447,7 @@ function openTownHub(tab) {
   });
   renderTownBody();
   updateHUD();
+  saveGame(false);
 }
 
 function setTownTab(tab) {
@@ -2445,6 +2460,7 @@ function descendFromTown() {
   resizeCanvas();
   updateHUD();
   showMessage(`Entered ${FLOORS[state.floor].name}`, 2400);
+  saveGame(false);
 }
 
 function renderTownBody() {
@@ -2615,25 +2631,234 @@ function promoteHero(heroIdx, optionIdx) {
 /* ============================================================================
    10. SAVE / LOAD & STARTUP
    ============================================================================ */
-const SAVE_KEY = 'sanctum_mad_overlord_save_v1';
+const SAVE_KEY = 'sanctum_mad_overlord_save_v1'; // Existing autosave, kept compatible.
+const NAMED_SAVE_KEY = 'sanctum_mad_overlord_named_saves_v1';
+const LEGACY_MIGRATION_KEY = 'sanctum_mad_overlord_legacy_archived_v1';
+let saveSequence = 0;
+let storageWarningShown = false;
+
+function escapeSaveText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function validSnapshot(s) {
+  return !!s && Number.isInteger(s.floor) && s.floor >= 0 && s.floor < FLOORS.length &&
+    Number.isInteger(s.x) && Number.isInteger(s.y) && s.x >= 0 && s.x < 12 && s.y >= 0 && s.y < 12 &&
+    Number.isInteger(s.dir) && s.dir >= 0 && s.dir < 4 && Number.isFinite(s.gold) &&
+    Array.isArray(s.party) && s.party.length === 4 && s.party.every(h =>
+      h && typeof h.name === 'string' && CLASS_TEMPLATES[h.role] && h.base && h.equip &&
+      Array.isArray(h.skills) && Number.isFinite(h.lv) && Number.isFinite(h.hp) && Number.isFinite(h.mp)) &&
+    Array.isArray(s.inventory) && Array.isArray(s.explored) && s.explored.length === FLOORS.length &&
+    s.explored.every(f => Array.isArray(f) && f.length === 12 && f.every(row => Array.isArray(row) && row.length === 12));
+}
+
+function readAutosave() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return null;
+  const saved = JSON.parse(raw);
+  if (!validSnapshot(saved)) throw new Error('The autosave is not a valid game.');
+  return saved;
+}
+
+function readNamedSaves() {
+  const raw = localStorage.getItem(NAMED_SAVE_KEY);
+  if (!raw) return [];
+  const slots = JSON.parse(raw);
+  if (!Array.isArray(slots) || slots.some(s => !s || !/^[a-zA-Z0-9_-]+$/.test(s.id) ||
+    typeof s.name !== 'string' || !validSnapshot(s.snapshot))) {
+    throw new Error('Saved-game data could not be read.');
+  }
+  return slots;
+}
+
+function writeNamedSaves(slots) {
+  localStorage.setItem(NAMED_SAVE_KEY, JSON.stringify(slots));
+}
+
+function migrateLegacySave() {
+  // Preserve the single save created by older builds before the next autosave replaces it.
+  if (localStorage.getItem(LEGACY_MIGRATION_KEY)) return;
+  const previous = readAutosave();
+  if (previous && !previous._save) {
+    const slots = readNamedSaves();
+    if (!slots.some(s => s.id === 'legacy-v1')) {
+      slots.push({id:'legacy-v1', name:'Previous browser save', snapshot:previous});
+      writeNamedSaves(slots);
+    }
+  }
+  localStorage.setItem(LEGACY_MIGRATION_KEY, '1');
+}
+
+function snapshotGame() {
+  const snapshot = JSON.parse(JSON.stringify(state));
+  snapshot._save = {
+    savedAt: new Date().toISOString(),
+    screen: !document.getElementById('end-screen').classList.contains('hidden') ? (state.bossDefeated ? 'victory' : 'defeat')
+      : !document.getElementById('town-screen').classList.contains('hidden') ? 'town' : 'dungeon',
+    townTab
+  };
+  return snapshot;
+}
 
 function saveGame(showToast = false) {
-  if (!state) return;
+  if (!state || battle) return false;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    if (showToast) showMessage('Progress saved.', 1800);
-  } catch (e) {}
+    migrateLegacySave();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snapshotGame()));
+    storageWarningShown = false;
+    if (showToast) showMessage('Autosave updated.', 1800);
+    return true;
+  } catch (e) {
+    if (showToast || !storageWarningShown) showMessage('Unable to save in this browser. Check available storage.', 3200);
+    storageWarningShown = true;
+    return false;
+  }
+}
+
+function saveInfo(snapshot) {
+  const at = snapshot._save?.savedAt;
+  const date = at && !Number.isNaN(new Date(at).getTime()) ? new Date(at).toLocaleString([], {year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : 'Date unavailable (legacy save)';
+  const location = snapshot._save?.screen === 'town' ? 'Oakhaven • Town' : snapshot._save?.screen === 'victory' ? 'Sanctum Cleansed' : snapshot._save?.screen === 'defeat' ? 'Party Fallen' : `${FLOORS[snapshot.floor].code} • (${snapshot.x}, ${snapshot.y})`;
+  return `<div class="text-[11px] text-zinc-400">${escapeSaveText(date)} · ${escapeSaveText(location)} · ${snapshot.gold}G</div>
+    <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-amber-100">${snapshot.party.map(h => `<span>${escapeSaveText(h.name)} <b class="text-amber-300">Lv.${h.lv}</b></span>`).join('')}</div>`;
+}
+
+function saveManagerMessage(message, error = false) {
+  const el = document.getElementById('save-status');
+  if (el) {
+    el.textContent = message;
+    el.className = error ? 'text-xs text-rose-300' : 'text-xs text-emerald-300';
+  }
+}
+
+function renderSaveManager(message = '') {
+  const body = document.getElementById('modal-body');
+  let slots = [], auto = null, error = '';
+  try { migrateLegacySave(); } catch (e) { error = 'Existing save could not be archived. No saved data was removed.'; }
+  try { slots = readNamedSaves(); } catch (e) { error = 'Named saved games could not be read. Existing data has been left untouched.'; }
+  try { auto = readAutosave(); } catch (e) { error = 'The autosave could not be read.'; }
+  const canSave = !!state && !battle;
+  const sorted = [...slots].sort((a,b) => (b.snapshot._save?.savedAt || '').localeCompare(a.snapshot._save?.savedAt || ''));
+  const cards = sorted.map(slot => `<div class="rounded-lg border border-amber-500/25 bg-black/45 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="min-w-0"><div class="font-display font-bold text-sm text-amber-100 break-words">${escapeSaveText(slot.name)}</div>${saveInfo(slot.snapshot)}</div>
+    <div class="flex gap-2 shrink-0"><button onclick="restoreNamedGame('${slot.id}')" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Restore</button>
+    <button onclick="deleteNamedGame('${slot.id}')" class="nav-btn px-3 py-2 rounded-lg text-xs" aria-label="Delete ${escapeSaveText(slot.name)}">Delete</button></div></div>`).join('');
+  body.innerHTML = `<div class="flex flex-col gap-4">
+    ${canSave ? `<form onsubmit="event.preventDefault();saveNamedGame()" class="rounded-lg border border-amber-400/40 bg-amber-950/20 p-3 flex flex-col gap-2">
+      <label for="save-name" class="font-display font-bold text-amber-200 text-sm">Save current game</label>
+      <div class="flex flex-wrap gap-2"><input id="save-name" maxlength="60" required autocomplete="off" placeholder="e.g. Before the boss fight"
+        class="flex-1 min-w-[160px] rounded-lg border border-amber-500/50 bg-black/55 px-3 py-2 text-sm text-amber-100 focus:outline-none focus:border-amber-200">
+        <button type="submit" class="gold-btn rounded-lg px-4 py-2 text-xs font-bold">Save named game</button></div>
+      <p class="text-[11px] text-zinc-400">Named saves keep a fixed snapshot. Saving with an existing name asks before replacing it.</p>
+    </form>` : ''}
+    <p id="save-status" role="status" aria-live="polite" class="text-xs ${error ? 'text-rose-300' : 'text-emerald-300'}">${escapeSaveText(error || message)}</p>
+    <section class="flex flex-col gap-2"><h4 class="font-display font-bold text-amber-200 text-sm">Saved games <span class="font-mono text-xs text-zinc-400">(${slots.length})</span></h4>
+      ${cards || '<p class="text-xs text-zinc-400">No named saved games yet.</p>'}
+    </section>
+    <section class="flex flex-col gap-2 border-t border-amber-500/25 pt-3"><h4 class="font-display font-bold text-amber-200 text-sm">Autosave</h4>
+      ${auto ? `<div class="rounded-lg border border-emerald-500/25 bg-emerald-950/20 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div><div class="font-bold text-emerald-200 text-xs">Latest progress</div>${saveInfo(auto)}</div>
+        <button onclick="restoreFromSave()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold shrink-0">Restore autosave</button>
+      </div>` : '<p class="text-xs text-zinc-400">No autosave yet.</p>'}
+      <p class="text-[11px] text-zinc-400">Autosave is updated during play. A new game replaces it, but never replaces named saves. Saves are stored in this browser on this device.</p>
+    </section>
+    <details class="border-t border-amber-500/25 pt-3">
+      <summary class="cursor-pointer font-display font-bold text-amber-200 text-sm">Import / export backup code</summary>
+      <div class="flex flex-col gap-2 mt-3">
+        ${canSave ? '<button onclick="exportSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Copy current game backup</button>' : ''}
+        <label for="save-json-box" class="text-xs text-zinc-400">Paste a previously exported JSON backup:</label>
+        <textarea id="save-json-box" rows="3" placeholder="Backup code" class="w-full rounded-lg bg-black/60 border border-amber-500/35 p-2.5 text-xs font-mono text-zinc-200"></textarea>
+        <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
+      </div>
+    </details>
+    <p class="text-right text-[10px] text-zinc-500">v1.4.2</p>
+  </div>`;
+}
+
+function saveNamedGame(nameOverride) {
+  if (!state || battle) return false;
+  const name = String(nameOverride ?? document.getElementById('save-name')?.value ?? '').trim();
+  if (!name || name.length > 60) { saveManagerMessage('Enter a name, up to 60 characters.', true); return false; }
+  try {
+    migrateLegacySave();
+    const slots = readNamedSaves();
+    let index = slots.findIndex(s => s.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+    if (index !== -1 && !window.confirm(`Replace the saved game “${slots[index].name}” with your current progress?`)) return false;
+    const snapshot = snapshotGame();
+    if (index === -1) {
+      let id;
+      do { id = 'save-' + Date.now().toString(36) + '-' + (++saveSequence).toString(36); } while (slots.some(s=>s.id===id));
+      slots.push({id, name, snapshot});
+    } else {
+      slots[index] = {...slots[index], name, snapshot};
+    }
+    writeNamedSaves(slots);
+    renderSaveManager(`Saved “${name}”.`);
+    return true;
+  } catch (e) {
+    saveManagerMessage('Unable to save. Existing saved games were not replaced.', true);
+    return false;
+  }
+}
+
+function deleteNamedGame(id) {
+  try {
+    const slots = readNamedSaves();
+    const slot = slots.find(s=>s.id===id);
+    if (!slot || !window.confirm(`Delete saved game “${slot.name}”? This cannot be undone.`)) return false;
+    writeNamedSaves(slots.filter(s=>s.id!==id));
+    renderSaveManager(`Deleted “${slot.name}”.`);
+    return true;
+  } catch (e) { saveManagerMessage('Unable to delete this saved game.', true); return false; }
+}
+
+function restoreSnapshot(snapshot, label) {
+  if (battle || !validSnapshot(snapshot)) throw new Error('Cannot restore this snapshot.');
+  state = JSON.parse(JSON.stringify(snapshot)); // Never mutate a named snapshot in storage.
+  state.openedChests ||= {};
+  state.unlockedDoors ||= {};
+  resetDungeonDoors(state.unlockedDoors);
+  battle = null;
+  partyEquipPicker = null;
+  selectedInvHero = selectedTreeHero = 0;
+  camX = state.x + 0.5;
+  camY = state.y + 0.5;
+  camAngle = angleToTarget(state.dir);
+  ['title-screen','char-create-screen','end-screen','town-screen','battle-overlay'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  closeModal();
+  initAudio();
+  resizeCanvas();
+  updateHUD();
+  const screen = state._save?.screen;
+  if (screen === 'town') openTownHub(['inn','merchant','temple','guild'].includes(state._save.townTab) ? state._save.townTab : 'inn');
+  else if (screen === 'victory' || screen === 'defeat') showEndScreen(screen === 'victory');
+  saveGame(false);
+  showMessage(`Restored “${label}”.`, 2400);
+}
+
+function confirmRestore(label) {
+  return !state || window.confirm(`Restore “${label}”? Your current unsaved progress will be replaced. Named saves will not change.`);
+}
+
+function restoreNamedGame(id) {
+  try {
+    const slot = readNamedSaves().find(s => s.id === id);
+    if (!slot) throw new Error('Save not found.');
+    if (!confirmRestore(slot.name)) return false;
+    restoreSnapshot(slot.snapshot, slot.name);
+    return true;
+  } catch (e) { saveManagerMessage('Unable to restore that saved game.', true); return false; }
 }
 
 function startNewGame() {
+  resetDungeonDoors();
   state = createInitialState();
   camX = state.x + 0.5;
   camY = state.y + 0.5;
   camAngle = angleToTarget(state.dir);
   markExplored();
-  document.getElementById('title-screen').classList.add('hidden');
-  document.getElementById('end-screen').classList.add('hidden');
-  document.getElementById('town-screen').classList.add('hidden');
+  ['title-screen','end-screen','town-screen','char-create-screen','battle-overlay'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  battle = null;
   initAudio();
   resizeCanvas();
   saveGame(false);
@@ -2643,71 +2868,42 @@ function startNewGame() {
 
 function restoreFromSave() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) { showMessage('No saved game found.', 1800); return; }
-    state = JSON.parse(raw);
-    camX = state.x + 0.5;
-    camY = state.y + 0.5;
-    camAngle = angleToTarget(state.dir);
-    document.getElementById('title-screen').classList.add('hidden');
-    initAudio();
-    resizeCanvas();
-    closeModal();
-    updateHUD();
-    showMessage('Game restored!', 2000);
-  } catch (e) {
-    showMessage('Failed to restore save.', 2200);
-  }
+    const saved = readAutosave();
+    if (!saved) throw new Error('No autosave.');
+    if (!confirmRestore('Autosave')) return false;
+    restoreSnapshot(saved, 'Autosave');
+    return true;
+  } catch (e) { saveManagerMessage('Unable to restore the autosave.', true); return false; }
 }
 
 function exportSaveCode() {
-  if (!state) return;
-  const code = JSON.stringify(state);
+  if (!state || battle) return;
+  const code = JSON.stringify(snapshotGame());
   const box = document.getElementById('save-json-box');
   if (box) {
     box.value = code;
     box.select();
-    document.execCommand('copy');
-    showMessage('Backup code copied to clipboard!', 2200);
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (e) {}
+    saveManagerMessage(copied ? 'Backup code copied to clipboard.' : 'Backup code selected. Copy it manually.');
   }
 }
 
 function importSaveCode() {
   const box = document.getElementById('save-json-box');
-  if (!box || !box.value.trim()) return;
+  if (!box || !box.value.trim() || battle) return;
   try {
     const parsed = JSON.parse(box.value.trim());
-    if (!parsed || !Array.isArray(parsed.party)) throw new Error('Invalid save');
-    state = parsed;
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    camX = state.x + 0.5;
-    camY = state.y + 0.5;
-    camAngle = angleToTarget(state.dir);
-    document.getElementById('title-screen').classList.add('hidden');
-    initAudio();
-    resizeCanvas();
-    closeModal();
-    updateHUD();
-    showMessage('Backup imported & restored!', 2400);
+    if (!validSnapshot(parsed)) throw new Error('Invalid save');
+    if (!confirmRestore('Imported backup')) return;
+    restoreSnapshot(parsed, 'Imported backup');
   } catch (e) {
-    showMessage('Invalid backup code.', 2400);
+    saveManagerMessage('Invalid backup code. Your named saves were not changed.', true);
   }
 }
 
 function continueGame() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return startNewGame();
-    state = JSON.parse(raw);
-    camX = state.x + 0.5;
-    camY = state.y + 0.5;
-    camAngle = angleToTarget(state.dir);
-    document.getElementById('title-screen').classList.add('hidden');
-    initAudio();
-    resizeCanvas();
-    updateHUD();
-    showMessage('Welcome back, adventurers.');
-  } catch (e) { startNewGame(); }
+  openModal('save');
 }
 
 // Keyboard controls
@@ -2715,6 +2911,8 @@ window.addEventListener('keydown', e => {
   if (!state || !document.getElementById('title-screen').classList.contains('hidden')) return;
   if (!document.getElementById('char-create-screen').classList.contains('hidden')) return;
   const k = e.key.toLowerCase();
+  if (!isModalClosed()) { if (k === 'escape') closeModal(); return; }
+  if (e.target?.matches?.('input,textarea,select,[contenteditable]')) return;
 
   // Battle keyboard shortcuts
   if (battle) {
@@ -2771,9 +2969,7 @@ function gameLoop(time) {
 
 window.onload = function () {
   resizeCanvas();
-  if (localStorage.getItem(SAVE_KEY)) {
-    document.getElementById('continue-btn').classList.remove('hidden');
-  }
+  try { migrateLegacySave(); } catch (e) { /* The save manager will show the error. */ }
   requestAnimationFrame(gameLoop);
 };
 </script>
