@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 25, 2026 — Collection 3.10 / Sanctum of the Mad Overlord 1.4.1
+
+- Add Sanctum of the Mad Overlord to Games with its browser-game icon and a self-contained HTML page (existing external Tailwind and font resources retained).
+- Fix a duplicate locked-door texture declaration and restore incomplete/missing combat handlers so the supplied game can initialize and complete basic combat actions.
+
 Dec 10, 2026 — Fourth & Ten 1.21
 
 - Keep defenders on the field when a new down starts near the goal line.

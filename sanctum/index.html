@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sanctum of the Mad Overlord</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #c8a256;
+      --gold-bright: #f0d080;
+      --gold-dim: #7c6230;
+      --obsidian: rgba(11, 13, 19, 0.88);
+      --obsidian-solid: #0b0d13;
+      --panel-border: rgba(200, 162, 86, 0.42);
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: #06070a;
+      color: #e8e3d5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .font-display { font-family: 'Cinzel', Georgia, serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .glass-panel {
+      background: var(--obsidian);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 175, 0.08);
+    }
+
+    .gold-btn {
+      background: linear-gradient(180deg, rgba(64, 48, 22, 0.92), rgba(28, 21, 10, 0.95));
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      transition: all 0.14s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255, 235, 180, 0.2);
+    }
+    .gold-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(96, 72, 32, 0.95), rgba(45, 34, 15, 0.98));
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(200, 162, 86, 0.25);
+    }
+    .gold-btn:active:not(:disabled) { transform: translateY(1px); }
+    .gold-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .nav-btn {
+      background: rgba(18, 22, 32, 0.9);
+      border: 1px solid rgba(200, 162, 86, 0.35);
+      color: #e6d5b2;
+      transition: all 0.12s ease;
+    }
+    .nav-btn:hover { background: rgba(42, 36, 24, 0.95); border-color: var(--gold-bright); color: #fff; }
+    .nav-btn:active { transform: scale(0.95); background: rgba(200, 162, 86, 0.25); }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+    .hero-card {
+      background: linear-gradient(180deg, rgba(20, 24, 34, 0.92), rgba(10, 12, 18, 0.96));
+      border: 1px solid rgba(200, 162, 86, 0.28);
+      transition: all 0.2s ease;
+    }
+    .hero-card.active-turn {
+      border-color: #f0d080;
+      box-shadow: 0 0 18px rgba(240, 208, 128, 0.35), inset 0 0 12px rgba(240, 208, 128, 0.12);
+      transform: translateY(-2px);
+    }
+    .hero-card.dead { filter: grayscale(0.85) opacity(0.55); border-color: rgba(180, 60, 60, 0.5); }
+
+    .rarity-common { color: #d4d4d8; }
+    .rarity-uncommon { color: #4ade80; }
+    .rarity-rare { color: #60a5fa; }
+    .rarity-epic { color: #c084fc; }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 4px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-4px, -3px); }
+      80% { transform: translate(4px, 3px); }
+    }
+    .shake { animation: shake 0.28s ease-in-out; }
+
+    @keyframes enemyHit {
+      0% { filter: brightness(1); transform: scale(1); }
+      30% { filter: brightness(3.2) sepia(1) hue-rotate(-30deg) saturate(4); transform: scale(0.94) translateX(6px); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+    .enemy-hit { animation: enemyHit 0.28s ease-out; }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
+      15% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+    }
+    .floating-num {
+      position: absolute;
+      pointer-events: none;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      text-shadow: 0 2px 6px #000, 0 0 12px rgba(0,0,0,0.85);
+      animation: floatUp 0.95s ease-out forwards;
+      z-index: 40;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .pulse-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0d13; }
+    ::-webkit-scrollbar-thumb { background: #4f4024; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #c8a256; }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- TOP HUD BAR -->
+  <header class="glass-panel z-30 flex items-center justify-between px-3 py-1.5 sm:px-4 border-b shrink-0">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex flex-col leading-tight">
+        <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
+        <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v1.4.1 • Built Dec 25, 2026</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2.5 text-xs">
+      <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/50 border border-amber-500/30 text-amber-200 tabular-nums">
+        <span class="text-amber-400">◈</span> <span id="hud-gold">120</span> <span class="text-amber-400/70 text-[10px]">G</span>
+      </div>
+      <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/50 border border-amber-500/30 text-amber-100 tabular-nums">
+        <span id="hud-compass" class="font-display font-bold text-amber-300">N</span>
+        <span id="hud-coords" class="text-[11px] text-zinc-400">(1, 1)</span>
+      </div>
+
+      <button onclick="openModal('inventory')" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide" title="Inventory & Gear (I)">
+        <span class="hidden sm:inline">Gear</span> <span class="text-amber-300/80">[I]</span>
+      </button>
+      <button onclick="openModal('party')" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide" title="Party & Stats (C)">
+        <span class="hidden sm:inline">Party</span> <span class="text-amber-300/80">[C]</span>
+      </button>
+      <button onclick="openModal('map')" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide" title="Full Map (M)">
+        <span class="hidden sm:inline">Map</span> <span class="text-amber-300/80">[M]</span>
+      </button>
+      <button onclick="openTownHub()" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide border-amber-400/45 text-amber-200" title="Return to Oakhaven Town Hub (T)">
+        <span class="hidden sm:inline">Town</span> <span class="text-amber-300/80">[T]</span>
+      </button>
+      <button onclick="openModal('save')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Save & Restore Progress">💾</button>
+      <button id="mute-btn" onclick="toggleMute()" class="nav-btn px-2 py-1 rounded text-[11px]" title="Toggle Audio">🔊</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
+
+    <!-- 3D VIEWPORT CONTAINER -->
+    <main id="viewport-wrap" class="relative flex-1 bg-black min-h-0 overflow-hidden flex items-center justify-center">
+      <canvas id="dungeon-canvas" class="w-full h-full block"></canvas>
+
+      <!-- Floating Toast / Exploration Message -->
+      <div id="message-banner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-medium text-amber-100 border border-amber-400/50 opacity-0 transition-opacity duration-300 whitespace-nowrap max-w-[92%] truncate">
+      </div>
+
+      <!-- Context Prompt (e.g. [SPACE] Open Door) -->
+      <div id="context-prompt" class="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 z-20 hidden">
+        <button onclick="interact()" class="pointer-events-auto gold-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-display tracking-wider shadow-lg flex items-center gap-2 pulse-glow">
+          <span id="context-prompt-text">Interact</span>
+          <span class="text-[10px] opacity-75 border border-amber-300/40 px-1.5 rounded">SPACE</span>
+        </button>
+      </div>
+
+      <!-- Floating Damage Numbers Layer -->
+      <div id="fx-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-30"></div>
+
+      <!-- BATTLE OVERLAY -->
+      <div id="battle-overlay" class="hidden absolute inset-0 z-25 flex flex-col justify-between bg-gradient-to-b from-black/55 via-black/35 to-black/85">
+        <!-- CTB Turn Order Timeline -->
+        <div class="px-3 pt-2.5 flex items-center justify-center gap-2">
+          <div class="glass-panel rounded-full px-3 py-1 flex items-center gap-1.5 overflow-x-auto max-w-full">
+            <span class="text-[10px] uppercase tracking-widest text-amber-400/80 font-bold mr-1 shrink-0">Turns</span>
+            <div id="ctb-bar" class="flex items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Enemy Stage -->
+        <div id="enemy-stage" class="flex-1 flex items-center justify-center gap-3 sm:gap-8 px-4 py-2 overflow-hidden"></div>
+
+        <!-- Battle Command Bar -->
+        <div class="p-2.5 sm:p-3 flex flex-col items-center gap-2">
+          <div id="battle-log" class="text-xs sm:text-sm text-amber-100/95 bg-black/70 border border-amber-500/30 rounded-full px-4 py-1 max-w-xl text-center truncate">
+            Encounter!
+          </div>
+
+          <div id="battle-commands" class="glass-panel rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 max-w-2xl w-full">
+            <!-- Dynamically populated commands -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TITLE SCREEN OVERLAY -->
+      <div id="title-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-black/80 via-[#0a0c12]/90 to-black/95 px-6 text-center">
+        <div class="max-w-lg w-full flex flex-col items-center">
+          <div class="text-amber-400/80 text-xs tracking-[0.35em] uppercase mb-2 font-semibold">Wizardry-Inspired Dungeon Crawler</div>
+          <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-amber-600 drop-shadow-[0_4px_24px_rgba(200,162,86,0.45)] mb-3">
+            Sanctum of the Mad Overlord
+          </h1>
+          <div class="w-40 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent mb-5"></div>
+          <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-7 max-w-md">
+            Descend three treacherous levels beneath the ruined keep. Map the dark corridors, outfit your four-hero party, master tactical CTB combat, and banish the Arch-Lich Malakor.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-md">
+            <button onclick="startNewGame()" class="gold-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase">
+              Quick Start
+            </button>
+            <button onclick="openCharCreate()" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-amber-400/70 text-amber-200">
+              Create Party
+            </button>
+            <button id="continue-btn" onclick="continueGame()" class="hidden nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-emerald-400/50 text-emerald-200">
+              Continue
+            </button>
+          </div>
+          <div class="mt-6 text-[11px] text-zinc-400 flex flex-wrap justify-center gap-x-4 gap-y-1">
+            <span><b class="text-amber-300/90">W / S</b> Step</span>
+            <span><b class="text-amber-300/90">A / D</b> Turn 90°</span>
+            <span><b class="text-amber-300/90">Q / E</b> Strafe</span>
+            <span><b class="text-amber-300/90">Space</b> Interact</span>
+            <span><b class="text-amber-300/90">I / C / M / T</b> Menus</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARACTER CREATION OVERLAY -->
+      <div id="char-create-screen" class="hidden absolute inset-0 z-50 flex flex-col bg-[#080a0f]/96 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
+        <div class="max-w-5xl w-full mx-auto flex flex-col gap-3 flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 pb-2.5">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-200 tracking-wider">Assemble Your Party</h2>
+              <p class="text-xs text-zinc-400">Customize each hero's name, starting class, row, and allocate 4 bonus stat points.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="randomizePartyNames()" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">🎲 Randomize Names</button>
+              <button onclick="closeCharCreate()" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Back</button>
+            </div>
+          </div>
+
+          <div id="char-create-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+          <div class="mt-auto pt-3 border-t border-amber-500/30 flex items-center justify-between gap-3">
+            <span class="text-xs text-zinc-400">You will begin in <b class="text-amber-200">Oakhaven</b> to gear up before descending.</span>
+            <button onclick="finishCharCreate()" class="gold-btn py-2.5 px-6 rounded-lg font-display font-bold tracking-widest text-sm uppercase">
+              Start Adventure
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOWN HUB OVERLAY (OAKHAVEN) -->
+      <div id="town-screen" class="hidden absolute inset-0 z-40 flex flex-col bg-gradient-to-b from-[#111520]/95 via-[#0b0d14]/97 to-[#06070a]/98 backdrop-blur-md overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-amber-500/35 bg-black/50 shrink-0">
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.28em] text-amber-400/80 font-semibold">Surface Sanctuary</div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-200 tracking-wider">Oakhaven — Town Hub</h2>
+          </div>
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div class="px-3 py-1 rounded bg-black/60 border border-amber-500/35 text-xs text-amber-200 tabular-nums font-semibold">
+              ◈ <span id="town-gold">120</span> <span class="text-amber-400/70">G</span>
+            </div>
+            <span id="town-bless-badge" class="hidden px-2.5 py-1 rounded bg-cyan-950/70 border border-cyan-400/50 text-[11px] text-cyan-200 font-semibold">✦ Blessed (+10% ATK/DEF)</span>
+            <button onclick="descendFromTown()" class="gold-btn px-4 py-2 rounded-lg font-display font-bold text-xs sm:text-sm tracking-wider uppercase">
+              Descend to Dungeon (B1F) ▼
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-1.5 px-4 pt-3 border-b border-amber-500/20 bg-black/30 overflow-x-auto shrink-0">
+          <button id="town-tab-inn" onclick="setTownTab('inn')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">🍺 Inn & Tavern</button>
+          <button id="town-tab-merchant" onclick="setTownTab('merchant')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">⚖️ Merchant</button>
+          <button id="town-tab-temple" onclick="setTownTab('temple')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">✝ Temple</button>
+          <button id="town-tab-guild" onclick="setTownTab('guild')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">⚜ Guildhall</button>
+        </div>
+
+        <div id="town-body" class="flex-1 overflow-y-auto p-4 max-w-5xl w-full mx-auto"></div>
+      </div>
+
+      <!-- VICTORY / GAME OVER OVERLAY -->
+      <div id="end-screen" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/88 px-6 text-center backdrop-blur-sm">
+        <h2 id="end-title" class="font-display text-4xl sm:text-5xl font-black text-amber-300 mb-3 tracking-wider">Victory</h2>
+        <p id="end-desc" class="text-sm text-zinc-300 max-w-md mb-6"></p>
+        <button onclick="startNewGame()" class="gold-btn py-2.5 px-8 rounded-lg font-display font-bold tracking-widest text-sm uppercase">
+          Descend Again
+        </button>
+      </div>
+    </main>
+
+    <!-- SIDE PANEL (Minimap + Controls) -->
+    <aside class="glass-panel lg:w-64 xl:w-72 shrink-0 flex flex-row lg:flex-col items-center justify-between lg:justify-start gap-2.5 p-2.5 border-t lg:border-t-0 lg:border-l z-20">
+      <!-- Minimap -->
+      <div class="flex flex-col items-center shrink-0">
+        <div class="hidden lg:flex w-full items-center justify-between mb-1 px-0.5">
+          <span class="font-display text-[11px] uppercase tracking-widest text-amber-300">Auto-Map</span>
+          <span id="minimap-floor" class="text-[10px] text-zinc-400">B1F</span>
+        </div>
+        <div class="relative rounded-lg overflow-hidden border border-amber-500/40 bg-black/80 shadow-inner">
+          <canvas id="minimap-canvas" width="168" height="168" class="w-28 h-28 sm:w-32 sm:h-32 lg:w-44 lg:h-44 block cursor-pointer" onclick="openModal('map')"></canvas>
+        </div>
+      </div>
+
+      <!-- On-screen Navigation Pad -->
+      <div class="flex-1 lg:flex-none lg:w-full flex flex-col items-center justify-center gap-1.5">
+        <div class="hidden lg:block w-full text-center font-display text-[10px] uppercase tracking-widest text-amber-400/70 mb-0.5">Navigation</div>
+        <div class="grid grid-cols-3 gap-1.5 w-full max-w-[210px]">
+          <button onclick="turnPlayer(-1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Left (Q)">↺</button>
+          <button onclick="moveStep(1, 0)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Forward (W)">▲</button>
+          <button onclick="turnPlayer(1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Right (E)">↻</button>
+
+          <button onclick="moveStep(0, -1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Left (A)">◀</button>
+          <button onclick="interact()" class="gold-btn h-10 rounded-lg text-xs font-display font-bold flex items-center justify-center" title="Interact (Space)">ACT</button>
+          <button onclick="moveStep(0, 1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Right (D)">▶</button>
+
+          <div></div>
+          <button onclick="moveStep(-1, 0)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Back (S)">▼</button>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- Quick Legend (Desktop) -->
+      <div class="hidden lg:grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] text-zinc-400 w-full mt-auto pt-2 border-t border-amber-500/20">
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-700 inline-block"></span> Door</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-yellow-400 inline-block"></span> Chest</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400 inline-block"></span> Shrine</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-purple-400 inline-block"></span> Stairs</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM PARTY STRIP -->
+  <footer class="glass-panel z-30 border-t px-2 py-1.5 sm:px-3 sm:py-2 shrink-0">
+    <div id="party-strip" class="grid grid-cols-2 md:grid-cols-4 gap-1.5 sm:gap-2.5 max-w-7xl mx-auto"></div>
+  </footer>
+
+  <!-- MODAL OVERLAY (Inventory / Party Stats / Full Map) -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-xl border border-amber-400/50 w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-amber-500/30 bg-black/40">
+        <h3 id="modal-title" class="font-display text-lg font-bold tracking-wider text-amber-200">Modal</h3>
+        <button onclick="closeModal()" class="nav-btn w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="flex-1 overflow-y-auto p-4 text-sm"></div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   1. AUDIO SYNTHESIZER (Web Audio API - No external files)
+   ============================================================================ */
+let audioCtx = null;
+let isMuted = false;
+
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  document.getElementById('mute-btn').textContent = isMuted ? '🔇' : '🔊';
+}
+
+function playSfx(type) {
+  if (isMuted) return;
+  initAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const gain = audioCtx.createGain();
+  gain.connect(audioCtx.destination);
+
+  try {
+    if (type === 'step') {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(90 + Math.random() * 25, now);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 0.07);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      osc.start(now); osc.stop(now + 0.08);
+    } else if (type === 'door') {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.linearRampToValueAtTime(65, now + 0.25);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      osc.start(now); osc.stop(now + 0.28);
+    } else if (type === 'hit') {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain);
+      osc.start(now); osc.stop(now + 0.13);
+    } else if (type === 'spell') {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.connect(gain);
+      osc.start(now); osc.stop(now + 0.36);
+    } else if (type === 'heal') {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.06);
+        g.gain.setValueAtTime(0.08, now + i * 0.06);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.26);
+      });
+    } else if (type === 'chest') {
+      [440, 554, 659, 880].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.07);
+        g.gain.setValueAtTime(0.1, now + i * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.24);
+      });
+    } else if (type === 'victory') {
+      [392, 523, 659].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.1);
+        g.gain.setValueAtTime(0.035, now + i * 0.1);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.36);
+      });
+    }
+  } catch (e) {}
+}
+
+/* ============================================================================
+   2. GAME DATA: ITEMS, SKILLS, MONSTERS, FLOORS
+   ============================================================================ */
+const ITEMS = {
+  // Weapons
+  iron_broadsword: { id: 'iron_broadsword', name: 'Iron Broadsword', type: 'weapon', rarity: 'common', atk: 8, desc: 'Reliable forged blade.' },
+  steel_claymore: { id: 'steel_claymore', name: 'Steel Claymore', type: 'weapon', rarity: 'uncommon', atk: 15, spd: -1, desc: 'Heavy two-handed cleaver.' },
+  runeblade: { id: 'runeblade', name: 'Runed Edge', type: 'weapon', rarity: 'rare', atk: 24, mag: 6, crit: 5, desc: 'Etched with glowing runes.' },
+  twin_daggers: { id: 'twin_daggers', name: 'Twin Daggers', type: 'weapon', rarity: 'common', atk: 6, spd: 3, crit: 6, desc: 'Quick, balanced blades.' },
+  shadow_dirk: { id: 'shadow_dirk', name: 'Shadow Dirk', type: 'weapon', rarity: 'rare', atk: 18, spd: 5, crit: 12, desc: 'Strikes from the dark.' },
+  oak_mace: { id: 'oak_mace', name: 'Iron-Bound Mace', type: 'weapon', rarity: 'common', atk: 5, mag: 4, desc: 'Sanctified blunt weapon.' },
+  sun_mace: { id: 'sun_mace', name: 'Mace of Dawn', type: 'weapon', rarity: 'rare', atk: 14, mag: 14, desc: 'Radiates holy warmth.' },
+  ash_staff: { id: 'ash_staff', name: 'Ashwood Staff', type: 'weapon', rarity: 'common', atk: 3, mag: 8, desc: 'Carved apprentice staff.' },
+  frost_staff: { id: 'frost_staff', name: 'Staff of Frost', type: 'weapon', rarity: 'epic', atk: 8, mag: 22, res: 6, desc: 'Crowned with eternal ice.' },
+
+  // Armor
+  chainmail: { id: 'chainmail', name: 'Chainmail Hauberk', type: 'armor', rarity: 'common', def: 7, desc: 'Linked steel rings.' },
+  plate_armor: { id: 'plate_armor', name: 'Knight’s Plate', type: 'armor', rarity: 'rare', def: 16, hp: 20, desc: 'Heavy polished steel.' },
+  leather_vest: { id: 'leather_vest', name: 'Leather Jerkin', type: 'armor', rarity: 'common', def: 4, eva: 4, desc: 'Supple scout armor.' },
+  cloak_embers: { id: 'cloak_embers', name: 'Cloak of Embers', type: 'armor', rarity: 'epic', def: 10, mag: 8, res: 10, desc: 'Woven from cinder silk.' },
+  acolyte_robe: { id: 'acolyte_robe', name: 'Acolyte Robes', type: 'armor', rarity: 'common', def: 3, res: 5, desc: 'Simple consecrated cloth.' },
+  mage_robe: { id: 'mage_robe', name: 'Arcane Vestments', type: 'armor', rarity: 'uncommon', def: 5, mag: 6, res: 8, desc: 'Threads hum with mana.' },
+
+  // Offhand
+  wood_shield: { id: 'wood_shield', name: 'Oak Shield', type: 'offhand', rarity: 'common', def: 4, desc: 'Sturdy wooden buckler.' },
+  runed_buckler: { id: 'runed_buckler', name: 'Runed Buckler', type: 'offhand', rarity: 'rare', def: 10, res: 7, desc: 'Wards blade and spell.' },
+  silver_tome: { id: 'silver_tome', name: 'Silver Grimoire', type: 'offhand', rarity: 'uncommon', mag: 7, res: 4, desc: 'Focuses arcane energy.' },
+
+  // Accessories
+  brass_ring: { id: 'brass_ring', name: 'Ring of Vigor', type: 'accessory', rarity: 'common', hp: 15, desc: 'Grants a modest resilience.' },
+  lucky_coin: { id: 'lucky_coin', name: 'Weighted Coin', type: 'accessory', rarity: 'uncommon', crit: 7, eva: 5, desc: 'Fortune favors the bold.' },
+  archmage_sigil: { id: 'archmage_sigil', name: 'Archmage Sigil', type: 'accessory', rarity: 'epic', mag: 12, mp: 20, desc: 'Pulsing with ancient power.' },
+
+  // Consumables
+  hp_potion: { id: 'hp_potion', name: 'Health Potion', type: 'consumable', rarity: 'common', desc: 'Restores 55 HP to one ally.', healHp: 55, price: 25 },
+  mp_potion: { id: 'mp_potion', name: 'Mana Potion', type: 'consumable', rarity: 'common', desc: 'Restores 35 MP to one ally.', healMp: 35, price: 30 },
+  antidote: { id: 'antidote', name: 'Antidote', type: 'consumable', rarity: 'common', desc: 'Cures poison status.', cure: true, price: 18 },
+  revive_elixir: { id: 'revive_elixir', name: 'Revive Elixir', type: 'consumable', rarity: 'uncommon', desc: 'Revives a fallen ally with 50% HP.', revive: true, price: 65 },
+  smoke_bomb: { id: 'smoke_bomb', name: 'Smoke Bomb', type: 'consumable', rarity: 'common', desc: 'Guarantees escape from battle.', flee: true, price: 22 },
+  iron_key: { id: 'iron_key', name: 'Crypt Key', type: 'key', rarity: 'uncommon', desc: 'Unlocks barred iron doors.' },
+};
+
+const MERCHANT_STOCK = [
+  'hp_potion', 'mp_potion', 'revive_elixir', 'smoke_bomb',
+  'steel_claymore', 'twin_daggers', 'oak_mace', 'ash_staff',
+  'chainmail', 'leather_vest', 'mage_robe', 'wood_shield',
+  'silver_tome', 'brass_ring', 'lucky_coin'
+];
+
+const ITEM_PRICES = {
+  iron_broadsword: 45, steel_claymore: 110, runeblade: 260,
+  twin_daggers: 50, shadow_dirk: 240, oak_mace: 48, sun_mace: 250,
+  ash_staff: 45, frost_staff: 320, chainmail: 65, plate_armor: 260,
+  leather_vest: 55, cloak_embers: 310, acolyte_robe: 45, mage_robe: 105,
+  wood_shield: 38, runed_buckler: 210, silver_tome: 95,
+  brass_ring: 75, lucky_coin: 120, archmage_sigil: 340,
+  hp_potion: 25, mp_potion: 30, antidote: 18, revive_elixir: 65, smoke_bomb: 22,
+};
+
+function getItemPrice(itemId) {
+  return (ITEMS[itemId] && ITEMS[itemId].price) || ITEM_PRICES[itemId] || 40;
+}
+
+const SKILLS = {
+  // Fighter
+  shield_bash: { id: 'shield_bash', name: 'Shield Bash', mp: 6, target: 'enemy', power: 1.35, stat: 'atk', desc: 'Heavy bash with stun chance.' },
+  cleave: { id: 'cleave', name: 'Cleave', mp: 10, target: 'all_enemies', power: 1.05, stat: 'atk', desc: 'Sweeps all foes.' },
+  holy_aegis: { id: 'holy_aegis', name: 'Holy Aegis', mp: 12, target: 'all_allies', heal: 1.1, stat: 'def', desc: 'Paladin shield & minor heal.' },
+  blood_frenzy: { id: 'blood_frenzy', name: 'Blood Frenzy', mp: 14, target: 'enemy', power: 1.95, lifesteal: 0.35, stat: 'atk', desc: 'Savage strike that drains HP.' },
+  // Rogue
+  twin_strike: { id: 'twin_strike', name: 'Twin Strike', mp: 8, target: 'enemy', power: 0.9, hits: 2, stat: 'atk', desc: 'Two rapid slashes.' },
+  shadowstep: { id: 'shadowstep', name: 'Shadowstep', mp: 12, target: 'enemy', power: 1.7, critBonus: 35, stat: 'atk', desc: 'High-crit lethal lunge.' },
+  execute: { id: 'execute', name: 'Assassinate', mp: 15, target: 'enemy', power: 2.25, critBonus: 40, stat: 'atk', desc: 'Lethal backstab against foes.' },
+  war_ballad: { id: 'war_ballad', name: 'War Ballad', mp: 12, target: 'all_allies', heal: 1.25, stat: 'mag', desc: 'Bardic melody heals the party.' },
+  // Cleric
+  mend: { id: 'mend', name: 'Mending Light', mp: 7, target: 'ally', heal: 2.2, stat: 'mag', desc: 'Heals one ally.' },
+  radiant_pulse: { id: 'radiant_pulse', name: 'Radiant Pulse', mp: 14, target: 'all_allies', heal: 1.5, stat: 'mag', desc: 'Heals the whole party.' },
+  turn_undead: { id: 'turn_undead', name: 'Turn Undead', mp: 10, target: 'all_enemies', power: 1.35, stat: 'mag', desc: 'Holy blast against foes.' },
+  divine_smite: { id: 'divine_smite', name: 'Divine Smite', mp: 12, target: 'enemy', power: 1.8, stat: 'atk', desc: 'Templar mace blow + minor heal.', selfHeal: 18 },
+  sanctuary: { id: 'sanctuary', name: 'Sanctuary', mp: 18, target: 'all_allies', heal: 2.3, reviveAll: true, stat: 'mag', desc: 'Oracle mass heal & revives fallen.' },
+  // Mage
+  frostbolt: { id: 'frostbolt', name: 'Frostbolt', mp: 7, target: 'enemy', power: 1.65, stat: 'mag', desc: 'Piercing shard of ice.' },
+  fireball: { id: 'fireball', name: 'Fireball', mp: 14, target: 'all_enemies', power: 1.45, stat: 'mag', desc: 'Scorches all enemies.' },
+  tempest: { id: 'tempest', name: 'Arcane Tempest', mp: 20, target: 'all_enemies', power: 2.05, stat: 'mag', desc: 'Archmage elemental cataclysm.' },
+  soul_drain: { id: 'soul_drain', name: 'Soul Drain', mp: 13, target: 'enemy', power: 1.9, lifesteal: 0.45, stat: 'mag', desc: 'Warlock shadow bolt draining HP.' },
+};
+
+const PROMOTIONS = {
+  Fighter: [
+    { name: 'Paladin', desc: 'Holy shield, minor party heal, high DEF & RES.', bonus: { def: 6, res: 5, hp: 20 }, skill: 'holy_aegis' },
+    { name: 'Berserker', desc: 'Massive ATK, fierce cleave, lifesteal strikes.', bonus: { atk: 9, spd: 3, crit: 6 }, skill: 'blood_frenzy' },
+  ],
+  Rogue: [
+    { name: 'Assassin', desc: 'Lethal CRIT chance and devastating backstabs.', bonus: { atk: 7, crit: 14, spd: 4 }, skill: 'execute' },
+    { name: 'Bard', desc: 'Party healing melodies and supportive speed.', bonus: { mag: 7, res: 5, spd: 5 }, skill: 'war_ballad' },
+  ],
+  Cleric: [
+    { name: 'Templar', desc: 'Frontline mace strikes paired with self-healing.', bonus: { atk: 7, def: 6, hp: 18 }, skill: 'divine_smite' },
+    { name: 'Oracle', desc: 'Masterful group healing, revives, and radiant magic.', bonus: { mag: 10, res: 6, mp: 22 }, skill: 'sanctuary' },
+  ],
+  Mage: [
+    { name: 'Archmage', desc: 'Unleashes devastating elemental AoE spells.', bonus: { mag: 11, mp: 25, crit: 5 }, skill: 'tempest' },
+    { name: 'Warlock', desc: 'Dark shadow bolts that siphon enemy vitality.', bonus: { mag: 8, hp: 20, def: 4 }, skill: 'soul_drain' },
+  ],
+};
+
+const SKILL_TREES = {
+  Fighter: [
+    { id: 'f_might', tier: 1, name: 'Iron Training', max: 3, type: 'passive', stat: 'atk', perRank: 3, desc: '+3 ATK per rank.' },
+    { id: 'f_guard', tier: 1, name: 'Stalwart Guard', max: 3, type: 'passive', stat: 'def', perRank: 3, desc: '+3 DEF per rank.' },
+    { id: 'f_cleave', tier: 2, name: 'Sweeping Cleave', max: 1, type: 'skill', skillId: 'cleave', desc: 'Unlocks/enhances Cleave AoE.' },
+    { id: 'f_vigor', tier: 2, name: 'Veteran Vigor', max: 3, type: 'passive', stat: 'maxHp', perRank: 18, desc: '+18 Max HP per rank.' },
+    { id: 'f_ult', tier: 3, name: 'Promotion Mastery', max: 3, type: 'passive', stat: 'atk', perRank: 5, promoOnly: true, desc: '+5 ATK per rank (Lv3+ Promo).' },
+  ],
+  Rogue: [
+    { id: 'r_agil', tier: 1, name: 'Quick Footwork', max: 3, type: 'passive', stat: 'spd', perRank: 3, desc: '+3 SPD per rank.' },
+    { id: 'r_keen', tier: 1, name: 'Keen Eye', max: 3, type: 'passive', stat: 'crit', perRank: 5, desc: '+5% CRIT per rank.' },
+    { id: 'r_shadow', tier: 2, name: 'Shadowstep', max: 1, type: 'skill', skillId: 'shadowstep', desc: 'Unlocks Shadowstep lunge.' },
+    { id: 'r_edge', tier: 2, name: 'Serrated Blades', max: 3, type: 'passive', stat: 'atk', perRank: 3, desc: '+3 ATK per rank.' },
+    { id: 'r_ult', tier: 3, name: 'Guild Mastery', max: 3, type: 'passive', stat: 'crit', perRank: 6, promoOnly: true, desc: '+6% CRIT per rank (Lv3+ Promo).' },
+  ],
+  Cleric: [
+    { id: 'c_faith', tier: 1, name: 'Devotion', max: 3, type: 'passive', stat: 'mag', perRank: 3, desc: '+3 MAG per rank.' },
+    { id: 'c_ward', tier: 1, name: 'Sacred Ward', max: 3, type: 'passive', stat: 'res', perRank: 3, desc: '+3 RES per rank.' },
+    { id: 'c_pulse', tier: 2, name: 'Radiant Pulse', max: 1, type: 'skill', skillId: 'radiant_pulse', desc: 'Unlocks party-wide heal.' },
+    { id: 'c_mana', tier: 2, name: 'Deep Wellspring', max: 3, type: 'passive', stat: 'maxMp', perRank: 12, desc: '+12 Max MP per rank.' },
+    { id: 'c_ult', tier: 3, name: 'Divine Grace', max: 3, type: 'passive', stat: 'mag', perRank: 5, promoOnly: true, desc: '+5 MAG per rank (Lv3+ Promo).' },
+  ],
+  Mage: [
+    { id: 'm_focus', tier: 1, name: 'Arcane Focus', max: 3, type: 'passive', stat: 'mag', perRank: 4, desc: '+4 MAG per rank.' },
+    { id: 'm_mana', tier: 1, name: 'Mana Conduit', max: 3, type: 'passive', stat: 'maxMp', perRank: 14, desc: '+14 Max MP per rank.' },
+    { id: 'm_fire', tier: 2, name: 'Fireball Mastery', max: 1, type: 'skill', skillId: 'fireball', desc: 'Unlocks Fireball AoE.' },
+    { id: 'm_haste', tier: 2, name: 'Quick Chant', max: 3, type: 'passive', stat: 'spd', perRank: 2, desc: '+2 SPD per rank.' },
+    { id: 'm_ult', tier: 3, name: 'Arch-Power', max: 3, type: 'passive', stat: 'mag', perRank: 6, promoOnly: true, desc: '+6 MAG per rank (Lv3+ Promo).' },
+  ],
+};
+
+const CLASS_TEMPLATES = {
+  Fighter: { icon: '⚔️', role: 'Frontline Tank', color: '#ef4444', maxHp: 36, maxMp: 6,  base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 }, equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null }, skills: ['shield_bash', 'cleave'] },
+  Rogue:   { icon: '🗡️', role: 'Critical Striker', color: '#22c55e', maxHp: 28, maxMp: 10, base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 }, equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null }, skills: ['twin_strike', 'shadowstep'] },
+  Cleric:  { icon: '✝️', role: 'Healer & Support', color: '#facc15', maxHp: 26, maxMp: 18, base: { atk: 7, def: 7, mag: 12, res: 11, spd: 11, crit: 5, eva: 6 }, equip: { weapon: 'oak_mace', armor: 'acolyte_robe', offhand: 'wood_shield', accessory: null }, skills: ['mend', 'radiant_pulse', 'turn_undead'] },
+  Mage:    { icon: '🔮', role: 'Arcane Blaster', color: '#38bdf8', maxHp: 22, maxMp: 24, base: { atk: 5, def: 4, mag: 15, res: 10, spd: 13, crit: 8, eva: 7 }, equip: { weapon: 'ash_staff', armor: 'mage_robe', offhand: 'silver_tome', accessory: null }, skills: ['frostbolt', 'fireball'] },
+};
+
+const MONSTERS = {
+  slime: { id: 'slime', name: 'Acid Slime', hp: 38, atk: 12, def: 4, mag: 6, res: 4, spd: 8, xp: 24, gold: 18, color: '#4ade80' },
+  goblin: { id: 'goblin', name: 'Goblin Raider', hp: 46, atk: 16, def: 6, mag: 5, res: 4, spd: 13, xp: 30, gold: 25, color: '#a3e635' },
+  skeleton: { id: 'skeleton', name: 'Skeleton Knight', hp: 68, atk: 21, def: 11, mag: 8, res: 7, spd: 10, xp: 45, gold: 38, color: '#e2e8f0' },
+  wraith: { id: 'wraith', name: 'Shadow Wraith', hp: 78, atk: 20, def: 8, mag: 22, res: 14, spd: 15, xp: 62, gold: 52, color: '#a78bfa' },
+  mimic: { id: 'mimic', name: 'Gilded Mimic', hp: 105, atk: 27, def: 14, mag: 10, res: 10, spd: 11, xp: 85, gold: 120, color: '#facc15' },
+  malakor: { id: 'malakor', name: 'Arch-Lich Malakor', hp: 340, atk: 34, def: 16, mag: 36, res: 18, spd: 16, xp: 500, gold: 500, color: '#c084fc', boss: true },
+};
+
+// Dungeon Tile Codes:
+// 0=floor, 1=wall, 2=moss/alt wall, 3=door, 4=locked door, 5=chest, 6=shrine, 7=stairs down, 8=stairs up, 9=boss
+const FLOORS = [
+  {
+    name: 'B1F • The Sunken Crypt',
+    code: 'B1F',
+    fogColor: '#0e1318',
+    wallTint: '#5b6b64',
+    accentTint: '#3a5743',
+    floorColor: '#1b2024',
+    ceilColor: '#121519',
+    startX: 1, startY: 1, startDir: 1, // 0=N, 1=E, 2=S, 3=W
+    encounters: ['slime', 'goblin', 'skeleton'],
+    grid: [
+      [1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,1,5,0,0,0,0,6,1],
+      [1,0,1,0,1,1,1,3,1,1,0,1],
+      [1,0,1,0,0,0,0,0,0,1,0,1],
+      [1,3,1,1,1,3,1,1,0,1,0,1],
+      [1,0,0,0,0,0,1,5,0,3,0,1],
+      [1,0,2,2,1,0,1,1,1,1,0,1],
+      [1,0,2,5,1,0,0,0,0,0,0,1],
+      [1,0,1,3,1,1,1,1,4,1,1,1],
+      [1,0,0,0,0,0,0,1,0,0,5,1],
+      [1,5,1,1,0,1,0,0,0,1,7,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1],
+    ],
+    chests: {
+      '5,1': { loot: 'iron_key', gold: 35, msg: 'You found the Crypt Key!' },
+      '7,5': { loot: 'steel_claymore', gold: 45, msg: 'You found a Steel Claymore!' },
+      '3,7': { loot: 'hp_potion', gold: 30, msg: 'You found a Health Potion!' },
+      '10,9': { loot: 'runed_buckler', gold: 60, msg: 'You found a Runed Buckler!' },
+      '1,10': { loot: 'lucky_coin', gold: 25, msg: 'You found a Weighted Coin!' },
+    }
+  },
+  {
+    name: 'B2F • Halls of Ash',
+    code: 'B2F',
+    fogColor: '#1a100c',
+    wallTint: '#6e5245',
+    accentTint: '#8a3e22',
+    floorColor: '#211815',
+    ceilColor: '#140d0a',
+    startX: 1, startY: 10, startDir: 0,
+    encounters: ['skeleton', 'wraith', 'goblin', 'mimic'],
+    grid: [
+      [1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,5,0,0,1,0,0,0,0,0,7,1],
+      [1,0,1,0,3,0,2,2,1,1,1,1],
+      [1,0,1,0,1,0,2,5,0,0,0,1],
+      [1,0,1,0,1,0,1,1,1,3,0,1],
+      [1,0,0,0,0,0,0,0,1,0,0,1],
+      [1,1,3,1,1,1,3,0,1,0,2,1],
+      [1,6,0,0,0,1,0,0,0,0,2,1],
+      [1,0,1,1,0,1,0,1,1,0,0,1],
+      [1,0,1,5,0,3,0,1,5,0,0,1],
+      [1,8,1,1,0,0,0,1,1,1,1,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1],
+    ],
+    chests: {
+      '1,1': { loot: 'runeblade', gold: 80, msg: 'You found a Runed Edge!' },
+      '7,3': { loot: 'cloak_embers', gold: 90, msg: 'You found the Cloak of Embers!' },
+      '3,9': { loot: 'mp_potion', gold: 40, msg: 'You found a Mana Potion!' },
+      '8,9': { loot: 'sun_mace', gold: 85, msg: 'You found the Mace of Dawn!' },
+    }
+  },
+  {
+    name: 'B3F • Sanctum of the Mad Overlord',
+    code: 'B3F',
+    fogColor: '#140c1f',
+    wallTint: '#524468',
+    accentTint: '#6c38a3',
+    floorColor: '#191321',
+    ceilColor: '#100a18',
+    startX: 5, startY: 10, startDir: 0,
+    encounters: ['wraith', 'skeleton', 'mimic'],
+    grid: [
+      [1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,5,0,0,0,9,0,0,0,0,5,1],
+      [1,1,1,0,0,0,0,0,0,1,1,1],
+      [1,6,0,0,2,0,2,0,0,0,5,1],
+      [1,1,1,0,0,0,0,0,0,1,1,1],
+      [1,0,0,0,1,3,1,0,0,0,0,1],
+      [1,0,2,0,1,0,1,0,2,0,0,1],
+      [1,0,0,0,1,0,1,0,0,0,0,1],
+      [1,1,1,3,1,0,1,3,1,1,1,1],
+      [1,5,0,0,0,0,0,0,0,0,5,1],
+      [1,1,1,1,1,8,1,1,1,1,1,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1],
+    ],
+    chests: {
+      '1,1': { loot: 'frost_staff', gold: 150, msg: 'You found the Staff of Frost!' },
+      '10,1': { loot: 'archmage_sigil', gold: 150, msg: 'You found the Archmage Sigil!' },
+      '10,3': { loot: 'plate_armor', gold: 120, msg: 'You found Knight’s Plate!' },
+      '1,9': { loot: 'shadow_dirk', gold: 100, msg: 'You found a Shadow Dirk!' },
+      '10,9': { loot: 'hp_potion', gold: 80, msg: 'You found a Health Potion!' },
+    }
+  }
+];
+
+const DIR_VEC = [
+  { x: 0, y: -1, label: 'N' }, // 0 North
+  { x: 1, y: 0, label: 'E' },  // 1 East
+  { x: 0, y: 1, label: 'S' },  // 2 South
+  { x: -1, y: 0, label: 'W' }  // 3 West
+];
+
+/* ============================================================================
+   3. GAME STATE
+   ============================================================================ */
+let state = null;
+let battle = null;
+let camX = 1.5, camY = 1.5, camAngle = 0;
+let bobPhase = 0;
+let dustMotes = [];
+let messageTimer = null;
+let keyLock = false;
+
+function createInitialState() {
+  return {
+    floor: 0,
+    x: 1, y: 1, dir: 1,
+    gold: 120,
+    blessed: false,
+    stepsSinceBattle: 0,
+    bossDefeated: false,
+    explored: FLOORS.map(f => Array.from({ length: 12 }, () => Array(12).fill(false))),
+    openedChests: {},
+    unlockedDoors: {},
+    inventory: [
+      { id: 'hp_potion', qty: 3 },
+      { id: 'mp_potion', qty: 2 },
+      { id: 'antidote', qty: 2 },
+      { id: 'revive_elixir', qty: 1 },
+      { id: 'smoke_bomb', qty: 1 },
+      { id: 'brass_ring', qty: 1 },
+    ],
+    party: [
+      {
+        id: 'fighter', name: 'Vaelen', role: 'Fighter', promo: null, sp: 1, tree: {}, row: 'front', lv: 1, xp: 0, nextXp: 80,
+        hp: 36, maxHp: 36, mp: 6, maxMp: 6,
+        base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 },
+        equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null },
+        skills: ['shield_bash', 'cleave'],
+        color: '#ef4444'
+      },
+      {
+        id: 'rogue', name: 'Lyra', role: 'Rogue', promo: null, sp: 1, tree: {}, row: 'front', lv: 1, xp: 0, nextXp: 80,
+        hp: 28, maxHp: 28, mp: 10, maxMp: 10,
+        base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 },
+        equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null },
+        skills: ['twin_strike', 'shadowstep'],
+        color: '#22c55e'
+      },
+      {
+        id: 'cleric', name: 'Seraphina', role: 'Cleric', promo: null, sp: 1, tree: {}, row: 'back', lv: 1, xp: 0, nextXp: 80,
+        hp: 26, maxHp: 26, mp: 18, maxMp: 18,
+        base: { atk: 7, def: 7, mag: 12, res: 11, spd: 11, crit: 5, eva: 6 },
+        equip: { weapon: 'oak_mace', armor: 'acolyte_robe', offhand: 'wood_shield', accessory: null },
+        skills: ['mend', 'radiant_pulse', 'turn_undead'],
+        color: '#facc15'
+      },
+      {
+        id: 'mage', name: 'Aldric', role: 'Mage', promo: null, sp: 1, tree: {}, row: 'back', lv: 1, xp: 0, nextXp: 80,
+        hp: 22, maxHp: 22, mp: 24, maxMp: 24,
+        base: { atk: 5, def: 4, mag: 15, res: 10, spd: 13, crit: 8, eva: 7 },
+        equip: { weapon: 'ash_staff', armor: 'mage_robe', offhand: 'silver_tome', accessory: null },
+        skills: ['frostbolt', 'fireball'],
+        color: '#38bdf8'
+      }
+    ]
+  };
+}
+
+function getHeroStats(hero) {
+  const s = { ...hero.base, maxHp: hero.maxHp, maxMp: hero.maxMp };
+  // Apply equipment bonuses
+  ['weapon', 'armor', 'offhand', 'accessory'].forEach(slot => {
+    const itemId = hero.equip[slot];
+    if (itemId && ITEMS[itemId]) {
+      const it = ITEMS[itemId];
+      if (it.atk) s.atk += it.atk;
+      if (it.def) s.def += it.def;
+      if (it.mag) s.mag += it.mag;
+      if (it.res) s.res += it.res;
+      if (it.spd) s.spd += it.spd;
+      if (it.crit) s.crit += it.crit;
+      if (it.eva) s.eva += it.eva;
+      if (it.hp) s.maxHp += it.hp;
+      if (it.mp) s.maxMp += it.mp;
+    }
+  });
+  // Apply skill tree passives
+  const treeDefs = SKILL_TREES[hero.role] || [];
+  const treeState = hero.tree || {};
+  treeDefs.forEach(node => {
+    const rank = treeState[node.id] || 0;
+    if (rank > 0 && node.type === 'passive' && node.stat) {
+      s[node.stat] = (s[node.stat] || 0) + node.perRank * rank;
+    }
+  });
+  // Apply Temple blessing
+  if (state && state.blessed) {
+    s.atk = Math.floor(s.atk * 1.1);
+    s.def = Math.floor(s.def * 1.1);
+  }
+  return s;
+}
+
+function addItemToInventory(itemId, qty = 1) {
+  const existing = state.inventory.find(i => i.id === itemId);
+  if (existing) existing.qty += qty;
+  else state.inventory.push({ id: itemId, qty });
+}
+
+function removeItemFromInventory(itemId, qty = 1) {
+  const idx = state.inventory.findIndex(i => i.id === itemId);
+  if (idx === -1) return false;
+  state.inventory[idx].qty -= qty;
+  if (state.inventory[idx].qty <= 0) state.inventory.splice(idx, 1);
+  return true;
+}
+
+function showMessage(text, duration = 2600) {
+  const el = document.getElementById('message-banner');
+  el.textContent = text;
+  el.style.opacity = '1';
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => { el.style.opacity = '0'; }, duration);
+}
+
+/* ============================================================================
+   4. PROCEDURAL TEXTURES & 3D RAYCASTER
+   ============================================================================ */
+const canvas = document.getElementById('dungeon-canvas');
+const ctx = canvas.getContext('2d');
+const texSize = 64;
+
+function makeTexture(drawFn) {
+  const c = document.createElement('canvas');
+  c.width = texSize; c.height = texSize;
+  const tctx = c.getContext('2d');
+  drawFn(tctx);
+  return c;
+}
+
+const TEX_STONE = makeTexture(t => {
+  t.fillStyle = '#4a4e54';
+  t.fillRect(0, 0, 64, 64);
+  for (let row = 0; row < 4; row++) {
+    const y = row * 16;
+    const off = (row % 2) * 16;
+    for (let col = -1; col < 3; col++) {
+      const x = col * 32 + off;
+      const shade = 65 + Math.floor(Math.random() * 28);
+      t.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade + 5})`;
+      t.fillRect(x + 1, y + 1, 30, 14);
+      t.fillStyle = `rgba(255,255,255,0.06)`;
+      t.fillRect(x + 1, y + 1, 30, 2);
+      t.fillStyle = `rgba(0,0,0,0.22)`;
+      t.fillRect(x + 1, y + 13, 30, 2);
+    }
+  }
+  for (let i = 0; i < 120; i++) {
+    t.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.05)';
+    t.fillRect(Math.random() * 64, Math.random() * 64, 2, 2);
+  }
+});
+
+const TEX_MOSS = makeTexture(t => {
+  t.drawImage(TEX_STONE, 0, 0);
+  for (let i = 0; i < 95; i++) {
+    const x = Math.random() * 64;
+    const y = 20 + Math.random() * 44;
+    t.fillStyle = Math.random() > 0.35 ? 'rgba(54, 98, 56, 0.55)' : 'rgba(34, 68, 38, 0.6)';
+    t.fillRect(x, y, 2 + Math.random() * 3, 2 + Math.random() * 3);
+  }
+});
+
+const TEX_DOOR = makeTexture(t => {
+  // Stone archway frame
+  t.fillStyle = '#3b3e44';
+  t.fillRect(0, 0, 64, 64);
+  t.fillStyle = '#25272b';
+  t.fillRect(5, 4, 54, 60);
+  // Vertical oak planks
+  for (let x = 7; x < 57; x += 10) {
+    t.fillStyle = (x % 20 === 7) ? '#5a381e' : '#4a2d17';
+    t.fillRect(x, 6, 9, 58);
+    t.fillStyle = 'rgba(0,0,0,0.35)';
+    t.fillRect(x + 9, 6, 1, 58);
+  }
+  // Iron cross-straps with rivets
+  t.fillStyle = '#1f2329';
+  t.fillRect(7, 16, 50, 5);
+  t.fillRect(7, 46, 50, 5);
+  t.fillStyle = '#6b7280';
+  [12, 24, 36, 48].forEach(rx => {
+    t.fillRect(rx, 18, 2, 2);
+    t.fillRect(rx, 48, 2, 2);
+  });
+  // Forged iron ring handle
+  t.strokeStyle = '#c8a256';
+  t.lineWidth = 2;
+  t.beginPath();
+  t.arc(46, 33, 4, 0, Math.PI * 2);
+  t.stroke();
+  t.fillStyle = '#f0d080';
+  t.fillRect(45, 28, 2, 3);
+});
+
+const TEX_LOCKED_DOOR = makeTexture(t => {
+  t.drawImage(TEX_DOOR, 0, 0);
+  // Heavy iron lock plate
+  t.fillStyle = '#262930';
+  t.fillRect(24, 24, 16, 18);
+  t.strokeStyle = '#c8a256';
+  t.lineWidth = 1.5;
+  t.strokeRect(24, 24, 16, 18);
+  // Keyhole
+  t.fillStyle = '#090a0d';
+  t.beginPath();
+  t.arc(32, 31, 2.5, 0, Math.PI * 2);
+  t.fill();
+  t.fillRect(31, 32, 2, 6);
+});
+
+
+// Initialize floating dust motes
+for (let i = 0; i < 36; i++) {
+  dustMotes.push({
+    x: Math.random(),
+    y: Math.random(),
+    r: 0.8 + Math.random() * 1.6,
+    vx: (Math.random() - 0.5) * 0.015,
+    vy: -0.008 - Math.random() * 0.015,
+    a: 0.2 + Math.random() * 0.45
+  });
+}
+
+function resizeCanvas() {
+  const wrap = document.getElementById('viewport-wrap');
+  const rect = wrap.getBoundingClientRect();
+  canvas.width = Math.max(320, Math.floor(rect.width * 0.85));
+  canvas.height = Math.max(240, Math.floor(rect.height * 0.85));
+}
+
+function angleToTarget(dir) {
+  // 0=N (-pi/2), 1=E (0), 2=S (pi/2), 3=W (pi)
+  return [-Math.PI / 2, 0, Math.PI / 2, Math.PI][dir];
+}
+
+function shortestAngleDiff(current, target) {
+  let diff = (target - current + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+  return diff;
+}
+
+let zBuffer = [];
+
+function renderDungeon(time) {
+  if (!state) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  const floor = FLOORS[state.floor];
+  const grid = floor.grid;
+
+  // Smooth interpolation (snappier, less floaty)
+  const tx = state.x + 0.5;
+  const ty = state.y + 0.5;
+  const dx = tx - camX;
+  const dy = ty - camY;
+  camX += dx * 0.42;
+  camY += dy * 0.42;
+  if (Math.hypot(dx, dy) > 0.015) bobPhase += 0.28;
+
+  const targetA = angleToTarget(state.dir);
+  camAngle += shortestAngleDiff(camAngle, targetA) * 0.42;
+
+  const bob = Math.sin(bobPhase) * 1.6 * Math.min(1, Math.hypot(dx, dy) * 5);
+  const horizon = h * 0.5 + bob;
+
+  // Ceiling gradient
+  const cGrad = ctx.createLinearGradient(0, 0, 0, horizon);
+  cGrad.addColorStop(0, '#07080b');
+  cGrad.addColorStop(1, floor.ceilColor);
+  ctx.fillStyle = cGrad;
+  ctx.fillRect(0, 0, w, horizon);
+
+  // Floor gradient
+  const fGrad = ctx.createLinearGradient(0, horizon, 0, h);
+  fGrad.addColorStop(0, floor.fogColor);
+  fGrad.addColorStop(1, floor.floorColor);
+  ctx.fillStyle = fGrad;
+  ctx.fillRect(0, horizon, w, h - horizon);
+
+  const dirX = Math.cos(camAngle);
+  const dirY = Math.sin(camAngle);
+  const planeX = -dirY * 0.66;
+  const planeY = dirX * 0.66;
+  const flicker = 0.94 + Math.sin(time * 0.008) * 0.04 + Math.sin(time * 0.023) * 0.02;
+
+  zBuffer = new Array(w);
+
+  // Raycast walls
+  for (let x = 0; x < w; x++) {
+    const cameraX = (2 * x) / w - 1;
+    const rayDirX = dirX + planeX * cameraX;
+    const rayDirY = dirY + planeY * cameraX;
+
+    let mapX = Math.floor(camX);
+    let mapY = Math.floor(camY);
+
+    const deltaDistX = rayDirX === 0 ? 1e30 : Math.abs(1 / rayDirX);
+    const deltaDistY = rayDirY === 0 ? 1e30 : Math.abs(1 / rayDirY);
+
+    let stepX, sideDistX;
+    if (rayDirX < 0) { stepX = -1; sideDistX = (camX - mapX) * deltaDistX; }
+    else { stepX = 1; sideDistX = (mapX + 1.0 - camX) * deltaDistX; }
+
+    let stepY, sideDistY;
+    if (rayDirY < 0) { stepY = -1; sideDistY = (camY - mapY) * deltaDistY; }
+    else { stepY = 1; sideDistY = (mapY + 1.0 - camY) * deltaDistY; }
+
+    let hit = 0, side = 0, tile = 1;
+    let steps = 0;
+    while (hit === 0 && steps < 24) {
+      steps++;
+      if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
+      else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
+
+      if (mapY < 0 || mapY >= 12 || mapX < 0 || mapX >= 12) { hit = 1; tile = 1; break; }
+      const t = grid[mapY][mapX];
+      if (t === 1 || t === 2 || t === 3 || t === 4) { hit = 1; tile = t; }
+    }
+
+    const perpWallDist = side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY);
+    const safeDist = Math.max(0.1, perpWallDist);
+    zBuffer[x] = safeDist;
+
+    const lineHeight = Math.floor(h / safeDist);
+    const drawStart = Math.floor(-lineHeight / 2 + horizon);
+
+    let wallX = side === 0 ? camY + safeDist * rayDirY : camX + safeDist * rayDirX;
+    wallX -= Math.floor(wallX);
+    let texX = Math.floor(wallX * texSize);
+    if (side === 0 && rayDirX > 0) texX = texSize - texX - 1;
+    if (side === 1 && rayDirY < 0) texX = texSize - texX - 1;
+
+    let tex = TEX_STONE;
+    if (tile === 2) tex = TEX_MOSS;
+    else if (tile === 3) tex = TEX_DOOR;
+    else if (tile === 4) tex = TEX_LOCKED_DOOR;
+
+    ctx.drawImage(tex, texX, 0, 1, texSize, x, drawStart, 1, lineHeight);
+
+    // Subtle vertical seam lines between grid tiles for clearer spatial readability
+    if (texX === 0 || texX === texSize - 1) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.fillRect(x, drawStart, 1, lineHeight);
+    }
+
+    // Distance fog + torchlight warmth
+    let shade = Math.min(0.92, safeDist / (6.8 * flicker));
+    if (side === 1) shade = Math.min(0.95, shade + 0.14);
+    ctx.fillStyle = `rgba(10, 8, 12, ${shade})`;
+    ctx.fillRect(x, drawStart, 1, lineHeight);
+  }
+
+  // Collect billboard sprites (Chests, Shrines, Stairs, Boss)
+  const sprites = [];
+  for (let y = 0; y < 12; y++) {
+    for (let x = 0; x < 12; x++) {
+      const t = grid[y][x];
+      if (t === 5 && !state.openedChests[`${state.floor}:${x},${y}`]) {
+        sprites.push({ x: x + 0.5, y: y + 0.5, type: 'chest' });
+      } else if (t === 6) {
+        sprites.push({ x: x + 0.5, y: y + 0.5, type: 'shrine' });
+      } else if (t === 7 || t === 8) {
+        sprites.push({ x: x + 0.5, y: y + 0.5, type: t === 7 ? 'down' : 'up' });
+      } else if (t === 9 && !state.bossDefeated) {
+        sprites.push({ x: x + 0.5, y: y + 0.5, type: 'boss' });
+      }
+    }
+  }
+
+  sprites.forEach(s => { s.dist = (camX - s.x) ** 2 + (camY - s.y) ** 2; });
+  sprites.sort((a, b) => b.dist - a.dist);
+
+  for (const s of sprites) {
+    const sx = s.x - camX;
+    const sy = s.y - camY;
+    const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+    const transformX = invDet * (dirY * sx - dirX * sy);
+    const transformY = invDet * (-planeY * sx + planeX * sy);
+    if (transformY <= 0.15) continue;
+
+    const screenX = Math.floor((w / 2) * (1 + transformX / transformY));
+    const size = Math.abs(Math.floor(h / transformY));
+    const midY = horizon;
+
+    const zIdx = Math.max(0, Math.min(w - 1, screenX));
+    if (transformY > zBuffer[zIdx] + 0.1) continue;
+
+    const alpha = Math.max(0.15, Math.min(1, 1 - transformY / 7.5));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    if (s.type === 'chest') {
+      const cw = size * 0.42, ch = size * 0.28;
+      const cx = screenX - cw / 2, cy = midY + size * 0.14;
+      ctx.fillStyle = '#5a361a';
+      ctx.fillRect(cx, cy, cw, ch);
+      ctx.strokeStyle = '#f0d080';
+      ctx.lineWidth = Math.max(1.5, cw * 0.05);
+      ctx.strokeRect(cx, cy, cw, ch);
+      ctx.fillStyle = '#f0d080';
+      ctx.fillRect(cx + cw * 0.44, cy + ch * 0.35, cw * 0.12, ch * 0.22);
+    } else if (s.type === 'shrine') {
+      const glow = ctx.createRadialGradient(screenX, midY, 2, screenX, midY, size * 0.4);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(screenX, midY, size * 0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(screenX - size * 0.12, midY + size * 0.15, size * 0.24, size * 0.25);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(screenX, midY + size * 0.06, size * 0.11, 0, Math.PI * 2); ctx.fill();
+    } else if (s.type === 'down' || s.type === 'up') {
+      const sw = size * 0.42, sh = size * 0.45;
+      ctx.fillStyle = s.type === 'down' ? '#1e1b2e' : '#312e81';
+      ctx.fillRect(screenX - sw / 2, midY + size * 0.05, sw, sh * 0.65);
+      ctx.strokeStyle = s.type === 'down' ? '#a78bfa' : '#f0d080';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(screenX - sw / 2, midY + size * 0.05, sw, sh * 0.65);
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${Math.max(10, Math.floor(size * 0.14))}px Cinzel, serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(s.type === 'down' ? '▼' : '▲', screenX, midY + size * 0.24);
+    } else if (s.type === 'boss') {
+      const glow = ctx.createRadialGradient(screenX, midY - size * 0.05, 4, screenX, midY - size * 0.05, size * 0.52);
+      glow.addColorStop(0, 'rgba(192, 132, 252, 0.85)');
+      glow.addColorStop(1, 'rgba(192, 132, 252, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(screenX, midY - size * 0.05, size * 0.52, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e1033';
+      ctx.beginPath();
+      ctx.moveTo(screenX, midY - size * 0.38);
+      ctx.lineTo(screenX - size * 0.22, midY + size * 0.32);
+      ctx.lineTo(screenX + size * 0.22, midY + size * 0.32);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f0abfc';
+      ctx.beginPath(); ctx.arc(screenX - size * 0.05, midY - size * 0.12, Math.max(2, size * 0.025), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(screenX + size * 0.05, midY - size * 0.12, Math.max(2, size * 0.025), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Warm torchlight radial vignette
+  const vignette = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.12, w * 0.5, h * 0.5, w * 0.72);
+  vignette.addColorStop(0, 'rgba(255, 190, 90, 0.06)');
+  vignette.addColorStop(0.6, 'rgba(0,0,0,0.18)');
+  vignette.addColorStop(1, 'rgba(0,0,0,0.68)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, w, h);
+
+  // Floating dust motes
+  ctx.fillStyle = '#f0d080';
+  for (const m of dustMotes) {
+    m.x += m.vx * 0.08;
+    m.y += m.vy * 0.08;
+    if (m.y < 0) { m.y = 1; m.x = Math.random(); }
+    if (m.x < 0) m.x = 1;
+    if (m.x > 1) m.x = 0;
+    ctx.globalAlpha = m.a * (0.6 + 0.4 * Math.sin(time * 0.002 + m.x * 10));
+    ctx.beginPath();
+    ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  updateContextPrompt();
+}
+
+/* ============================================================================
+   5. NAVIGATION, EXPLORATION & AUTO-MAP
+   ============================================================================ */
+function markExplored() {
+  const f = state.floor;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const nx = state.x + dx;
+      const ny = state.y + dy;
+      if (nx >= 0 && nx < 12 && ny >= 0 && ny < 12) {
+        state.explored[f][ny][nx] = true;
+      }
+    }
+  }
+}
+
+function drawMinimap(targetCanvas, fullMode = false) {
+  const mctx = targetCanvas.getContext('2d');
+  const w = targetCanvas.width;
+  const h = targetCanvas.height;
+  const cell = w / 12;
+  const floor = FLOORS[state.floor];
+
+  mctx.fillStyle = '#07090d';
+  mctx.fillRect(0, 0, w, h);
+
+  for (let y = 0; y < 12; y++) {
+    for (let x = 0; x < 12; x++) {
+      if (!state.explored[state.floor][y][x] && !fullMode) continue;
+      const t = floor.grid[y][x];
+      if (t === 1 || t === 2) mctx.fillStyle = t === 2 ? '#34473b' : '#2a2f3a';
+      else if (t === 3 || t === 4) mctx.fillStyle = t === 4 ? '#b45309' : '#78350f';
+      else mctx.fillStyle = '#141923';
+      mctx.fillRect(x * cell, y * cell, cell - 0.5, cell - 0.5);
+
+      if (t === 5 && !state.openedChests[`${state.floor}:${x},${y}`]) {
+        mctx.fillStyle = '#facc15';
+        mctx.fillRect(x * cell + cell * 0.28, y * cell + cell * 0.28, cell * 0.44, cell * 0.44);
+      } else if (t === 6) {
+        mctx.fillStyle = '#38bdf8';
+        mctx.beginPath(); mctx.arc(x * cell + cell / 2, y * cell + cell / 2, cell * 0.28, 0, Math.PI * 2); mctx.fill();
+      } else if (t === 7 || t === 8) {
+        mctx.fillStyle = t === 7 ? '#a855f7' : '#f0d080';
+        mctx.fillRect(x * cell + cell * 0.22, y * cell + cell * 0.22, cell * 0.56, cell * 0.56);
+      } else if (t === 9 && !state.bossDefeated) {
+        mctx.fillStyle = '#ef4444';
+        mctx.beginPath(); mctx.arc(x * cell + cell / 2, y * cell + cell / 2, cell * 0.34, 0, Math.PI * 2); mctx.fill();
+      }
+    }
+  }
+
+  // Player arrow
+  const px = (state.x + 0.5) * cell;
+  const py = (state.y + 0.5) * cell;
+  mctx.save();
+  mctx.translate(px, py);
+  mctx.rotate(angleToTarget(state.dir) + Math.PI / 2);
+  mctx.fillStyle = '#f0d080';
+  mctx.beginPath();
+  mctx.moveTo(0, -cell * 0.36);
+  mctx.lineTo(-cell * 0.26, cell * 0.26);
+  mctx.lineTo(cell * 0.26, cell * 0.26);
+  mctx.closePath();
+  mctx.fill();
+  mctx.restore();
+}
+
+function updateHUD() {
+  const floor = FLOORS[state.floor];
+  document.getElementById('hud-floor').textContent = floor.name;
+  document.getElementById('minimap-floor').textContent = floor.code;
+  document.getElementById('hud-gold').textContent = state.gold;
+  document.getElementById('hud-compass').textContent = DIR_VEC[state.dir].label;
+  document.getElementById('hud-coords').textContent = `(${state.x}, ${state.y})`;
+  drawMinimap(document.getElementById('minimap-canvas'));
+  renderPartyStrip();
+}
+
+function turnPlayer(delta) {
+  if (battle || !isModalClosed()) return;
+  state.dir = (state.dir + delta + 4) % 4;
+  playSfx('step');
+  updateHUD();
+}
+
+function moveStep(fwd, strafe) {
+  if (battle || !isModalClosed()) return;
+  const f = DIR_VEC[state.dir];
+  const r = DIR_VEC[(state.dir + 1) % 4];
+  const nx = state.x + f.x * fwd + r.x * strafe;
+  const ny = state.y + f.y * fwd + r.y * strafe;
+  if (nx < 0 || nx >= 12 || ny < 0 || ny >= 12) return;
+
+  const tile = FLOORS[state.floor].grid[ny][nx];
+  if (tile === 1 || tile === 2) {
+    showMessage('Blocked by solid stone.', 1000);
+    return;
+  }
+  if (tile === 3 || tile === 4) {
+    showMessage(tile === 4 ? 'A locked iron door blocks the way. Press SPACE.' : 'A wooden door blocks the way. Press SPACE.', 1400);
+    return;
+  }
+
+  state.x = nx;
+  state.y = ny;
+  state.stepsSinceBattle++;
+  playSfx('step');
+  markExplored();
+  updateHUD();
+
+  if (tile === 9 && !state.bossDefeated) {
+    startBattle(['malakor'], true);
+    return;
+  }
+
+  // Random encounter check
+  if (tile === 0 && state.stepsSinceBattle >= 4 && Math.random() < 0.22) {
+    state.stepsSinceBattle = 0;
+    const pool = FLOORS[state.floor].encounters;
+    const count = Math.random() < 0.45 ? 1 : (Math.random() < 0.78 ? 2 : 3);
+    const chosen = Array.from({ length: count }, () => pool[Math.floor(Math.random() * pool.length)]);
+    startBattle(chosen, false);
+  }
+}
+
+function getFrontTile() {
+  const f = DIR_VEC[state.dir];
+  const fx = state.x + f.x;
+  const fy = state.y + f.y;
+  if (fx < 0 || fx >= 12 || fy < 0 || fy >= 12) return { tile: -1, x: fx, y: fy };
+  return { tile: FLOORS[state.floor].grid[fy][fx], x: fx, y: fy };
+}
+
+function updateContextPrompt() {
+  const wrap = document.getElementById('context-prompt');
+  const txt = document.getElementById('context-prompt-text');
+  if (battle || !isModalClosed() || !document.getElementById('title-screen').classList.contains('hidden')) {
+    wrap.classList.add('hidden');
+    return;
+  }
+  const here = FLOORS[state.floor].grid[state.y][state.x];
+  const front = getFrontTile();
+  if (front.tile === 3) { txt.textContent = 'Open Door'; wrap.classList.remove('hidden'); }
+  else if (front.tile === 4) { txt.textContent = 'Unlock Door'; wrap.classList.remove('hidden'); }
+  else if (here === 5 && !state.openedChests[`${state.floor}:${state.x},${state.y}`]) { txt.textContent = 'Open Chest'; wrap.classList.remove('hidden'); }
+  else if (here === 6) { txt.textContent = 'Drink from Shrine'; wrap.classList.remove('hidden'); }
+  else if (here === 7) { txt.textContent = 'Descend Stairs'; wrap.classList.remove('hidden'); }
+  else if (here === 8) { txt.textContent = 'Ascend Stairs'; wrap.classList.remove('hidden'); }
+  else { wrap.classList.add('hidden'); }
+}
+
+function interact() {
+  if (battle || !isModalClosed()) return;
+  const floor = FLOORS[state.floor];
+  const here = floor.grid[state.y][state.x];
+  const front = getFrontTile();
+
+  // Standing on interactive tile
+  if (here === 5 && !state.openedChests[`${state.floor}:${state.x},${state.y}`]) {
+    const key = `${state.x},${state.y}`;
+    const chest = floor.chests[key] || { loot: 'hp_potion', gold: 25, msg: 'You found a Health Potion!' };
+    state.openedChests[`${state.floor}:${key}`] = true;
+    state.gold += chest.gold;
+    addItemToInventory(chest.loot, 1);
+    playSfx('chest');
+    showMessage(`${chest.msg} (+${chest.gold}G)`, 3200);
+    saveGame(false);
+    updateHUD();
+    return;
+  }
+  if (here === 6) {
+    state.party.forEach(h => {
+      const st = getHeroStats(h);
+      h.hp = st.maxHp;
+      h.mp = st.maxMp;
+    });
+    playSfx('heal');
+    showMessage('The shrine’s radiant waters restore the party!', 3000);
+    saveGame(false);
+    updateHUD();
+    return;
+  }
+  if (here === 8 && state.floor === 0) {
+    openTownHub();
+    return;
+  }
+  if (here === 7 && state.floor < FLOORS.length - 1) {
+    state.floor++;
+    const nf = FLOORS[state.floor];
+    state.x = nf.startX; state.y = nf.startY; state.dir = nf.startDir;
+    camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
+    markExplored();
+    playSfx('door');
+    showMessage(`Descended to ${nf.name}`, 2800);
+    saveGame(false);
+    updateHUD();
+    return;
+  }
+  if (here === 8 && state.floor > 0) {
+    state.floor--;
+    const nf = FLOORS[state.floor];
+    state.x = nf.startX; state.y = nf.startY; state.dir = nf.startDir;
+    camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
+    markExplored();
+    playSfx('door');
+    showMessage(`Ascended to ${nf.name}`, 2800);
+    saveGame(false);
+    updateHUD();
+    return;
+  }
+
+  // Facing door
+  if (front.tile === 3) {
+    floor.grid[front.y][front.x] = 0;
+    playSfx('door');
+    showMessage('The wooden door creaks open.');
+    updateHUD();
+  } else if (front.tile === 4) {
+    const hasKey = state.inventory.some(i => i.id === 'iron_key');
+    if (hasKey) {
+      floor.grid[front.y][front.x] = 0;
+      playSfx('chest');
+      showMessage('Unlocked with the Crypt Key!', 2600);
+      updateHUD();
+    } else {
+      showMessage('Locked! Find the Crypt Key on B1F.', 2600);
+    }
+  }
+}
+
+/* ============================================================================
+   6. PARTY STRIP RENDERING
+   ============================================================================ */
+function renderPartyStrip() {
+  const strip = document.getElementById('party-strip');
+  const activeHeroId = battle && battle.turnQueue[0]?.side === 'hero' ? battle.turnQueue[0].id : null;
+
+  strip.innerHTML = state.party.map(h => {
+    const st = getHeroStats(h);
+    const hpPct = Math.max(0, Math.min(100, Math.round((h.hp / st.maxHp) * 100)));
+    const mpPct = Math.max(0, Math.min(100, Math.round((h.mp / st.maxMp) * 100)));
+    const isActive = h.id === activeHeroId;
+    const isDead = h.hp <= 0;
+    const classIcon = (CLASS_TEMPLATES[h.role] && CLASS_TEMPLATES[h.role].icon) || '⚔️';
+
+    return `
+      <div class="hero-card ${isActive ? 'active-turn' : ''} ${isDead ? 'dead' : ''} rounded-lg p-2 flex flex-col gap-1 cursor-pointer" onclick="openModal('party')">
+        <div class="flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${h.color}; box-shadow:0 0 8px ${h.color}"></span>
+            <span class="text-xs leading-none shrink-0" title="${h.promo || h.role}">${classIcon}</span>
+            <span class="font-display text-xs font-bold text-amber-100 truncate">${h.name}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-[9px] uppercase px-1 rounded bg-black/50 border border-amber-500/20 text-zinc-300">${h.row === 'front' ? 'FRT' : 'BCK'}</span>
+            <span class="text-[10px] font-bold text-amber-300 tabular-nums">Lv${h.lv}</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-0.5 tabular-nums">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="text-rose-300 font-semibold">HP</span>
+            <span class="text-zinc-200">${Math.max(0, Math.floor(h.hp))}/${st.maxHp}</span>
+          </div>
+          <div class="h-1.5 w-full bg-zinc-900 rounded-full overflow-hidden border border-white/10">
+            <div class="h-full bg-gradient-to-r from-rose-600 to-emerald-500 transition-all duration-300" style="width:${hpPct}%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] mt-0.5">
+            <span class="text-sky-300 font-semibold">MP</span>
+            <span class="text-zinc-200">${Math.max(0, Math.floor(h.mp))}/${st.maxMp}</span>
+          </div>
+          <div class="h-1 w-full bg-zinc-900 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-all duration-300" style="width:${mpPct}%"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============================================================================
+   7. MODALS: INVENTORY / GEAR, PARTY STATS, FULL MAP
+   ============================================================================ */
+function isModalClosed() {
+  return document.getElementById('modal-overlay').classList.contains('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+let selectedInvHero = 0;
+let partyModalTab = 'stats'; // stats | tree
+let selectedTreeHero = 0;
+let partyEquipPicker = null; // { heroId, slot }
+
+function openModal(type) {
+  if (type !== 'save' && !state) return;
+  const overlay = document.getElementById('modal-overlay');
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  overlay.classList.remove('hidden');
+
+  if (type === 'save') {
+    title.textContent = 'Save & Restore Progress';
+    const hasSave = !!localStorage.getItem(SAVE_KEY);
+    body.innerHTML = `<div class="flex flex-col gap-3">
+      <div class="text-xs text-zinc-400">Version <b class="text-amber-300">v1.4.1</b> • Build Timestamp: <span class="font-mono text-zinc-300">2026-12-25 18:41 PST</span></div>
+      ${hasSave
+        ? `<div class="text-[11px] text-emerald-300 bg-emerald-950/35 border border-emerald-500/30 rounded px-2.5 py-1.5">✓ Browser save detected. Click <b>Restore Saved Game</b> to resume.</div>`
+        : `<div class="text-[11px] text-amber-200/80 bg-black/50 border border-amber-500/25 rounded px-2.5 py-1.5">No browser save found yet. Start a game and click <b>Save to Browser</b>, or paste a JSON backup code below.</div>`}
+      <div class="flex flex-wrap gap-2">
+        <button onclick="saveGame(true)" ${state ? '' : 'disabled'} class="gold-btn px-4 py-2 rounded-lg text-xs font-bold">💾 Save to Browser</button>
+        <button onclick="restoreFromSave()" ${hasSave ? '' : 'disabled'} class="nav-btn px-4 py-2 rounded-lg text-xs font-bold">↺ Restore Saved Game</button>
+        <button onclick="exportSaveCode()" ${state ? '' : 'disabled'} class="nav-btn px-4 py-2 rounded-lg text-xs font-bold text-amber-200">📋 Copy Backup Code</button>
+      </div>
+      <div class="flex flex-col gap-1.5 mt-1">
+        <label class="text-[11px] uppercase tracking-wider text-amber-300 font-display font-bold">Import / Backup Code (JSON)</label>
+        <textarea id="save-json-box" rows="5" placeholder="Paste a previously copied backup code here, then click Import..." class="w-full rounded-lg bg-black/60 border border-amber-500/35 p-2.5 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-amber-300"></textarea>
+        <button onclick="importSaveCode()" class="gold-btn px-4 py-1.5 rounded-lg text-xs font-bold self-start">Import & Restore Code</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  if (type === 'map') {
+    title.textContent = `${FLOORS[state.floor].name} — Full Map`;
+    body.innerHTML = `<div class="flex flex-col items-center gap-3">
+      <canvas id="full-map-canvas" width="360" height="360" class="rounded-lg border border-amber-500/40 bg-black w-72 h-72 sm:w-96 sm:h-96"></canvas>
+      <div class="text-xs text-zinc-400">Gold: <span class="text-amber-300 font-bold">${state.gold}G</span> • Steps since encounter: ${state.stepsSinceBattle}</div>
+    </div>`;
+    drawMinimap(document.getElementById('full-map-canvas'), true);
+    return;
+  }
+
+  if (type === 'party') {
+    title.textContent = 'Party Roster, Equipment & Skill Trees';
+    const tabBar = `<div class="flex gap-1.5 border-b border-amber-500/30 mb-3">
+      <button onclick="partyModalTab='stats';openModal('party')" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab === 'stats' ? 'bg-amber-900/40 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400'}">Stats & Gear</button>
+      <button onclick="partyModalTab='tree';openModal('party')" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab === 'tree' ? 'bg-amber-900/40 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400'}">Skill Trees</button>
+    </div>`;
+
+    if (partyModalTab === 'tree') {
+      const hero = state.party[selectedTreeHero];
+      const hTabs = state.party.map((h, i) => `
+        <button onclick="selectedTreeHero=${i};openModal('party')" class="px-2.5 py-1 rounded text-xs font-bold border ${i === selectedTreeHero ? 'bg-amber-900/50 border-amber-400 text-amber-200' : 'bg-black/40 border-white/10 text-zinc-400'}">${h.name} <span class="text-amber-400">(${h.sp || 0} SP)</span></button>
+      `).join('');
+      const nodes = SKILL_TREES[hero.role] || [];
+      const tiers = [1, 2, 3].map(t => {
+        const tNodes = nodes.filter(n => n.tier === t);
+        return `<div class="flex flex-col gap-2">
+          <div class="text-[10px] uppercase tracking-widest text-amber-400/80 font-bold text-center">Tier ${t}${t === 3 ? ' • Promotion' : ''}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${tNodes.map(n => {
+            const rank = (hero.tree && hero.tree[n.id]) || 0;
+            const lockedPromo = n.promoOnly && !hero.promo;
+            const maxed = rank >= n.max;
+            const canBuy = !lockedPromo && !maxed && (hero.sp || 0) >= 1;
+            return `<button onclick="spendSkillPoint(${selectedTreeHero}, '${n.id}')" ${canBuy ? '' : 'disabled'} class="text-left p-2.5 rounded-lg border transition-all ${maxed ? 'bg-emerald-950/35 border-emerald-400/50' : lockedPromo ? 'bg-black/40 border-zinc-700 opacity-50' : canBuy ? 'bg-amber-950/30 border-amber-400/60 hover:bg-amber-900/40' : 'bg-black/50 border-white/10 opacity-75'}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-display text-xs font-bold text-amber-100">${n.name}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/50 ${maxed ? 'text-emerald-300' : 'text-amber-300'}">${rank}/${n.max}</span>
+              </div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">${n.desc}</div>
+              ${lockedPromo ? `<div class="text-[9px] text-purple-300 mt-1">Promote at Guildhall (Lv3+) to unlock</div>` : ''}
+            </button>`;
+          }).join('')}</div>
+        </div>`;
+      }).join('<div class="text-center text-amber-500/40 text-xs">▼</div>');
+
+      body.innerHTML = `${tabBar}
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap gap-1.5">${hTabs}</div>
+          <div class="text-xs text-amber-200 font-bold">Available SP: <span class="text-amber-400">${hero.sp || 0}</span></div>
+        </div>
+        <div class="flex flex-col gap-2 bg-black/35 p-3 rounded-lg border border-amber-500/20">${tiers}</div>`;
+      return;
+    }
+
+    body.innerHTML = `${tabBar}<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${state.party.map((h, hIdx) => {
+      const st = getHeroStats(h);
+      const canPromo = h.lv >= 3 && !h.promo;
+      const equipSlots = ['weapon', 'offhand', 'armor', 'accessory'].map(slot => {
+        const iid = h.equip[slot];
+        const it = iid ? ITEMS[iid] : null;
+        const eqStats = it ? ['atk','def','mag','res','spd','crit','eva','hp','mp'].filter(k => it[k]).map(k => `${k.toUpperCase()}${it[k]>0?'+':''}${it[k]}`).join(' ') : '';
+        return `<button onclick="openPartyEquipPicker('${h.id}','${slot}')" class="flex flex-col items-start px-2 py-1 rounded bg-black/45 border border-amber-500/20 hover:border-amber-400/60 text-[10px] w-full">
+          <div class="flex items-center justify-between w-full">
+            <span class="uppercase text-zinc-500">${slot.slice(0,3)}</span>
+            <span class="truncate ml-1 font-semibold ${it ? 'rarity-' + it.rarity : 'text-zinc-600'}">${it ? it.name : 'Empty'}</span>
+          </div>
+          ${eqStats ? `<span class="text-[9px] text-amber-300/80">${eqStats}</span>` : ''}
+        </button>`;
+      }).join('');
+
+      let pickerHtml = '';
+      if (partyEquipPicker && partyEquipPicker.heroId === h.id) {
+        const slot = partyEquipPicker.slot;
+        const candidates = state.inventory.filter(e => ITEMS[e.id] && ITEMS[e.id].type === slot);
+        pickerHtml = `<div class="mt-1 p-2 rounded bg-black/80 border border-amber-400/50 flex flex-col gap-1">
+          <div class="flex justify-between text-[10px] text-amber-300 font-bold"><span>Pick ${slot.toUpperCase()}</span><button onclick="partyEquipPicker=null;openModal('party')" class="text-zinc-400 hover:text-white">✕</button></div>
+          ${h.equip[slot] ? `<button onclick="unequipItem(${hIdx},'${slot}');partyEquipPicker=null;openModal('party')" class="text-left text-[10px] text-rose-300 hover:underline">Unequip current</button>` : ''}
+          ${candidates.length === 0 ? `<div class="text-[10px] text-zinc-500 italic">No ${slot}s in pack.</div>` : candidates.map(c => {
+            const it = ITEMS[c.id];
+            const dAtk = (it.atk || 0) - ((h.equip[slot] && ITEMS[h.equip[slot]].atk) || 0);
+            const dDef = (it.def || 0) - ((h.equip[slot] && ITEMS[h.equip[slot]].def) || 0);
+            const delta = [dAtk ? `ATK ${dAtk>0?'+':''}${dAtk}` : '', dDef ? `DEF ${dDef>0?'+':''}${dDef}` : ''].filter(Boolean).join(' ');
+            return `<button onclick="equipItem(${hIdx},'${c.id}');partyEquipPicker=null;openModal('party')" class="flex justify-between text-[10px] px-1.5 py-0.5 rounded hover:bg-amber-900/40 text-left">
+              <span class="rarity-${it.rarity}">${it.name}</span>
+              <span class="text-amber-300">${delta}</span>
+            </button>`;
+          }).join('')}
+        </div>`;
+      }
+
+      return `<div class="rounded-lg border border-amber-500/30 bg-black/45 p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-display font-bold text-amber-200 flex items-center gap-1.5">${h.name} <span class="text-xs text-zinc-400 font-sans">Lv.${h.lv} ${h.promo || h.role}</span> ${canPromo ? `<button onclick="closeModal();openTownHub('guild')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-700/80 text-purple-100 font-bold animate-pulse">PROMOTE!</button>` : ''}</div>
+            <div class="text-[11px] text-zinc-400">XP: ${h.xp}/${h.nextXp} • SP: <b class="text-amber-300">${h.sp || 0}</b></div>
+          </div>
+          <button onclick="toggleHeroRow('${h.id}')" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${h.row} Row</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs tabular-nums bg-black/30 p-2 rounded">
+          <div><span class="text-zinc-500">ATK</span> <b class="text-amber-100">${st.atk}</b></div>
+          <div><span class="text-zinc-500">DEF</span> <b class="text-amber-100">${st.def}</b></div>
+          <div><span class="text-zinc-500">MAG</span> <b class="text-sky-300">${st.mag}</b></div>
+          <div><span class="text-zinc-500">RES</span> <b class="text-sky-200">${st.res}</b></div>
+          <div><span class="text-zinc-500">SPD</span> <b class="text-emerald-300">${st.spd}</b></div>
+          <div><span class="text-zinc-500">CRT</span> <b class="text-rose-300">${st.crit}%</b></div>
+        </div>
+        <div class="grid grid-cols-2 gap-1">${equipSlots}</div>
+        ${pickerHtml}
+      </div>`;
+    }).join('')}</div>`;
+    return;
+  }
+
+  if (type === 'inventory') {
+    title.textContent = 'Inventory & Equipment';
+    const hero = state.party[selectedInvHero];
+    const hTabs = state.party.map((h, i) => `
+      <button onclick="selectedInvHero=${i};openModal('inventory')" class="px-3 py-1 rounded-t text-xs font-display font-bold border border-b-0 ${i === selectedInvHero ? 'bg-amber-900/40 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400'}">${h.name}</button>
+    `).join('');
+
+    const slotsHtml = ['weapon', 'armor', 'offhand', 'accessory'].map(slot => {
+      const iid = hero.equip[slot];
+      const it = iid ? ITEMS[iid] : null;
+      const eqStats = it ? ['atk','def','mag','res','spd','crit','eva','hp','mp'].filter(k => it[k]).map(k => `${k.toUpperCase()}${it[k]>0?'+':''}${it[k]}`).join(' • ') : '';
+      return `<div class="flex items-center justify-between p-2 rounded bg-black/40 border border-amber-500/20 text-xs gap-2">
+        <span class="uppercase text-[10px] text-zinc-500 w-16 shrink-0">${slot}</span>
+        <div class="flex-1 min-w-0">
+          <div class="font-semibold ${it ? 'rarity-' + it.rarity : 'text-zinc-600'} truncate">${it ? it.name : '— Empty —'}</div>
+          ${eqStats ? `<div class="text-[10px] text-amber-300/80 truncate">${eqStats}</div>` : ''}
+        </div>
+        ${it ? `<button onclick="unequipItem(${selectedInvHero}, '${slot}')" class="nav-btn px-2 py-0.5 rounded text-[10px] shrink-0">Unequip</button>` : ''}
+      </div>`;
+    }).join('');
+
+    const bagHtml = state.inventory.length === 0
+      ? `<div class="text-zinc-500 text-xs italic p-2">Your pack is empty.</div>`
+      : state.inventory.map(entry => {
+          const it = ITEMS[entry.id];
+          if (!it) return '';
+          const isEquip = ['weapon', 'armor', 'offhand', 'accessory'].includes(it.type);
+          const statBadges = [];
+          ['atk','def','mag','res','spd','crit','hp','mp'].forEach(k => {
+            if (it[k]) statBadges.push(`${k.toUpperCase()} ${it[k] > 0 ? '+' : ''}${it[k]}`);
+          });
+          return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/40 border border-white/10 text-xs">
+            <div class="min-w-0">
+              <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400 font-normal">x${entry.qty}</span></div>
+              <div class="text-[10px] text-zinc-400 truncate">${it.desc} ${statBadges.join(' • ')}</div>
+            </div>
+            <div class="shrink-0">
+              ${isEquip ? `<button onclick="equipItem(${selectedInvHero}, '${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Equip</button>` : ''}
+              ${it.type === 'consumable' && (it.healHp || it.healMp) ? `<button onclick="useConsumableOut(${selectedInvHero}, '${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Use</button>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+
+    body.innerHTML = `<div class="flex flex-col gap-3">
+      <div class="flex gap-1 border-b border-amber-500/30">${hTabs}</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${slotsHtml}</div>
+      <div class="font-display text-xs text-amber-300 uppercase tracking-wider mt-1">Shared Pack</div>
+      <div class="flex flex-col gap-1.5">${bagHtml}</div>
+    </div>`;
+    return;
+  }
+}
+
+function openPartyEquipPicker(heroId, slot) {
+  partyEquipPicker = (partyEquipPicker && partyEquipPicker.heroId === heroId && partyEquipPicker.slot === slot) ? null : { heroId, slot };
+  openModal('party');
+}
+
+function spendSkillPoint(heroIdx, nodeId) {
+  const hero = state.party[heroIdx];
+  if (!hero || (hero.sp || 0) < 1) return;
+  const node = (SKILL_TREES[hero.role] || []).find(n => n.id === nodeId);
+  if (!node) return;
+  if (node.promoOnly && !hero.promo) return;
+  if (!hero.tree) hero.tree = {};
+  const rank = hero.tree[nodeId] || 0;
+  if (rank >= node.max) return;
+  hero.tree[nodeId] = rank + 1;
+  hero.sp--;
+  if (node.type === 'skill' && node.skillId && !hero.skills.includes(node.skillId)) {
+    hero.skills.push(node.skillId);
+  }
+  playSfx('heal');
+  saveGame(false);
+  openModal('party');
+  renderPartyStrip();
+}
+
+function toggleHeroRow(heroId) {
+  const h = state.party.find(x => x.id === heroId);
+  if (!h) return;
+  h.row = h.row === 'front' ? 'back' : 'front';
+  openModal('party');
+  renderPartyStrip();
+}
+
+function equipItem(heroIdx, itemId) {
+  const hero = state.party[heroIdx];
+  const it = ITEMS[itemId];
+  if (!hero || !it) return;
+  const slot = it.type;
+  const prev = hero.equip[slot];
+  if (prev) addItemToInventory(prev, 1);
+  hero.equip[slot] = itemId;
+  removeItemFromInventory(itemId, 1);
+  playSfx('hit');
+  openModal('inventory');
+  renderPartyStrip();
+}
+
+function unequipItem(heroIdx, slot) {
+  const hero = state.party[heroIdx];
+  const prev = hero.equip[slot];
+  if (!prev) return;
+  addItemToInventory(prev, 1);
+  hero.equip[slot] = null;
+  openModal('inventory');
+  renderPartyStrip();
+}
+
+function useConsumableOut(heroIdx, itemId) {
+  const hero = state.party[heroIdx];
+  const it = ITEMS[itemId];
+  const st = getHeroStats(hero);
+  if (it.healHp) hero.hp = Math.min(st.maxHp, hero.hp + it.healHp);
+  if (it.healMp) hero.mp = Math.min(st.maxMp, hero.mp + it.healMp);
+  removeItemFromInventory(itemId, 1);
+  playSfx('heal');
+  openModal('inventory');
+  renderPartyStrip();
+}
+
+/* ============================================================================
+   8. SVG MONSTER ILLUSTRATIONS & CTB TURN-BASED COMBAT
+   ============================================================================ */
+function getMonsterSVG(id, color) {
+  if (id === 'slime') {
+    return `<svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-[0_6px_14px_rgba(74,222,128,0.45)]">
+      <path d="M18,95 C14,55 34,26 60,26 C86,26 106,55 102,95 C98,108 22,108 18,95 Z" fill="${color}" fill-opacity="0.82" stroke="#dcfce7" stroke-width="2.5"/>
+      <ellipse cx="44" cy="64" rx="7" ry="10" fill="#052e16"/><ellipse cx="76" cy="64" rx="7" ry="10" fill="#052e16"/>
+      <circle cx="42" cy="60" r="2.5" fill="#fff"/><circle cx="74" cy="60" r="2.5" fill="#fff"/>
+    </svg>`;
+  }
+  if (id === 'goblin') {
+    return `<svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-[0_6px_14px_rgba(163,230,53,0.35)]">
+      <polygon points="15,48 40,42 36,64" fill="#65a30d"/><polygon points="105,48 80,42 84,64" fill="#65a30d"/>
+      <circle cx="60" cy="54" r="28" fill="#84cc16" stroke="#1a2e05" stroke-width="2.5"/>
+      <polygon points="40,50 54,54 42,58" fill="#ef4444"/><polygon points="80,50 66,54 78,58" fill="#ef4444"/>
+      <path d="M44,70 Q60,82 76,70" stroke="#1a2e05" stroke-width="3" fill="none"/>
+      <path d="M36,84 L84,84 L90,112 L30,112 Z" fill="#44403c" stroke="#1c1917" stroke-width="2"/>
+    </svg>`;
+  }
+  if (id === 'skeleton') {
+    return `<svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-36 sm:h-36 drop-shadow-[0_6px_16px_rgba(226,232,240,0.35)]">
+      <path d="M38,44 C38,22 82,22 82,44 L78,66 L42,66 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+      <rect x="47" y="42" width="10" height="12" rx="3" fill="#0f172a"/><rect x="63" y="42" width="10" height="12" rx="3" fill="#0f172a"/>
+      <rect x="52" y="64" width="16" height="8" rx="2" fill="#cbd5e1"/>
+      <path d="M32,76 L88,76 L84,114 L36,114 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="88" y1="22" x2="104" y2="96" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (id === 'wraith') {
+    return `<svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_0_18px_rgba(167,139,250,0.65)]">
+      <path d="M60,12 C32,28 24,72 18,108 L42,96 L60,112 L78,96 L102,108 C96,72 88,28 60,12 Z" fill="#3b0764" stroke="#a78bfa" stroke-width="2.5"/>
+      <ellipse cx="48" cy="48" rx="5" ry="7" fill="#e9d5ff"/><ellipse cx="72" cy="48" rx="5" ry="7" fill="#e9d5ff"/>
+    </svg>`;
+  }
+  if (id === 'mimic') {
+    return `<svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_6px_16px_rgba(250,204,21,0.45)]">
+      <rect x="20" y="34" width="80" height="66" rx="8" fill="#713f12" stroke="#facc15" stroke-width="3.5"/>
+      <path d="M22,60 L98,60" stroke="#1c1917" stroke-width="10"/>
+      <polygon points="30,55 38,66 46,55 54,66 62,55 70,66 78,55 86,66" fill="#fef08a"/>
+      <circle cx="44" cy="44" r="4" fill="#ef4444"/><circle cx="76" cy="44" r="4" fill="#ef4444"/>
+    </svg>`;
+  }
+  // Boss: Arch-Lich Malakor
+  return `<svg viewBox="0 0 140 140" class="w-36 h-36 sm:w-48 sm:h-48 drop-shadow-[0_0_28px_rgba(192,132,252,0.75)]">
+    <path d="M70,8 L96,26 L88,46 L52,46 L44,26 Z" fill="#c8a256" stroke="#fef08a" stroke-width="2"/>
+    <path d="M70,22 C36,36 22,82 14,132 L48,118 L70,134 L92,118 L126,132 C118,82 104,36 70,22 Z" fill="#1e1033" stroke="#c084fc" stroke-width="3"/>
+    <path d="M50,42 C50,28 90,28 90,42 L86,68 L54,68 Z" fill="#e9d5ff" stroke="#581c87" stroke-width="2"/>
+    <circle cx="60" cy="50" r="5" fill="#f0abfc"/><circle cx="80" cy="50" r="5" fill="#f0abfc"/>
+    <circle cx="70" cy="96" r="14" fill="rgba(192,132,252,0.3)" stroke="#f0d080" stroke-width="2"/>
+  </svg>`;
+}
+
+function spawnFloatingText(text, color = '#fff', xPct = 50, yPct = 42, size = 'text-xl sm:text-2xl') {
+  const layer = document.getElementById('fx-layer');
+  const el = document.createElement('div');
+  el.className = `floating-num ${size}`;
+  el.style.color = color;
+  el.style.left = `${xPct}%`;
+  el.style.top = `${yPct}%`;
+  el.textContent = text;
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 960);
+}
+
+function triggerShake() {
+  const wrap = document.getElementById('viewport-wrap');
+  wrap.classList.remove('shake');
+  void wrap.offsetWidth;
+  wrap.classList.add('shake');
+}
+
+function buildTurnQueue() {
+  const units = [];
+  state.party.forEach(h => {
+    if (h.hp > 0) units.push({ side: 'hero', id: h.id, name: h.name, spd: getHeroStats(h).spd + Math.random() * 2 });
+  });
+  battle.enemies.forEach((e, idx) => {
+    if (e.hp > 0) units.push({ side: 'enemy', id: idx, name: e.name, spd: e.spd + Math.random() * 2 });
+  });
+  units.sort((a, b) => b.spd - a.spd);
+  return units;
+}
+
+function startBattle(enemyIds, isBoss = false) {
+  battle = {
+    isBoss,
+    enemies: enemyIds.map((id, i) => {
+      const base = MONSTERS[id];
+      return { ...base, uid: i, maxHp: base.hp };
+    }),
+    turnQueue: [],
+    defending: new Set(),
+    selectedSkill: null,
+    mode: 'main' // main | skills | target_enemy | target_ally
+  };
+  battle.turnQueue = buildTurnQueue();
+  document.getElementById('battle-overlay').classList.remove('hidden');
+  document.getElementById('battle-log').textContent = isBoss ? 'Arch-Lich Malakor rises from his throne!' : 'Monsters ambush the party!';
+  playSfx('hit');
+  renderBattle();
+  processTurn();
+}
+
+function renderBattle() {
+  if (!battle) return;
+  // CTB Bar
+  const ctb = document.getElementById('ctb-bar');
+  ctb.innerHTML = battle.turnQueue.slice(0, 8).map((u, i) => `
+    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${u.side === 'hero' ? 'bg-amber-900/60 text-amber-200 border border-amber-400/50' : 'bg-rose-950/70 text-rose-200 border border-rose-500/40'} ${i === 0 ? 'ring-1 ring-amber-300 scale-105' : 'opacity-75'}">${u.name}</span>
+  `).join('');
+
+  // Enemy Stage
+  const stage = document.getElementById('enemy-stage');
+  stage.innerHTML = battle.enemies.map((e, i) => {
+    if (e.hp <= 0) return '';
+    const pct = Math.max(0, Math.round((e.hp / e.maxHp) * 100));
+    const isTargetable = battle.mode === 'target_enemy';
+    return `<div id="enemy-${i}" class="flex flex-col items-center gap-1 transition-transform ${isTargetable ? 'cursor-pointer hover:scale-110' : ''}" onclick="${isTargetable ? `selectEnemyTarget(${i})` : ''}">
+      ${getMonsterSVG(e.id, e.color)}
+      <div class="glass-panel rounded px-2 py-0.5 text-center min-w-[96px]">
+        <div class="font-display text-[11px] font-bold text-amber-100 leading-tight">${e.name}</div>
+        <div class="h-1.5 w-full bg-black/70 rounded-full overflow-hidden mt-0.5 border border-white/10">
+          <div class="h-full bg-gradient-to-r from-red-600 to-amber-500 transition-all duration-300" style="width:${pct}%"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  renderPartyStrip();
+}
+
+function processTurn() {
+  if (!battle) return;
+  // Check victory
+  if (battle.enemies.every(e => e.hp <= 0)) {
+    endBattle(true);
+    return;
+  }
+  // Check defeat
+  if (state.party.every(h => h.hp <= 0)) {
+    endBattle(false);
+    return;
+  }
+  // Prune dead
+  battle.turnQueue = battle.turnQueue.filter(u => {
+    if (u.side === 'hero') return state.party.find(h => h.id === u.id).hp > 0;
+    return battle.enemies[u.id].hp > 0;
+  });
+  if (battle.turnQueue.length === 0) battle.turnQueue = buildTurnQueue();
+
+  renderBattle();
+  const current = battle.turnQueue[0];
+  if (current.side === 'hero') {
+    battle.mode = 'main';
+    battle.defending.delete(current.id);
+    renderHeroCommands(state.party.find(h => h.id === current.id));
+  } else {
+    battle.mode = 'enemy';
+    document.getElementById('battle-commands').innerHTML = `<div class="text-xs text-zinc-400 italic py-1.5">Enemy turn...</div>`;
+    setTimeout(() => runEnemyTurn(current.id), 650);
+  }
+}
+
+function advanceTurn() {
+  if (!battle) return;
+  const done = battle.turnQueue.shift();
+  if (done) battle.turnQueue.push(done);
+  processTurn();
+}
+
+function renderHeroCommands(hero) {
+  const box = document.getElementById('battle-commands');
+  const icon = (CLASS_TEMPLATES[hero.role] && CLASS_TEMPLATES[hero.role].icon) || '⚔️';
+  box.innerHTML = `
+    <span class="font-display text-xs text-amber-300 font-bold mr-1 flex items-center gap-1"><span>${icon}</span><span>${hero.name}</span></span>
+    <button onclick="cmdAttack()" class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold">Attack <span class="opacity-65 text-[10px]">[A]</span></button>
+    <button onclick="cmdSkills()" class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold">Skills <span class="opacity-65 text-[10px]">[S]</span></button>
+    <button onclick="cmdItems()" class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold">Items <span class="opacity-65 text-[10px]">[I]</span></button>
+    <button onclick="cmdDefend()" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold">Defend <span class="opacity-65 text-[10px]">[D]</span></button>
+    <button onclick="cmdFlee()" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold">Flee <span class="opacity-65 text-[10px]">[R]</span></button>
+  `;
+}
+
+function cmdItems() {
+  battle.mode = 'items';
+  const box = document.getElementById('battle-commands');
+  const cons = state.inventory.filter(e => ITEMS[e.id] && ITEMS[e.id].type === 'consumable');
+  if (cons.length === 0) {
+    box.innerHTML = `<span class="text-xs text-zinc-400">No items!</span><button onclick="processTurn()" class="nav-btn px-2.5 py-1 rounded text-xs">Back</button>`;
+    return;
+  }
+  box.innerHTML = cons.slice(0, 4).map((e, i) => {
+    const it = ITEMS[e.id];
+    return `<button onclick="useBattleItem('${e.id}')" class="gold-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">[${i+1}] ${it.name} x${e.qty}</button>`;
+  }).join('') + `<button onclick="processTurn()" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs">Back [Esc]</button>`;
+}
+
+function useBattleItem(itemId) {
+  const it = ITEMS[itemId];
+  if (!it) return;
+  if (it.flee) {
+    removeItemFromInventory(itemId, 1);
+    document.getElementById('battle-overlay').classList.add('hidden');
+    battle = null;
+    showMessage('You vanish in a cloud of smoke!');
+    updateHUD();
+    return;
+  }
+  const alive = state.party.filter(h => it.revive ? h.hp <= 0 : h.hp > 0);
+  if (alive.length === 0) { showMessage('No valid target!'); return; }
+  const target = alive[0];
+  const tst = getHeroStats(target);
+  if (it.revive) target.hp = Math.floor(tst.maxHp * 0.5);
+  if (it.healHp) target.hp = Math.min(tst.maxHp, target.hp + it.healHp);
+  if (it.healMp) target.mp = Math.min(tst.maxMp, target.mp + it.healMp);
+  removeItemFromInventory(itemId, 1);
+  playSfx('heal');
+  document.getElementById('battle-log').textContent = `Used ${it.name} on ${target.name}!`;
+  battle.mode = 'resolving';
+  document.getElementById('battle-commands').textContent = '';
+  setTimeout(advanceTurn, 420);
+}
+
+function cmdAttack() {
+  battle.selectedSkill = null;
+  const living = battle.enemies.map((e, i) => ({ e, i })).filter(x => x.e.hp > 0);
+  if (living.length === 1) {
+    executeHeroAction(living[0].i);
+    return;
+  }
+  battle.mode = 'target_enemy';
+  document.getElementById('battle-log').textContent = 'Select a target enemy [1-4]!';
+  document.getElementById('battle-commands').innerHTML = `<button onclick="processTurn()" class="nav-btn px-3 py-1 rounded text-xs">Cancel [Esc]</button>`;
+  renderBattle();
+}
+
+function cmdSkills() {
+  battle.mode = 'skills';
+  const hero = state.party.find(h => h.id === battle.turnQueue[0].id);
+  const box = document.getElementById('battle-commands');
+  box.innerHTML = hero.skills.map((sid, i) => {
+    const sk = SKILLS[sid];
+    const canAfford = hero.mp >= sk.mp;
+    return `<button onclick="pickSkill('${sid}')" ${canAfford ? '' : 'disabled'} class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5">
+      <span class="opacity-65 text-[10px]">[${i+1}]</span> <span>${sk.name}</span> <span class="text-sky-300 text-[10px]">${sk.mp}MP</span>
+    </button>`;
+  }).join('') + `<button onclick="processTurn()" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs">Back [Esc]</button>`;
+}
+
+function pickSkill(sid) {
+  const sk = SKILLS[sid];
+  battle.selectedSkill = sk;
+  if (sk.target === 'all_enemies' || sk.target === 'all_allies') {
+    executeHeroAction(0);
+  } else if (sk.target === 'ally') {
+    battle.mode = 'target_ally';
+    const box = document.getElementById('battle-commands');
+    box.innerHTML = state.party.map((h, i) => `
+      <button onclick="executeHeroAction(${i})" class="gold-btn px-3 py-1.5 rounded-lg text-xs font-bold">[${i+1}] ${h.name}</button>
+    `).join('') + `<button onclick="cmdSkills()" class="nav-btn px-2.5 py-1.5 rounded-lg text-xs">Back</button>`;
+  } else {
+    const living = battle.enemies.map((e, i) => ({ e, i })).filter(x => x.e.hp > 0);
+    if (living.length === 1) {
+      executeHeroAction(living[0].i);
+      return;
+    }
+    battle.mode = 'target_enemy';
+    document.getElementById('battle-log').textContent = `Choose target for ${sk.name} [1-4]!`;
+    renderBattle();
+  }
+}
+
+function selectEnemyTarget(idx) {
+  executeHeroAction(idx);
+}
+
+function executeHeroAction(targetIdx) {
+  const hero = state.party.find(h => h.id === battle.turnQueue[0].id);
+  const st = getHeroStats(hero);
+  const sk = battle.selectedSkill;
+
+  if (!sk) {
+    // Standard attack
+    const e = battle.enemies[targetIdx];
+    const isCrit = Math.random() * 100 < st.crit;
+    const rowBonus = hero.row === 'front' ? 1.15 : 0.85;
+    let dmg = Math.max(4, Math.floor((st.atk * 1.45 - e.def * 0.55) * rowBonus * (isCrit ? 1.65 : 1)));
+    e.hp -= dmg;
+    playSfx('hit');
+    triggerShake();
+    hitFlashEnemy(targetIdx);
+    spawnFloatingText(isCrit ? `CRIT ${dmg}!` : `${dmg}`, isCrit ? '#facc15' : '#fff', 50 + (Math.random() * 14 - 7), 38);
+    document.getElementById('battle-log').textContent = `${hero.name} strikes ${e.name} for ${dmg} damage!`;
+  } else {
+    hero.mp -= sk.mp;
+    if (sk.heal) {
+      playSfx('heal');
+      const targets = sk.target === 'all_allies' ? state.party : [state.party[targetIdx]];
+      targets.forEach(t => {
+        if (t.hp <= 0) return;
+        const tst = getHeroStats(t);
+        const amt = Math.floor(st.mag * sk.heal);
+        t.hp = Math.min(tst.maxHp, t.hp + amt);
+      });
+      spawnFloatingText(`+${Math.floor(st.mag * sk.heal)}`, '#4ade80', 50, 62);
+      document.getElementById('battle-log').textContent = `${hero.name} casts ${sk.name}!`;
+    } else {
+      playSfx('spell');
+      triggerShake();
+      const targets = sk.target === 'all_enemies' ? battle.enemies : [battle.enemies[targetIdx]];
+      targets.forEach(e => {
+        if (e.hp <= 0) return;
+        const hits = sk.hits || 1;
+        let total = 0;
+        for (let i = 0; i < hits; i++) {
+          const baseStat = sk.stat === 'mag' ? st.mag : st.atk;
+          const defStat = sk.stat === 'mag' ? e.res : e.def;
+          const isCrit = Math.random() * 100 < (st.crit + (sk.critBonus || 0));
+          total += Math.max(5, Math.floor((baseStat * sk.power * 1.35 - defStat * 0.4) * (isCrit ? 1.55 : 1)));
+        }
+        e.hp -= total;
+        hitFlashEnemy(e.uid);
+        spawnFloatingText(`${total}`, sk.stat === 'mag' ? '#38bdf8' : '#fbbf24', 45 + e.uid * 10, 36);
+      });
+      document.getElementById('battle-log').textContent = `${hero.name} unleashes ${sk.name}!`;
+    }
+  }
+  battle.mode = 'resolving';
+  document.getElementById('battle-commands').textContent = '';
+  setTimeout(advanceTurn, 420);
+}
+
+function cmdDefend() {
+  const hero = state.party.find(h => h.id === battle.turnQueue[0].id);
+  const st = getHeroStats(hero);
+  hero.mp = Math.min(st.maxMp, hero.mp + 2);
+  battle.defending.add(hero.id);
+  document.getElementById('battle-log').textContent = `${hero.name} defends and recovers MP!`;
+  battle.mode = 'resolving';
+  document.getElementById('battle-commands').textContent = '';
+  setTimeout(advanceTurn, 420);
+}
+
+// Restore the missing handlers referenced by the supplied combat interface.
+function hitFlashEnemy(idx) {
+  const el = document.getElementById(`enemy-${idx}`);
+  if (!el) return;
+  el.classList.remove('enemy-hit');
+  void el.offsetWidth;
+  el.classList.add('enemy-hit');
+}
+
+function runEnemyTurn(idx) {
+  if (!battle) return;
+  const enemy = battle.enemies[idx];
+  const living = state.party.filter(h => h.hp > 0);
+  if (!enemy || enemy.hp <= 0 || !living.length) {
+    advanceTurn();
+    return;
+  }
+  const magical = enemy.mag > enemy.atk;
+  const front = living.filter(h => h.row === 'front');
+  const targets = !magical && front.length ? front : living;
+  const target = targets[Math.floor(Math.random() * targets.length)];
+  const st = getHeroStats(target);
+  if (Math.random() * 100 < st.eva) {
+    document.getElementById('battle-log').textContent = `${target.name} evades ${enemy.name}!`;
+  } else {
+    const guard = battle.defending.has(target.id) ? 0.5 : 1;
+    const damage = Math.max(1, Math.floor(((magical ? enemy.mag : enemy.atk) * 1.1 - (magical ? st.res : st.def) * 0.55) * guard));
+    target.hp = Math.max(0, target.hp - damage);
+    playSfx('hit');
+    triggerShake();
+    document.getElementById('battle-log').textContent = `${enemy.name} hits ${target.name} for ${damage} damage!`;
+    renderPartyStrip();
+  }
+  setTimeout(advanceTurn, 420);
+}
+
+function cmdFlee() {
+  if (!battle || battle.mode !== 'main') return;
+  if (battle.isBoss) {
+    document.getElementById('battle-log').textContent = 'You cannot flee this battle!';
+    return;
+  }
+  if (Math.random() < 0.65) {
+    document.getElementById('battle-overlay').classList.add('hidden');
+    battle = null;
+    battleEndGuardUntil = Date.now() + 650;
+    showMessage('The party escapes!');
+    updateHUD();
+    saveGame(false);
+  } else {
+    document.getElementById('battle-log').textContent = 'Escape failed!';
+    battle.mode = 'resolving';
+    document.getElementById('battle-commands').textContent = '';
+    setTimeout(advanceTurn, 420);
+  }
+}
+
+let battleEndGuardUntil = 0;
+
+function showLevelUpModal(leveledDetails) {
+  const overlay = document.getElementById('modal-overlay');
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  overlay.classList.remove('hidden');
+  title.textContent = '★ Level Up! ★';
+  body.innerHTML = `<div class="flex flex-col gap-3">
+    ${leveledDetails.map(d => `
+      <div class="rounded-lg border border-amber-400/50 bg-black/55 p-3 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-display font-bold text-amber-200 text-sm">${d.icon} ${d.name}</span>
+          <span class="text-xs font-bold text-emerald-300">Lv.${d.oldLv} → Lv.${d.newLv}</span>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 text-[11px] tabular-nums">
+          <div class="text-rose-300">HP <b>+${d.hp}</b></div>
+          <div class="text-sky-300">MP <b>+${d.mp}</b></div>
+          <div class="text-amber-200">ATK <b>+${d.atk}</b></div>
+          <div class="text-amber-100">DEF <b>+${d.def}</b></div>
+          <div class="text-sky-200">MAG <b>+${d.mag}</b></div>
+          <div class="text-indigo-200">RES <b>+${d.res}</b></div>
+          <div class="text-emerald-300">SPD <b>+${d.spd}</b></div>
+          <div class="text-yellow-300">SP <b>+${d.sp}</b></div>
+        </div>
+      </div>
+    `).join('')}
+    <button onclick="closeModal()" class="gold-btn py-2 px-6 rounded-lg font-display font-bold text-xs uppercase self-center mt-1">Continue</button>
+  </div>`;
+}
+
+function endBattle(victory) {
+  const wasBoss = battle.isBoss;
+  battleEndGuardUntil = Date.now() + 650;
+  if (victory) {
+    const xp = battle.enemies.reduce((s, e) => s + e.xp, 0);
+    const gold = battle.enemies.reduce((s, e) => s + e.gold, 0);
+    state.gold += gold;
+    playSfx('victory');
+    const leveled = [];
+    const leveledDetails = [];
+    state.party.forEach(h => {
+      if (h.hp <= 0) h.hp = 1;
+      const oldLv = h.lv;
+      const gains = { hp: 0, mp: 0, atk: 0, def: 0, mag: 0, res: 0, spd: 0, sp: 0 };
+      h.xp += xp;
+      while (h.xp >= h.nextXp) {
+        h.xp -= h.nextXp;
+        h.lv++;
+        h.sp = (h.sp || 0) + 1;
+        h.nextXp = Math.floor(h.nextXp * 1.38);
+        const hpGain = h.role === 'Fighter' ? 7 : h.role === 'Rogue' ? 5 : h.role === 'Cleric' ? 5 : 4;
+        const mpGain = h.role === 'Mage' ? 5 : h.role === 'Cleric' ? 4 : h.role === 'Rogue' ? 2 : 1;
+        h.maxHp += hpGain; h.hp = getHeroStats(h).maxHp;
+        h.maxMp += mpGain; h.mp = getHeroStats(h).maxMp;
+        h.base.atk += 2; h.base.def += 1; h.base.mag += 2; h.base.res += 1; h.base.spd += 1;
+        gains.hp += hpGain; gains.mp += mpGain;
+        gains.atk += 2; gains.def += 1; gains.mag += 2; gains.res += 1; gains.spd += 1; gains.sp += 1;
+      }
+      if (h.lv > oldLv) {
+        leveled.push(h.name);
+        leveledDetails.push({
+          name: h.name,
+          icon: (CLASS_TEMPLATES[h.role] && CLASS_TEMPLATES[h.role].icon) || '⚔️',
+          oldLv, newLv: h.lv, ...gains
+        });
+      }
+    });
+    document.getElementById('battle-overlay').classList.add('hidden');
+    battle = null;
+    if (wasBoss) {
+      state.bossDefeated = true;
+      showEndScreen(true);
+      return;
+    }
+    showMessage(`Victory! +${xp} XP, +${gold}G`, 2600);
+    saveGame(false);
+    updateHUD();
+    if (leveledDetails.length > 0) showLevelUpModal(leveledDetails);
+  } else {
+    document.getElementById('battle-overlay').classList.add('hidden');
+    battle = null;
+    showEndScreen(false);
+  }
+}
+
+function showEndScreen(win) {
+  const el = document.getElementById('end-screen');
+  document.getElementById('end-title').textContent = win ? 'Sanctum Cleansed!' : 'Party Fallen';
+  document.getElementById('end-desc').textContent = win
+    ? 'Arch-Lich Malakor crumbles into ash. Light returns to the ruined keep, and the names of your heroes will echo through eternity.'
+    : 'Your party perished in the dark corridors beneath the keep. Gather your courage and descend once more.';
+  el.classList.remove('hidden');
+}
+
+/* ============================================================================
+   9. CHARACTER CREATION & TOWN HUB (OAKHAVEN)
+   ============================================================================ */
+let charDraft = [];
+let townTab = 'inn';
+const RANDOM_NAMES = ['Alaric','Brynna','Caelum','Daria','Eldon','Freya','Garrick','Helena','Isolde','Jareth','Kaelen','Lysa','Marek','Nadia','Orin','Petra','Rowan','Sable','Theron','Vesper'];
+
+function openCharCreate() {
+  charDraft = [
+    { name: 'Vaelen', role: 'Fighter', row: 'front', pts: 4, rolledMax: 4, bonus: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 }, randBase: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 } },
+    { name: 'Lyra', role: 'Rogue', row: 'front', pts: 4, rolledMax: 4, bonus: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 }, randBase: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 } },
+    { name: 'Seraphina', role: 'Cleric', row: 'back', pts: 4, rolledMax: 4, bonus: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 }, randBase: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 } },
+    { name: 'Aldric', role: 'Mage', row: 'back', pts: 4, rolledMax: 4, bonus: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 }, randBase: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 } },
+  ];
+  // Give each character an initial random roll right away
+  charDraft.forEach((_, i) => rollBonusPoints(i, true));
+  document.getElementById('title-screen').classList.add('hidden');
+  document.getElementById('char-create-screen').classList.remove('hidden');
+  renderCharCreate();
+}
+
+function rollBonusPoints(idx, silent = false) {
+  const d = charDraft[idx];
+  const r = Math.random();
+  let total;
+  // Classic Wizardry-style: roll random base stats + a few bonus points to allocate
+  if (r < 0.06) total = 10 + Math.floor(Math.random() * 5); // 10-14 (rare!)
+  else if (r < 0.25) total = 6 + Math.floor(Math.random() * 4); // 6-9 (great)
+  else total = 2 + Math.floor(Math.random() * 4); // 2-5 (standard)
+
+  d.randBase = {
+    str: Math.floor(Math.random() * 4) - 1, // -1 to +2
+    dex: Math.floor(Math.random() * 4) - 1,
+    int: Math.floor(Math.random() * 4) - 1,
+    vit: Math.floor(Math.random() * 4) - 1,
+    spd: Math.floor(Math.random() * 4) - 1,
+  };
+  d.rolledMax = total;
+  d.pts = total;
+  d.bonus = { str: 0, dex: 0, int: 0, vit: 0, spd: 0 };
+  if (!silent) {
+    playSfx(total >= 10 ? 'chest' : 'step');
+    renderCharCreate();
+  }
+}
+
+function closeCharCreate() {
+  document.getElementById('char-create-screen').classList.add('hidden');
+  document.getElementById('title-screen').classList.remove('hidden');
+}
+
+function randomizePartyNames() {
+  const pool = [...RANDOM_NAMES].sort(() => Math.random() - 0.5);
+  charDraft.forEach((h, i) => { h.name = pool[i % pool.length]; });
+  renderCharCreate();
+}
+
+function renderCharCreate() {
+  const grid = document.getElementById('char-create-grid');
+  grid.innerHTML = charDraft.map((d, idx) => {
+    const tpl = CLASS_TEMPLATES[d.role];
+    const statKeys = ['str','dex','int','vit','spd'];
+    // Class baseline primary stats for displaying actual Wizardry-style numbers
+    const classBase = {
+      Fighter: { str: 14, dex: 10, int: 6,  vit: 13, spd: 9  },
+      Rogue:   { str: 10, dex: 15, int: 8,  vit: 9,  spd: 14 },
+      Cleric:  { str: 9,  dex: 9,  int: 13, vit: 11, spd: 10 },
+      Mage:    { str: 6,  dex: 10, int: 15, vit: 8,  spd: 11 },
+    }[d.role];
+    return `<div class="glass-panel rounded-xl p-3.5 flex flex-col gap-2.5 border border-amber-500/30">
+      <div class="flex items-center justify-between gap-2">
+        <input type="text" value="${d.name}" maxlength="14" oninput="charDraft[${idx}].name=this.value" class="flex-1 bg-black/50 border border-amber-500/30 rounded px-2.5 py-1 text-sm font-display font-bold text-amber-200 focus:outline-none focus:border-amber-300" />
+        <button onclick="charDraft[${idx}].row=charDraft[${idx}].row==='front'?'back':'front';renderCharCreate()" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${d.row} Row</button>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${Object.keys(CLASS_TEMPLATES).map(cls => `
+          <button onclick="charDraft[${idx}].role='${cls}';renderCharCreate()" class="px-2.5 py-1 rounded text-xs font-bold border ${d.role === cls ? 'bg-amber-900/55 border-amber-300 text-amber-100' : 'bg-black/45 border-white/10 text-zinc-400'}">${CLASS_TEMPLATES[cls].icon} ${cls}</button>
+        `).join('')}
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+        <span>${tpl.role} • Bonus Points Left: <b class="${(d.rolledMax || 4) >= 10 ? 'text-emerald-300' : 'text-amber-300'}">${d.pts}</b>${(d.rolledMax || 4) >= 10 ? ' <span class="text-emerald-400 font-bold">✦ High Roll!</span>' : ''}</span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="rollBonusPoints(${idx})" class="gold-btn px-2 py-0.5 rounded text-[10px] font-bold">🎲 Roll</button>
+          <button onclick="charDraft[${idx}].pts=charDraft[${idx}].rolledMax||4;charDraft[${idx}].bonus={str:0,dex:0,int:0,vit:0,spd:0};renderCharCreate()" class="text-[10px] text-amber-400/80 hover:underline">Reset</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-5 gap-1.5 text-center">
+        ${statKeys.map(k => {
+          const rb = (d.randBase && d.randBase[k]) || 0;
+          const totalMod = rb + d.bonus[k];
+          const actualVal = Math.max(1, classBase[k] + totalMod);
+          return `
+          <div class="bg-black/45 rounded p-1.5 border border-white/10 flex flex-col items-center gap-1">
+            <span class="text-[10px] uppercase text-zinc-400 font-bold">${k}</span>
+            <span class="text-sm font-bold tabular-nums ${d.bonus[k] > 0 ? 'text-amber-300' : rb > 0 ? 'text-emerald-300' : rb < 0 ? 'text-rose-300' : 'text-zinc-100'}">${actualVal}</span>
+            <div class="flex gap-1">
+              <button onclick="modDraftStat(${idx},'${k}',-1)" class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">-</button>
+              <button onclick="modDraftStat(${idx},'${k}',1)" class="w-5 h-5 rounded bg-amber-800/80 hover:bg-amber-700 text-xs font-bold">+</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function modDraftStat(idx, key, delta) {
+  const d = charDraft[idx];
+  if (delta > 0 && d.pts <= 0) return;
+  if (delta < 0 && d.bonus[key] <= 0) return;
+  d.bonus[key] += delta;
+  d.pts -= delta;
+  renderCharCreate();
+}
+
+function finishCharCreate() {
+  state = createInitialState();
+  state.party = charDraft.map((d, i) => {
+    const tpl = CLASS_TEMPLATES[d.role];
+    const rb = d.randBase || { str: 0, dex: 0, int: 0, vit: 0, spd: 0 };
+    const b = {
+      str: rb.str + d.bonus.str,
+      dex: rb.dex + d.bonus.dex,
+      int: rb.int + d.bonus.int,
+      vit: rb.vit + d.bonus.vit,
+      spd: rb.spd + d.bonus.spd,
+    };
+    return {
+      id: `hero_${i}`,
+      name: (d.name || d.role).trim(),
+      role: d.role,
+      promo: null,
+      sp: 1,
+      tree: {},
+      row: d.row,
+      lv: 1, xp: 0, nextXp: 80,
+      hp: Math.max(20, tpl.maxHp + b.vit * 10),
+      maxHp: Math.max(20, tpl.maxHp + b.vit * 10),
+      mp: Math.max(10, tpl.maxMp + b.int * 6),
+      maxMp: Math.max(10, tpl.maxMp + b.int * 6),
+      base: {
+        atk: Math.max(1, tpl.base.atk + b.str * 2),
+        def: Math.max(1, tpl.base.def + b.vit * 1),
+        mag: Math.max(1, tpl.base.mag + b.int * 2),
+        res: Math.max(1, tpl.base.res + b.int * 1),
+        spd: Math.max(1, tpl.base.spd + b.spd * 2),
+        crit: Math.max(0, tpl.base.crit + b.dex * 2),
+        eva: Math.max(0, tpl.base.eva + b.dex * 2),
+      },
+      equip: { ...tpl.equip },
+      skills: [...tpl.skills],
+      color: tpl.color
+    };
+  });
+  camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
+  markExplored();
+  document.getElementById('char-create-screen').classList.add('hidden');
+  initAudio();
+  resizeCanvas();
+  saveGame(false);
+  openTownHub('inn');
+}
+
+function openTownHub(tab) {
+  if (!state || battle) return;
+  if (tab) townTab = tab;
+  closeModal();
+  document.getElementById('town-screen').classList.remove('hidden');
+  document.getElementById('town-gold').textContent = state.gold;
+  document.getElementById('town-bless-badge').classList.toggle('hidden', !state.blessed);
+  ['inn','merchant','temple','guild'].forEach(t => {
+    const btn = document.getElementById(`town-tab-${t}`);
+    if (btn) btn.className = `px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap ${townTab === t ? 'bg-amber-900/45 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400 hover:text-amber-100'}`;
+  });
+  renderTownBody();
+  updateHUD();
+}
+
+function setTownTab(tab) {
+  townTab = tab;
+  openTownHub();
+}
+
+function descendFromTown() {
+  document.getElementById('town-screen').classList.add('hidden');
+  resizeCanvas();
+  updateHUD();
+  showMessage(`Entered ${FLOORS[state.floor].name}`, 2400);
+}
+
+function renderTownBody() {
+  const body = document.getElementById('town-body');
+  if (townTab === 'inn') {
+    const cost = 35;
+    body.innerHTML = `<div class="glass-panel rounded-xl p-5 flex flex-col gap-3 max-w-xl mx-auto text-center">
+      <div class="text-4xl">🍺</div>
+      <h3 class="font-display text-xl font-bold text-amber-200">The Gilded Lantern Inn</h3>
+      <p class="text-xs sm:text-sm text-zinc-300">A roaring hearth and warm beds await. Rest to restore <b>100% HP & MP</b> and revive all fallen party members.</p>
+      <button onclick="townRest(${cost})" ${state.gold < cost ? 'disabled' : ''} class="gold-btn py-2.5 px-6 rounded-lg font-display font-bold text-sm mx-auto mt-2">
+        Rest for the Night (${cost}G)
+      </button>
+    </div>`;
+  } else if (townTab === 'temple') {
+    const blessCost = 50;
+    const revCost = 40;
+    const fallen = state.party.filter(h => h.hp <= 0);
+    body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="glass-panel rounded-xl p-4 flex flex-col gap-3 text-center">
+        <div class="text-3xl">✦</div>
+        <h3 class="font-display text-lg font-bold text-cyan-200">Blessing of Dawn</h3>
+        <p class="text-xs text-zinc-300">Imbues the party with <b>+10% ATK & DEF</b> for your dungeon descent.</p>
+        <button onclick="townBless(${blessCost})" ${state.blessed || state.gold < blessCost ? 'disabled' : ''} class="gold-btn py-2 px-4 rounded-lg text-xs font-bold mx-auto">
+          ${state.blessed ? 'Already Blessed' : `Receive Blessing (${blessCost}G)`}
+        </button>
+      </div>
+      <div class="glass-panel rounded-xl p-4 flex flex-col gap-2">
+        <h3 class="font-display text-lg font-bold text-amber-200 text-center">Resurrection Altar</h3>
+        ${fallen.length === 0 ? `<p class="text-xs text-emerald-300 text-center my-4">All party members are alive and well.</p>` : fallen.map(h => `
+          <div class="flex items-center justify-between p-2 rounded bg-black/45 border border-rose-500/30 text-xs">
+            <span class="font-bold text-rose-200">${h.name}</span>
+            <button onclick="townRevive('${h.id}', ${revCost})" ${state.gold < revCost ? 'disabled' : ''} class="gold-btn px-3 py-1 rounded text-[11px] font-bold">Revive (${revCost}G)</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  } else if (townTab === 'merchant') {
+    const buyList = MERCHANT_STOCK.map(id => {
+      const it = ITEMS[id];
+      const price = getItemPrice(id);
+      const stats = ['atk','def','mag','res','spd','crit','hp','mp'].filter(k => it[k]).map(k => `${k.toUpperCase()}+${it[k]}`).join(' ');
+      return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/45 border border-white/10 text-xs">
+        <div class="min-w-0">
+          <div class="font-semibold rarity-${it.rarity}">${it.name}</div>
+          <div class="text-[10px] text-zinc-400 truncate">${stats || it.desc}</div>
+        </div>
+        <button onclick="townBuy('${id}', ${price})" ${state.gold < price ? 'disabled' : ''} class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold shrink-0">${price}G</button>
+      </div>`;
+    }).join('');
+    const sellList = state.inventory.filter(e => ITEMS[e.id] && ITEMS[e.id].type !== 'key').map(e => {
+      const it = ITEMS[e.id];
+      const sellPrice = Math.max(5, Math.floor(getItemPrice(e.id) * 0.5));
+      return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/45 border border-white/10 text-xs">
+        <div class="min-w-0">
+          <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400">x${e.qty}</span></div>
+        </div>
+        <button onclick="townSell('${e.id}', ${sellPrice})" class="nav-btn px-2.5 py-1 rounded text-[11px] font-bold text-amber-300 shrink-0">Sell ${sellPrice}G</button>
+      </div>`;
+    }).join('');
+    body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <div class="font-display text-xs text-amber-300 uppercase tracking-wider mb-1">Buy Wares</div>
+        <div class="flex flex-col gap-1.5 max-h-96 overflow-y-auto pr-1">${buyList}</div>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <div class="font-display text-xs text-amber-300 uppercase tracking-wider mb-1">Sell from Pack</div>
+        <div class="flex flex-col gap-1.5 max-h-96 overflow-y-auto pr-1">${sellList || `<div class="text-xs text-zinc-500 italic">Nothing to sell.</div>`}</div>
+      </div>
+    </div>`;
+  } else if (townTab === 'guild') {
+    body.innerHTML = `<div class="flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <p class="text-xs text-zinc-300">Heroes at <b>Level 3+</b> may promote into one of two advanced classes.</p>
+        <button onclick="partyModalTab='tree';openModal('party')" class="nav-btn px-3 py-1 rounded text-xs font-bold text-amber-200">Open Skill Trees</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.party.map((h, i) => {
+        const opts = PROMOTIONS[h.role] || [];
+        return `<div class="glass-panel rounded-xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-amber-200">${h.name}</span>
+            <span class="text-xs text-zinc-400">Lv.${h.lv} ${h.promo ? `<b class="text-purple-300">${h.promo}</b>` : h.role}</span>
+          </div>
+          ${h.promo ? `<div class="text-xs text-emerald-300">Promoted to <b>${h.promo}</b>. Unlock Tier 3 nodes in the Skill Tree!</div>`
+            : h.lv < 3 ? `<div class="text-xs text-zinc-500">Reach Level 3 to unlock promotions.</div>`
+            : `<div class="grid grid-cols-2 gap-2">${opts.map((p, oi) => `
+              <button onclick="promoteHero(${i}, ${oi})" class="gold-btn p-2 rounded-lg text-left flex flex-col gap-0.5">
+                <span class="font-display text-xs font-bold text-amber-100">${p.name}</span>
+                <span class="text-[10px] text-zinc-300 leading-tight">${p.desc}</span>
+              </button>
+            `).join('')}</div>`}
+        </div>`;
+      }).join('')}</div>
+    </div>`;
+  }
+}
+
+function townRest(cost) {
+  if (state.gold < cost) return;
+  state.gold -= cost;
+  state.party.forEach(h => {
+    const st = getHeroStats(h);
+    h.hp = st.maxHp; h.mp = st.maxMp;
+  });
+  playSfx('heal');
+  saveGame(false);
+  openTownHub('inn');
+  showMessage('The party wakes fully restored!');
+}
+
+function townBless(cost) {
+  if (state.gold < cost || state.blessed) return;
+  state.gold -= cost;
+  state.blessed = true;
+  playSfx('heal');
+  saveGame(false);
+  openTownHub('temple');
+  showMessage('Dawn’s blessing bolsters the party (+10% ATK/DEF)!');
+}
+
+function townRevive(heroId, cost) {
+  if (state.gold < cost) return;
+  const h = state.party.find(x => x.id === heroId);
+  if (!h) return;
+  state.gold -= cost;
+  h.hp = Math.floor(getHeroStats(h).maxHp * 0.6);
+  playSfx('heal');
+  saveGame(false);
+  openTownHub('temple');
+}
+
+function townBuy(itemId, price) {
+  if (state.gold < price) return;
+  state.gold -= price;
+  addItemToInventory(itemId, 1);
+  playSfx('chest');
+  saveGame(false);
+  openTownHub('merchant');
+}
+
+function townSell(itemId, price) {
+  if (removeItemFromInventory(itemId, 1)) {
+    state.gold += price;
+    playSfx('chest');
+    saveGame(false);
+    openTownHub('merchant');
+  }
+}
+
+function promoteHero(heroIdx, optionIdx) {
+  const hero = state.party[heroIdx];
+  const opt = (PROMOTIONS[hero.role] || [])[optionIdx];
+  if (!hero || !opt || hero.lv < 3 || hero.promo) return;
+  hero.promo = opt.name;
+  hero.sp = (hero.sp || 0) + 1;
+  Object.keys(opt.bonus).forEach(k => {
+    if (k === 'hp') { hero.maxHp += opt.bonus.hp; hero.hp = getHeroStats(hero).maxHp; }
+    else if (k === 'mp') { hero.maxMp += opt.bonus.mp; hero.mp = getHeroStats(hero).maxMp; }
+    else hero.base[k] = (hero.base[k] || 0) + opt.bonus[k];
+  });
+  if (opt.skill && !hero.skills.includes(opt.skill)) hero.skills.push(opt.skill);
+  playSfx('victory');
+  saveGame(false);
+  openTownHub('guild');
+  showMessage(`${hero.name} has been promoted to ${opt.name}! (+1 SP)`, 3200);
+}
+
+/* ============================================================================
+   10. SAVE / LOAD & STARTUP
+   ============================================================================ */
+const SAVE_KEY = 'sanctum_mad_overlord_save_v1';
+
+function saveGame(showToast = false) {
+  if (!state) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    if (showToast) showMessage('Progress saved.', 1800);
+  } catch (e) {}
+}
+
+function startNewGame() {
+  state = createInitialState();
+  camX = state.x + 0.5;
+  camY = state.y + 0.5;
+  camAngle = angleToTarget(state.dir);
+  markExplored();
+  document.getElementById('title-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('town-screen').classList.add('hidden');
+  initAudio();
+  resizeCanvas();
+  saveGame(false);
+  updateHUD();
+  showMessage('Descend into the Sanctum of the Mad Overlord.');
+}
+
+function restoreFromSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) { showMessage('No saved game found.', 1800); return; }
+    state = JSON.parse(raw);
+    camX = state.x + 0.5;
+    camY = state.y + 0.5;
+    camAngle = angleToTarget(state.dir);
+    document.getElementById('title-screen').classList.add('hidden');
+    initAudio();
+    resizeCanvas();
+    closeModal();
+    updateHUD();
+    showMessage('Game restored!', 2000);
+  } catch (e) {
+    showMessage('Failed to restore save.', 2200);
+  }
+}
+
+function exportSaveCode() {
+  if (!state) return;
+  const code = JSON.stringify(state);
+  const box = document.getElementById('save-json-box');
+  if (box) {
+    box.value = code;
+    box.select();
+    document.execCommand('copy');
+    showMessage('Backup code copied to clipboard!', 2200);
+  }
+}
+
+function importSaveCode() {
+  const box = document.getElementById('save-json-box');
+  if (!box || !box.value.trim()) return;
+  try {
+    const parsed = JSON.parse(box.value.trim());
+    if (!parsed || !Array.isArray(parsed.party)) throw new Error('Invalid save');
+    state = parsed;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    camX = state.x + 0.5;
+    camY = state.y + 0.5;
+    camAngle = angleToTarget(state.dir);
+    document.getElementById('title-screen').classList.add('hidden');
+    initAudio();
+    resizeCanvas();
+    closeModal();
+    updateHUD();
+    showMessage('Backup imported & restored!', 2400);
+  } catch (e) {
+    showMessage('Invalid backup code.', 2400);
+  }
+}
+
+function continueGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return startNewGame();
+    state = JSON.parse(raw);
+    camX = state.x + 0.5;
+    camY = state.y + 0.5;
+    camAngle = angleToTarget(state.dir);
+    document.getElementById('title-screen').classList.add('hidden');
+    initAudio();
+    resizeCanvas();
+    updateHUD();
+    showMessage('Welcome back, adventurers.');
+  } catch (e) { startNewGame(); }
+}
+
+// Keyboard controls
+window.addEventListener('keydown', e => {
+  if (!state || !document.getElementById('title-screen').classList.contains('hidden')) return;
+  if (!document.getElementById('char-create-screen').classList.contains('hidden')) return;
+  const k = e.key.toLowerCase();
+
+  // Battle keyboard shortcuts
+  if (battle) {
+    if (battle.mode === 'enemy' || battle.mode === 'resolving') return;
+    if (k === 'escape') { processTurn(); return; }
+    if (battle.mode === 'main') {
+      if (k === 'a') cmdAttack();
+      else if (k === 's') cmdSkills();
+      else if (k === 'i') cmdItems();
+      else if (k === 'd') cmdDefend();
+      else if (k === 'r') cmdFlee();
+    } else if (['1','2','3','4'].includes(k)) {
+      const idx = parseInt(k, 10) - 1;
+      if (battle.mode === 'target_enemy' && battle.enemies[idx] && battle.enemies[idx].hp > 0) executeHeroAction(idx);
+      else if (battle.mode === 'target_ally' && state.party[idx]) executeHeroAction(idx);
+      else if (battle.mode === 'skills') {
+        const hero = state.party.find(h => h.id === battle.turnQueue[0].id);
+        if (hero && hero.skills[idx]) pickSkill(hero.skills[idx]);
+      } else if (battle.mode === 'items') {
+        const cons = state.inventory.filter(x => ITEMS[x.id] && ITEMS[x.id].type === 'consumable');
+        if (cons[idx]) useBattleItem(cons[idx].id);
+      }
+    }
+    return;
+  }
+
+  if (k === 'escape') { closeModal(); return; }
+  if (k === 'i') { openModal('inventory'); return; }
+  if (k === 'c') { openModal('party'); return; }
+  if (k === 'm') { openModal('map'); return; }
+  if (k === 't') { openTownHub(); return; }
+  if (!document.getElementById('town-screen').classList.contains('hidden')) return;
+  if (!isModalClosed()) return;
+  if (Date.now() < battleEndGuardUntil) return;
+  if (keyLock) return;
+  keyLock = true;
+  setTimeout(() => { keyLock = false; }, 110);
+
+  if (k === 'w' || k === 'arrowup') moveStep(1, 0);
+  else if (k === 's' || k === 'arrowdown') moveStep(-1, 0);
+  else if (k === 'a' || k === 'arrowleft') turnPlayer(-1);
+  else if (k === 'd' || k === 'arrowright') turnPlayer(1);
+  else if (k === 'q') moveStep(0, -1);
+  else if (k === 'e') moveStep(0, 1);
+  else if (k === ' ' || k === 'enter') { e.preventDefault(); interact(); }
+});
+
+window.addEventListener('resize', resizeCanvas);
+
+function gameLoop(time) {
+  renderDungeon(time);
+  requestAnimationFrame(gameLoop);
+}
+
+window.onload = function () {
+  resizeCanvas();
+  if (localStorage.getItem(SAVE_KEY)) {
+    document.getElementById('continue-btn').classList.remove('hidden');
+  }
+  requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>
