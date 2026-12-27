@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.2
+
+- Add rare gear with actual combat and exploration abilities, an Echo equipment set, deterministic sealed relic identification, four permanent rune types, cursed equipment and Temple cleansing.
+- Expand Oakhaven with six one-time contracts, floor-specific tavern rumors, depth-unlocked merchant stock, blacksmith, alchemist, academy spell retraining, and a four-person party with a persistent companion reserve.
+- Preserve existing named saves, hero progression, inventory and maps. Add regression tests for real relic effects, item variants, town service costs, finite rewards, recruitment, saved reserves and migration. Full expedition and visual playtesting remain pending.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.1.2
 
 - Rebalance all six dungeon floors with fixed strength bands, mixed tactical formations, bounded elite variants, front-line area cover, proactive protection of healers, and tougher guardians with earlier telegraphed phases.

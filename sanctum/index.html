@@ -208,7 +208,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.1.2 • Built Dec 27, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.2 • Built Dec 27, 2026</span>
       </div>
     </div>
 
@@ -366,12 +366,16 @@
           </div>
         </div>
 
-        <div class="flex gap-1.5 px-4 pt-3 border-b border-amber-500/20 bg-black/30 overflow-x-auto shrink-0">
+        <div class="flex flex-wrap gap-1.5 px-4 pt-3 border-b border-amber-500/20 bg-black/30 shrink-0">
           <button id="town-tab-inn" onclick="setTownTab('inn')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">🍺 Inn & Tavern</button>
           <button id="town-tab-merchant" onclick="setTownTab('merchant')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">⚖️ Merchant</button>
           <button id="town-tab-temple" onclick="setTownTab('temple')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">✝ Temple</button>
           <button id="town-tab-quests" onclick="setTownTab('quests')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">Quests</button>
           <button id="town-tab-guild" onclick="setTownTab('guild')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">⚜ Guildhall</button>
+          <button id="town-tab-forge" onclick="setTownTab('forge')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">Blacksmith</button>
+          <button id="town-tab-alchemy" onclick="setTownTab('alchemy')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">Alchemist</button>
+          <button id="town-tab-academy" onclick="setTownTab('academy')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">Academy</button>
+          <button id="town-tab-roster" onclick="setTownTab('roster')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">Companions</button>
         </div>
 
         <div id="town-body" class="flex-1 overflow-y-auto p-4 w-full mx-auto"></div>
@@ -634,9 +638,191 @@ const ITEM_PRICES = {
   hp_potion: 25, mp_potion: 30, antidote: 18, revive_elixir: 65, smoke_bomb: 22,
 };
 
+// v2.2 — statically defined item identities survive export/import without a separate item database.
+// Each enchantment is a distinct stackable item ID; never mutate a global item object per expedition.
+Object.assign(ITEMS,{
+ emberfang:{id:'emberfang',name:'Emberfang',type:'weapon',rarity:'rare',atk:17,crit:3,trait:'ignite',desc:'First successful single-target physical attack against a surviving foe per battle burns it for two turns.',price:260},
+ echo_shield:{id:'echo_shield',name:'Shield of Echoes',type:'offhand',rarity:'rare',def:9,res:5,set:'echo',trait:'reflect',desc:'Once per battle, reflects 25% of a direct hit (maximum 20 damage). Echo set: +3 DEF and +4 RES with Echo Mail.',price:295},
+ echo_mail:{id:'echo_mail',name:'Echo Mail',type:'armor',rarity:'rare',def:11,res:5,set:'echo',desc:'Echo set: +3 DEF and +4 RES with Shield of Echoes.',price:295},
+ whisperstep:{id:'whisperstep',name:'Whisperstep Boots',type:'accessory',rarity:'rare',spd:2,eva:3,trait:'scout',desc:'A living wearer reduces ordinary ambush probability for the whole party. Uses the accessory slot.',price:220},
+ truth_lantern:{id:'truth_lantern',name:'Lantern of Truth',type:'accessory',rarity:'rare',res:5,trait:'reveal',desc:'A living wearer reveals nearby concealed traps and false walls, even in darkness.',price:260},
+ phoenix_ring:{id:'phoenix_ring',name:'Ring of the Phoenix',type:'accessory',rarity:'epic',res:4,trait:'phoenix',desc:'Shatters when its wearer would fall in combat, restoring 25% maximum HP and clearing ailments. Consumed permanently.',price:400},
+ scribe_grimoire:{id:'scribe_grimoire',name:'Scribe’s Grimoire',type:'offhand',rarity:'rare',mag:5,res:4,trait:'scribe',desc:'Refunds 4 MP after the first successful offensive spell cast each battle (requires full casting cost).',price:245},
+ cursed_band:{id:'cursed_band',name:'Thornbound Ring',type:'accessory',rarity:'rare',atk:8,mag:5,res:-6,trait:'curse',desc:'Cursed: strong offense, −6 RES and loses 3 HP at the start of each combat turn (nonlethal). Can be cleansed at the Temple.',price:180},
+ cleansed_band:{id:'cleansed_band',name:'Unbound Ring',type:'accessory',rarity:'rare',atk:4,mag:3,res:2,desc:'The thorns have been cleansed. No lingering curse.',price:220},
+ rune_dust:{id:'rune_dust',name:'Rune Dust',type:'material',rarity:'uncommon',desc:'Used by Oakhaven’s blacksmith and alchemist.',price:35},
+ cinder_herb:{id:'cinder_herb',name:'Cinder Herb',type:'material',rarity:'common',desc:'An alchemical ingredient for restorative potions.',price:15},
+ sealed_ash:{id:'sealed_ash',name:'Sealed Ash Relic',type:'material',rarity:'rare',desc:'Unidentified. Take to the blacksmith to reveal its identity.',price:85},
+ sealed_echo:{id:'sealed_echo',name:'Sealed Mirror Relic',type:'material',rarity:'rare',desc:'Unidentified. Take to the blacksmith to reveal its identity.',price:100},
+ sealed_void:{id:'sealed_void',name:'Sealed Eclipse Relic',type:'material',rarity:'epic',desc:'Unidentified. Take to the blacksmith to reveal its identity; beware curses.',price:115}
+});
+const RELIC_POOLS={sealed_ash:['emberfang','whisperstep','scribe_grimoire'],sealed_echo:['echo_shield','echo_mail','truth_lantern'],sealed_void:['phoenix_ring','cursed_band','truth_lantern']};
+const RUNES={keen:{name:'Keen',cost:65,bonus:{atk:3},slots:['weapon']},focus:{name:'Focus',cost:65,bonus:{mag:3},slots:['weapon','offhand']},ward:{name:'Ward',cost:65,bonus:{res:3},slots:['armor','offhand','accessory']},fortify:{name:'Fortify',cost:65,bonus:{def:3},slots:['armor','offhand']}};
+// Generate a finite, deterministic catalog of single-enchantment gear from normal equipment.
+for(const base of Object.values(ITEMS)){
+ if(!['weapon','armor','offhand','accessory'].includes(base.type)||base.trait==='curse'||base.trait==='phoenix')continue;
+ for(const [key,rune] of Object.entries(RUNES)){
+  if(!rune.slots.includes(base.type))continue;
+  const id=base.id+'__'+key,item={...base,id,name:base.name+' · '+rune.name,baseId:base.id,rune:key,price:(base.price||ITEM_PRICES[base.id]||40)+rune.cost,desc:base.desc+' Enchanted: '+rune.name+'.'};
+  for(const [stat,value] of Object.entries(rune.bonus))item[stat]=(item[stat]||0)+value;
+  ITEMS[id]=item;
+ }
+}
+function gearTrait(h,trait){return Object.values(h?.equip||{}).some(id=>ITEMS[id]?.trait===trait);}
+function activeTrait(trait){return state?.party?.some(h=>h.hp>0&&gearTrait(h,trait));}
+function useRelicTrait(h,trait){
+ if(!battle||!gearTrait(h,trait))return false;
+ battle.relicUses||={};const key=h.id+':'+trait;
+ if(battle.relicUses[key])return false;
+ battle.relicUses[key]=true;return true;
+}
+function phoenixRescue(h){
+ if(!battle||h.hp>0||!gearTrait(h,'phoenix'))return false;
+ const slot=Object.keys(h.equip).find(k=>ITEMS[h.equip[k]]?.trait==='phoenix');
+ h.equip[slot]=null;h.hp=Math.max(1,Math.ceil(getHeroStats(h).maxHp*.25));h.poison=0;
+ battle.heroEffects[h.id]={};targetEffect('hero',h,'PHOENIX +'+h.hp+' HP','heal');battleMessage(h.name+' rises as the Ring of the Phoenix shatters!');return true;
+}
+function gearSet(h){return ITEMS[h.equip.armor]?.set==='echo'&&ITEMS[h.equip.offhand]?.set==='echo';}
+function itemTraitText(it){return it?.trait||it?.set||it?.rune?it.desc:'';}
+
+// New data is per named expedition. The reserve contains complete hero records, not references.
+const CONTRACTS=[
+ {floor:0,title:'Lantern Patrol',goal:3,gold:75,reward:'whisperstep',clue:'The crypt’s flooded passages hide a sluice mechanism.'},
+ {floor:1,title:'Cinders at the Gate',goal:4,gold:100,reward:'emberfang',extra:'sealed_ash',clue:'Cold magic quiets the furnace vents.'},
+ {floor:2,title:'Broken Reflections',goal:4,gold:145,reward:'echo_shield',extra:'sealed_echo',clue:'Anchor the mirrors before trusting a reflection.'},
+ {floor:3,title:'Ward the Iron Vault',goal:5,gold:180,reward:'echo_mail',clue:'A counterweight may open a vault alcove.'},
+ {floor:4,title:'Light in the Eclipse',goal:5,gold:210,reward:'truth_lantern',extra:'sealed_void',clue:'A lit brazier helps explorers keep their bearings.'},
+ {floor:5,title:'The Last Watch',goal:5,gold:240,reward:'phoenix_ring',clue:'The Sanctum’s seals conceal a separate trial.'}
+];
+const RECRUITS=[
+ {id:'recruit_bren',name:'Bren Ashford',role:'Fighter',floor:0,detail:'A former gate guard with a steady shield.'},
+ {id:'recruit_nessa',name:'Nessa Vale',role:'Rogue',floor:0,detail:'A scout who knows the lesser passages.'},
+ {id:'recruit_vesna',name:'Vesna of the Lantern',role:'Cleric',floor:2,rescued:true,detail:'A rescued keeper who now tends the sick at Oakhaven.'},
+ {id:'recruit_orin',name:'Orin Glass',role:'Mage',floor:1,detail:'A student of the furnace halls and ancient mirrors.'}
+];
+const TOWN_TABS=['inn','merchant','temple','quests','guild','forge','alchemy','academy','roster'];
+function townProgress(){return Math.min(5,Math.max(state.floor,Math.floor(Number(state.quests?.deepest)||0),...Object.keys(state.defeatedGuardians||{}).filter(k=>/^[0-5]$/.test(k)&&state.defeatedGuardians[k]).map(k=>Math.min(5,Number(k)+1))));}
+const SPECIAL_STOCK={scribe_grimoire:1,echo_mail:2,truth_lantern:3,phoenix_ring:4};
+function specialTownStock(){return Object.keys(SPECIAL_STOCK).filter(id=>SPECIAL_STOCK[id]<=townProgress()&&!state.town.purchased[id]);}
+function newTownState(){return {contracts:{},reserve:[],recruited:{},purchased:{}};}
+function normalizeTown(s){
+ const t=s.town&&typeof s.town==='object'?s.town:{};s.town={...newTownState(),...t};
+ if(!s.town.contracts||typeof s.town.contracts!=='object'||Array.isArray(s.town.contracts))s.town.contracts={};
+ for(const c of CONTRACTS){const v=s.town.contracts[c.floor];if(v){s.town.contracts[c.floor]={progress:Math.max(0,Math.min(c.goal,Math.floor(Number(v.progress)||0))),claimed:!!v.claimed};}}
+ if(!Array.isArray(s.town.reserve))s.town.reserve=[];
+ const ids=new Set(s.party.map(h=>h.id));
+ s.town.reserve=s.town.reserve.filter(h=>{if(!h||typeof h.id!=='string'||ids.has(h.id)||!CLASS_TEMPLATES[h.role]||!h.base||!h.equip||!Array.isArray(h.skills)||!Number.isFinite(h.lv)||!Number.isFinite(h.hp)||!Number.isFinite(h.mp))return false;ids.add(h.id);initializeProgression(h);return true;});
+ if(!s.town.recruited||typeof s.town.recruited!=='object'||Array.isArray(s.town.recruited))s.town.recruited={};
+ RECRUITS.forEach(r=>{if(ids.has(r.id))s.town.recruited[r.id]=true;});
+ if(!s.town.purchased||typeof s.town.purchased!=='object'||Array.isArray(s.town.purchased))s.town.purchased={};
+}
+function townAction(tab){return !!state&&!battle&&inQuestTown()&&townTab===tab;}
+function qtyItem(id){return state.inventory.find(e=>e.id===id)?.qty||0;}
+function completeTownAction(tab,msg){logJourney(msg);playSfx('chest');saveGame(false);openTownHub(tab);showMessage(msg,3200);}
+function contractProgress(f=state.floor){return state.town.contracts[f]||null;}
+function acceptContract(f){
+ const c=CONTRACTS[f];if(!townAction('inn')||!c||f>townProgress()||contractProgress(f))return false;
+ state.town.contracts[f]={progress:0,claimed:false};completeTownAction('inn','Contract accepted: '+c.title);return true;
+}
+function creditContract(){
+ const c=CONTRACTS[state.floor],p=contractProgress();
+ if(c&&p&&!p.claimed&&battle.roaming&&!battle.isBoss&&!battle.eventId&&battle.enemies.some(e=>!e.summoned&&!e.resolution))p.progress=Math.min(c.goal,p.progress+1);
+}
+function claimContract(f){
+ const c=CONTRACTS[f],p=contractProgress(f);
+ if(!townAction('inn')||!c||!p||p.claimed||p.progress<c.goal)return false;
+ p.claimed=true;state.gold+=c.gold;addItemToInventory(c.reward);if(c.extra)addItemToInventory(c.extra);addItemToInventory('rune_dust',2);addItemToInventory('cinder_herb',2);
+ completeTownAction('inn',c.title+' completed: '+c.gold+'G, '+ITEMS[c.reward].name+(c.extra?', '+ITEMS[c.extra].name:'')+', crafting materials.');return true;
+}
+function rumorHTML(){
+ const deepest=townProgress(),rescued=state.living.resolved['fixed:prisoner']==='Keeper freed';
+ return '<section class="glass-panel rounded-xl p-4"><h3 class="font-display text-lg text-amber-200 font-bold">Tavern rumors</h3><p class="text-sm text-zinc-300 mt-2">'+CONTRACTS[deepest].clue+'</p>'+(rescued?'<p class="text-sm text-emerald-300 mt-2">The freed keeper has returned to Oakhaven. Vesna may join the party in the roster hall.</p>':'')+'<p class="text-xs text-zinc-400 mt-2">The innkeeper posts contracts for every reached floor.</p></section>';
+}
+function contractsHTML(){
+ return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-lg text-amber-200 font-bold">Expedition contracts</h3>'+CONTRACTS.filter(c=>c.floor<=townProgress()).map(c=>{
+ const p=contractProgress(c.floor),ready=p&&p.progress>=c.goal&&!p.claimed;
+ return '<div class="bg-black/40 border border-white/10 rounded-lg p-3 flex flex-wrap justify-between items-center gap-2"><div><b class="text-amber-100">'+c.title+' · B'+(c.floor+1)+'F</b><p class="text-xs text-zinc-300">Win '+c.goal+' ordinary encounters after accepting · '+c.gold+'G, '+ITEMS[c.reward].name+(c.extra?', '+ITEMS[c.extra].name:'')+', materials</p><p class="text-sm text-amber-200">'+(p?p.claimed?'Completed':p.progress+'/'+c.goal:'Not accepted')+'</p></div>'+(p?.claimed?'':ready?'<button class="gold-btn px-3 py-2 rounded" onclick="claimContract('+c.floor+')">Claim reward</button>':!p?'<button class="gold-btn px-3 py-2 rounded" onclick="acceptContract('+c.floor+')">Accept</button>':'')+'</div>';
+ }).join('')+'</section>';
+}
+function relicIdentity(id){const pool=RELIC_POOLS[id];if(!pool)return null;return pool[treasureHash(state.treasureSeed+':identify:'+id)%pool.length];}
+function identifyRelic(id){
+ const reveal=relicIdentity(id);if(!townAction('forge')||!reveal||qtyItem(id)<1||state.gold<25)return false;
+ removeItemFromInventory(id);state.gold-=25;addItemToInventory(reveal);completeTownAction('forge','Identified: '+ITEMS[reveal].name+'. '+ITEMS[reveal].desc);return true;
+}
+function gearSource(owner,id){
+ if(owner==='pack')return qtyItem(id)>0?{id}:null;
+ const i=Number(owner),h=state.party[i],it=ITEMS[id];return Number.isInteger(i)&&h&&it&&h.equip[it.type]===id?{id,h,slot:it.type}:null;
+}
+function replaceGear(source,next){
+ if(source.h){source.h.equip[source.slot]=next;const st=getHeroStats(source.h);source.h.hp=Math.min(source.h.hp,st.maxHp);source.h.mp=Math.min(source.h.mp,st.maxMp);}
+ else{removeItemFromInventory(source.id);addItemToInventory(next);}
+}
+function enchantGear(owner,id,runeKey){
+ const rune=RUNES[runeKey],source=gearSource(owner,id),item=ITEMS[id],next=id+'__'+runeKey;
+ if(!townAction('forge')||!rune||!source||!item||item.rune||!ITEMS[next]||state.gold<rune.cost||qtyItem('rune_dust')<1)return false;
+ if(!window.confirm('Enchant '+item.name+' with '+rune.name+' for '+rune.cost+'G and one Rune Dust? Each item can hold one rune.'))return false;
+ state.gold-=rune.cost;removeItemFromInventory('rune_dust');replaceGear(source,next);completeTownAction('forge',ITEMS[next].name+' enchanted.');return true;
+}
+function cleanseGear(owner){
+ const source=gearSource(owner,'cursed_band');if(!townAction('temple')||!source||state.gold<45)return false;
+ if(!window.confirm('Cleanse Thornbound Ring for 45G? It becomes an Unbound Ring with safer but smaller offensive bonuses.'))return false;
+ state.gold-=45;replaceGear(source,'cleansed_band');completeTownAction('temple','The Thornbound Ring is cleansed.');return true;
+}
+function allOwnedGear(){
+ return [...state.party.flatMap((h,i)=>Object.values(h.equip).filter(id=>ITEMS[id]).map(id=>({owner:String(i),id,label:h.name}))),...state.inventory.filter(e=>GEAR_SLOTS.includes(ITEMS[e.id]?.type)).map(e=>({owner:'pack',id:e.id,label:'Pack ×'+e.qty}))];
+}
+function forgeHTML(){
+ const relics=Object.keys(RELIC_POOLS).filter(id=>qtyItem(id)>0);
+ const eligible=allOwnedGear().filter(e=>Object.keys(RUNES).some(r=>ITEMS[e.id+'__'+r]));
+ return '<div class="grid md:grid-cols-2 gap-3"><section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-amber-200 text-lg font-bold">Identify relics</h3><p class="text-sm text-zinc-300">Sealed relics reveal a fixed identity for this expedition. No rerolling. Identification costs 25G.</p>'+(relics.map(id=>'<div class="bg-black/40 border border-white/10 p-3 rounded-lg flex justify-between items-center gap-2"><b>'+ITEMS[id].name+' ×'+qtyItem(id)+'</b><button class="gold-btn px-3 py-2 rounded" onclick="identifyRelic(\''+id+'\')" '+(state.gold<25?'disabled':'')+'>25G</button></div>').join('')||'<p class="text-zinc-400 text-sm">No sealed relics in your pack.</p>')+'</section><section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-amber-200 text-lg font-bold">Rune enchantments</h3><p class="text-sm text-zinc-300">One permanent rune per item · 65G + 1 Rune Dust. Rune Dust: '+qtyItem('rune_dust')+'</p>'+eligible.map(e=>'<div class="bg-black/40 p-3 rounded border border-white/10"><div><b class="rarity-'+ITEMS[e.id].rarity+'">'+ITEMS[e.id].name+'</b> <span class="text-xs text-zinc-400">'+escapeSaveText(e.label)+'</span>'+itemCategoryHTML(ITEMS[e.id])+'</div><p class="text-xs text-zinc-300">'+itemStatsText(ITEMS[e.id])+'</p><div class="flex flex-wrap gap-2 mt-2">'+Object.entries(RUNES).filter(([r])=>ITEMS[e.id+'__'+r]).map(([r,v])=>'<button class="nav-btn rounded px-3 py-2 text-xs" onclick="enchantGear(\''+e.owner+'\',\''+e.id+'\',\''+r+'\')" '+(state.gold<v.cost||!qtyItem('rune_dust')?'disabled':'')+'>'+v.name+' · '+Object.entries(v.bonus).map(([k,n])=>k.toUpperCase()+'+'+n).join(' ')+'</button>').join('')+'</div></div>').join('')+'</section></div>';
+}
+const BREWS={hp_potion:{material:'cinder_herb',qty:1,gold:10},greater_tonic:{material:'cinder_herb',qty:2,gold:28},mp_potion:{material:'rune_dust',qty:1,gold:12},revive_elixir:{material:'cinder_herb',qty:2,gold:30}};
+function brewItem(id){
+ const r=BREWS[id];if(!townAction('alchemy')||!r||state.gold<r.gold||qtyItem(r.material)<r.qty)return false;
+ state.gold-=r.gold;removeItemFromInventory(r.material,r.qty);addItemToInventory(id);completeTownAction('alchemy','Brewed '+ITEMS[id].name+'.');return true;
+}
+function alchemyHTML(){return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-3 max-w-3xl mx-auto"><h3 class="font-display text-lg font-bold text-amber-200">The Cinder & Mortar</h3><p class="text-sm text-zinc-300">Cinder Herb ×'+qtyItem('cinder_herb')+' · Rune Dust ×'+qtyItem('rune_dust')+'</p>'+Object.entries(BREWS).map(([id,r])=>'<div class="bg-black/40 border border-white/10 rounded p-3 flex justify-between gap-2"><div><b>'+ITEMS[id].name+'</b><p class="text-xs text-zinc-300">'+ITEMS[id].desc+' · '+r.qty+' '+ITEMS[r.material].name+' + '+r.gold+'G</p></div><button class="gold-btn px-3 py-2 rounded" onclick="brewItem(\''+id+'\')" '+(qtyItem(r.material)<r.qty||state.gold<r.gold?'disabled':'')+'>Brew</button></div>').join('')+'</section>';}
+function academyChoices(h){return h?.skills.filter(id=>SPELL_TIERS.some(t=>(t[h.role]||[]).includes(id))&&!(STARTER_SPELLS[h.role]||[]).includes(id))||[];}
+function retrainSpell(i,oldId,newId){
+ const h=state.party[i];if(!townAction('academy')||!spellcaster(h)||!academyChoices(h).includes(oldId)||!availableSpells(h).includes(newId)||state.gold<70)return false;
+ if(!window.confirm('Replace '+SKILLS[oldId].name+' with '+SKILLS[newId].name+' for 70G? No extra spell choice is granted.'))return false;
+ state.gold-=70;h.skills=h.skills.map(id=>id===oldId?newId:id);completeTownAction('academy',h.name+' studied '+SKILLS[newId].name+'.');return true;
+}
+let academyHero=0,academyOld='';
+function selectAcademyHero(i){if(!spellcaster(state.party[i]))return;academyHero=i;academyOld='';renderTownBody();}
+function selectAcademyOld(id){if(!academyChoices(state.party[academyHero]).includes(id))return;academyOld=id;renderTownBody();}
+function academyHTML(){
+ const i=spellcaster(state.party[academyHero])?academyHero:state.party.findIndex(spellcaster),h=state.party[i];
+ if(!h)return '<p>No active spellcasters.</p>';academyHero=i;
+ const old=academyChoices(h);if(!old.includes(academyOld))academyOld=old[0]||'';
+ return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-3 max-w-3xl mx-auto"><h3 class="font-display text-lg text-amber-200 font-bold">Academy of the Glass Star</h3><p class="text-sm text-zinc-300">Exchange one learned non-starter spell for another unlocked spell for 70G. Level and quest gates still apply; spell choices are not granted here.</p><div class="flex flex-wrap gap-2">'+state.party.map((a,j)=>spellcaster(a)?'<button class="nav-btn px-3 py-2 rounded '+(j===i?'border-amber-300':'')+'" onclick="selectAcademyHero('+j+')">'+escapeSaveText(a.name)+'</button>':'').join('')+'</div><p class="text-amber-200 text-sm">Replace:</p><div class="flex flex-wrap gap-2">'+old.map(id=>'<button class="nav-btn rounded p-2 '+(id===academyOld?'border-amber-300':'')+'" onclick="selectAcademyOld(\''+id+'\')">'+SKILLS[id].name+'</button>').join('')+'</div><p class="text-amber-200 text-sm">Learn:</p>'+availableSpells(h).map(id=>'<div class="bg-black/40 border border-white/10 rounded p-3 flex justify-between gap-2"><div><b>'+SKILLS[id].name+'</b><p class="text-xs text-zinc-300">'+escapeSaveText(skillDetails(SKILLS[id]))+'</p></div><button class="gold-btn px-3 py-2 rounded" onclick="retrainSpell('+i+',\''+academyOld+'\',\''+id+'\')" '+(!academyOld||state.gold<70?'disabled':'')+'>70G</button></div>').join('')+(old.length?'':'<p class="text-sm text-zinc-400">Learn a non-starter spell first.</p>')+'</section>';
+}
+function recruitAvailable(r){return r&&r.floor<=townProgress()&&(!r.rescued||state.living.resolved['fixed:prisoner']==='Keeper freed');}
+function recruitLevel(){return Math.max(1,Math.min(Math.floor(state.party.reduce((n,h)=>n+h.lv,0)/state.party.length),2+townProgress()*3,15));}
+function recruitCost(){return 80+recruitLevel()*20;}
+function recruitHero(id){
+ const r=RECRUITS.find(x=>x.id===id);if(!townAction('roster')||!recruitAvailable(r)||state.town.recruited[id]||state.gold<recruitCost())return false;
+ const level=recruitLevel(),cost=recruitCost(),tpl=CLASS_TEMPLATES[r.role];
+ const h={id:r.id,name:r.name,role:r.role,promo:null,sp:1,tree:{},row:['Fighter','Rogue'].includes(r.role)?'front':'back',lv:level,xp:0,nextXp:xpRequired(r.role,level),hp:tpl.maxHp,maxHp:tpl.maxHp,mp:tpl.maxMp,maxMp:tpl.maxMp,base:{...tpl.base},equip:{...tpl.equip},skills:[...tpl.skills],color:tpl.color,progressionVersion:PROGRESSION_VERSION,spellPicks:spellcaster({role:r.role})?level-1:0,poison:0};
+ for(let j=1;j<level;j++){h.sp++;h.maxHp+={Fighter:7,Rogue:5,Cleric:5,Mage:4}[h.role];h.maxMp+={Fighter:2,Rogue:2,Cleric:4,Mage:5}[h.role];h.base.atk+=2;h.base.mag+=2;h.base.def++;h.base.res++;h.base.spd++;}
+ const st=getHeroStats(h);h.hp=st.maxHp;h.mp=st.maxMp;
+ state.gold-=cost;state.town.reserve.push(h);state.town.recruited[id]=true;completeTownAction('roster',h.name+' joined the reserve at level '+level+'.');return true;
+}
+function swapCompanion(i,index){
+ const active=state.party[index];
+ if(!townAction('roster')||!Number.isInteger(i)||!state.town.reserve[i]||!active||!Number.isInteger(index))return false;
+ const reserve=state.town.reserve[i];if(!window.confirm('Replace '+active.name+' with '+reserve.name+'? '+active.name+' keeps all progress, equipment and current condition in reserve.'))return false;
+ if(!state.party.some((h,j)=>j!==index&&h.hp>0)&&reserve.hp<=0){showMessage('At least one active hero must be conscious.');return false;}
+ state.town.reserve[i]=active;state.party[index]=reserve;completeTownAction('roster',reserve.name+' joins the active party; '+active.name+' rests in reserve.');return true;
+}
+function rosterHTML(){
+ const card=h=>'<b class="text-amber-100">'+escapeSaveText(h.name)+'</b><p class="text-xs text-zinc-300">'+(h.promo||h.role)+' · Lv'+h.lv+' · '+h.hp+'/'+getHeroStats(h).maxHp+' HP · '+h.mp+'/'+getHeroStats(h).maxMp+' MP</p><p class="text-xs text-zinc-400">'+Object.values(h.equip).filter(Boolean).map(id=>ITEMS[id]?.name||id).map(escapeSaveText).join(' · ')+'</p>';
+ return '<div class="grid md:grid-cols-2 gap-3"><section class="glass-panel rounded-xl p-4 flex flex-col gap-3"><h3 class="font-display text-lg font-bold text-amber-200">Active party (4)</h3>'+state.party.map(h=>'<div class="bg-black/40 border border-white/10 rounded p-3">'+card(h)+'</div>').join('')+'<h3 class="font-display text-lg font-bold text-amber-200">Reserve companions</h3><p class="text-sm text-zinc-300">Swapping preserves all gear, wounds, mana and progress. Only active heroes gain XP or recover at the inn.</p>'+(state.town.reserve.map((h,reserveIndex)=>'<div class="bg-black/40 border border-white/10 rounded p-3">'+card(h)+'<div class="flex flex-wrap gap-2 mt-2">'+state.party.map((a,i)=>'<button class="nav-btn rounded p-2 text-xs" onclick="swapCompanion('+reserveIndex+','+i+')">Replace '+escapeSaveText(a.name)+'</button>').join('')+'</div></div>').join('')||'<p class="text-zinc-400">Reserve empty.</p>')+'</section><section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-lg font-bold text-amber-200">Recruit adventurers</h3>'+RECRUITS.map(r=>'<div class="bg-black/40 border border-white/10 rounded p-3"><b>'+r.name+' · '+r.role+'</b><p class="text-xs text-zinc-300">'+r.detail+'</p>'+(state.town.recruited[r.id]?'<p class="text-emerald-300 text-sm">Recruited</p>':recruitAvailable(r)?'<button class="gold-btn rounded px-3 py-2 mt-2" onclick="recruitHero(\''+r.id+'\')" '+(state.gold<recruitCost()?'disabled':'')+'>Recruit Lv'+recruitLevel()+' · '+recruitCost()+'G</button>':'<p class="text-xs text-zinc-500">'+(r.rescued?'Rescue the lantern keeper on B3F first.':'Reach B'+(r.floor+1)+'F first.')+'</p>')+'</div>').join('')+'</section></div>';
+}
+
 // Display the real equipment slot or inventory type, never guess from the item name.
 function itemCategoryHTML(item) {
-  const label={weapon:'Weapon',armor:'Armor',offhand:'Offhand',accessory:'Accessory',consumable:'Consumable',key:'Key'}[item?.type];
+  const label={weapon:'Weapon',armor:'Armor',offhand:'Offhand',accessory:'Accessory',consumable:'Consumable',key:'Key',material:'Material'}[item?.type];
   return label ? `<span class="item-category">${label}</span>` : '';
 }
 
@@ -1426,12 +1612,12 @@ function questEpilogue(){
 // Authored treasure is never removed or randomized away; extra gear and supplies
 // are determined independently per chest by a persisted expedition seed.
 const TREASURE_GEAR=[
- ['wayfarer_blade','oakward_charm','brass_ring','steel_claymore','silver_tome'],
- ['ashguard_mail','sable_stiletto','oakward_charm','silver_tome','lucky_coin'],
- ['ashguard_mail','sable_stiletto','runed_buckler','sun_mace','plate_armor'],
- ['moonstone_buckler','ashguard_mail','shadow_dirk','duskblade','archmage_sigil'],
- ['moonstone_buckler','astral_locket','nightweave','aurora_mace','frost_staff'],
- ['astral_locket','moonstone_buckler','eclipse_charm','sentinel_plate','starfall_staff']
+ ['wayfarer_blade','oakward_charm','brass_ring','steel_claymore','silver_tome','cinder_herb','rune_dust'],
+ ['ashguard_mail','sable_stiletto','oakward_charm','silver_tome','lucky_coin','sealed_ash','rune_dust'],
+ ['ashguard_mail','sable_stiletto','runed_buckler','sun_mace','plate_armor','sealed_echo','sealed_ash'],
+ ['moonstone_buckler','ashguard_mail','shadow_dirk','duskblade','archmage_sigil','sealed_echo','rune_dust'],
+ ['moonstone_buckler','astral_locket','nightweave','aurora_mace','frost_staff','sealed_void','truth_lantern'],
+ ['astral_locket','moonstone_buckler','eclipse_charm','sentinel_plate','starfall_staff','sealed_void','phoenix_ring']
 ];
 function treasureHash(key){let hash=2166136261;for(let i=0;i<key.length;i++){hash^=key.charCodeAt(i);hash=Math.imul(hash,16777619);}hash^=hash>>>16;hash=Math.imul(hash,0x7feb352d);hash^=hash>>>15;hash=Math.imul(hash,0x846ca68b);return (hash^(hash>>>16))>>>0;}
 function treasureRoll(s,f,x,y,salt){return treasureHash(s.treasureSeed+':'+f+':'+x+':'+y+':'+salt)/4294967296;}
@@ -1449,9 +1635,9 @@ function treasureContents(s,f,x,y){
   return {gold:authored.gold,items};
 }
 const EQUIP_STATS={atk:'ATK',def:'DEF',mag:'MAG',res:'RES',spd:'SPD',crit:'CRIT',eva:'EVA',hp:'HP',mp:'MP'};
-function itemStatsText(it){return Object.keys(EQUIP_STATS).filter(k=>it[k]).map(k=>EQUIP_STATS[k]+(it[k]>0?'+':'')+it[k]).join(' · ');}
+function itemStatsText(it){return [Object.keys(EQUIP_STATS).filter(k=>it[k]).map(k=>EQUIP_STATS[k]+(it[k]>0?'+':'')+it[k]).join(' · '),itemTraitText(it)].filter(Boolean).join(' · ');}
 function treasureRewardHTML(result,xp){
-  return `<div class="glass-panel rounded-xl border border-amber-500/35 p-4 flex flex-col gap-3"><div class="flex items-center justify-between gap-3"><b class="font-display text-amber-200 text-lg">Treasure recovered</b><div class="text-amber-200 font-semibold tabular-nums">+${result.gold}G · +${xp} XP</div></div>${result.items.map(e=>{const it=ITEMS[e.id];return `<div class="rounded-lg p-3 bg-black/40 border border-white/10"><div class="flex items-center justify-between gap-2"><b class="rarity-${it.rarity}">${it.name}${e.qty>1?' ×'+e.qty:''}</b>${e.bonus?'<span class="text-xs text-amber-300">Bonus find</span>':''}</div><p class="text-xs text-zinc-300 mt-1">${itemStatsText(it)||it.desc}</p>${itemStatsText(it)?`<p class="text-xs text-zinc-400 mt-1">${it.desc}</p>`:''}</div>`;}).join('')}</div>`;
+  return `<div class="glass-panel rounded-xl border border-amber-500/35 p-4 flex flex-col gap-3"><div class="flex items-center justify-between gap-3"><b class="font-display text-amber-200 text-lg">Treasure recovered</b><div class="text-amber-200 font-semibold tabular-nums">+${result.gold}G · +${xp} XP</div></div>${result.items.map(e=>{const it=ITEMS[e.id];return `<div class="rounded-lg p-3 bg-black/40 border border-white/10"><div class="flex items-center justify-between gap-2"><b class="rarity-${it.rarity}">${it.name}${e.qty>1?' ×'+e.qty:''}</b>${e.bonus?'<span class="text-xs text-amber-300">Bonus find</span>':''}</div><p class="text-xs text-zinc-300 mt-1">${itemStatsText(it)||it.desc}</p>${itemStatsText(it)&&!itemTraitText(it)?`<p class="text-xs text-zinc-400 mt-1">${it.desc}</p>`:''}</div>`;}).join('')}</div>`;
 }
 function openTreasureChest(){
   const f=state.floor,x=state.x,y=state.y,key=f+':'+x+','+y;
@@ -1549,11 +1735,11 @@ function applyExplorationLayout(s=state){
 function eclipseDark(){return state.floor===4&&!explorationDone('eclipse_brazier');}
 function livingRogue(){return state.party.find(h=>h.hp>0&&h.role==='Rogue');}
 function observeExploration(){
- const radius=eclipseDark()?0:1;
+ const lantern=activeTrait('reveal'),radius=lantern?2:eclipseDark()?0:1;
  for(const q of EXPLORATION_SITES){
   if(q.f!==state.floor||Math.max(Math.abs(q.x-state.x),Math.abs(q.y-state.y))>radius||!explorationActive(q))continue;
-  if(!q.hidden||livingRogue()||q.x===state.x&&q.y===state.y){
-   if(explorationReveal(q)&&q.hidden)showMessage((livingRogue()?.name||'The party')+' notices '+q.title.toLowerCase()+' — inspect with SPACE.',3000);
+  if(!q.hidden||livingRogue()||lantern||q.x===state.x&&q.y===state.y){
+   if(explorationReveal(q)&&q.hidden)showMessage((lantern?'Lantern of Truth':livingRogue()?.name||'The party')+' notices '+q.title.toLowerCase()+' — inspect with SPACE.',3000);
   }
  }
 }
@@ -1704,6 +1890,7 @@ function normalizeExpedition(s) {
   normalizeLiving(s);
   normalizeQuests(s);
   normalizeExploration(s);
+  normalizeTown(s);
   if(!Number.isInteger(s.treasureSeed))s.treasureSeed=treasureHash((s.party||[]).map(h=>h.name+":"+h.role).join("|"));
   s.journal = Array.isArray(s.journal) ? s.journal.slice(0,30) : [];
   if(!s.explorationMilestones)s.explorationMilestones=FLOORS.map((f,i)=>Math.floor(countMapped(s,i)/25));
@@ -1864,7 +2051,7 @@ function canExplore() {
 
 function createInitialState() {
   const initial={
-    treasureSeed:Math.floor(Math.random()*4294967296)>>>0, exploration:newExplorationState(), quests:newQuestState(), living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
+    treasureSeed:Math.floor(Math.random()*4294967296)>>>0, town:newTownState(), exploration:newExplorationState(), quests:newQuestState(), living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
     floor: 0,
     x: 1, y: 1, dir: 1,
     gold: 120,
@@ -1938,6 +2125,7 @@ function getHeroStats(hero,includeBlessing=true) {
       if (it.mp) s.maxMp += it.mp;
     }
   });
+  if(gearSet(hero)){s.def+=3;s.res+=4;}
   // Apply skill tree passives
   const treeDefs = SKILL_TREES[hero.role] || [];
   const treeState = hero.tree || {};
@@ -2883,7 +3071,8 @@ function openModal(type) {
         <span class="uppercase text-[10px] text-zinc-500 w-16 shrink-0">${slot}</span>
         <div class="flex-1 min-w-0">
           <div class="font-semibold ${it ? 'rarity-' + it.rarity : 'text-zinc-600'} truncate">${it ? it.name : '— Empty —'}</div>
-          ${eqStats ? `<div class="text-[10px] text-amber-300/80 truncate">${eqStats}</div>` : ''}
+          ${eqStats ? `<div class="text-[10px] text-amber-300/80">${eqStats}</div>` : ''}
+          ${itemTraitText(it)?`<div class="text-xs text-sky-200">${itemTraitText(it)}</div>`:''}
         </div>
         ${it ? `<button onclick="unequipItem(${selectedInvHero}, '${slot}')" class="nav-btn px-2 py-0.5 rounded text-[10px] shrink-0">Unequip</button>` : ''}
       </div>`;
@@ -3079,7 +3268,7 @@ function triggerShake() {
   wrap.classList.add('shake');
 }
 
-function damageType(hero,skill){return SKILL_TYPES[skill?.id]||(skill?.stat==='mag'?'arcane':WEAPON_TYPES[hero.equip.weapon]||'blunt');}
+function damageType(hero,skill){return SKILL_TYPES[skill?.id]||(skill?.stat==='mag'?'arcane':WEAPON_TYPES[ITEMS[hero.equip.weapon]?.baseId||hero.equip.weapon]||(ITEMS[hero.equip.weapon]?.trait==='ignite'?'slash':'blunt'));}
 function damageMultiplier(enemy,type){
   const tact=TACTICS[enemy.id]||{};
   return tact.weak?.includes(type)?1.35:tact.resist?.includes(type) ? .70:1;
@@ -3097,7 +3286,7 @@ function periodicDamage(side,target,effects){
     const hit=Math.min(target.hp,Math.max(1,Math.floor(max*(side==='enemy'&&target.boss ? .022:key==='burn' ? .06:.045))));
     target.hp-=hit;damage+=hit;if(hit)labels.push(STATUS_INFO[key].short);
   }
-  if(damage){targetEffect(side,target,'−'+damage+' '+labels.join('+'),'damage');battleMessage(target.name+' suffers '+damage+' '+labels.join(' and ')+' damage.');}
+  if(damage){targetEffect(side,target,'−'+damage+' '+labels.join('+'),'damage');battleMessage(target.name+' suffers '+damage+' '+labels.join(' and ')+' damage.');if(side==='hero')phoenixRescue(target);}
   return damage;
 }
 function heroSilenced(h,sk){return (battle?.heroEffects[h.id]?.silence||0)>0&&sk.stat==='mag';}
@@ -3142,7 +3331,7 @@ function guardEnemy(e,ally){
 function battleOpener(){
   const roll=Math.random();
   const rogue=state.party.some(h=>h.hp>0&&h.role==='Rogue');
-  if(roll<(rogue ? .08:.14))return 'ambush';
+  if(roll<(activeTrait('scout')?(rogue?.025:.05):(rogue?.08:.14)))return 'ambush';
   if(roll>(rogue ? .84:.92))return 'surprise';
   return 'normal';
 }
@@ -3159,7 +3348,7 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
   battle={
     isBoss,eventId,guardianFloor,livingEncounter,questTrial,explorationTrial,roaming,round:1,turnPrepared:false,token:0,
     enemies:enemyIds.map((id,i)=>makeEnemy(id,i,false,i===eliteIndex)),
-    turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,mode:'main',history:[],opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
+    turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,relicUses:{},mode:'main',history:[],opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
 
   };
   state.stepsSinceBattle=0;
@@ -3230,13 +3419,14 @@ function processTurn() {
       for(const targetId in battle.protectors)if(battle.protectors[targetId]===hero.id)delete battle.protectors[targetId];
       battle.heroCounters[hero.id]=false;
       periodicDamage('hero',hero,battle.heroEffects[hero.id]);
+      if(hero.hp>1&&gearTrait(hero,'curse')){const loss=Math.min(3,hero.hp-1);hero.hp-=loss;targetEffect('hero',hero,'−'+loss+' CURSE','poison');battleMessage(hero.name+' suffers '+loss+' Thornbound curse damage.');}
       if(hero.hp<=0){renderBattle();battle.mode='resolving';document.getElementById('battle-commands').textContent='';scheduleBattle(advanceTurn);return;}
       if(battle.heroEffects[hero.id].frozen>0){battleMessage(hero.name+' is frozen and loses a turn!');renderBattle();battle.mode='resolving';document.getElementById('battle-commands').textContent='';scheduleBattle(advanceTurn);return;}
       if(hero.poison>0){
         const dmg=Math.max(1,Math.ceil(getHeroStats(hero).maxHp*.07));
         const actual=Math.min(hero.hp,dmg);hero.hp=Math.max(0,hero.hp-dmg);hero.poison--;
         targetEffect('hero',hero,'−'+actual+' POISON','poison');
-        battleMessage(`${hero.name} suffers ${dmg} poison damage.`);
+        battleMessage(`${hero.name} suffers ${dmg} poison damage.`);phoenixRescue(hero);
         if(hero.hp<=0){renderBattle();battle.mode='resolving';document.getElementById('battle-commands').textContent='';scheduleBattle(advanceTurn);return;}
       }
     }
@@ -3407,6 +3597,7 @@ function executeHeroAction(index) {
       const actual=Math.min(e.hp,total);e.hp=Math.max(0,e.hp-total);dealt+=actual;
       if(combo>1){e.effects.frozen=0;e.stun=0;}
       if(type==='fire')e.regenBlocked=2;
+      if(!magical&&targets.length===1&&e.hp>0&&useRelicTrait(hero,'ignite')){addStatus(e.effects,'burn',2);e.regenBlocked=2;hitTexts.push('Emberfang ignites '+e.name);}
       const chance=sk?.id==='shield_bash'?(e.boss ? .2:.55):e.boss?(sk?.bossStunChance||0):(sk?.stunChance||0);
       if(e.hp>0&&chance&&Math.random()<chance){
         e.stun=Math.max(e.stun,e.boss?1:(sk?.stunTurns||1));e.charging=false;
@@ -3422,10 +3613,11 @@ function executeHeroAction(index) {
         e.counterUsed=true;const ret=enemyDamage(e,hero,false,.55);hitTexts.push(e.name+' counters −'+ret);
       }
     });
-    const oldHp=hero.hp;
+    const oldHp=hero.hp,oldMp=hero.mp;
+    if(hero.hp>0&&magical&&sk&&dealt>0&&useRelicTrait(hero,'scribe')){hero.mp=Math.min(st.maxMp,hero.mp+4);hitTexts.push('Grimoire refunds '+(hero.mp-oldMp)+' MP');}
     if(hero.hp>0&&sk?.lifesteal)hero.hp=Math.min(st.maxHp,hero.hp+Math.floor(dealt*sk.lifesteal));
     if(hero.hp>0&&sk?.selfHeal)hero.hp=Math.min(st.maxHp,hero.hp+sk.selfHeal);
-    heroRecoveryEffect(hero,oldHp,hero.mp);
+    heroRecoveryEffect(hero,oldHp,oldMp);
     playSfx(sk?'spell':'hit');triggerShake();battleMessage(`${hero.name} ${sk?'uses '+sk.name:'attacks'}: ${hitTexts.join(' · ')}`);
   } else {
     const targets=sk.target==='all_allies'?state.party:[state.party[index]].filter(Boolean);
@@ -3487,6 +3679,8 @@ function enemyDamage(enemy,target,magical,power=1) {
   const damage=Math.max(1,Math.floor(Math.max(raw*mitigationFloor,raw-(magical?st.res:st.def)*.60)*guard*ward));
   const actual=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
   targetEffect('hero',target,'−'+actual,'damage');
+  phoenixRescue(target);
+  if(actual>0&&enemy.hp>0&&target.hp>0&&useRelicTrait(target,'reflect')){const reflected=Math.min(enemy.hp,20,Math.max(1,Math.floor(actual*.25)));enemy.hp-=reflected;targetEffect('enemy',enemy,'ECHO −'+reflected,'critical');battleMessage(target.name+' reflects '+reflected+' damage with Shield of Echoes.');}
   return actual;
 }
 function chooseEnemyTarget(enemy,living,magical){
@@ -3726,7 +3920,7 @@ function endBattle(victory) {
     const roamingGold=battle.roaming&&!wasBoss?(count>=4?.75:count===3?.85:1)*(overleveled?.70:1):1;
     const gold = battle.enemies.reduce((s,e)=>s+(e.summoned||e.resolution==='fled'?0:Math.floor(e.gold*roamingGold*(e.resolution==='surrendered' ? .5:1))),0);
     state.gold += gold;
-    state.stats.wins++;state.stepsSinceBattle=0;
+    state.stats.wins++;state.stepsSinceBattle=0;creditContract();
     let rewardText='';
     const trial=battle.questTrial;
     const explorationLoot=battle.explorationTrial?finishExplorationTrial(battle.explorationTrial):'';if(explorationLoot)rewardText=' · Trial reward: '+explorationLoot;
@@ -3747,6 +3941,7 @@ function endBattle(victory) {
       const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:state.floor>=3?['greater_tonic','mp_potion','revive_elixir','smoke_bomb']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
       const drop=pool[Math.floor(Math.random()*pool.length)];addItemToInventory(drop);rewardText=' · Loot: '+ITEMS[drop].name;
     }
+    if(battle.roaming&&!wasBoss&&!overleveled&&battle.enemies.some(e=>!e.summoned&&!e.resolution)&&Math.random()<.22){const mat=state.floor>0&&Math.random()<.45?'rune_dust':'cinder_herb';addItemToInventory(mat);rewardText+=' · '+ITEMS[mat].name;}
     playSfx('victory');
     const exploreXP=collectExplorationXP(),discoveryXP=event?45+state.floor*18:contact?20+state.floor*8:0;
     const partyXp=state.party.map(h=>combatXP(h,battle.enemies)+exploreXP+discoveryXP);
@@ -3962,12 +4157,12 @@ function finishCharCreate() {
 
 function openTownHub(tab) {
   if (!state || battle) return;
-  if (tab) townTab = tab;
+  if (tab&&TOWN_TABS.includes(tab)) townTab = tab;
   closeModal();
   document.getElementById('town-screen').classList.remove('hidden');
   document.getElementById('town-gold').textContent = state.gold;
   document.getElementById('town-bless-badge').classList.toggle('hidden', !state.blessed);
-  ['inn','merchant','temple','guild','quests'].forEach(t => {
+  TOWN_TABS.forEach(t => {
     const btn = document.getElementById(`town-tab-${t}`);
     if (btn) btn.className = `px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap ${townTab === t ? 'bg-amber-900/45 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400 hover:text-amber-100'}`;
   });
@@ -3977,6 +4172,7 @@ function openTownHub(tab) {
 }
 
 function setTownTab(tab) {
+  if(!TOWN_TABS.includes(tab))return;
   townTab = tab;
   openTownHub();
 }
@@ -4008,13 +4204,17 @@ function merchantGearHTML(){
   const tabs=state.party.map((hero,i)=>`<button onclick="selectMerchantHero(${i})" aria-pressed="${hero===h}" class="merchant-hero-tab nav-btn rounded-lg p-2 text-left ${hero===h?'border-amber-300 bg-amber-900/35':''}"><b class="block text-amber-100">${escapeSaveText(hero.name)}</b><span class="block text-xs text-zinc-400">${hero.promo||hero.role} · Lv${hero.lv}</span></button>`).join('');
   return `<section class="merchant-equipment glass-panel rounded-xl border border-amber-500/25 p-3 flex flex-col gap-3"><div class="flex items-center justify-between gap-2"><h3 class="font-display text-amber-200 font-bold">Party equipment</h3><span class="text-xs text-zinc-400">${escapeSaveText(h.name)}</span></div><div class="grid grid-cols-2 gap-2">${tabs}</div><div class="grid grid-cols-4 gap-1 text-center text-xs">${[['ATK',st.atk],['DEF',st.def],['MAG',st.mag],['RES',st.res]].map(([k,v])=>`<div class="rounded bg-black/40 py-2"><span class="block text-zinc-400">${k}</span><b class="text-amber-100 text-sm">${v}</b></div>`).join('')}</div>
     <div class="flex flex-col gap-2">${GEAR_SLOTS.map(slot=>{const it=ITEMS[h.equip[slot]];return `<div class="merchant-slot rounded-lg border ${item?.type===slot?'border-amber-400/60':'border-white/10'} bg-black/40 p-2"><span class="text-xs text-zinc-400 capitalize">${slot}</span><b class="block ${it?'rarity-'+it.rarity:'text-zinc-500'}">${it?.name||'Empty'}</b>${it?`<p class="text-xs text-zinc-300">${itemStatsText(it)||it.desc}</p>`:''}</div>`;}).join('')}</div>
-    ${item?`<div class="rounded-lg border border-sky-500/40 bg-sky-950/25 p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><b class="rarity-${item.rarity}">${item.name}</b>${itemCategoryHTML(item)}</div><button class="nav-btn px-2 py-1 rounded text-xs" onclick="compareMerchantItem(null)" aria-label="Clear comparison">Clear</button></div><div class="text-xs text-zinc-400 mt-1">If equipped instead of ${ITEMS[h.equip[item.type]]?.name||'empty '+item.type}</div><div class="flex flex-wrap gap-2 mt-2">${merchantGearDelta(h,item.id).map(d=>`<span class="${d.value>0?'text-emerald-300':'text-rose-300'} text-sm font-bold">${d.label} ${d.value>0?'+':''}${d.value}</span>`).join('')||'<span class="text-xs text-zinc-300">No stat change</span>'}</div></div>`:'<p class="text-xs text-zinc-400">Choose Compare on an item to see the effect of replacing equipped gear.</p>'}
+    ${item?`<div class="rounded-lg border border-sky-500/40 bg-sky-950/25 p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><b class="rarity-${item.rarity}">${item.name}</b>${itemCategoryHTML(item)}</div><button class="nav-btn px-2 py-1 rounded text-xs" onclick="compareMerchantItem(null)" aria-label="Clear comparison">Clear</button></div><div class="text-xs text-zinc-400 mt-1">If equipped instead of ${ITEMS[h.equip[item.type]]?.name||'empty '+item.type}</div><div class="flex flex-wrap gap-2 mt-2">${merchantGearDelta(h,item.id).map(d=>`<span class="${d.value>0?'text-emerald-300':'text-rose-300'} text-sm font-bold">${d.label} ${d.value>0?'+':''}${d.value}</span>`).join('')||'<span class="text-xs text-zinc-300">No stat change</span>'}</div>${itemTraitText(item)?`<p class="text-sm text-sky-200 mt-2">${itemTraitText(item)}</p>`:''}${itemTraitText(ITEMS[h.equip[item.type]])?`<p class="text-xs text-zinc-400 mt-1">Current effect: ${itemTraitText(ITEMS[h.equip[item.type]])}</p>`:''}</div>`:'<p class="text-xs text-zinc-400">Choose Compare on an item to see the effect of replacing equipped gear.</p>'}
     <button onclick="merchantInventory()" class="nav-btn py-2 rounded-lg text-sm">Manage gear & pack</button></section>`;
 }
 function merchantCompareButton(id){return GEAR_SLOTS.includes(ITEMS[id]?.type)?`<button onclick="compareMerchantItem('${id}')" class="nav-btn px-2 py-1.5 rounded text-xs shrink-0">Compare</button>`:'';}
 function renderTownBody() {
   const body = document.getElementById('town-body');
-  if(townTab==='quests'){body.innerHTML=questJournalHTML();}
+  if(townTab==='forge'){body.innerHTML=forgeHTML();}
+  else if(townTab==='alchemy'){body.innerHTML=alchemyHTML();}
+  else if(townTab==='academy'){body.innerHTML=academyHTML();}
+  else if(townTab==='roster'){body.innerHTML=rosterHTML();}
+  else if(townTab==='quests'){body.innerHTML=questJournalHTML();}
   else if (townTab === 'inn') {
     const cost = 35;
     body.innerHTML = `<div class="glass-panel rounded-xl p-5 flex flex-col gap-3 max-w-xl mx-auto text-center">
@@ -4024,7 +4224,7 @@ function renderTownBody() {
       <button onclick="townRest(${cost})" ${state.gold < cost ? 'disabled' : ''} class="gold-btn py-2.5 px-6 rounded-lg font-display font-bold text-sm mx-auto mt-2">
         Rest for the Night (${cost}G)
       </button>
-    </div>`;
+    </div><div class="grid md:grid-cols-2 gap-3 mt-4">${rumorHTML()}${contractsHTML()}</div>`;
   } else if (townTab === 'temple') {
     const blessCost = 50;
     const revCost = 40;
@@ -4047,15 +4247,15 @@ function renderTownBody() {
           </div>
         `).join('')}
       </div>
-    </div>`;
+    </div><section class="glass-panel rounded-xl p-4 mt-4"><h3 class="font-display text-lg text-amber-200 font-bold">Cleanse cursed gear</h3><p class="text-sm text-zinc-300 mb-3">Remove the Thornbound curse permanently for 45G. The item becomes an Unbound Ring.</p>${allOwnedGear().filter(e=>e.id==='cursed_band').map(e=>`<div class="flex justify-between items-center gap-3 p-3 bg-black/40 rounded-lg border border-white/10 mb-2"><span>Thornbound Ring · ${escapeSaveText(e.label)}</span><button class="gold-btn rounded px-3 py-2" onclick="cleanseGear('${e.owner}')" ${state.gold<45?'disabled':''}>45G</button></div>`).join('')||'<p class="text-zinc-400">No cursed gear.</p>'}</section>`;
   } else if (townTab === 'merchant') {
-    const buyList = MERCHANT_STOCK.map(id => {
+    const buyList = [...MERCHANT_STOCK,...specialTownStock()].map(id => {
       const it = ITEMS[id];
       const price = getItemPrice(id);
       const stats=itemStatsText(it);
       return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/45 border border-white/10 text-xs">
         <div class="min-w-0">
-          <div class="font-semibold rarity-${it.rarity}">${it.name}${itemCategoryHTML(it)}</div>
+          <div class="font-semibold rarity-${it.rarity}">${it.name}${itemCategoryHTML(it)}${SPECIAL_STOCK[id]!==undefined?'<span class="text-xs text-sky-300 ml-2">One in stock</span>':''}</div>
           <div class="text-xs text-zinc-400">${stats || it.desc}</div>
         </div>
         <div class="flex flex-wrap justify-end gap-1">${merchantCompareButton(id)}<button onclick="townBuy('${id}', ${price})" ${state.gold < price ? 'disabled' : ''} class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold shrink-0">${price}G</button></div>
@@ -4147,7 +4347,8 @@ function townRevive(heroId, cost) {
 }
 
 function townBuy(itemId, price) {
-  if (battle||!state||townTab!=='merchant'||!inQuestTown()||!MERCHANT_STOCK.includes(itemId)||price!==getItemPrice(itemId)||state.gold < price) return;
+  if (battle||!state||townTab!=='merchant'||!inQuestTown()||(!MERCHANT_STOCK.includes(itemId)&&!specialTownStock().includes(itemId))||price!==getItemPrice(itemId)||state.gold < price) return;
+  if(SPECIAL_STOCK[itemId]!==undefined)state.town.purchased[itemId]=true;
   state.gold -= price;
   addItemToInventory(itemId, 1);
   playSfx('chest');
@@ -4330,7 +4531,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.1.2</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.2</p>
   </div>`;
 }
 
@@ -4391,7 +4592,7 @@ function restoreSnapshot(snapshot, label) {
   resizeCanvas();
   updateHUD();
   const screen = state._save?.screen;
-  if (screen === 'town') openTownHub(['inn','merchant','temple','guild','quests'].includes(state._save.townTab) ? state._save.townTab : 'inn');
+  if (screen === 'town') openTownHub(TOWN_TABS.includes(state._save.townTab) ? state._save.townTab : 'inn');
   else if (screen === 'victory' || screen === 'defeat') showEndScreen(screen === 'victory');
   saveGame(false);
   showMessage(`Restored “${label}”.`, 2400);

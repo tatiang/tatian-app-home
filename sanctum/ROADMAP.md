@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.1.2
+Last updated: 2026-12-27 • Current release: v2.2
 
 ## Design direction
 
@@ -20,8 +20,8 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.1 | Implemented (balance playtest pending) | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
 | 2.1.1 | Implemented | Consecutive living-enemy combat targeting; document B3F balance feedback |
 | 2.1.2 | Implemented (expedition playtest pending) | Fixed floor bands, mixed formations, elites, stronger guardians, XP/loot/spell/equipment rebalance |
-| 2.2 | Next | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
-| 2.3 | Planned | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
+| 2.2 | Implemented (expedition playtest pending) | Rare gear, identification, enchantments, curses, sets, companions, contracts and expanded Oakhaven services |
+| 2.3 | Next | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
 
 ## 1.7 — progression and spellcasting (implemented)
 
@@ -132,12 +132,13 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Seeded heuristic combat scenarios (12 per case) compare the previous and current balance: level 9 B3F ordinary fights averaged 1.0→1.7 rounds; Mirror Regent 1.0→4.1 rounds; level 14 Malakor 3.3→8.0 rounds. All tested fully rested parties won; actual expedition resource attrition and difficulty for under-equipped parties remain to be playtested.
 - New regression tests verify fixed bands, bounded elites, mixed formations, difficulty modes, actual cover damage, revised costs, guardian stats, XP reduction and save preservation.
 
-## 2.2 — loot, town, companions
+## 2.2 — loot, town, companions (implemented)
 
-- Rare equipment has distinct mechanics, not just higher stats: Emberfang (ignite), Shield of Echoes (reflection), Whisperstep Boots (ambush mitigation), Lantern of Truth (illusions), Ring of the Phoenix (one-use protection), rare grimoires.
-- Identify items, cursed loot, sets, enchantments; inspect all stats before equipping.
-- Evolve Oakhaven: contracts, tavern rumors, blacksmith, alchemist, arcane academy, temple, rescued NPCs.
-- Recruit or replace companions; save their progression; make returning to town meaningful.
+- Seven distinctive rare gear pieces: Emberfang, Shield of Echoes, Echo Mail, Whisperstep Boots, Lantern of Truth, Ring of the Phoenix and Scribe’s Grimoire. Real combat/exploration effects are bounded per battle or one-use. Echo armor/shield set adds +3 DEF/+4 RES. Thornbound Ring trades offense for a curse and can be cleansed.
+- Three sealed relic types with deterministic saved-expedition identities; blacksmith identification for 25G and one permanent rune per eligible gear item, costing 65G + Rune Dust. All variants are static stable IDs; no save-dependent item database.
+- Oakhaven gains Blacksmith, Alchemist, Academy and Companion roster tabs, plus tavern rumors, six depth-gated one-time contracts, special limited merchant stock and Temple cleansing. Cinder Herb and Rune Dust drop in treasure/roaming combat and contract rewards.
+- Four recruitable candidates (including one rescued keeper); depth/party-level bounded recruiting, four active party members, reserve retains gear, stats, wounds, spells and level progress. Swap only in town. Preserve all prior active party records, named saves and campaign gates. No free passive progression or reserve recovery.
+- Verified deterministic identity, exact stat changes and enchantment stacking limits, actual trait effects, curse cleansing, recipe costs, contracts and nonrepeatable claims, recruited/reserve save round trips, spell retraining gates, merchant stock persistence and legacy restoration. Full expedition and mobile/desktop playtest remain pending.
 
 ## 2.3 — atmosphere and balancing
 

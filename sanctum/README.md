@@ -32,7 +32,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.1.2 (2026-12-27): difficulty and progression balance, mixed formations, elite encounters and tougher guardians. v2.1.1 consecutive combat targeting and v2.1 exploration are retained. The original six 20×20 layouts and the previous quest, treasure and interface systems are preserved. Earlier saved games migrate automatically.
+v2.2 (2026-12-27): unique relics, item identification, runes, curses, sets, Oakhaven services, contracts and companions. The v2.1.2 balance changes, consecutive targeting and exploration systems are retained. The original six 20×20 layouts and the previous quest, treasure and interface systems are preserved. Earlier saved games migrate automatically.
 
 ### v2.0 story and quests
 
@@ -81,3 +81,13 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 - Area damage and large party heals reduced; Fireball, Firestorm, Arcane Tempest and Meteor cost more MP. A few exceptionally strong gear bonuses adjusted globally. All earned character levels, spells, skills, current XP, items and map progress remain intact; gear statistics are updated automatically.
 - Trivial battles award sharply diminishing XP, larger groups have modest XP/gold discounts, and overleveled roaming fights drop fewer supplies. Authored quest, puzzle and guardian rewards remain available.
 - Run `node tests/sanctum-balance-sim.cjs` for reproducible seeded, fully rested combat scenarios using the real command handlers. It is not a full expedition or human playtest; further tuning should respond to actual floor progression and resource management.
+
+
+### v2.2 relics, town, companions
+
+- **Rare equipment:** Emberfang ignites a surviving enemy once per battle; Shield of Echoes reflects a bounded hit; Whisperstep Boots occupy the accessory slot and reduce ambushes; Lantern of Truth reveals nearby concealed sites; Ring of the Phoenix shatters to save its wearer from a lethal combat blow; Scribe’s Grimoire refunds mana on the first damaging spell. Echo Mail plus Shield of Echoes provides +3 DEF/+4 RES; the Thornbound Ring has a nonlethal HP-draining curse and −6 RES in exchange for offense.
+- **Blacksmith:** identify sealed ash, mirror and eclipse relics for 25G. The identity is deterministic per expedition and seal type; multiple copies of the same type reveal the same item. Apply one permanent Keen (+3 ATK), Focus (+3 MAG), Ward (+3 RES) or Fortify (+3 DEF) rune to eligible equipped or packed gear for 65G and Rune Dust. Each variant is a normal item ID. Gear details and merchant comparisons show abilities and actual stat changes, including set effects.
+- **Temple/Alchemist/Academy:** cleanse a Thornbound Ring into an Unbound Ring for 45G; brew supplies using Cinder Herb/Rune Dust and gold; exchange an already-learned non-starter spell for an eligible spell for 70G, preserving spell picks and tier/quest restrictions.
+- **Inn & Tavern:** floor-specific rumors and six one-time contracts for ordinary encounters after acceptance. Claim named rare gear, sealed relics, gold and crafting supplies; merchant special stock unlocks with depth and sells once per expedition. Rare relics and materials can also appear in seeded bonus treasure and materials occasionally on roaming victories.
+- **Companions:** recruit four distinct candidates as available, including a rescued lantern keeper. Recruitment is one-time and costs gold; recruits are level-capped against active party strength and reached floors. Swap a reserve member for one of four active heroes in town; the outgoing hero retains all gear, learned spells, progression, HP and MP. Reserve heroes do not gain XP or recover automatically. Recruit progression, reserve, contracts, stock and item ownership persist independently per named save.
+- All changes are optional. No existing game progress is reset. Full human playthrough/late-floor economy and mobile layout testing remain pending.
