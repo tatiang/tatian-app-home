@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.3
+Last updated: 2026-12-27 • Current release: v2.3.1
 
 ## Design direction
 
@@ -22,6 +22,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.1.2 | Implemented (expedition playtest pending) | Fixed floor bands, mixed formations, elites, stronger guardians, XP/loot/spell/equipment rebalance |
 | 2.2 | Implemented (expedition playtest pending) | Rare gear, identification, enchantments, curses, sets, companions, contracts and expanded Oakhaven services |
 | 2.3 | Implemented (full expedition playtest pending) | Original creature artwork, spell effects, ambient sound, bestiary, presentation accessibility and expanded difficulty testing |
+| 2.3.1 | Implemented | Named save suggestions and scene/map previews, optional party gear optimization, skill tree path guide, targeting icons |
 | 2.4 | Next | Expedition pacing, encounter variety, late-game economy and replayable challenges |
 
 ## 1.7 — progression and spellcasting (implemented)
@@ -148,6 +149,13 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Settings for ambient sound, master mute/volume, animation speed, reduced motion or device preference, and renderer quality. Skip rendering hidden dungeon views; cap raycast resolution and throttle default rendering. Accessible labels and visible keyboard focus.
 - Existing 43 smoke groups pass; expanded seeded simulation exercises ordinary fights and guardians for all six floors in every difficulty (216 trials, 215 victories; lone defeat was a level 6 Veteran B3F encounter). Fully rested test parties are not an actual campaign. No blanket difficulty increase without resource-attrition evidence.
 - Browser-tested settings, opening battle and discovery after retreat, with bestiary layout inspected at desktop and phone size. Full human campaign, late encounters and listening tests remain pending.
+
+## 2.3.1 — save and progression usability (implemented)
+
+- Prefill a unique editable suggested save name; reconstruct scene and explored map thumbnails for named saves and autosave, without changing active gameplay or increasing save storage.
+- Optional class-weighted shared-stock party gear optimization (off by default), with one-time Gear control, reserved equipment untouched, curses excluded and combat changes deferred. Named restores keep exact loadouts.
+- Explain SP, rank and level gates; separate shared training from the two promotion-specific paths with distinct labeled panels. Show explicit single/group/field targeting icons in skill and spell lists.
+- 46 regression groups passed; verified named save previews, phone-size cards, shared/promotion tree layout, one-time gear assignment and auto-equip setting in a local browser.
 
 ## 2.4 — expedition depth and replayability (next)
 

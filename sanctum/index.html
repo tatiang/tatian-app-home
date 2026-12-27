@@ -215,6 +215,25 @@
     .reduce-motion .target-fx::before{opacity:.35}
     #guardian-intro{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:min(90%,560px);z-index:3;pointer-events:none;text-align:center;padding:12px;background:linear-gradient(90deg,transparent,#080810e8 12%,#080810e8 88%,transparent);color:#ffe6a5;text-shadow:0 2px 4px #000}
     @media(max-width:600px){.settings-row{font-size:13px}.bestiary-art .creature-art{width:78px}}
+        .save-previews{display:flex;align-items:flex-start;gap:6px;flex-shrink:0}
+    .save-previews figure{margin:0;min-width:0}
+    #gear-opt-result:empty{display:none} #gear-opt-result{max-height:3.6rem;overflow:auto}
+    .save-previews canvas{display:block;border:1px solid #61503a;border-radius:5px;background:#08090e;object-fit:contain;height:clamp(65px,9vw,100px);width:auto}
+    .save-previews figcaption{font-size:10px;color:#c5bca9;text-align:center;margin-top:3px}
+    .save-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+    .target-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 5px;border:1px solid #526078;border-radius:5px;font:600 10px/1.5 system-ui,sans-serif;white-space:nowrap;color:#e1e9fc;vertical-align:middle}
+    .target-badge>span{font-size:9px;letter-spacing:-1px}
+    .target-group{border-color:#a77acc;color:#e7c7fa}.target-field{border-color:#62938d;color:#ade8da}
+    .tree-guide,.tree-shared{background:#101018;border:1px solid #685031;border-radius:9px;padding:12px}
+    .tree-tier{margin-top:12px;padding-top:10px;border-top:1px solid #4b4030}
+    .tree-node{padding:10px;width:100%;font-size:13px}
+    .tree-node:disabled{opacity:.75}
+    .tree-path-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+    .tree-branches{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+    .tree-branch{padding:12px;border:2px solid #8860bd;border-radius:9px;background:#21152f;color:#ead1ff;min-width:0}
+    .tree-branch.branch-1{border-color:#387f8e;background:#11282d;color:#bceff4}
+    .tree-branch .tree-node{background:#0b1018ab}
+    @media(max-width:640px){.save-card{grid-template-columns:minmax(0,1fr) auto;gap:8px}.save-previews{grid-column:1/-1}.save-previews canvas{height:85px}.tree-branches{gap:6px}.tree-branch{padding:7px}.tree-node{font-size:12px;padding:7px}}
     </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
@@ -225,7 +244,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.3 • Built Dec 27, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.3.1 • Built Dec 27, 2026</span>
       </div>
     </div>
 
@@ -818,7 +837,7 @@ function academyHTML(){
  const i=spellcaster(state.party[academyHero])?academyHero:state.party.findIndex(spellcaster),h=state.party[i];
  if(!h)return '<p>No active spellcasters.</p>';academyHero=i;
  const old=academyChoices(h);if(!old.includes(academyOld))academyOld=old[0]||'';
- return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-3 max-w-3xl mx-auto"><h3 class="font-display text-lg text-amber-200 font-bold">Academy of the Glass Star</h3><p class="text-sm text-zinc-300">Exchange one learned non-starter spell for another unlocked spell for 70G. Level and quest gates still apply; spell choices are not granted here.</p><div class="flex flex-wrap gap-2">'+state.party.map((a,j)=>spellcaster(a)?'<button class="nav-btn px-3 py-2 rounded '+(j===i?'border-amber-300':'')+'" onclick="selectAcademyHero('+j+')">'+escapeSaveText(a.name)+'</button>':'').join('')+'</div><p class="text-amber-200 text-sm">Replace:</p><div class="flex flex-wrap gap-2">'+old.map(id=>'<button class="nav-btn rounded p-2 '+(id===academyOld?'border-amber-300':'')+'" onclick="selectAcademyOld(\''+id+'\')">'+SKILLS[id].name+'</button>').join('')+'</div><p class="text-amber-200 text-sm">Learn:</p>'+availableSpells(h).map(id=>'<div class="bg-black/40 border border-white/10 rounded p-3 flex justify-between gap-2"><div><b>'+SKILLS[id].name+'</b><p class="text-xs text-zinc-300">'+escapeSaveText(skillDetails(SKILLS[id]))+'</p></div><button class="gold-btn px-3 py-2 rounded" onclick="retrainSpell('+i+',\''+academyOld+'\',\''+id+'\')" '+(!academyOld||state.gold<70?'disabled':'')+'>70G</button></div>').join('')+(old.length?'':'<p class="text-sm text-zinc-400">Learn a non-starter spell first.</p>')+'</section>';
+ return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-3 max-w-3xl mx-auto"><h3 class="font-display text-lg text-amber-200 font-bold">Academy of the Glass Star</h3><p class="text-sm text-zinc-300">Exchange one learned non-starter spell for another unlocked spell for 70G. Level and quest gates still apply; spell choices are not granted here.</p><div class="flex flex-wrap gap-2">'+state.party.map((a,j)=>spellcaster(a)?'<button class="nav-btn px-3 py-2 rounded '+(j===i?'border-amber-300':'')+'" onclick="selectAcademyHero('+j+')">'+escapeSaveText(a.name)+'</button>':'').join('')+'</div><p class="text-amber-200 text-sm">Replace:</p><div class="flex flex-wrap gap-2">'+old.map(id=>'<button class="nav-btn rounded p-2 '+(id===academyOld?'border-amber-300':'')+'" onclick="selectAcademyOld(\''+id+'\')">'+SKILLS[id].name+' '+targetBadge(SKILLS[id])+'</button>').join('')+'</div><p class="text-amber-200 text-sm">Learn:</p>'+availableSpells(h).map(id=>'<div class="bg-black/40 border border-white/10 rounded p-3 flex justify-between gap-2"><div><b>'+SKILLS[id].name+' '+targetBadge(SKILLS[id])+'</b><p class="text-xs text-zinc-300">'+escapeSaveText(skillDetails(SKILLS[id]))+'</p></div><button class="gold-btn px-3 py-2 rounded" onclick="retrainSpell('+i+',\''+academyOld+'\',\''+id+'\')" '+(!academyOld||state.gold<70?'disabled':'')+'>70G</button></div>').join('')+(old.length?'':'<p class="text-sm text-zinc-400">Learn a non-starter spell first.</p>')+'</section>';
 }
 function recruitAvailable(r){return r&&r.floor<=townProgress()&&(!r.rescued||state.living.resolved['fixed:prisoner']==='Keeper freed');}
 function recruitLevel(){return Math.max(1,Math.min(Math.floor(state.party.reduce((n,h)=>n+h.lv,0)/state.party.length),2+townProgress()*3,15));}
@@ -836,7 +855,7 @@ function swapCompanion(i,index){
  if(!townAction('roster')||!Number.isInteger(i)||!state.town.reserve[i]||!active||!Number.isInteger(index))return false;
  const reserve=state.town.reserve[i];if(!window.confirm('Replace '+active.name+' with '+reserve.name+'? '+active.name+' keeps all progress, equipment and current condition in reserve.'))return false;
  if(!state.party.some((h,j)=>j!==index&&h.hp>0)&&reserve.hp<=0){showMessage('At least one active hero must be conscious.');return false;}
- state.town.reserve[i]=active;state.party[index]=reserve;completeTownAction('roster',reserve.name+' joins the active party; '+active.name+' rests in reserve.');return true;
+ state.town.reserve[i]=active;state.party[index]=reserve;markAutoGear();completeTownAction('roster',reserve.name+' joins the active party; '+active.name+' rests in reserve.');return true;
 }
 function rosterHTML(){
  const card=h=>'<b class="text-amber-100">'+escapeSaveText(h.name)+'</b><p class="text-xs text-zinc-300">'+(h.promo||h.role)+' · Lv'+h.lv+' · '+h.hp+'/'+getHeroStats(h).maxHp+' HP · '+h.mp+'/'+getHeroStats(h).maxMp+' MP</p><p class="text-xs text-zinc-400">'+Object.values(h.equip).filter(Boolean).map(id=>ITEMS[id]?.name||id).map(escapeSaveText).join(' · ')+'</p>';
@@ -956,28 +975,28 @@ const SKILL_TREES = {
     { id: 'f_guard', tier: 1, name: 'Stalwart Guard', max: 3, type: 'passive', stat: 'def', perRank: 3, desc: '+3 DEF per rank.' },
     { id: 'f_cleave', tier: 2, name: 'Sweeping Cleave', max: 1, type: 'skill', skillId: 'cleave', desc: 'Unlocks/enhances Cleave AoE.' },
     { id: 'f_vigor', tier: 2, name: 'Veteran Vigor', max: 3, type: 'passive', stat: 'maxHp', perRank: 18, desc: '+18 Max HP per rank.' },
-    { id: 'f_ult', tier: 3, name: 'Promotion Mastery', max: 3, type: 'passive', stat: 'atk', perRank: 5, promoOnly: true, desc: '+5 ATK per rank (Lv3+ Promo).' },
+    { id: 'f_ult', tier: 3, name: 'Promotion Mastery', max: 3, type: 'passive', stat: 'atk', perRank: 5, promoOnly: true, desc: '+5 ATK per rank (Level 5+, class upgrade required).' },
   ],
   Rogue: [
     { id: 'r_agil', tier: 1, name: 'Quick Footwork', max: 3, type: 'passive', stat: 'spd', perRank: 3, desc: '+3 SPD per rank.' },
     { id: 'r_keen', tier: 1, name: 'Keen Eye', max: 3, type: 'passive', stat: 'crit', perRank: 5, desc: '+5% CRIT per rank.' },
     { id: 'r_shadow', tier: 2, name: 'Shadowstep', max: 1, type: 'skill', skillId: 'shadowstep', desc: 'Unlocks Shadowstep lunge.' },
     { id: 'r_edge', tier: 2, name: 'Serrated Blades', max: 3, type: 'passive', stat: 'atk', perRank: 3, desc: '+3 ATK per rank.' },
-    { id: 'r_ult', tier: 3, name: 'Guild Mastery', max: 3, type: 'passive', stat: 'crit', perRank: 6, promoOnly: true, desc: '+6% CRIT per rank (Lv3+ Promo).' },
+    { id: 'r_ult', tier: 3, name: 'Guild Mastery', max: 3, type: 'passive', stat: 'crit', perRank: 6, promoOnly: true, desc: '+6% CRIT per rank (Level 5+, class upgrade required).' },
   ],
   Cleric: [
     { id: 'c_faith', tier: 1, name: 'Devotion', max: 3, type: 'passive', stat: 'mag', perRank: 3, desc: '+3 MAG per rank.' },
     { id: 'c_ward', tier: 1, name: 'Sacred Ward', max: 3, type: 'passive', stat: 'res', perRank: 3, desc: '+3 RES per rank.' },
     { id: 'c_pulse', tier: 2, name: 'Healing Focus', max: 3, type: 'passive', stat: 'mag', perRank: 2, desc: '+2 MAG per rank. Learn Radiant Pulse in the spellbook.' },
     { id: 'c_mana', tier: 2, name: 'Deep Wellspring', max: 3, type: 'passive', stat: 'maxMp', perRank: 12, desc: '+12 Max MP per rank.' },
-    { id: 'c_ult', tier: 3, name: 'Divine Grace', max: 3, type: 'passive', stat: 'mag', perRank: 5, promoOnly: true, desc: '+5 MAG per rank (Lv3+ Promo).' },
+    { id: 'c_ult', tier: 3, name: 'Divine Grace', max: 3, type: 'passive', stat: 'mag', perRank: 5, promoOnly: true, desc: '+5 MAG per rank (Level 5+, class upgrade required).' },
   ],
   Mage: [
     { id: 'm_focus', tier: 1, name: 'Arcane Focus', max: 3, type: 'passive', stat: 'mag', perRank: 4, desc: '+4 MAG per rank.' },
     { id: 'm_mana', tier: 1, name: 'Mana Conduit', max: 3, type: 'passive', stat: 'maxMp', perRank: 14, desc: '+14 Max MP per rank.' },
     { id: 'm_fire', tier: 2, name: 'Spell Ward', max: 3, type: 'passive', stat: 'res', perRank: 3, desc: '+3 RES per rank. Learn Fireball in the spellbook.' },
     { id: 'm_haste', tier: 2, name: 'Quick Chant', max: 3, type: 'passive', stat: 'spd', perRank: 2, desc: '+2 SPD per rank.' },
-    { id: 'm_ult', tier: 3, name: 'Arch-Power', max: 3, type: 'passive', stat: 'mag', perRank: 6, promoOnly: true, desc: '+6 MAG per rank (Lv3+ Promo).' },
+    { id: 'm_ult', tier: 3, name: 'Arch-Power', max: 3, type: 'passive', stat: 'mag', perRank: 6, promoOnly: true, desc: '+6 MAG per rank (Level 5+, class upgrade required).' },
   ],
 };
 
@@ -1103,7 +1122,7 @@ function openBestiary(filter=bestiaryFilter){
  (ids.length?'<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">'+ids.map(id=>{const m=MONSTERS[id],t=TACTICS[id],e=state.bestiary[id];return '<article class="glass-panel p-3 rounded-xl flex items-start gap-3"><div class="bestiary-art shrink-0">'+getMonsterSVG(id,m.color)+'</div><div class="min-w-0"><h4 class="font-display text-amber-200 font-bold text-base">'+m.name+'</h4><p class="text-xs text-zinc-300 mt-1">'+CREATURE_LORE[id]+'</p><p class="text-xs text-zinc-400 mt-1">'+e.floors.map(f=>FLOORS[f].code).join(', ')+' · '+e.encounters+' recorded encounter'+(e.encounters===1?'':'s')+' · '+e.defeated+' defeated'+(e.legacy?' · prior guardian victory':'')+'</p><p class="text-sm text-emerald-300 mt-2">Weak: '+(t.weak.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-rose-300">Resists: '+(t.resist.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-zinc-200 mt-2">'+t.role+'</p><p class="text-xs text-amber-200 mt-1">'+(COUNTERPLAY[id]||'Exploit weaknesses and protect wounded allies.')+'</p></div></article>';}).join('')+'</div>':'<p class="text-zinc-300 py-8 text-center">No creatures recorded in this category. Explore the dungeon to discover them.</p>');
 }
 const PRESENTATION_KEY='sanctum_presentation_v23';
-let presentation={motion:'system',ambience:true,volume:60,quality:'auto',muted:false};
+let presentation={motion:'system',ambience:true,volume:60,quality:'auto',muted:false,autoEquip:false};
 function reducedMotion(){return presentation.motion==='reduced'||(presentation.motion==='system'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);}
 function applyPresentation(){
  document.documentElement?.classList.toggle('reduce-motion',reducedMotion());
@@ -1115,11 +1134,12 @@ function setPresentation(key,value){
  if(key==='ambience')presentation.ambience=!!value;
  if(key==='volume')presentation.volume=Math.max(0,Math.min(100,Number(value)||0));
  if(key==='muted'){isMuted=!!value;presentation.muted=isMuted;}
+ if(key==='autoEquip'){presentation.autoEquip=!!value;if(value&&state&&!battle&&questCanAct()){markAutoGear();saveGame(false);}else autoGearPendingState=null;}
  try{localStorage.setItem(PRESENTATION_KEY,JSON.stringify(presentation));}catch(e){}
  applyPresentation();syncAmbience();if(key==='quality')resizeCanvas();
 }
 function restorePresentation(){
- try{const p=JSON.parse(localStorage.getItem(PRESENTATION_KEY)||'{}');if(['system','reduced','full'].includes(p.motion))presentation.motion=p.motion;if(['auto','low','high'].includes(p.quality))presentation.quality=p.quality;if(typeof p.ambience==='boolean')presentation.ambience=p.ambience;if(Number.isFinite(p.volume))presentation.volume=Math.max(0,Math.min(100,p.volume));isMuted=presentation.muted=!!p.muted;}catch(e){}
+ try{const p=JSON.parse(localStorage.getItem(PRESENTATION_KEY)||'{}');if(['system','reduced','full'].includes(p.motion))presentation.motion=p.motion;if(['auto','low','high'].includes(p.quality))presentation.quality=p.quality;if(typeof p.ambience==='boolean')presentation.ambience=p.ambience;if(typeof p.autoEquip==='boolean')presentation.autoEquip=p.autoEquip;if(Number.isFinite(p.volume))presentation.volume=Math.max(0,Math.min(100,p.volume));isMuted=presentation.muted=!!p.muted;}catch(e){}
  applyPresentation();
 }
 function openPresentation(){
@@ -1127,7 +1147,7 @@ function openPresentation(){
  document.getElementById('modal-overlay').classList.remove('hidden');
  document.getElementById('modal-title').textContent='Settings';
  const options=(values,current)=>values.map(([v,l])=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+l+'</option>').join('');
- document.getElementById('modal-body').innerHTML='<div class="max-w-xl mx-auto flex flex-col gap-4"><label class="settings-row">Motion <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'motion\',this.value)">'+options([['system','Follow device'],['reduced','Reduced'],['full','Full']],presentation.motion)+'</select></label><label class="settings-row">Combat pacing <select class="nav-btn px-3 py-2 rounded" onchange="setCombatPacing(this.value)">'+options([['normal','Normal'],['fast','Fast']],combatPacing)+'</select></label><label class="settings-row">Renderer quality <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'quality\',this.value)">'+options([['auto','Automatic'],['low','Performance'],['high','Detailed']],presentation.quality)+'</select></label><label class="settings-row">Dungeon ambience <input type="checkbox" '+(presentation.ambience?'checked':'')+' onchange="setPresentation(\'ambience\',this.checked)"></label><label class="settings-row">Sound volume <input type="range" min="0" max="100" value="'+presentation.volume+'" oninput="setPresentation(\'volume\',this.value)"></label><label class="settings-row">Mute all sounds <input type="checkbox" '+(isMuted?'checked':'')+' onchange="setPresentation(\'muted\',this.checked)"></label><p class="text-xs text-zinc-400">Settings are stored on this browser, separately from named games. Reduced motion removes camera bob, flicker and combat movement effects.</p></div>';
+ document.getElementById('modal-body').innerHTML='<div class="max-w-xl mx-auto flex flex-col gap-4"><label class="settings-row">Motion <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'motion\',this.value)">'+options([['system','Follow device'],['reduced','Reduced'],['full','Full']],presentation.motion)+'</select></label><label class="settings-row">Combat pacing <select class="nav-btn px-3 py-2 rounded" onchange="setCombatPacing(this.value)">'+options([['normal','Normal'],['fast','Fast']],combatPacing)+'</select></label><label class="settings-row">Renderer quality <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'quality\',this.value)">'+options([['auto','Automatic'],['low','Performance'],['high','Detailed']],presentation.quality)+'</select></label><label class="settings-row">Dungeon ambience <input type="checkbox" '+(presentation.ambience?'checked':'')+' onchange="setPresentation(\'ambience\',this.checked)"></label><label class="settings-row">Sound volume <input type="range" min="0" max="100" value="'+presentation.volume+'" oninput="setPresentation(\'volume\',this.value)"></label><label class="settings-row">Mute all sounds <input type="checkbox" '+(isMuted?'checked':'')+' onchange="setPresentation(\'muted\',this.checked)"></label><label class="settings-row">Auto-equip best gear <input type="checkbox" '+(presentation.autoEquip?'checked':'')+' onchange="setPresentation(\'autoEquip\',this.checked)"></label><p class="text-xs text-zinc-300">When enabled, optimize active-party equipment after new gear is acquired or companions change. Class-weighted stats and relic effects guide allocation. Curses are excluded; reserve gear is untouched.</p><p class="text-xs text-zinc-400">Settings are stored on this browser, separately from named games. Reduced motion removes camera bob, flicker and combat movement effects.</p></div>';
 }
 const AMBIENCE_PROFILES=[{freq:520,q:.8},{freq:150,q:1.4},{freq:940,q:2.0},{freq:310,q:1.1},{freq:110,q:2.5},{freq:690,q:1.7}];
 let ambientNode=null,ambientGain=null,ambientFilter=null,masterAudio=null,ambientTarget=-1,masterLevel=-1;
@@ -2261,10 +2281,81 @@ function getHeroStats(hero,includeBlessing=true) {
   return s;
 }
 
-function addItemToInventory(itemId, qty = 1) {
+// Role-weighted party-wide assignment. Reserve equipment is never included.
+// The optimizer compares complete effective stats and special traits; equal scores
+// keep the incumbent, avoid curse items and never create consumables or duplicate gear.
+const AUTO_GEAR_WEIGHTS={
+ Fighter:{atk:1.6,def:1.35,mag:.25,res:.85,spd:.68,crit:.70,eva:.55,maxHp:.11,maxMp:.15},
+ Rogue:{atk:1.55,def:.85,mag:.25,res:.70,spd:1.05,crit:1.12,eva:.95,maxHp:.085,maxMp:.16},
+ Cleric:{atk:.48,def:1.05,mag:1.65,res:1.1,spd:.70,crit:.38,eva:.48,maxHp:.095,maxMp:.32},
+ Mage:{atk:.25,def:.75,mag:1.85,res:1.0,spd:.85,crit:.45,eva:.55,maxHp:.085,maxMp:.36}
+};
+let autoGearPendingState=null;
+function roleGearScore(hero,equip){
+ const h={...hero,equip},s=getHeroStats(h,false),w={...AUTO_GEAR_WEIGHTS[h.role]};
+ if(h.row==='front'){w.def+=.23;w.maxHp+=.018;}if(h.promo==='Bard'){w.mag+=.65;w.maxMp+=.16;}if(h.promo==='Templar'){w.atk+=.65;w.def+=.2;}if(h.promo==='Berserker'||h.promo==='Assassin')w.atk+=.22;
+ const traits={ignite:h.role==='Fighter'||h.role==='Rogue'?10:3,reflect:8,scout:5,reveal:9,phoenix:16,scribe:spellcaster(h)?11:1,curse:-1000};
+ let score=Object.entries(w).reduce((n,[k,v])=>n+(s[k]||0)*v,0);
+ for(const id of Object.values(equip))score+=traits[ITEMS[id]?.trait]||0;
+ return score;
+}
+function optimizePartyGear(){
+ if(!state||battle)return [];
+ const heroes=state.party,slots=GEAR_SLOTS,old=heroes.map(h=>({...h.equip})),plan=old.map(e=>({...e}));
+ // Each slot has a finite shared stock, including currently equipped pieces.
+ for(let pass=0;pass<3;pass++){
+  let improved=false;
+  for(const slot of slots){
+   const count=new Map();
+   for(const e of state.inventory)if(ITEMS[e.id]?.type===slot&&e.qty>0&&ITEMS[e.id].trait!=='curse')count.set(e.id,(count.get(e.id)||0)+e.qty);
+   for(const e of old)if(e[slot]&&ITEMS[e[slot]]?.trait!=='curse')count.set(e[slot],(count.get(e[slot])||0)+1);
+   const ids=[...count.keys()];
+   const options=heroes.map((h,i)=>{
+    // At most four heroes compete. Top four distinct owned candidates plus
+    // empty and incumbent suffice for this slot; one item can only be assigned once.
+    const value=id=>roleGearScore(h,{...plan[i],[slot]:id});
+    const top=ids.map(id=>({id,score:value(id)})).sort((a,b)=>b.score-a.score||String(a.id).localeCompare(String(b.id))).slice(0,4);
+    const incumbent=plan[i][slot];if(incumbent&&ITEMS[incumbent]?.trait!=='curse'&&!top.some(x=>x.id===incumbent))top.push({id:incumbent,score:value(incumbent)});
+    return [...top,{id:null,score:value(null)}];
+   });
+   let best=null,bestScore=-Infinity,bestChanges=Infinity;
+   const pick=[];
+   function visit(i,score,changes){
+    if(i===heroes.length){if(score>bestScore+1e-7||(Math.abs(score-bestScore)<1e-7&&changes<bestChanges)){best=[...pick];bestScore=score;bestChanges=changes;}return;}
+    for(const o of options[i]){if(o.id&&(count.get(o.id)||0)<=0)continue;if(o.id)count.set(o.id,count.get(o.id)-1);pick.push(o.id);visit(i+1,score+o.score,changes+(o.id!==plan[i][slot]?1:0));pick.pop();if(o.id)count.set(o.id,count.get(o.id)+1);}
+   }
+   visit(0,0,0);
+   if(best)best.forEach((id,i)=>{if(plan[i][slot]!==id){plan[i][slot]=id;improved=true;}});
+  }
+  if(!improved)break;
+ }
+ const changes=[];
+ heroes.forEach((h,i)=>slots.forEach(slot=>{if(old[i][slot]!==plan[i][slot]){changes.push(h.name+' · '+(ITEMS[plan[i][slot]]?.name||'Empty '+slot));if(old[i][slot])addItemToInventory(old[i][slot],1,false);}}));
+ heroes.forEach((h,i)=>slots.forEach(slot=>{if(old[i][slot]!==plan[i][slot]&&plan[i][slot])removeItemFromInventory(plan[i][slot]);}));
+ heroes.forEach((h,i)=>{h.equip=plan[i];const st=getHeroStats(h);h.hp=Math.min(h.hp,st.maxHp);h.mp=Math.min(h.mp,st.maxMp);});
+ if(changes.length){logJourney('Auto-equipped: '+changes.join('; '));renderPartyStrip();}
+ return changes;
+}
+function markAutoGear(){if(presentation.autoEquip&&state)autoGearPendingState=state;}
+function flushAutoGear(){
+ if(autoGearPendingState!==state||battle)return [];
+ autoGearPendingState=null;
+ if(!presentation.autoEquip)return [];
+ return optimizePartyGear();
+}
+function equipBestOnce(){
+ if(!state||battle)return;
+ if(!window.confirm('Optimize equipment across all four active heroes? Existing gear may be reassigned between them. Cursed items are excluded; reserve gear stays untouched.'))return;
+ const changes=optimizePartyGear();saveGame(false);openModal('inventory');
+ const el=document.getElementById('gear-opt-result');
+ if(el)el.textContent=changes.length?changes.length+' slot'+(changes.length===1?'':'s')+' changed: '+changes.join(' · '):'No stronger equipment combination found.';
+}
+
+function addItemToInventory(itemId, qty = 1, trackGear=true) {
   const existing = state.inventory.find(i => i.id === itemId);
   if (existing) existing.qty += qty;
   else state.inventory.push({ id: itemId, qty });
+  if(trackGear&&qty>0&&GEAR_SLOTS.includes(ITEMS[itemId]?.type))markAutoGear();
 }
 
 function removeItemFromInventory(itemId, qty = 1) {
@@ -2404,10 +2495,11 @@ function shortestAngleDiff(current, target) {
 
 let zBuffer = [];
 
-function renderDungeon(time) {
+function renderDungeon(time,targetCanvas=canvas,preview=false) {
   if (!state) return;
-  const w = canvas.width;
-  const h = canvas.height;
+  const ctx=targetCanvas.getContext('2d');
+  const w = targetCanvas.width;
+  const h = targetCanvas.height;
   const floor = FLOORS[state.floor];
   const grid = floor.grid;
 
@@ -2416,7 +2508,7 @@ function renderDungeon(time) {
   const ty = state.y + 0.5;
   const dx = tx - camX;
   const dy = ty - camY;
-  const calm=reducedMotion();
+  const calm=preview||reducedMotion();
   camX += dx * (calm?1:.42);
   camY += dy * (calm?1:.42);
   if (Math.hypot(dx, dy) > 0.015) bobPhase += 0.28;
@@ -2679,7 +2771,7 @@ function renderDungeon(time) {
   }
   ctx.globalAlpha = 1;
 
-  updateContextPrompt();
+  if(!preview)updateContextPrompt();
 }
 
 /* ============================================================================
@@ -3088,34 +3180,12 @@ function openModal(type) {
       const hTabs = state.party.map((h, i) => `
         <button onclick="selectedTreeHero=${i};openModal('party')" class="px-2.5 py-1 rounded text-xs font-bold border ${i === selectedTreeHero ? 'bg-amber-900/50 border-amber-400 text-amber-200' : 'bg-black/40 border-white/10 text-zinc-400'}">${h.name} <span class="text-amber-400">(${h.sp || 0} SP)</span></button>
       `).join('');
-      const nodes = SKILL_TREES[hero.role] || [];
-      const tiers = [1,2,3,4,5].map(t => {
-        const tNodes = nodes.filter(n => n.tier === t);
-        return `<div class="flex flex-col gap-2">
-          <div class="text-[10px] uppercase tracking-widest text-amber-400/80 font-bold text-center">Tier ${t} · Level ${SKILL_LEVELS[t]}+</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${tNodes.map(n => {
-            const rank = (hero.tree && hero.tree[n.id]) || 0;
-            const lockedPromo = skillNodeLocked(hero,n);
-            const maxed = rank >= n.max||(n.type==='skill'&&hero.skills.includes(n.skillId));
-            const canBuy = !lockedPromo && !maxed && (hero.sp || 0) >= 1;
-            return `<button onclick="spendSkillPoint(${selectedTreeHero}, '${n.id}')" ${canBuy ? '' : 'disabled'} class="text-left p-2.5 rounded-lg border transition-all ${maxed ? 'bg-emerald-950/35 border-emerald-400/50' : lockedPromo ? 'bg-black/40 border-zinc-700 opacity-50' : canBuy ? 'bg-amber-950/30 border-amber-400/60 hover:bg-amber-900/40' : 'bg-black/50 border-white/10 opacity-75'}">
-              <div class="flex items-center justify-between gap-1">
-                <span class="font-display text-xs font-bold text-amber-100">${n.name}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/50 ${maxed ? 'text-emerald-300' : 'text-amber-300'}">${maxed?n.max:rank}/${n.max}</span>
-              </div>
-              <div class="text-[10px] text-zinc-400 mt-0.5">${n.desc}</div>
-              ${lockedPromo ? `<div class="text-[9px] text-purple-300 mt-1">Requires ${skillNodeRequirement(n)}</div>` : ''}
-            </button>`;
-          }).join('')}</div>
-        </div>`;
-      }).join('<div class="text-center text-amber-500/40 text-xs">▼</div>');
-
       body.innerHTML = `<div class="list-pinned mb-3">${tabBar}
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-1.5">${hTabs}</div>
           <div class="text-xs text-amber-200 font-bold">Available SP: <span class="text-amber-400">${hero.sp || 0}</span></div>
         </div></div>
-        <div class="flex flex-col gap-2 bg-black/35 p-3 rounded-lg border border-amber-500/20">${tiers}</div>`;
+        <div class="flex flex-col gap-3">${treeLayout(hero)}</div>`;
       return;
     }
 
@@ -3160,7 +3230,7 @@ function openModal(type) {
           <div>
             <div class="font-display font-bold text-amber-200 flex items-center gap-1.5">${h.name} <span class="text-xs text-zinc-400 font-sans">Lv.${h.lv} ${h.promo || h.role}</span> ${canPromo ? `<button onclick="openModal('promotion')" class="text-[9px] px-1.5 py-0.5 rounded bg-purple-700/80 text-purple-100 font-bold animate-pulse">PROMOTE!</button>` : ''}</div>
             <div class="text-[11px] text-zinc-400">XP: ${h.xp}/${h.nextXp} (${Math.round(XP_MULTIPLIER[h.role]*100)}% class rate) • SP: <b class="text-amber-300">${h.sp || 0}</b></div>
-            <details class="text-xs mt-1"><summary class="text-sky-300 cursor-pointer">Known skills and spells</summary><div class="mt-1 space-y-1">${heroSkills(h).map(id=>`<div><b class="text-amber-200">${SKILLS[id].name} · ${SKILLS[id].mp} MP</b><div class="text-zinc-300 text-[10px]">${escapeSaveText(skillDetails(SKILLS[id]))}</div></div>`).join('')}</div></details>
+            <details class="text-xs mt-1"><summary class="text-sky-300 cursor-pointer">Known skills and spells</summary><div class="mt-1 space-y-1">${heroSkills(h).map(id=>`<div><b class="text-amber-200">${SKILLS[id].name} · ${SKILLS[id].mp} MP ${targetBadge(SKILLS[id])}</b><div class="text-zinc-300 text-[10px]">${escapeSaveText(skillDetails(SKILLS[id]))}</div></div>`).join('')}</div></details>
           </div>
           <button onclick="toggleHeroRow('${h.id}')" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${h.row} Row</button>
         </div>
@@ -3227,6 +3297,7 @@ function openModal(type) {
     body.innerHTML = `<div class="flex flex-col gap-3">
       <div class="list-pinned inventory-pinned flex flex-col gap-3">
       ${returnShop?'<button onclick="returnToMerchant()" class="nav-btn px-3 py-2 rounded-lg text-sm self-start">Return to merchant</button>':''}
+      <div class="flex flex-wrap items-center justify-between gap-2"><div class="text-xs text-zinc-300">Auto-equip: <b class="text-amber-200">${presentation.autoEquip?'On':'Off'}</b></div><button onclick="equipBestOnce()" class="gold-btn px-3 py-2 rounded text-xs font-bold">Equip Best for Party</button></div><p id="gear-opt-result" class="text-xs text-emerald-300" role="status"></p>
       <div class="inventory-tabs flex flex-wrap gap-1 border-b border-amber-500/30">${hTabs}</div>
       <div class="inventory-slots grid grid-cols-1 sm:grid-cols-2 gap-1.5">${slotsHtml}</div>
       <div class="inventory-pack-label font-display text-xs text-amber-300 uppercase tracking-wider mt-1">Shared Pack</div></div>
@@ -3277,7 +3348,7 @@ function equipItem(heroIdx, itemId) {
   if (battle || !hero || !it || !['weapon','armor','offhand','accessory'].includes(it.type) || !state.inventory.some(e=>e.id===itemId&&e.qty>0)) return;
   const slot = it.type;
   const prev = hero.equip[slot];
-  if (prev) addItemToInventory(prev, 1);
+  if (prev) addItemToInventory(prev, 1,false);
   hero.equip[slot] = itemId;
   removeItemFromInventory(itemId, 1);
   const stats=getHeroStats(hero);hero.hp=Math.min(hero.hp,stats.maxHp);hero.mp=Math.min(hero.mp,stats.maxMp);
@@ -3291,7 +3362,7 @@ function unequipItem(heroIdx, slot) {
   const hero = state.party[heroIdx];
   const prev = hero.equip[slot];
   if (!prev) return;
-  addItemToInventory(prev, 1);
+  addItemToInventory(prev, 1,false);
   hero.equip[slot] = null;
   const stats=getHeroStats(hero);hero.hp=Math.min(hero.hp,stats.maxHp);hero.mp=Math.min(hero.mp,stats.maxMp);
   saveGame(false);
@@ -3658,7 +3729,7 @@ function cmdSkills(page=0) {
   const list=combatSkills(hero);battle.skillPage=Math.max(0,Math.min(Math.floor((list.length-1)/9),page));
   document.getElementById('battle-commands').innerHTML=list.slice(battle.skillPage*9,battle.skillPage*9+9).map((id,i)=>{
     const sk=SKILLS[id];
-    return `<button onclick="pickSkill('${id}')"  ${hero.mp>=sk.mp&&!heroSilenced(hero,sk)?'':'disabled'} title="${escapeSaveText(skillDetails(sk))}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold text-left max-w-[260px]"><span class="block">[${i+1}] ${sk.name} <span class="text-sky-300">${sk.mp} MP</span> ${heroSilenced(hero,sk)?`<span class="text-purple-200">SILENCED</span>`:''}</span><span class="block text-[10px] leading-tight font-normal opacity-90 mt-1">${escapeSaveText(skillDetails(sk))}</span></button>`;
+    return `<button onclick="pickSkill('${id}')"  ${hero.mp>=sk.mp&&!heroSilenced(hero,sk)?'':'disabled'} title="${escapeSaveText(skillDetails(sk))}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold text-left max-w-[260px]"><span class="block">[${i+1}] ${sk.name} ${targetBadge(sk)} <span class="text-sky-300">${sk.mp} MP</span> ${heroSilenced(hero,sk)?`<span class="text-purple-200">SILENCED</span>`:''}</span><span class="block text-[10px] leading-tight font-normal opacity-90 mt-1">${escapeSaveText(skillDetails(sk))}</span></button>`;
   }).join('')+(list.length>9?`<button onclick="cmdSkills(${battle.skillPage-1})" ${battle.skillPage===0?'disabled':''} class="nav-btn px-2 py-1 rounded text-xs">Previous</button><button onclick="cmdSkills(${battle.skillPage+1})" ${(battle.skillPage+1)*9>=list.length?'disabled':''} class="nav-btn px-2 py-1 rounded text-xs">Next</button>`:'')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
 }
 function pickSkill(id) {
@@ -3935,11 +4006,11 @@ function renderSpellbook(tabBar=''){
   const tierHTML=SPELL_TIERS.map(t=>`<section class="rounded-lg p-3 bg-black/40 border border-sky-500/20"><h4 class="font-display font-bold text-sm ${hero.lv>=t.level?'text-sky-200':'text-zinc-500'} mb-2">${t.name} · Level ${t.level}+</h4><div class="grid sm:grid-cols-2 gap-2">${(t[hero.role]||[]).map(id=>{
     const sk=SKILLS[id],known=hero.skills.includes(id),eligible=hero.lv>=t.level&&(hero.spellPicks||0)>0&&questSpellUnlocked(id);
     const action=known?(sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button class="nav-btn px-2 py-1 rounded text-xs text-sky-200" onclick="chooseFieldSpell(${selectedSpellHero},'${id}')">Cast</button>`:'<span class="text-emerald-300 text-[10px]">KNOWN</span>'):eligible?`<button class="gold-btn px-2 py-1 rounded text-xs" onclick="learnSpell(${selectedSpellHero},'${id}')">Learn</button>`:'<span class="text-zinc-500 text-[10px]">'+(!questSpellUnlocked(id)?'Quest locked':hero.lv<t.level?'LOCKED':'No picks')+'</span>';
-    return `<div class="p-2 rounded border border-white/10 ${known?'bg-emerald-950/20':'bg-black/30'}"><div class="flex justify-between gap-2 items-center"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP</b>${action}</div><p class="text-[11px] text-zinc-300 mt-1">${escapeSaveText(skillDetails(sk))}</p></div>`;
+    return `<div class="p-2 rounded border border-white/10 ${known?'bg-emerald-950/20':'bg-black/30'}"><div class="flex justify-between gap-2 items-center"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP ${targetBadge(sk)}</b>${action}</div><p class="text-[11px] text-zinc-300 mt-1">${escapeSaveText(skillDetails(sk))}</p></div>`;
   }).join('')}</div></section>`).join('');
   const tierIds=new Set(SPELL_TIERS.flatMap(t=>t[hero.role]||[]));
   const extra=heroSkills(hero).filter(id=>!tierIds.has(id));
-  const extraHTML=extra.length?`<section class="rounded-lg p-3 bg-black/40 border border-purple-500/20"><h4 class="font-display text-sm text-purple-200 font-bold mb-2">Other known spells</h4>${extra.map(id=>{const sk=SKILLS[id];return `<div class="rounded border border-white/10 p-2 mb-1"><div class="flex items-center justify-between gap-2"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP</b>${sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button onclick="chooseFieldSpell(${selectedSpellHero},'${id}')" class="nav-btn px-2 py-1 rounded text-xs">Cast</button>`:''}</div><p class="text-xs text-zinc-300">${escapeSaveText(skillDetails(sk))}</p></div>`;}).join('')}</section>`:'';
+  const extraHTML=extra.length?`<section class="rounded-lg p-3 bg-black/40 border border-purple-500/20"><h4 class="font-display text-sm text-purple-200 font-bold mb-2">Other known spells</h4>${extra.map(id=>{const sk=SKILLS[id];return `<div class="rounded border border-white/10 p-2 mb-1"><div class="flex items-center justify-between gap-2"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP ${targetBadge(sk)}</b>${sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button onclick="chooseFieldSpell(${selectedSpellHero},'${id}')" class="nav-btn px-2 py-1 rounded text-xs">Cast</button>`:''}</div><p class="text-xs text-zinc-300">${escapeSaveText(skillDetails(sk))}</p></div>`;}).join('')}</section>`:'';
   return `<div class="flex flex-col gap-3"><div class="list-pinned flex flex-col gap-2">${tabBar}<div class="flex flex-wrap gap-2">${hTabs}</div><div class="glass-panel rounded-lg p-3"><b class="text-sky-200">${hero.spellPicks||0} unspent spell choices</b> <span class="text-xs text-zinc-300">• ${hero.mp}/${getHeroStats(hero).maxMp} MP</span><p class="text-xs text-zinc-300 mt-1">Earn one choice per level. Learn any unlocked spell or save choices for higher tiers. Known legacy and promotion spells remain usable.</p></div></div>${tierHTML}${extraHTML}</div>`;
 }
 function learnSpell(index,id){
@@ -4277,6 +4348,7 @@ function finishCharCreate() {
   document.getElementById('char-create-screen').classList.add('hidden');
   initAudio();
   resizeCanvas();
+  markAutoGear();
   openTownHub('inn');
 }
 
@@ -4424,12 +4496,12 @@ function renderPromotionOptions(inModal) {
             <span class="font-display font-bold text-amber-200">${h.name}</span>
             <span class="text-xs text-zinc-400">Lv.${h.lv} ${h.promo ? `<b class="text-purple-300">${h.promo}</b>` : h.role}</span>
           </div>
-          ${h.promo ? `<div class="text-xs text-emerald-300">Class upgraded to <b>${h.promo}</b>. Unlock Tier 3 nodes in the Skill Tree!</div>`
+          ${h.promo ? `<div class="text-xs text-emerald-300">Class upgraded to <b>${h.promo}</b>. Promotion mastery unlocks at level 5; your exclusive Tier 4 path opens at level 8.</div>`
             : h.lv < 3 ? `<div class="text-xs text-zinc-500">Reach Level 3 to unlock promotions.</div>`
             : `<div class="grid grid-cols-2 gap-2">${opts.map((p, oi) => `
               <button onclick="promoteHero(${i}, ${oi}, ${inModal})" class="gold-btn p-2 rounded-lg text-left flex flex-col gap-0.5">
                 <span class="font-display text-xs font-bold text-amber-100">${p.name}</span>
-                <span class="text-[10px] text-zinc-300 leading-tight">${p.desc}</span>
+                <span class="text-[10px] text-zinc-300 leading-tight">${p.desc}</span>${targetBadge(SKILLS[p.skill])}
               </button>
             `).join('')}</div>`}
         </div>`;
@@ -4587,6 +4659,7 @@ function snapshotGame() {
 
 function saveGame(showToast = false) {
   if (!state || battle) return false;
+  flushAutoGear();
   try {
     migrateLegacySave();
     localStorage.setItem(SAVE_KEY, JSON.stringify(snapshotGame()));
@@ -4598,6 +4671,48 @@ function saveGame(showToast = false) {
     storageWarningShown = true;
     return false;
   }
+}
+
+// Preview each snapshot using the actual raycaster and minimap, at reduced resolution.
+// All shared renderer references are restored synchronously in finally; no saved
+// game is restored, no progress is changed, and no thumbnail bytes are persisted.
+function renderSavedPreview(snapshot,scene,map){
+ if(!snapshot||!scene||!map)return false;
+ const active=state,grids=FLOORS.map(f=>f.grid),camera=[camX,camY,camAngle,bobPhase,zBuffer];
+ try{
+  state=normalizeExpedition(JSON.parse(JSON.stringify(snapshot)));
+  state.openedChests||={};state.unlockedDoors||={};resetDungeonDoors(state.unlockedDoors);applyQuestShortcut();applyExplorationLayout();
+  camX=state.x+.5;camY=state.y+.5;camAngle=angleToTarget(state.dir);bobPhase=0;
+  renderDungeon(0,scene,true);drawMinimap(map);return true;
+ }catch(e){return false;}
+ finally{state=active;FLOORS.forEach((f,i)=>f.grid=grids[i]);[camX,camY,camAngle,bobPhase,zBuffer]=camera;}
+}
+function savePreviewHTML(id){
+ return '<div class="save-previews" aria-label="Saved dungeon preview and explored map"><figure><canvas id="save-scene-'+id+'" width="192" height="116" role="img" aria-label="Dungeon scene at saved position"></canvas><figcaption>Dungeon</figcaption></figure><figure><canvas id="save-map-'+id+'" width="116" height="116" role="img" aria-label="Explored map at saved position"></canvas><figcaption>Map</figcaption></figure></div>';
+}
+function suggestSaveName(slots=[],date=new Date()){
+ if(!state)return '';
+ const loc=!document.getElementById('town-screen').classList.contains('hidden')?'Oakhaven':FLOORS[state.floor].code+' ('+state.x+', '+state.y+')';
+ const base=loc+' · '+date.toLocaleDateString([],{month:'short',day:'numeric'})+' '+date.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ let name=base,n=2;const names=new Set(slots.map(s=>s.name.toLocaleLowerCase()));
+ while(names.has(name.toLocaleLowerCase()))name=base+' ('+(n++)+')';
+ return name.slice(0,60);
+}
+const TARGET_LABEL={enemy:'1 foe',ally:'1 ally',all_enemies:'All foes',all_allies:'All allies',field:'Field'};
+function targetBadge(sk){
+ if(!sk||!TARGET_LABEL[sk.target])return '';
+ const group=sk.target.startsWith('all_'),field=sk.target==='field';
+ const symbol=field?'◇':group?'●●●':'●';
+ return '<span class="target-badge '+(group?'target-group':field?'target-field':'target-single')+'" title="'+escapeSaveText(field?'Exploration only':group?'Group target':'Single target')+'"><span aria-hidden="true">'+symbol+'</span> '+TARGET_LABEL[sk.target]+'</span>';
+}
+function treeNodeHTML(hero,n){
+ const rank=hero.tree?.[n.id]||0,locked=skillNodeLocked(hero,n),maxed=rank>=n.max||(n.type==='skill'&&hero.skills.includes(n.skillId)),canBuy=!locked&&!maxed&&(hero.sp||0)>=1;
+ return '<button onclick="spendSkillPoint('+selectedTreeHero+',\''+n.id+'\')" '+(canBuy?'':'disabled')+' class="tree-node text-left rounded-lg border '+(maxed?'bg-emerald-950/35 border-emerald-400/50':locked?'bg-black/40 border-zinc-700':'bg-amber-950/30 border-amber-400/40')+'"><div class="flex items-center justify-between gap-2"><b class="font-display text-amber-100">'+n.name+'</b><span class="text-xs '+(maxed?'text-emerald-300':'text-amber-300')+'">'+(maxed?n.max:rank)+'/'+n.max+'</span></div><p class="text-zinc-300 mt-1">'+n.desc+'</p>'+(n.type==='skill'?targetBadge(SKILLS[n.skillId]):'')+'<div class="text-xs mt-1 '+(locked?'text-purple-300':maxed?'text-emerald-300':'text-zinc-400')+'">'+(locked?'Locked · '+skillNodeRequirement(n):maxed?'Mastered':(hero.sp||0)>0?'1 SP':'No SP available')+'</div></button>';
+}
+function treeLayout(hero){
+ const nodes=SKILL_TREES[hero.role]||[],promotions=PROMOTIONS[hero.role]||[];
+ const section=t=>'<section class="tree-tier"><h4 class="font-display text-amber-200 font-bold mb-2">Tier '+t+' · Level '+SKILL_LEVELS[t]+'+</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+nodes.filter(n=>n.tier===t).map(n=>treeNodeHTML(hero,n)).join('')+'</div></section>';
+ return '<details class="tree-guide" open><summary class="font-display text-amber-200 font-bold cursor-pointer">How skill trees work</summary><p class="mt-2 text-sm text-zinc-200">Gain 1 skill point (SP) each level, plus 1 on promotion. Spend one point per rank. Passive ranks stack; learned techniques are usable in combat. A node needs its listed level and sometimes a class upgrade, but does not require buying a node above it. Unspent points carry forward.</p><p class="mt-2 text-sm text-zinc-200">At level 3 choose one permanent class upgrade. Both paths share tiers 1–3 and 5; tier 3 requires promotion and level 5, and exclusive tier-4 nodes unlock at level 8. Clerics and mages learn spells separately in the Spellbook.</p></details><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared training</h4>'+[1,2,3].map(section).join('')+'</div><div class="tree-path-heading"><h4 class="font-display text-lg text-purple-200">Advanced paths · Tier 4 · Level 8+</h4><button onclick="openModal(\'promotion\')" class="nav-btn px-3 py-2 rounded text-xs">Class upgrades</button></div><div class="tree-branches">'+promotions.map((p,i)=>'<section class="tree-branch branch-'+i+'"><div class="font-display font-bold">'+p.name+'</div><p class="text-xs mt-1 mb-2">'+(hero.promo===p.name?'Chosen path':hero.promo?'Other path · unavailable':'Choose this class upgrade at level 3')+'</p>'+nodes.filter(n=>n.promo===p.name&&n.tier===4).map(n=>treeNodeHTML(hero,n)).join('')+'</section>').join('')+'</div><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared mastery</h4>'+section(5)+'</div>';
 }
 
 function saveInfo(snapshot) {
@@ -4624,14 +4739,15 @@ function renderSaveManager(message = '') {
   try { auto = readAutosave(); } catch (e) { error = 'The autosave could not be read.'; }
   const canSave = !!state && !battle;
   const sorted = [...slots].sort((a,b) => (b.snapshot._save?.savedAt || '').localeCompare(a.snapshot._save?.savedAt || ''));
-  const cards = sorted.map(slot => `<div class="rounded-lg border border-amber-500/25 bg-black/45 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  const cards = sorted.map(slot => `<div class="save-card rounded-lg border border-amber-500/25 bg-black/45 p-3">
+    ${savePreviewHTML(slot.id)}
     <div class="min-w-0"><div class="font-display font-bold text-sm text-amber-100 break-words">${escapeSaveText(slot.name)}</div>${saveInfo(slot.snapshot)}</div>
     <div class="flex gap-2 shrink-0"><button onclick="restoreNamedGame('${slot.id}')" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Restore</button>
     <button onclick="deleteNamedGame('${slot.id}')" class="nav-btn px-3 py-2 rounded-lg text-xs" aria-label="Delete ${escapeSaveText(slot.name)}">Delete</button></div></div>`).join('');
   body.innerHTML = `<div class="flex flex-col gap-4">
     ${canSave ? `<form onsubmit="event.preventDefault();saveNamedGame()" class="rounded-lg border border-amber-400/40 bg-amber-950/20 p-3 flex flex-col gap-2">
       <label for="save-name" class="font-display font-bold text-amber-200 text-sm">Save current game</label>
-      <div class="flex flex-wrap gap-2"><input id="save-name" maxlength="60" required autocomplete="off" placeholder="e.g. Before the boss fight"
+      <div class="flex flex-wrap gap-2"><input id="save-name" maxlength="60" required autocomplete="off" value="${escapeSaveText(suggestSaveName(slots))}" placeholder="Name your saved game"
         class="flex-1 min-w-[160px] rounded-lg border border-amber-500/50 bg-black/55 px-3 py-2 text-sm text-amber-100 focus:outline-none focus:border-amber-200">
         <button type="submit" class="gold-btn rounded-lg px-4 py-2 text-xs font-bold">Save named game</button></div>
       <p class="text-[11px] text-zinc-400">Named saves keep a fixed snapshot. Saving with an existing name asks before replacing it.</p>
@@ -4641,8 +4757,8 @@ function renderSaveManager(message = '') {
       ${cards || '<p class="text-xs text-zinc-400">No named saved games yet.</p>'}
     </section>
     <section class="flex flex-col gap-2 border-t border-amber-500/25 pt-3"><h4 class="font-display font-bold text-amber-200 text-sm">Autosave</h4>
-      ${auto ? `<div class="rounded-lg border border-emerald-500/25 bg-emerald-950/20 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div><div class="font-bold text-emerald-200 text-xs">Latest progress</div>${saveInfo(auto)}</div>
+      ${auto ? `<div class="save-card rounded-lg border border-emerald-500/25 bg-emerald-950/20 p-3">
+        ${savePreviewHTML('autosave')}<div><div class="font-bold text-emerald-200 text-xs">Latest progress</div>${saveInfo(auto)}</div>
         <button onclick="restoreFromSave()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold shrink-0">Restore autosave</button>
       </div>` : '<p class="text-xs text-zinc-400">No autosave yet.</p>'}
       <p class="text-[11px] text-zinc-400">Autosave is updated during play. A new game replaces it, but never replaces named saves. Saves are stored in this browser on this device.</p>
@@ -4656,8 +4772,9 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.3</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.3.1</p>
   </div>`;
+  for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
 }
 
 function saveNamedGame(nameOverride) {
@@ -4699,6 +4816,7 @@ function deleteNamedGame(id) {
 
 function restoreSnapshot(snapshot, label) {
   if (battle || !validSnapshot(snapshot)) throw new Error('Cannot restore this snapshot.');
+  autoGearPendingState=null;
   state = normalizeExpedition(JSON.parse(JSON.stringify(snapshot))); // Never mutate a named snapshot in storage.
   selectDifficulty(state.difficulty);
   document.getElementById('difficulty-picker').value=state.difficulty;
@@ -4747,6 +4865,7 @@ function startNewGame() {
   markExplored();
   ['title-screen','end-screen','town-screen','char-create-screen','battle-overlay'].forEach(id => document.getElementById(id).classList.add('hidden'));
   battle = null;
+  markAutoGear();
   initAudio();
   resizeCanvas();
   saveGame(false);

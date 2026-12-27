@@ -1,5 +1,12 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.3.1
+
+- Prefill unique editable location/time save names; draw dungeon and explored-map previews for named games and autosave from each saved snapshot, including legacy games, without changing progress or using thumbnail storage.
+- Add optional browser-level auto-equip and a confirmed one-time Equip Best for Party control. Class-weighted shared-stock assignments preserve inventory and reserve gear, exclude curses, and never change equipment mid-combat or on restore.
+- Separate shared skill tiers from two promotion-specific paths, add skill-point and level-gate help, and show single-target/group/field icons in combat, spellbook, Academy, and other relevant views.
+- 46 regression groups passed; local desktop and phone-size saved-game layout verified, along with skill-tree branches and equipment controls.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.3
 
 - Add twenty original distinct creature illustrations, unique guardian introductions, elemental spell overlays and sound cues, floor-specific ambient noise, torch tint, and animated shrine/portal details.
