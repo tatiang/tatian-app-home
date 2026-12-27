@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 26, 2026 — Sanctum of the Mad Overlord 1.8.0
+
+- Implement weapon and elemental affinities, attack accuracy, enemy formation, visible weaknesses/resistances, temporary combat effects and frozen-target synergies.
+- Introduce Moss Troll, Cinder Acolyte, Veilblade and Bone Weaver. Add enemy healing, regeneration, selective rear-row attacks, guard interception, reinforcements, morale, flight and surrender.
+- Add Protect [P], martial counterattacks, accept surrender [Y], tactics help [?], contextual surprise/ambush rounds, and actual spell silence. Temporary effects remain battle-local; existing saved games stay compatible.
+- Differentiate each guardian with armored stances, reflection/undead summons, burn, ward, silence or fear. Preserve telegraph and interruption counterplay.
+- Test elemental interactions, status duration, guard/protect, enemy AI, summons, surrender, initiative, boss phases and earlier save/progression behavior. Advance shared roadmap and Claude Code handoff to v1.9.
+
 Dec 26, 2026 — Sanctum of the Mad Overlord 1.7.0
 
 - Slow character advancement with a 140 base XP threshold, 1.40 per-level growth, and Rogue/Fighter/Cleric/Mage class weights of 90/100/115/130%. Reduce XP from weak enemies and reward unique exploration milestones, treasures, and optional discoveries.

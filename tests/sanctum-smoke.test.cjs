@@ -13,7 +13,7 @@ let confirmAnswer=true; const window={addEventListener(){},confirm(){return conf
 const math=Object.create(Math);math.random=()=>0.4;
 const sand={window,document:doc,localStorage,Math:math,console,requestAnimationFrame:()=>0,setTimeout:fn=>{scheduled.push(fn);return scheduled.length},clearTimeout(){}};
 vm.createContext(sand);
-vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,guardianPending,beginGuardian,validSnapshot,drawMinimap,skillDetails,xpRequired,gainExperience,combatXP,learnSpell,availableSpells,openSpellbook,castFieldSpell,spendSkillPoint,collectExplorationXP,enemyDamage,openSkillProgress,promoteHero,openHeroProgress,get floors(){return FLOORS}};',sand);
+vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,guardianPending,beginGuardian,validSnapshot,drawMinimap,skillDetails,xpRequired,gainExperience,combatXP,learnSpell,availableSpells,openSpellbook,castFieldSpell,spendSkillPoint,collectExplorationXP,enemyDamage,damageMultiplier,damageType,enemyStrike,cmdProtect,protectAlly,acceptSurrender,summonEnemy,periodicDamage,decayEffects,chooseEnemyTarget,cmdTactics,openSkillProgress,promoteHero,openHeroProgress,get floors(){return FLOORS}};',sand);
 const g=window.testGame;
 const legacy=g.createInitialState();
 legacy.party[0].lv=3;legacy.party[0].xp=47;legacy.gold=321;
@@ -186,3 +186,42 @@ const prior=JSON.parse(JSON.stringify(g.snapshotGame()));prior.party[3].lv=5;pri
 local.set('sanctum_mad_overlord_save_v1',JSON.stringify(prior));assert(g.restoreFromSave());const migrated=g.state.party[3];assert.equal(migrated.lv,5);assert(migrated.skills.includes('fireball'));assert.equal(migrated.spellPicks,4);assert.equal(migrated.xp,Math.floor(migrated.nextXp/2));
 g.saveNamedGame('Progression test');const progressSlot=g.readNamedSaves().find(s=>s.name==='Progression test');g.startNewGame();g.restoreNamedGame(progressSlot.id);assert.equal(g.state.party[3].spellPicks,4);assert(g.state.party[3].skills.includes('fireball'));
 console.log('PASS: legacy percentage XP migration, retained legacy spells, retroactive choices and named-save round trip.');
+
+// Tactical combat test helpers explicitly select the next actor, preserving the real command handlers.
+function heroTurn(h){g.battle.turnQueue=[{side:'hero',id:h.id,name:h.name}];g.battle.mode='main';g.battle.turnPrepared=true;}
+function enemyTurn(e){g.battle.turnQueue=[{side:'enemy',id:e.uid,name:e.name}];g.battle.mode='enemy';g.battle.turnPrepared=true;}
+g.startNewGame();assert.equal(g.damageMultiplier({id:'skeleton'},'blunt'),1.35);assert.equal(g.damageMultiplier({id:'skeleton'},'pierce'),.70);
+assert.equal(g.damageType(g.state.party[1],null),'pierce');
+g.startBattle(['skeleton']);let skel=g.battle.enemies[0],hero=g.state.party[0];
+hero.equip.weapon='oak_mace';heroTurn(hero);math.random=()=>.4;const hpBefore=skel.hp;g.cmdAttack();
+assert(skel.hp<hpBefore);assert(elements.get('battle-log').textContent.includes('WEAK'));
+g.startNewGame();g.startBattle(['mimic']);const mage=g.state.party[3];mage.skills.push('ice_prison');heroTurn(mage);math.random=()=>.2;g.cmdSkills();g.pickSkill('ice_prison');
+let mimic=g.battle.enemies[0];assert(mimic.effects.frozen>0);const tank2=g.state.party[0];tank2.equip.weapon='oak_mace';heroTurn(tank2);g.cmdAttack();assert(!mimic.effects.frozen);assert(!mimic.stun);assert(elements.get('battle-log').textContent.includes('ICE SHATTER'));
+g.startNewGame();g.startBattle(['slime']);const caster=g.state.party[3];heroTurn(caster);
+g.battle.heroEffects[caster.id].silence=2;g.cmdSkills();const mana=caster.mp;g.pickSkill('frostbolt');assert.equal(caster.mp,mana);assert.equal(g.battle.mode,'skills');g.cancelBattleChoice();
+const poisonHero=g.state.party[0],fx=g.battle.heroEffects[poisonHero.id];fx.burn=2;fx.bleed=2;const beforeDots=poisonHero.hp;
+g.periodicDamage('hero',poisonHero,fx);assert(poisonHero.hp<beforeDots);g.decayEffects(fx);assert.equal(fx.burn,1);g.decayEffects(fx);assert.equal(fx.burn,0);
+console.log('PASS: weapon affinities, frozen-to-blunt synergy, silence blocks casting, and timed damage effects.');
+g.startNewGame();g.startBattle(['goblin']);heroTurn(g.state.party[0]);
+const protector=g.state.party[0],protectedHero=g.state.party[2],goblin=g.battle.enemies[0];
+g.cmdProtect();assert.equal(g.battle.mode,'protect_target');g.protectAlly(2);assert.equal(g.battle.protectors[protectedHero.id],protector.id);
+const protectedHP=protectedHero.hp,protectorHP=protector.hp,goblinHP=goblin.hp;
+math.random=()=>.45;g.enemyStrike(goblin,protectedHero,false);assert.equal(protectedHero.hp,protectedHP);assert(protector.hp<protectorHP);assert(goblin.hp<goblinHP);assert(!g.battle.protectors[protectedHero.id]);
+console.log('PASS: protected ally avoids physical strike, guard absorbs it and counters once.');
+g.startNewGame();g.startBattle(['cultist','troll']);let cultist=g.battle.enemies[0],troll=g.battle.enemies[1];troll.hp=20;enemyTurn(cultist);g.runEnemyTurn(cultist.uid);assert(troll.hp>20);
+const trollHP=troll.hp;enemyTurn(troll);g.runEnemyTurn(troll.uid);assert(troll.hp>trollHP);
+troll.regenBlocked=2;const blockedHP=troll.hp;enemyTurn(troll);g.runEnemyTurn(troll.uid);assert.equal(troll.hp,blockedHP);
+g.startNewGame();g.startBattle(['assassin']);const ass=g.battle.enemies[0];assert.equal(g.chooseEnemyTarget(ass,g.state.party,false).row,'back');
+g.startNewGame();g.startBattle(['necromancer']);const necro=g.battle.enemies[0];enemyTurn(necro);math.random=()=>.1;g.runEnemyTurn(necro.uid);
+assert.equal(g.battle.enemies.length,2);const summon=g.battle.enemies[1];assert(summon.summoned);assert.equal(summon.xp,0);assert.equal(summon.gold,0);assert(!g.battle.turnQueue.some(u=>u.id===summon.uid));
+console.log('PASS: enemy healing, regeneration and fire blockade, rear-row targeting, and limited reward-free summoning.');
+g.startNewGame();g.startBattle(['goblin']);const yielding=g.battle.enemies[0];yielding.hp=3;enemyTurn(yielding);math.random=()=>.5;g.runEnemyTurn(yielding.uid);assert(yielding.yielding);
+const goldBefore=g.state.gold;heroTurn(g.state.party[0]);g.acceptSurrender();assert(!g.battle);assert.equal(g.state.gold,goldBefore+12);
+g.startNewGame();math.random=()=>.01;g.startBattle(['slime'],false,null,null,true);assert.equal(g.battle.opener,'ambush');assert(g.battle.turnQueue.every(u=>u.side==='enemy'));
+g.startNewGame();math.random=()=>.99;g.startBattle(['slime'],false,null,null,true);assert.equal(g.battle.opener,'surprise');assert(g.battle.turnQueue.every(u=>u.side==='hero'));
+console.log('PASS: morale and surrender with reduced loot, contextual surprise and ambush rounds.');
+g.startNewGame();math.random=()=>.4;g.startBattle(['mirror_regent'],true,null,2);const mirror=g.battle.enemies[0];mirror.hp=mirror.maxHp*.5;enemyTurn(mirror);g.runEnemyTurn(mirror.uid);
+assert(mirror.charging);assert(g.battle.enemies.some(e=>e.summoned&&e.id==='wraith'));assert(elements.get('battle-log').textContent.includes('reinforcement'));
+g.startNewGame();g.startBattle(['vault_colossus'],true,null,3);const vault=g.battle.enemies[0];vault.hp=vault.maxHp*.5;enemyTurn(vault);g.runEnemyTurn(vault.uid);assert(vault.charging&&vault.guarding);
+g.startNewGame();g.startBattle(['eclipse_oracle'],true,null,4);const oracle=g.battle.enemies[0];oracle.hp=oracle.maxHp*.5;enemyTurn(oracle);g.runEnemyTurn(oracle.uid);assert(oracle.charging&&oracle.magicWard);
+console.log('PASS: distinct boss phase reinforcement, armored stance and magic ward.');

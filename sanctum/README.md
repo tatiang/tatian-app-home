@@ -32,4 +32,4 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v1.7.0 (2026-12-26): larger XP thresholds by class, separate learned-spell choices, five spell tiers, field spells, tiered martial abilities and promotion mastery, exploration rewards and legacy-save migration. See roadmap for future work.
+v1.8.0 (2026-12-26): tactical combat with weapon and elemental damage affinities, enemy roles and morale, status effects, tactical protection/counterattacks, contextual initiative, and unique guardian phases. The class progression and spellbook from v1.7 remain compatible. See roadmap for future work.

@@ -8,4 +8,4 @@ Use this file when working on Sanctum of the Mad Overlord with Claude Code or an
 - Data definitions and mechanics are grouped in the single HTML file. Prefer clear, reusable functions, consistent data schemas, and useful comments. Keep keyboard and mouse/touch actions equivalent.
 - Run `node tests/sanctum-smoke.test.cjs` from the root; add regression tests for new mechanics, save migrations and progression. Mocked canvas/DOM checks are not a replacement for browser playtesting.
 - Update the game version, root changelog and roadmap status on each release. Commit only intended files and retain unrelated site changes. Verify the published build when possible.
-- Next planned release: v1.8, tactical combat. Review the roadmap for scope; avoid implementing every future system at once.
+- Next planned release: v1.9, living dungeon. Review the roadmap for scope; avoid implementing every future system at once.

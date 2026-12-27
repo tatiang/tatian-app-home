@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-26 • Current release: v1.7.0
+Last updated: 2026-12-26 • Current release: v1.8.0
 
 ## Design direction
 
@@ -11,8 +11,8 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | Release | Status | Scope |
 | --- | --- | --- |
 | 1.7 | Implemented (balance playtest pending) | Class-specific XP, slower advancement, spell tiers and spellbook, field spells, expanded level-gated skill trees, exploration XP |
-| 1.8 | Next | Tactical combat, distinct enemy behavior, elemental damage, status conditions, initiative, counterattacks, enemy morale, boss phases |
-| 1.9 | Planned | Living dungeon, NPCs, traveling merchants, rival adventurers, ambushes, dynamic events and discoveries |
+| 1.8 | Implemented (balance playtest pending) | Tactical combat, distinct enemy behavior, elemental damage, status conditions, initiative, counterattacks, enemy morale, boss phases |
+| 1.9 | Next | Living dungeon, NPCs, traveling merchants, rival adventurers, ambushes, dynamic events and discoveries |
 | 2.0 | Planned | Story and quests, branching decisions, NPC reputation and lasting consequences |
 | 2.1 | Planned | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
 | 2.2 | Planned | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
@@ -30,7 +30,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Migrate pre-1.7 saves by retaining level, gear, known spells, skill points and the percentage progress to the next level; award accrued spell choices. Maintain independent named saves and autosave.
 - Follow-up: measure actual fights/level and time-to-floor in playtests. Aim for meaningful advancement without grinding; adjust thresholds, rewards, monster stats and recovery economy together.
 
-## 1.8 — tactical combat
+## 1.8 — tactical combat (implemented)
 
 - Enemy attack selection: protect healers, use front/back rows, reinforcements, surrender, escape, summoning.
 - Elemental and weapon-type resistance/weakness; communicate the interaction and avoid opaque damage rules.
@@ -38,6 +38,17 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Tactical synergy, guard/protect an ally, interrupts, counterattacks, surprise rounds and ambushes.
 - Distinct guardian phases with telegraphed attacks and counterplay. Avoid making bosses merely larger health pools.
 - Keep turn order and damage/heal overlays accurate; test single and multi-target effects.
+
+### Shipped in v1.8.0
+
+- Nine damage affinities; visible enemy weaknesses/resistances, enemy rows, tactical profiles, affinity labels, weapon and spell damage typing.
+- Distinct Moss Troll, Cinder Acolyte, Veilblade and Bone Weaver enemies. Regeneration (fire suppresses it), healing other enemies, rear targeting, guard interception, summoning, morale, flight and surrender. Summoned/escaped enemies grant no XP or gold; surrender grants partial rewards.
+- Burn, bleed, frozen, silence, blindness and fear with defined turn durations. Frozen foes can be thawed or shattered for bonus damage. Opposing spellcasters can be silenced; ward and cleansing spells have practical effects.
+- Protect [P], accept surrender [Y], tactics help [?], guarded martial counterattacks, accuracy/misses, contextual surprise or ambush rounds.
+- Guardian mechanics: Warden fortification, Sentinel burns, Regent summons a reflection, Colossus defensive counter, Oracle ward and silence, Malakor summons undead and causes fear. All keep telegraphed attacks and interrupt counterplay.
+- Regression coverage includes actual effects, guard redirection, enemy archetypes, morale, initiative and boss phases. New effects are battle-local, preserving v1.7 saves without destructive migration.
+- Follow-up: evaluate damage affinity balance, boss phase intensity, and tactics readability in a full browser campaign. Later releases will extend equipment-specific effects and environmental encounters.
+
 
 ## 1.9 — living dungeon
 

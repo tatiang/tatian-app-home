@@ -94,6 +94,8 @@
 
     /* Effects live outside the rerendered cards so each target keeps its animation. */
     #target-fx-layer { position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden; }
+    #enemy-stage[data-crowded="true"] button svg {width:clamp(42px,9vw,88px);height:clamp(42px,9vw,88px);}
+    #enemy-stage[data-crowded="true"] button {max-width:160px;flex:0 1 145px;}
     .target-fx { position:absolute; pointer-events:none; color:var(--fx-color); }
     .target-fx::before { content:""; position:absolute; inset:0; border-radius:10px;
       border:2px solid currentColor; box-shadow:inset 0 0 24px currentColor,0 0 12px currentColor;
@@ -131,7 +133,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v1.7.0 • Built Dec 26, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v1.8.0 • Built Dec 26, 2026</span>
       </div>
     </div>
 
@@ -195,7 +197,7 @@
         </div>
 
         <!-- Enemy Stage -->
-        <div id="enemy-stage" class="flex-1 flex items-center justify-center gap-2 sm:gap-6 px-2 py-2 overflow-y-auto min-h-0"></div>
+        <div id="enemy-stage" class="flex-1 flex items-center justify-center flex-wrap content-center gap-2 sm:gap-4 px-2 py-2 overflow-y-auto min-h-0"></div>
 
         <!-- Battle Command Bar -->
         <div class="p-2.5 sm:p-3 flex flex-col items-center gap-2">
@@ -574,19 +576,20 @@ const SKILLS = {
   lightning_arc:{id:'lightning_arc',name:'Lightning Arc',mp:10,target:'all_enemies',power:1.15,stat:'mag',desc:'Lightning jumps between every foe.'},
   reveal_secrets:{id:'reveal_secrets',name:'Reveal Secrets',mp:6,target:'field',stat:'mag',field:'reveal',desc:'In the dungeon, reveals nearby map squares and hints at unopened treasure and discoveries.'},
   mana_ward:{id:'mana_ward',name:'Mana Ward',mp:9,target:'ally',stat:'mag',ward:2,desc:'Halves magical damage received by one ally for their next two turns.'},
-  ice_prison:{id:'ice_prison',name:'Ice Prison',mp:15,target:'enemy',power:.85,stat:'mag',stunChance:1,bossStunChance:.3,stunTurns:2,desc:'Freezes ordinary enemies for two turns and interrupts charged attacks. Bosses have a 30% chance to lose one turn.'},
+  ice_prison:{id:'ice_prison',name:'Ice Prison',mp:15,target:'enemy',power:.85,stat:'mag',stunChance:1,bossStunChance:.3,stunTurns:2,desc:'Freezes ordinary enemies for two turns; blunt damage shatters ice and fire thaws it for bonus damage. Interrupts charged attacks. Bosses have a 30% chance to lose one turn.'},
   firestorm:{id:'firestorm',name:'Firestorm',mp:22,target:'all_enemies',power:2.1,stat:'mag',desc:'A devastating wave of flame.'},
   time_distortion:{id:'time_distortion',name:'Time Distortion',mp:23,target:'all_enemies',power:.7,stat:'mag',delay:true,desc:'Deals light damage and moves each unacted enemy to the end of the current round.'},
   meteor:{id:'meteor',name:'Meteor',mp:32,target:'all_enemies',power:2.65,stat:'mag',desc:'Calls down a catastrophic meteor shower.'},
   star_lance:{id:'star_lance',name:'Star Lance',mp:27,target:'enemy',power:3.15,stat:'mag',desc:'Concentrates immense arcane power on one foe.'},
   holy_spark:{id:'holy_spark',name:'Holy Spark',mp:4,target:'enemy',power:1.05,stat:'mag',desc:'A low-cost bolt of radiant light.'},
-  purify:{id:'purify',name:'Purify',mp:5,target:'ally',heal:.45,stat:'mag',cure:true,field:'heal',desc:'Cures poison and restores a little health.'},
+  purify:{id:'purify',name:'Purify',mp:5,target:'ally',heal:.45,stat:'mag',cure:true,field:'heal',desc:'Cures poison and combat ailments; restores a little health.'},
   guardian_spirit:{id:'guardian_spirit',name:'Guardian Spirit',mp:10,target:'ally',stat:'mag',guard:true,desc:'Grants one ally damage reduction until their next turn.'},
-  cleansing_wave:{id:'cleansing_wave',name:'Cleansing Wave',mp:15,target:'all_allies',heal:.8,stat:'mag',cure:true,field:'heal',desc:'Restores health and cures poison for the living party.'},
+  cleansing_wave:{id:'cleansing_wave',name:'Cleansing Wave',mp:15,target:'all_allies',heal:.8,stat:'mag',cure:true,field:'heal',desc:'Restores health and cures poison and combat ailments for the living party.'},
+  silencing_word:{id:'silencing_word',name:'Silencing Word',mp:11,target:'enemy',power:.65,stat:'mag',desc:'A radiant seal that disrupts magical abilities and charged spells.'},
   radiant_spear:{id:'radiant_spear',name:'Radiant Spear',mp:15,target:'enemy',power:2.2,stat:'mag',desc:'Pierces one enemy with radiant magic.'},
   resurrection:{id:'resurrection',name:'Resurrection',mp:22,target:'ally',heal:1.85,stat:'mag',reviveAll:true,field:'heal',desc:'Revives a fallen ally or heals a living ally.'},
   divine_bulwark:{id:'divine_bulwark',name:'Divine Bulwark',mp:23,target:'all_allies',heal:1.3,stat:'mag',guard:true,ward:2,desc:'Heals and guards every living ally, halving magical damage for two turns.'},
-  dawn_miracle:{id:'dawn_miracle',name:'Dawn Miracle',mp:32,target:'all_allies',heal:3.0,stat:'mag',reviveAll:true,cure:true,field:'heal',desc:'Restores health, revives the fallen and cures poison.'},
+  dawn_miracle:{id:'dawn_miracle',name:'Dawn Miracle',mp:32,target:'all_allies',heal:3.0,stat:'mag',reviveAll:true,cure:true,field:'heal',desc:'Restores health, revives the fallen and cures poison and combat ailments.'},
   radiant_judgment:{id:'radiant_judgment',name:'Radiant Judgment',mp:29,target:'all_enemies',power:2.5,stat:'mag',desc:'A brilliant wave of holy energy.'},
   disarm:{id:'disarm',name:'Disarm',mp:8,target:'enemy',power:1.2,stat:'atk',stunChance:.65,bossStunChance:.20,desc:'Deflects a foe’s weapon and interrupts its attack on a successful stun.'},
   iron_wall:{id:'iron_wall',name:'Iron Wall',mp:14,target:'all_allies',heal:.65,stat:'def',guard:true,desc:'Guards the living party and restores a little health.'},
@@ -602,7 +605,7 @@ const PROGRESSION_VERSION=1, XP_MULTIPLIER={Rogue:.90,Fighter:1,Cleric:1.15,Mage
 const SPELL_TIERS=[
   {level:1,name:'Apprentice',Mage:['arcane_dart','frostbolt','drowse'],Cleric:['mend','holy_spark','purify']},
   {level:3,name:'Adept',Mage:['lightning_arc','reveal_secrets','mana_ward'],Cleric:['radiant_pulse','turn_undead','guardian_spirit']},
-  {level:5,name:'Expert',Mage:['fireball','ice_prison'],Cleric:['cleansing_wave','radiant_spear']},
+  {level:5,name:'Expert',Mage:['fireball','ice_prison'],Cleric:['cleansing_wave','radiant_spear','silencing_word']},
   {level:8,name:'Master',Mage:['firestorm','time_distortion'],Cleric:['resurrection','divine_bulwark']},
   {level:11,name:'Grandmaster',Mage:['meteor','star_lance'],Cleric:['dawn_miracle','radiant_judgment']}
 ];
@@ -707,6 +710,10 @@ const MONSTERS = {
   skeleton: { id: 'skeleton', name: 'Skeleton Knight', hp: 68, atk: 21, def: 11, mag: 8, res: 7, spd: 10, xp: 45, gold: 38, color: '#e2e8f0' },
   wraith: { id: 'wraith', name: 'Shadow Wraith', hp: 78, atk: 20, def: 8, mag: 22, res: 14, spd: 15, xp: 62, gold: 52, color: '#a78bfa' },
   mimic: { id: 'mimic', name: 'Gilded Mimic', hp: 105, atk: 27, def: 14, mag: 10, res: 10, spd: 11, xp: 85, gold: 120, color: '#facc15' },
+  troll:{id:'troll',name:'Moss Troll',hp:145,atk:24,def:10,mag:8,res:8,spd:8,xp:98,gold:72,color:'#65a30d',art:'goblin'},
+  cultist:{id:'cultist',name:'Cinder Acolyte',hp:74,atk:11,def:6,mag:22,res:15,spd:14,xp:72,gold:61,color:'#f97316',art:'wraith'},
+  assassin:{id:'assassin',name:'Veilblade',hp:104,atk:29,def:10,mag:8,res:10,spd:22,xp:112,gold:86,color:'#94a3b8',art:'goblin'},
+  necromancer:{id:'necromancer',name:'Bone Weaver',hp:128,atk:15,def:11,mag:34,res:22,spd:17,xp:144,gold:120,color:'#a78bfa',art:'wraith'},
   crypt_warden: {id:'crypt_warden',name:'Crypt Warden',hp:240,atk:20,def:10,mag:18,res:9,spd:10,xp:115,gold:125,color:'#94a3b8',boss:true,art:'skeleton',nova:'Grave Tremor',novaMagic:false},
   ash_sentinel: {id:'ash_sentinel',name:'Ash Sentinel',hp:390,atk:29,def:15,mag:25,res:14,spd:14,xp:190,gold:210,color:'#fb923c',boss:true,art:'skeleton',nova:'Cinder Shock',novaMagic:true},
   mirror_regent: {id:'mirror_regent',name:'Mirror Regent',hp:560,atk:34,def:20,mag:33,res:21,spd:16,xp:290,gold:300,color:'#a5b4fc',boss:true,art:'wraith',nova:'Shattered Reflections',novaMagic:true},
@@ -717,6 +724,41 @@ const MONSTERS = {
   eclipse_oracle: {id:'eclipse_oracle',name:'Eclipse Oracle',hp:960,atk:43,def:26,mag:48,res:32,spd:22,xp:550,gold:550,color:'#f472b6',boss:true,art:'wraith',nova:'Black Eclipse',novaMagic:true},
   malakor: { id: 'malakor', name: 'Arch-Lich Malakor', hp: 1420, atk: 55, def: 36, mag: 60, res: 38, spd: 25, xp: 900, gold: 1000, color: '#c084fc', boss: true, nova:'Sable Nova',novaMagic:true },
 };
+
+// Tactics are encounter-local; only existing persistent poison survives battle.
+const DAMAGE_LABELS={slash:'Slashing',pierce:'Piercing',blunt:'Blunt',fire:'Fire',frost:'Frost',lightning:'Lightning',holy:'Radiant',shadow:'Shadow',arcane:'Arcane'};
+const WEAPON_TYPES={iron_broadsword:'slash',steel_claymore:'slash',runeblade:'slash',duskblade:'slash',twin_daggers:'pierce',shadow_dirk:'pierce',oak_mace:'blunt',sun_mace:'blunt',aurora_mace:'blunt',ash_staff:'blunt',frost_staff:'blunt',starfall_staff:'blunt'};
+const SKILL_TYPES={shield_bash:'blunt',cleave:'slash',blood_frenzy:'slash',twin_strike:'pierce',shadowstep:'pierce',execute:'pierce',turn_undead:'holy',divine_smite:'holy',frostbolt:'frost',fireball:'fire',tempest:'lightning',soul_drain:'shadow',arcane_dart:'arcane',drowse:'arcane',lightning_arc:'lightning',ice_prison:'frost',firestorm:'fire',time_distortion:'arcane',meteor:'fire',star_lance:'arcane',holy_spark:'holy',silencing_word:'holy',radiant_spear:'holy',radiant_judgment:'holy',disarm:'blunt',blade_storm:'slash',feint:'pierce',shadow_blades:'pierce',phantom_strike:'pierce'};
+const TACTICS={
+  slime:{weak:['frost'],resist:['pierce'],role:'Acid strikes · poison',damage:'blunt'},
+  goblin:{weak:['slash'],resist:[],role:'Cowardly · may call help or surrender',morale:true,damage:'slash'},
+  skeleton:{weak:['blunt','holy'],resist:['pierce'],role:'Shields wounded allies',damage:'slash',protector:true,row:'front'},
+  wraith:{weak:['holy','lightning'],resist:['slash','pierce','blunt','shadow'],role:'Curses vulnerable casters',damage:'shadow',row:'back'},
+  mimic:{weak:['fire'],resist:['pierce'],role:'Crushing bite · bleeding',damage:'blunt'},
+  troll:{weak:['fire'],resist:['blunt'],role:'Regenerates unless struck by fire',damage:'blunt',regen:true},
+  cultist:{weak:['pierce','holy'],resist:['fire'],role:'Heals wounded enemies · fire magic',damage:'fire',row:'back'},
+  assassin:{weak:['blunt'],resist:['shadow'],role:'Flanks and bleeds back-row heroes',damage:'pierce',row:'back'},
+  necromancer:{weak:['holy'],resist:['shadow'],role:'Summons skeletons · silences magic',damage:'shadow',row:'back'},
+  iron_revenant:{weak:['lightning'],resist:['slash','pierce'],role:'Armored protector · counterattack',damage:'blunt',protector:true},
+  gloom_stalker:{weak:['holy'],resist:['shadow','frost'],role:'Ambushes vulnerable rear heroes · blindness',damage:'shadow',row:'back'},
+  hollow_drake:{weak:['frost'],resist:['fire'],role:'Flame breath · burning',damage:'fire'},
+  crypt_warden:{weak:['blunt','holy'],resist:['pierce'],role:'Fortifies before Grave Tremor',damage:'blunt',phase:'fortify'},
+  ash_sentinel:{weak:['frost'],resist:['fire'],role:'Cinder Shock burns the party',damage:'fire',phase:'burn'},
+  mirror_regent:{weak:['lightning'],resist:['shadow'],role:'Conjures a reflection at half health',damage:'arcane',phase:'mirror'},
+  vault_colossus:{weak:['lightning'],resist:['slash','pierce'],role:'Armored counterattack · Vaultquake',damage:'blunt',phase:'counter'},
+  eclipse_oracle:{weak:['holy'],resist:['shadow','arcane'],role:'Magic wards · silencing eclipse',damage:'shadow',phase:'silence'},
+  malakor:{weak:['holy'],resist:['shadow','frost'],role:'Summons undead · terror at low HP',damage:'shadow',phase:'lich'}
+};
+const STATUS_INFO={
+  burn:{name:'Burn',short:'BURN',color:'text-orange-300',desc:'Fire damage at the start of each turn.'},
+  bleed:{name:'Bleed',short:'BLEED',color:'text-rose-300',desc:'Physical damage at the start of each turn.'},
+  frozen:{name:'Frozen',short:'ICE',color:'text-cyan-300',desc:'Loses turns; blunt strikes shatter ice, fire thaws it.'},
+  silence:{name:'Silenced',short:'SILENCE',color:'text-purple-300',desc:'Magical skills unavailable.'},
+  blind:{name:'Blinded',short:'BLIND',color:'text-slate-300',desc:'Reduced attack accuracy.'},
+  fear:{name:'Afraid',short:'FEAR',color:'text-amber-300',desc:'Reduced attack power and initiative.'}
+};
+const SKILL_STATUS={fireball:['burn',.50,2],firestorm:['burn',.8,3],meteor:['burn',.9,3],twin_strike:['bleed',.35,2],execute:['bleed',.65,3],shadow_blades:['bleed',.5,2],shadowstep:['blind',.4,2],soul_drain:['fear',.35,2],silencing_word:['silence',.9,2],radiant_judgment:['blind',.55,2]};
+Object.assign(MONSTER_LEVEL,{troll:4,cultist:4,assassin:6,necromancer:8});
 
 // Dungeon Tile Codes:
 // 0=floor, 1=wall, 2=moss/alt wall, 3=door, 4=locked door, 5=chest, 6=shrine, 7=stairs down, 8=stairs up, 9=boss
@@ -762,7 +804,7 @@ const FLOORS = [
     floorColor: '#211815',
     ceilColor: '#140d0a',
     startX: 1, startY: 10, startDir: 0,
-    encounters: ['skeleton', 'wraith', 'goblin', 'mimic'],
+    encounters: ['skeleton', 'wraith', 'goblin', 'mimic','cultist','troll'],
     grid: [
       [1,1,1,1,1,1,1,1,1,1,1,1],
       [1,5,0,0,1,0,0,0,0,0,7,1],
@@ -793,7 +835,7 @@ const FLOORS = [
     floorColor: '#191321',
     ceilColor: '#100a18',
     startX: 5, startY: 10, startDir: 0,
-    encounters: ['wraith', 'skeleton', 'mimic'],
+    encounters: ['wraith', 'skeleton', 'mimic','cultist','assassin'],
     grid: [
       [1,1,1,1,1,1,1,1,1,1,1,1],
       [1,5,0,0,0,9,0,0,0,0,5,1],
@@ -863,9 +905,9 @@ function deepFloor(code,name,tints,guardian,encounters,variant,loot){
   return f;
 }
 FLOORS.push(
-  deepFloor('B4F','B4F • The Iron Vault',['#151a20','#677585','#9b7944','#171c22'],'vault_colossus',['iron_revenant','gloom_stalker','mimic'],0,[[17,2,'duskblade',180],[2,17,'sentinel_plate',180],[8,2,'greater_tonic',100],[17,11,'revive_elixir',100]]),
-  deepFloor('B5F','B5F • The Eclipse Labyrinth',['#160e24','#5c4679','#8e58af','#211729'],'eclipse_oracle',['gloom_stalker','hollow_drake','iron_revenant'],1,[[17,2,'starfall_staff',220],[2,17,'nightweave',220],[8,2,'aurora_mace',210],[17,11,'greater_tonic',140]]),
-  deepFloor('B6F','B6F • Sanctum of the Mad Overlord',['#1b0a18','#70445e','#b34a82','#24131d'],'malakor',['hollow_drake','gloom_stalker','iron_revenant'],2,[[17,2,'eclipse_charm',250],[2,17,'greater_tonic',160],[8,2,'revive_elixir',160],[17,11,'mp_potion',160]])
+  deepFloor('B4F','B4F • The Iron Vault',['#151a20','#677585','#9b7944','#171c22'],'vault_colossus',['iron_revenant','gloom_stalker','mimic','assassin'],0,[[17,2,'duskblade',180],[2,17,'sentinel_plate',180],[8,2,'greater_tonic',100],[17,11,'revive_elixir',100]]),
+  deepFloor('B5F','B5F • The Eclipse Labyrinth',['#160e24','#5c4679','#8e58af','#211729'],'eclipse_oracle',['gloom_stalker','hollow_drake','iron_revenant','necromancer','assassin'],1,[[17,2,'starfall_staff',220],[2,17,'nightweave',220],[8,2,'aurora_mace',210],[17,11,'greater_tonic',140]]),
+  deepFloor('B6F','B6F • Sanctum of the Mad Overlord',['#1b0a18','#70445e','#b34a82','#24131d'],'malakor',['hollow_drake','gloom_stalker','iron_revenant','necromancer'],2,[[17,2,'eclipse_charm',250],[2,17,'greater_tonic',160],[8,2,'revive_elixir',160],[17,11,'mp_potion',160]])
 );
 function guardianPending(f=state.floor){return !!FLOORS[f].guardian&&!state.defeatedGuardians?.[f];}
 function beginGuardian(){if(guardianPending())startBattle([FLOORS[state.floor].guardian],true,null,state.floor);}
@@ -965,7 +1007,8 @@ function collectExplorationXP(){
 }
 function combatXP(h,enemies){return enemies.reduce((sum,e)=>{
   const weakness=e.boss?0:Math.max(0,h.lv-(MONSTER_LEVEL[e.id]||1)-2);
-  return sum+Math.max(1,Math.round(e.xp*Math.max(.20,1-weakness*.16)));
+  if(e.summoned||e.resolution==='fled')return sum;
+  return sum+Math.max(0,Math.round(e.xp*Math.max(.20,1-weakness*.16)*(e.resolution==='surrendered' ? .8:1)));
 },0);}
 function gainExperience(amount){
   const details=[];
@@ -1677,7 +1720,7 @@ function moveStep(fwd, strafe) {
   if (tile === 0 && !currentEvent() && state.stepsSinceBattle >= min &&
       (state.stepsSinceBattle>=max || Math.random() < 0.14+pressure*0.42)) {
     state.stepsSinceBattle=0;
-    startBattle(chooseEncounter());
+    startBattle(chooseEncounter(),false,null,null,true);
   } else {
     if(state.stepsSinceBattle===max-2)showMessage('Something stirs in the darkness...',1800);
     const exploreXP=collectExplorationXP();if(exploreXP)awardExpeditionXP(exploreXP,'New area mapped');else saveGame(false);
@@ -1821,7 +1864,7 @@ function renderPartyStrip() {
     const classIcon = (CLASS_TEMPLATES[h.role] && CLASS_TEMPLATES[h.role].icon) || '⚔️';
 
     return `
-      <div id="hero-card-${state.party.indexOf(h)}" class="hero-card ${isActive ? 'active-turn' : ''} ${isDead ? 'dead' : ''} rounded-lg p-2 flex flex-col gap-1 cursor-pointer" onclick="openHeroProgress(${state.party.indexOf(h)})">
+      <div id="hero-card-${state.party.indexOf(h)}" class="hero-card ${isActive ? 'active-turn' : ''} ${isDead ? 'dead' : ''} rounded-lg p-2 flex flex-col gap-1 cursor-pointer" onclick="partyCardClick(${state.party.indexOf(h)})">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${h.color}; box-shadow:0 0 8px ${h.color}"></span>
@@ -1838,6 +1881,7 @@ function renderPartyStrip() {
             ${battle?.wards[h.id]>0?'<span class="text-[9px] text-sky-300" title="Magic ward active">WARD</span>':''}
           </div>
         </div>
+        ${battle?'<div class="flex gap-1 flex-wrap">'+statusBadges(battle.heroEffects[h.id]||{})+(Object.values(battle.protectors).includes(h.id)?'<span class="text-[9px] text-emerald-300">PROTECTING</span>':'')+(battle.protectors[h.id]?'<span class="text-[9px] text-emerald-300">PROTECTED</span>':'')+'</div>':''}
         <div class="flex flex-col gap-0.5 tabular-nums">
           <div class="flex items-center justify-between text-[10px]">
             <span class="text-rose-300 font-semibold">HP</span>
@@ -2221,27 +2265,80 @@ function triggerShake() {
   wrap.classList.add('shake');
 }
 
+function damageType(hero,skill){return SKILL_TYPES[skill?.id]||(skill?.stat==='mag'?'arcane':WEAPON_TYPES[hero.equip.weapon]||'blunt');}
+function damageMultiplier(enemy,type){
+  const tact=TACTICS[enemy.id]||{};
+  return tact.weak?.includes(type)?1.35:tact.resist?.includes(type) ? .70:1;
+}
+function statusBadges(effects){
+  return Object.entries(effects||{}).filter(([k,v])=>v>0&&STATUS_INFO[k]).map(([k,v])=>`<span class="text-[9px] font-bold ${STATUS_INFO[k].color}" title="${STATUS_INFO[k].desc}">${STATUS_INFO[k].short} ${v}</span>`).join('');
+}
+function addStatus(effects,id,turns){effects[id]=Math.max(effects[id]||0,turns);}
+function decayEffects(effects){for(const k in effects)if(effects[k]>0)effects[k]--;}
+function periodicDamage(side,target,effects){
+  let damage=0;const labels=[];
+  for(const key of ['burn','bleed']){
+    if(!effects[key])continue;
+    const max=side==='hero'?getHeroStats(target).maxHp:target.maxHp;
+    const hit=Math.min(target.hp,Math.max(1,Math.floor(max*(side==='enemy'&&target.boss ? .022:key==='burn' ? .06:.045))));
+    target.hp-=hit;damage+=hit;if(hit)labels.push(STATUS_INFO[key].short);
+  }
+  if(damage){targetEffect(side,target,'−'+damage+' '+labels.join('+'),'damage');battleMessage(target.name+' suffers '+damage+' '+labels.join(' and ')+' damage.');}
+  return damage;
+}
+function heroSilenced(h,sk){return (battle?.heroEffects[h.id]?.silence||0)>0&&sk.stat==='mag';}
+function makeEnemy(id,uid,summoned=false){
+  const base=MONSTERS[id],d=difficulty(),hp=Math.round(base.hp*d.hp);
+  return {...base,uid,maxHp:hp,hp,atk:Math.round(base.atk*d.attack),mag:Math.round(base.mag*d.attack),xp:summoned?0:Math.round(base.xp*d.reward),gold:summoned?0:Math.round(base.gold*d.reward),stun:0,charging:false,turns:0,effects:{},summoned,guarding:false,counterUsed:false,regenBlocked:0,row:TACTICS[id]?.row||'front'};
+}
+function summonEnemy(id,source){
+  if(battle.enemies.length>=9||battle.enemies.filter(e=>e.hp>0).length>=4)return false;
+  const enemy=makeEnemy(id,battle.enemies.length,true);battle.enemies.push(enemy);
+  // Reinforcements join the following round, so the player has a chance to react.
+  battleMessage(source.name+' calls '+enemy.name+'! It joins next round.');return true;
+}
+function enemyProfile(e){
+  const p=TACTICS[e.id]||{};
+  const weakness=(p.weak||[]).map(t=>DAMAGE_LABELS[t]).join(', '),resist=(p.resist||[]).map(t=>DAMAGE_LABELS[t]).join(', ');
+  return `<div class="text-[9px] text-zinc-300 leading-tight">${escapeSaveText(p.role||'')}</div>${weakness?`<div class="text-[9px] text-emerald-300">Weak: ${weakness}</div>`:''}${resist?`<div class="text-[9px] text-amber-300">Resists: ${resist}</div>`:''}`;
+}
+function partyCardClick(index){
+  if(!battle){openHeroProgress(index);return;}
+  if(battle.mode==='protect_target')protectAlly(index);
+  else if(battle.mode==='target_ally')executeHeroAction(index);
+  else if(battle.mode==='item_target')applyBattleItem(index);
+}
+function guardEnemy(e,ally){
+  e.guarding=true;e.protecting=ally?.uid;e.counterUsed=false;
+  battleMessage(e.name+(ally?' shields '+ally.name:' braces for incoming attacks')+'!');
+}
+function battleOpener(){
+  const roll=Math.random();
+  const rogue=state.party.some(h=>h.hp>0&&h.role==='Rogue');
+  if(roll<(rogue ? .08:.14))return 'ambush';
+  if(roll>(rogue ? .84:.92))return 'surprise';
+  return 'normal';
+}
 function buildTurnQueue() {
   const units=[];
-  state.party.forEach(h=>{if(h.hp>0)units.push({side:'hero',id:h.id,name:h.name,spd:getHeroStats(h).spd+Math.random()*2});});
-  battle.enemies.forEach((e,i)=>{if(e.hp>0)units.push({side:'enemy',id:i,name:e.name,spd:e.spd+Math.random()*2});});
+  state.party.forEach(h=>{if(h.hp>0)units.push({side:'hero',id:h.id,name:h.name,spd:getHeroStats(h).spd*(battle.heroEffects[h.id]?.fear>0 ? .75:1)+Math.random()*2});});
+  battle.enemies.forEach((e,i)=>{if(e.hp>0)units.push({side:'enemy',id:i,name:e.name,spd:e.spd*(e.effects.fear>0 ? .75:1)+Math.random()*2});});
   return units.sort((a,b)=>b.spd-a.spd);
 }
-function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null) {
+function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roaming=false) {
   if(battle||!state)return;
   const d=difficulty();
   battle={
     isBoss,eventId,guardianFloor,round:1,turnPrepared:false,token:0,
-    enemies:enemyIds.map((id,i)=>{
-      const base=MONSTERS[id]; const hp=Math.round(base.hp*d.hp);
-      return {...base,uid:i,maxHp:hp,hp,atk:Math.round(base.atk*d.attack),mag:Math.round(base.mag*d.attack),xp:Math.round(base.xp*d.reward),gold:Math.round(base.gold*d.reward),stun:0,charging:false,turns:0};
-    }),
-    turnQueue:[],defending:new Set(),wards:{},selectedSkill:null,selectedItem:null,mode:'main', history:[]
+    enemies:enemyIds.map((id,i)=>makeEnemy(id,i)),
+    turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,mode:'main',history:[],opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
+
   };
   state.stepsSinceBattle=0;
   battle.turnQueue=buildTurnQueue();
+  if(battle.opener!=='normal')battle.turnQueue=battle.turnQueue.filter(u=>u.side===(battle.opener==='ambush'?'enemy':'hero'));
   document.getElementById('battle-overlay').classList.remove('hidden');
-  battleMessage(isBoss?MONSTERS[enemyIds[0]].name+' challenges the party! Prepare for a prolonged battle.':eventId?'The challenge awakens its guardians!':'Monsters approach the party!');
+  battleMessage(isBoss?MONSTERS[enemyIds[0]].name+' challenges the party! Prepare for a prolonged battle.':eventId?'The challenge awakens its guardians!':battle.opener==='ambush'?'Ambush! Enemies act first.':battle.opener==='surprise'?'Surprise! The party acts first.':'Monsters approach the party!');
   playSfx('hit');processTurn();
 }
 function battleMessage(message) {
@@ -2265,6 +2362,7 @@ function renderBattle() {
   if (!battle) return;
   document.getElementById('ctb-bar').innerHTML = `<span class="text-[10px] text-zinc-400 shrink-0">R${battle.round}</span>`+battle.turnQueue.slice(0,8).map((u,i)=>`
     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${u.side==='hero'?'bg-amber-900/60 text-amber-200 border border-amber-400/50':'bg-rose-950/70 text-rose-200 border border-rose-500/40'} ${i===0?'ring-1 ring-amber-300':'opacity-75'}">${escapeSaveText(u.name)}</span>`).join('');
+  document.getElementById('enemy-stage').setAttribute('data-crowded',battle.enemies.filter(e=>e.hp>0).length>=3?'true':'false');
   document.getElementById('enemy-stage').innerHTML=battle.enemies.map((e,i)=>{
     if(e.hp<=0)return '';
     const pct=Math.max(0,Math.round(e.hp/e.maxHp*100)), targetable=battle.mode==='target_enemy';
@@ -2274,7 +2372,12 @@ function renderBattle() {
         <div class="font-display text-[11px] font-bold text-amber-100 leading-tight">${targetable?'['+(i+1)+'] ':''}${e.name}</div>
         <div class="text-[10px] text-zinc-300 tabular-nums">${Math.max(0,e.hp)}/${e.maxHp} HP</div>
         <div class="h-1.5 w-full bg-black/70 rounded-full overflow-hidden mt-0.5"><div class="h-full bg-gradient-to-r from-red-600 to-amber-500" style="width:${pct}%"></div></div>
-        ${e.charging?'<div class="text-[10px] font-bold text-rose-300">⚠ CHARGING</div>':e.stun?'<div class="text-[10px] text-sky-300">STUNNED</div>':''}
+        <div class="text-[9px] text-zinc-400">${e.row==='back'?'Rear':'Front'}${e.summoned?' · Summoned':''}</div>
+        ${e.charging?`<div class="text-[10px] font-bold text-rose-300">⚠ ${escapeSaveText(e.nova||'CHARGING')}</div>`:e.stun?'<div class="text-[10px] text-sky-300">STUNNED</div>':''}
+        ${e.yielding?'<div class="text-[10px] text-emerald-300 font-bold">SURRENDER OFFERED</div>':''}
+        ${e.guarding?'<div class="text-[9px] text-sky-300">GUARDING</div>':''}${e.magicWard?'<div class="text-[9px] text-purple-300">MAGIC WARD</div>':''}
+        <div class="flex flex-wrap justify-center gap-1">${statusBadges(e.effects)}</div>
+        ${enemyProfile(e)}
       </div></button>`;
   }).join('');
   renderPartyStrip();
@@ -2291,6 +2394,11 @@ function processTurn() {
     battle.mode='main';battle.selectedSkill=null;battle.selectedItem=null;
     if(!battle.turnPrepared){
       battle.turnPrepared=true;battle.defending.delete(hero.id);if(battle.wards[hero.id]>0)battle.wards[hero.id]--;
+      for(const targetId in battle.protectors)if(battle.protectors[targetId]===hero.id)delete battle.protectors[targetId];
+      battle.heroCounters[hero.id]=false;
+      periodicDamage('hero',hero,battle.heroEffects[hero.id]);
+      if(hero.hp<=0){renderBattle();battle.mode='resolving';document.getElementById('battle-commands').textContent='';scheduleBattle(advanceTurn);return;}
+      if(battle.heroEffects[hero.id].frozen>0){battleMessage(hero.name+' is frozen and loses a turn!');renderBattle();battle.mode='resolving';document.getElementById('battle-commands').textContent='';scheduleBattle(advanceTurn);return;}
       if(hero.poison>0){
         const dmg=Math.max(1,Math.ceil(getHeroStats(hero).maxHp*.07));
         const actual=Math.min(hero.hp,dmg);hero.hp=Math.max(0,hero.hp-dmg);hero.poison--;
@@ -2310,6 +2418,7 @@ function processTurn() {
 }
 function advanceTurn() {
   if(!battle)return;
+  const actor=battle.turnQueue[0];if(actor?.side==='hero')decayEffects(battle.heroEffects[actor.id]);else if(actor?.side==='enemy')decayEffects(battle.enemies[actor.id]?.effects||{});
   battle.turnQueue.shift();battle.turnPrepared=false;battle.token++;
   processTurn();
 }
@@ -2317,20 +2426,23 @@ function renderHeroCommands(hero) {
   const box=document.getElementById('battle-commands'),icon=CLASS_TEMPLATES[hero.role]?.icon||'⚔️';
   box.innerHTML=`
     <span class="font-display text-xs text-amber-300 font-bold flex items-center gap-1"><span>${icon}</span><span>${escapeSaveText(hero.name)}</span></span>
-    <button onclick="cmdAttack()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Attack [A]</button>
+    <button onclick="cmdAttack()" title="${DAMAGE_LABELS[damageType(hero,null)]} damage" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Attack [A]</button>
     <button onclick="cmdSkills()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Skills [S]</button>
     <button onclick="cmdItems()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Items [I]</button>
-    <button onclick="cmdDefend()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold" title="Halve damage until next turn; recover 3 MP">Defend [D]</button>
+    <button onclick="cmdDefend()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold" title="Halve damage until next turn; recover 3 MP. Fighters and rogues can counter physical hits.">Defend [D]</button>
+    <button onclick="cmdProtect()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold" title="Guard an ally from the next single-target physical attack">Protect [P]</button>
+    ${battle.enemies.some(e=>e.hp>0&&e.yielding)?`<button onclick="acceptSurrender()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Accept surrender [Y]</button>`:''}
+    <button onclick="cmdTactics()" class="nav-btn px-2 py-2 rounded-lg text-xs" title="Combat help">Tactics [?]</button>
     <button onclick="cmdFlee()" ${battle.isBoss?'disabled':''} class="nav-btn px-3 py-2 rounded-lg text-xs font-bold">Flee [R]</button>`;
 }
 function cancelBattleChoice() {
-  if(!canHeroChoose('main','skills','items','target_enemy','target_ally','item_target'))return;
+  if(!canHeroChoose('main','skills','items','target_enemy','target_ally','item_target','protect_target','tactics'))return;
   battle.selectedSkill=null;battle.selectedItem=null;battle.mode='main';
   renderBattle();renderHeroCommands(currentHero());
 }
 function finishHeroTurn() {
   battle.mode='resolving';battle.selectedSkill=null;battle.selectedItem=null;
-  document.getElementById('battle-commands').textContent='';renderPartyStrip();
+  document.getElementById('battle-commands').textContent='';renderBattle();
   scheduleBattle(advanceTurn,battle.enemies.every(e=>e.hp<=0)?650:420);
 }
 function usableItemOn(item,hero) {
@@ -2372,7 +2484,7 @@ function applyBattleItem(index) {
   const id=battle.selectedItem,item=ITEMS[id],hero=state.party[index];
   if(!usableItemOn(item,hero)||!removeItemFromInventory(id))return;
   const oldHp=hero.hp,oldMp=hero.mp,wasPoisoned=!!hero.poison;
-  applyConsumable(item,hero);heroRecoveryEffect(hero,oldHp,oldMp,wasPoisoned);playSfx('heal');battleMessage(`Used ${item.name} on ${hero.name}!`);finishHeroTurn();
+  applyConsumable(item,hero);if(item.revive)battle.heroEffects[hero.id]={};heroRecoveryEffect(hero,oldHp,oldMp,wasPoisoned);playSfx('heal');battleMessage(`Used ${item.name} on ${hero.name}!`);finishHeroTurn();
 }
 function cmdAttack() {
   if(!canHeroChoose('main'))return;
@@ -2389,7 +2501,9 @@ function skillDetails(sk){
   const targeting={enemy:'One enemy',all_enemies:'All enemies',ally:'One ally',all_allies:'All living allies',field:'Exploration only'}[sk.target]||'Target';
   const stat=sk.stat.toUpperCase();
   const scaling=sk.heal?`Restores about ${sk.heal} × ${stat} HP`:sk.power?`${stat}-based damage${sk.hits>1?' · '+sk.hits+' hits':''}`:'';
-  return `${sk.desc} ${sk.reviveAll?(sk.target==='ally'?'One ally, including fallen':'All allies, including fallen'):targeting}.${scaling?' '+scaling+'.':''}${sk.field==='heal'?' Also usable outside combat.':''}`;
+  const typed=sk.power?' '+(DAMAGE_LABELS[SKILL_TYPES[sk.id]||'arcane']||'')+' damage.':'';
+  const effect=SKILL_STATUS[sk.id];const extra=effect?' '+Math.round(effect[1]*100)+'% chance of '+STATUS_INFO[effect[0]].name.toLowerCase()+' ('+effect[2]+' turns; lower on bosses).':'';
+  return `${sk.desc}${typed}${extra} ${sk.reviveAll?(sk.target==='ally'?'One ally, including fallen':'All allies, including fallen'):targeting}.${scaling?' '+scaling+'.':''}${sk.field==='heal'?' Also usable outside combat.':''}`;
 }
 function cmdSkills(page=0) {
   if(!canHeroChoose('main','skills','target_ally','target_enemy'))return;
@@ -2398,12 +2512,12 @@ function cmdSkills(page=0) {
   const list=combatSkills(hero);battle.skillPage=Math.max(0,Math.min(Math.floor((list.length-1)/9),page));
   document.getElementById('battle-commands').innerHTML=list.slice(battle.skillPage*9,battle.skillPage*9+9).map((id,i)=>{
     const sk=SKILLS[id];
-    return `<button onclick="pickSkill('${id}')" ${hero.mp>=sk.mp?'':'disabled'} title="${escapeSaveText(skillDetails(sk))}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold text-left max-w-[260px]"><span class="block">[${i+1}] ${sk.name} <span class="text-sky-300">${sk.mp} MP</span></span><span class="block text-[10px] leading-tight font-normal opacity-90 mt-1">${escapeSaveText(skillDetails(sk))}</span></button>`;
+    return `<button onclick="pickSkill('${id}')"  ${hero.mp>=sk.mp&&!heroSilenced(hero,sk)?'':'disabled'} title="${escapeSaveText(skillDetails(sk))}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold text-left max-w-[260px]"><span class="block">[${i+1}] ${sk.name} <span class="text-sky-300">${sk.mp} MP</span> ${heroSilenced(hero,sk)?`<span class="text-purple-200">SILENCED</span>`:''}</span><span class="block text-[10px] leading-tight font-normal opacity-90 mt-1">${escapeSaveText(skillDetails(sk))}</span></button>`;
   }).join('')+(list.length>9?`<button onclick="cmdSkills(${battle.skillPage-1})" ${battle.skillPage===0?'disabled':''} class="nav-btn px-2 py-1 rounded text-xs">Previous</button><button onclick="cmdSkills(${battle.skillPage+1})" ${(battle.skillPage+1)*9>=list.length?'disabled':''} class="nav-btn px-2 py-1 rounded text-xs">Next</button>`:'')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
 }
 function pickSkill(id) {
   const hero=currentHero(),sk=SKILLS[id];
-  if(!canHeroChoose('skills')||!sk||!combatSkills(hero).includes(id)||hero.mp<sk.mp)return;
+  if(!canHeroChoose('skills')||!sk||!combatSkills(hero).includes(id)||hero.mp<sk.mp||heroSilenced(hero,sk))return;
   battle.selectedSkill=sk;
   if(sk.target==='all_enemies'||sk.target==='all_allies'){executeHeroAction(0);return;}
   if(sk.target==='ally') {
@@ -2420,32 +2534,59 @@ function selectEnemyTarget(idx){if(canHeroChoose('target_enemy'))executeHeroActi
 function executeHeroAction(index) {
   if(!canHeroChoose('main','skills','target_enemy','target_ally'))return;
   const hero=currentHero(),st=getHeroStats(hero),sk=battle.selectedSkill;
-  if(sk&&hero.mp<sk.mp)return;
+  if(sk&&(hero.mp<sk.mp||heroSilenced(hero,sk)))return;
   if(!sk||sk.power){
     const targets=sk?.target==='all_enemies'?battle.enemies.filter(e=>e.hp>0):[battle.enemies[index]].filter(e=>e?.hp>0);
     if(!targets.length)return;
     if(sk)hero.mp-=sk.mp;
     let dealt=0;const hitTexts=[];
-    targets.forEach(e=>{
-      const magical=sk?.stat==='mag';
-      const base=magical?st.mag:st.atk, defense=magical?e.res:e.def;
+    const type=damageType(hero,sk),magical=sk?.stat==='mag';
+    const heroEffects=battle.heroEffects[hero.id];
+    targets.forEach(original=>{
+      let e=original;
+      if(!magical&&targets.length===1){
+        const protector=battle.enemies.find(p=>p.hp>0&&p.guarding&&p.protecting===e.uid);
+        if(protector){e=protector;protector.protecting=null;hitTexts.push(protector.name+' intercepts');}
+      }
+      const base=magical?st.mag:st.atk,defense=magical?e.res:e.def;
       const rowFactor=magical?1:hero.row==='front'?1.13:.84;
-      let total=0, crit=false;
+      const rearFactor=!magical&&e.row==='back'&&battle.enemies.some(p=>p.hp>0&&p.row==='front')&&hero.role!=='Rogue' ? .78:1;
+      let total=0,crit=false,hitCount=0,misses=0;
+      const affinity=damageMultiplier(e,type);
+      let combo=1,comboLabel='';
+      if(e.effects.frozen>0&&type==='blunt'){combo=1.35;comboLabel='ICE SHATTER';}
+      else if(e.effects.frozen>0&&type==='fire'){combo=1.25;comboLabel='THAW';}
+      const guardFactor=e.guarding ? .65:1,wardFactor=magical&&e.magicWard ? .60:1;
       for(let i=0;i<(sk?.hits||1);i++){
+        const chance=Math.max(.45,Math.min(.99,(magical ? .99:.93)+(st.spd-e.spd)*.003-(heroEffects.blind>0 ? .25:0)));
+        if(Math.random()>chance){misses++;continue;}
+        hitCount++;
         const lucky=Math.random()*100<Math.min(75,st.crit+(sk?.critBonus||0));crit||=lucky;
         const power=sk?sk.power*1.25:1.32;
-        total+=Math.max(3,Math.floor((base*power-defense*.55)*rowFactor*(lucky?1.55:1)*(.94+Math.random()*.12)));
+        total+=Math.max(2,Math.floor((base*power-defense*.55)*rowFactor*rearFactor*(lucky?1.55:1)*(.94+Math.random()*.12)*affinity*combo*guardFactor*wardFactor*(heroEffects.fear>0 ? .8:1)));
       }
+      if(!hitCount){targetEffect('enemy',e,'MISS','mana');hitTexts.push(e.name+' dodges');return;}
       const actual=Math.min(e.hp,total);e.hp=Math.max(0,e.hp-total);dealt+=actual;
-      const chance=sk?.id==='shield_bash'?(e.boss ? .2 : .55):e.boss?(sk?.bossStunChance||0):(sk?.stunChance||0);
-      if(e.hp>0&&chance&&Math.random()<chance){e.stun=Math.max(e.stun,e.boss?1:(sk.stunTurns||1));e.charging=false;}
+      if(combo>1){e.effects.frozen=0;e.stun=0;}
+      if(type==='fire')e.regenBlocked=2;
+      const chance=sk?.id==='shield_bash'?(e.boss ? .2:.55):e.boss?(sk?.bossStunChance||0):(sk?.stunChance||0);
+      if(e.hp>0&&chance&&Math.random()<chance){
+        e.stun=Math.max(e.stun,e.boss?1:(sk?.stunTurns||1));e.charging=false;
+        if(sk?.id==='ice_prison')addStatus(e.effects,'frozen',e.boss?1:2);
+      }
+      const status=SKILL_STATUS[sk?.id];
+      if(e.hp>0&&status&&Math.random()<status[1]*(e.boss ? .45:1)){addStatus(e.effects,status[0],status[2]);if(status[0]==='silence'&&e.novaMagic!==false)e.charging=false;}
       if(e.hp>0&&sk?.delay){const pos=battle.turnQueue.findIndex(u=>u.side==='enemy'&&u.id===e.uid);if(pos>0)battle.turnQueue.push(...battle.turnQueue.splice(pos,1));}
-      targetEffect('enemy',e,(crit?'CRIT ':'')+'−'+actual,crit?'critical':'damage');
-      hitTexts.push(`${e.name} −${total}${e.stun?' (stunned)':''}`);
+      const affinityLabel=affinity>1?'WEAK':affinity<1?'RESIST':'';
+      targetEffect('enemy',e,[crit?'CRIT':'',affinityLabel,comboLabel,'−'+actual].filter(Boolean).join(' '),crit||affinity>1?'critical':'damage');
+      hitTexts.push(e.name+' −'+actual+(affinityLabel?' ('+affinityLabel+')':'')+(comboLabel?' · '+comboLabel:'')+(e.stun?' · stun':'')+(misses?' · '+misses+' miss':''));
+      if(e.hp>0&&!magical&&e.guarding&&!e.counterUsed&&(e.id==='iron_revenant'||e.id==='vault_colossus')){
+        e.counterUsed=true;const ret=enemyDamage(e,hero,false,.55);hitTexts.push(e.name+' counters −'+ret);
+      }
     });
     const oldHp=hero.hp;
-    if(sk?.lifesteal)hero.hp=Math.min(st.maxHp,hero.hp+Math.floor(dealt*sk.lifesteal));
-    if(sk?.selfHeal)hero.hp=Math.min(st.maxHp,hero.hp+sk.selfHeal);
+    if(hero.hp>0&&sk?.lifesteal)hero.hp=Math.min(st.maxHp,hero.hp+Math.floor(dealt*sk.lifesteal));
+    if(hero.hp>0&&sk?.selfHeal)hero.hp=Math.min(st.maxHp,hero.hp+sk.selfHeal);
     heroRecoveryEffect(hero,oldHp,hero.mp);
     playSfx(sk?'spell':'hit');triggerShake();battleMessage(`${hero.name} ${sk?'uses '+sk.name:'attacks'}: ${hitTexts.join(' · ')}`);
   } else {
@@ -2456,7 +2597,7 @@ function executeHeroAction(index) {
     targets.forEach(h=>{
       if(h.hp<=0&&!sk.reviveAll)return;
       const old=h.hp,wasPoisoned=!!h.poison;h.hp=Math.min(getHeroStats(h).maxHp,h.hp+amount);total+=h.hp-old;
-      if(sk.reviveAll||sk.cure)h.poison=0;
+      if(sk.reviveAll||sk.cure){h.poison=0;for(const key of Object.keys(battle.heroEffects[h.id]))battle.heroEffects[h.id][key]=0;}
       if(sk.id==='holy_aegis'||sk.guard)battle.defending.add(h.id);
       if(sk.ward)battle.wards[h.id]=sk.ward+1;
       heroRecoveryEffect(h,old,h.mp,wasPoisoned);
@@ -2465,6 +2606,32 @@ function executeHeroAction(index) {
     battleMessage(`${hero.name} casts ${sk.name}${sk.heal?' • '+total+' HP restored':''}${sk.guard||sk.id==='holy_aegis'?' · Guarded':''}${sk.ward?' · Magic ward active':''}!`);
   }
   finishHeroTurn();
+}
+function cmdTactics(){
+  if(!canHeroChoose('main'))return;
+  battle.mode='tactics';
+  document.getElementById('battle-commands').innerHTML=`<div class="text-left text-xs text-zinc-200 w-full p-1"><b class="text-amber-200">Tactics</b><p>Weaknesses amplify damage by 35%; resistances reduce it by 30%. Rear enemies protected by front enemies resist frontal physical strikes; rogues bypass this. Defend or Protect to reduce damage and counter physical attacks.</p><p class="mt-1">${Object.values(STATUS_INFO).map(st=>'<b class="'+st.color+'">'+st.name+'</b>: '+escapeSaveText(st.desc)).join(' · ')}</p></div><button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>`;
+}
+function cmdProtect(){
+  if(!canHeroChoose('main'))return;
+  const actor=currentHero();battle.mode='protect_target';
+  document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="protectAlly(${i})" ${h.hp>0&&h.id!==actor.id?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs">[${i+1}] Protect ${escapeSaveText(h.name)}</button>`).join('')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
+}
+function protectAlly(index){
+  if(!canHeroChoose('protect_target'))return;
+  const actor=currentHero(),target=state.party[index];if(!target||target.hp<=0||target.id===actor.id)return;
+  battle.protectors[target.id]=actor.id;battle.defending.add(actor.id);
+  battleMessage(actor.name+' protects '+target.name+' until the next physical hit or turn.');
+  finishHeroTurn();
+}
+function acceptSurrender(){
+  if(!canHeroChoose('main'))return;
+  const yielding=battle.enemies.filter(e=>e.hp>0&&e.yielding);
+  if(!yielding.length)return;
+  yielding.forEach(e=>{e.hp=0;e.resolution='surrendered';});
+  battleMessage('The party accepts surrender: '+yielding.map(e=>e.name).join(', ')+'.');
+  // No extra action tax to honor a surrender. Continue the current hero turn.
+  battle.turnPrepared=true;renderBattle();processTurn();
 }
 function cmdDefend() {
   if(!canHeroChoose('main'))return;
@@ -2482,35 +2649,106 @@ function enemyDamage(enemy,target,magical,power=1) {
   targetEffect('hero',target,'−'+actual,'damage');
   return actual;
 }
+function chooseEnemyTarget(enemy,living,magical){
+  const front=living.filter(h=>h.row==='front'),rear=living.filter(h=>h.row==='back');
+  if(['assassin','gloom_stalker'].includes(enemy.id)&&rear.length)return [...rear].sort((a,b)=>a.hp/getHeroStats(a).maxHp-b.hp/getHeroStats(b).maxHp)[0];
+  if(['wraith','necromancer','eclipse_oracle'].includes(enemy.id)){
+    const casters=living.filter(h=>spellcaster(h));if(casters.length)return [...casters].sort((a,b)=>getHeroStats(a).res-getHeroStats(b).res)[0];
+  }
+  const candidates=!magical&&front.length?front:living;
+  return candidates[Math.floor(Math.random()*candidates.length)];
+}
+function applyEnemyStatus(enemy,target,kind,chance,turns){
+  if(target.hp<=0)return false;
+  const resist=Math.min(.45,getHeroStats(target).res/200);
+  if(Math.random()>=chance*(1-resist))return false;
+  addStatus(battle.heroEffects[target.id],kind,turns);return true;
+}
+function enemyStrike(enemy,intended,magical,power=1){
+  let target=intended,redirect='';
+  // Only single-target physical attacks can be intercepted.
+  const protector=!magical&&state.party.find(h=>h.hp>0&&battle.protectors[intended.id]===h.id);
+  if(protector){target=protector;delete battle.protectors[intended.id];redirect=protector.name+' intercepts for '+intended.name+'! ';}
+  const st=getHeroStats(target),blind=enemy.effects?.blind>0 ? .22:0;
+  if(Math.random()<Math.min(.70,st.eva/100+blind)){battleMessage(redirect+target.name+' evades '+enemy.name+'!');return;}
+  const damage=enemyDamage(enemy,target,magical,power*(enemy.effects?.fear>0 ? .8:1));
+  const notes=[];
+  if(enemy.id==='slime'&&target.hp>0&&Math.random()<.35){target.poison=3;notes.push('Poisoned');}
+  const afflict={mimic:['bleed',.45,2],assassin:['bleed',.65,2],gloom_stalker:['blind',.55,2],necromancer:['silence',.55,2],hollow_drake:['burn',.6,2],cultist:['burn',.35,2],wraith:['fear',.35,2]}[enemy.id];
+  if(afflict&&applyEnemyStatus(enemy,target,...afflict))notes.push(STATUS_INFO[afflict[0]].name);
+  // Defending martial heroes can counter one physical strike per own turn.
+  if(!magical&&target.hp>0&&['Fighter','Rogue'].includes(target.role)&&battle.defending.has(target.id)&&!battle.heroCounters[target.id]){
+    battle.heroCounters[target.id]=true;
+    const counter=Math.min(enemy.hp,Math.max(2,Math.floor((st.atk*.65-enemy.def*.3)*damageMultiplier(enemy,damageType(target,null)))));
+    enemy.hp-=counter;targetEffect('enemy',enemy,'COUNTER −'+counter,'critical');notes.push(target.name+' counters for '+counter);
+  }
+  playSfx('hit');triggerShake();
+  battleMessage(redirect+enemy.name+' hits '+target.name+' for '+damage+(notes.length?' · '+notes.join(' · '):'')+'!');
+}
+function enemySpecial(enemy,living){
+  const p=TACTICS[enemy.id]||{};
+  enemy.charging=false;enemy.turns++;
+  const damages=living.map(h=>{
+    const amount=enemyDamage(enemy,h,enemy.novaMagic!==false,(enemy.id==='malakor' ? .95:.8)*(enemy.effects.fear>0 ? .8:1));
+    if(p.phase==='mirror')applyEnemyStatus(enemy,h,'frozen',.28,1);
+    if(p.phase==='burn')applyEnemyStatus(enemy,h,'burn',.72,2);
+    if(p.phase==='silence')applyEnemyStatus(enemy,h,'silence',.62,2);
+    if(p.phase==='lich')applyEnemyStatus(enemy,h,'fear',.66,2);
+    return h.name+' −'+amount;
+  });
+  playSfx('spell');triggerShake();battleMessage(enemy.name+' unleashes '+enemy.nova+'! '+damages.join(' · '));
+}
 function runEnemyTurn(idx) {
   if(!battle||battle.mode!=='enemy'||battle.turnQueue[0]?.id!==idx)return;
   const enemy=battle.enemies[idx],living=state.party.filter(h=>h.hp>0);
   if(!enemy||enemy.hp<=0||!living.length){advanceTurn();return;}
-  if(enemy.stun>0){enemy.stun--;enemy.charging=false;battleMessage(`${enemy.name} is stunned and loses its turn!`);}
-  else if(enemy.charging){
-    enemy.charging=false;enemy.turns++;
-    const damages=living.map(h=>`${h.name} −${enemyDamage(enemy,h,enemy.novaMagic!==false,enemy.id==='malakor' ? .95 : .8)}`);
-    playSfx('spell');triggerShake();battleMessage(enemy.name+' unleashes '+enemy.nova+'! '+damages.join(' · '));
-  } else if(enemy.boss&&((enemy.hp<=enemy.maxHp*.55&&(enemy.turns%3===0||!enemy.phaseTwo))||(enemy.id==='malakor'&&enemy.turns>0&&enemy.turns%(enemy.hp<=enemy.maxHp*.25?2:4)===0))){
-    enemy.phaseTwo=true;enemy.charging=true;enemy.turns++;
-    battleMessage(enemy.name+' prepares '+enemy.nova+'! Defend before the next enemy turn.');
+  const p=TACTICS[enemy.id]||{};
+  periodicDamage('enemy',enemy,enemy.effects);
+  if(enemy.hp<=0){renderBattle();scheduleBattle(advanceTurn,260);return;}
+  // A guard stance expires when the enemy next acts, but a boss's charged attack keeps its protection.
+  if(!enemy.charging){enemy.guarding=false;enemy.protecting=null;enemy.magicWard=false;enemy.counterUsed=false;}
+  if(enemy.stun>0){enemy.stun--;enemy.charging=false;battleMessage(enemy.name+' is stunned and loses its turn!');}
+  else if(enemy.charging){if(enemy.effects.silence>0&&enemy.novaMagic!==false){enemy.charging=false;battleMessage(enemy.name+' cannot cast its charged spell while silenced!');}else enemySpecial(enemy,living);}
+  else if(enemy.boss&&(!enemy.effects.silence||enemy.novaMagic===false)&&((enemy.hp<=enemy.maxHp*.55&&(enemy.turns%3===0||!enemy.phaseTwo))||(enemy.id==='malakor'&&enemy.turns>0&&enemy.turns%(enemy.hp<=enemy.maxHp*.25?2:4)===0))){
+    const entering=!enemy.phaseTwo;enemy.phaseTwo=true;enemy.charging=true;enemy.turns++;
+    const notes=[];
+    if(p.phase==='fortify'||p.phase==='counter'){enemy.guarding=true;enemy.counterUsed=false;notes.push('armored stance');}
+    if(p.phase==='silence'){enemy.magicWard=true;notes.push('magic ward');}
+    if(entering&&(p.phase==='mirror'||p.phase==='lich')){
+      if(summonEnemy(p.phase==='mirror'?'wraith':'skeleton',enemy))notes.push('reinforcement next round');
+    }
+    battleMessage(enemy.name+' prepares '+enemy.nova+'! Defend or interrupt before the next enemy turn.'+(notes.length?' · '+notes.join(' · '):''));
   } else {
     enemy.turns++;
-    const magical=enemy.mag>enemy.atk;
-    const front=living.filter(h=>h.row==='front');
-    const targets=!magical&&front.length?front:living;
-    const target=targets[Math.floor(Math.random()*targets.length)],st=getHeroStats(target);
-    if(Math.random()*100<Math.min(65,st.eva)){battleMessage(`${target.name} evades ${enemy.name}!`);}
+    const silenced=enemy.effects.silence>0;
+    if(enemy.regenBlocked>0)enemy.regenBlocked--;
+    else if(p.regen&&enemy.hp<enemy.maxHp){
+      const amount=Math.min(enemy.maxHp-enemy.hp,Math.ceil(enemy.maxHp*.08));enemy.hp+=amount;targetEffect('enemy',enemy,'+'+amount,'heal');
+    }
+    const allies=battle.enemies.filter(e=>e.hp>0&&e.uid!==enemy.uid);
+    const injured=allies.filter(e=>e.hp/e.maxHp<.60).sort((a,b)=>(a.hp/a.maxHp-(a.id==='cultist' ? .15:0))-(b.hp/b.maxHp-(b.id==='cultist' ? .15:0)));
+    const moraleAllowed=!battle.isBoss&&!battle.eventId&&!enemy.summoned&&p.morale;
+    if(moraleAllowed&&enemy.yielding){
+      if(Math.random()<.55){enemy.hp=0;enemy.resolution='fled';battleMessage(enemy.name+' flees while the party hesitates!');}
+      else battleMessage(enemy.name+' pleads for mercy. Accept surrender or continue the fight.');
+    } else if(moraleAllowed&&enemy.hp/enemy.maxHp<.25&&Math.random()<.75){
+      if(Math.random()<.30){enemy.hp=0;enemy.resolution='fled';battleMessage(enemy.name+' loses its nerve and flees!');}
+      else {enemy.yielding=true;battleMessage(enemy.name+' drops its weapon and offers surrender!');}
+    } else if(enemy.id==='goblin'&&moraleAllowed&&battle.round>=2&&!battle.goblinCalled&&Math.random()<.28&&summonEnemy('goblin',enemy)){
+      battle.goblinCalled=true;
+    } else if(enemy.id==='necromancer'&&!silenced&&!enemy.hasSummoned&&Math.random()<.55&&summonEnemy('skeleton',enemy)){
+      enemy.hasSummoned=true;
+    } else if(enemy.id==='cultist'&&!silenced&&injured.length){
+      const ally=injured[0],amount=Math.min(ally.maxHp-ally.hp,Math.floor(enemy.mag*.9));ally.hp+=amount;targetEffect('enemy',ally,'+'+amount+' HP','heal');battleMessage(enemy.name+' restores '+amount+' HP to '+ally.name+'!');
+    } else if(p.protector&&injured.length&&Math.random()<.50){guardEnemy(enemy,injured[0]);}
     else {
-      const damage=enemyDamage(enemy,target,magical);
-      let poisoned=false;
-      if(enemy.id==='slime'&&target.hp>0&&Math.random()<.35){target.poison=3;poisoned=true;}
-      playSfx('hit');triggerShake();
-      battleMessage(`${enemy.name} hits ${target.name} for ${damage}!${poisoned?' Poisoned!':''}`);
+      const magical=!silenced&&(enemy.mag>enemy.atk||['cultist','hollow_drake'].includes(enemy.id));
+      enemyStrike(enemy,chooseEnemyTarget(enemy,living,magical),magical);
     }
   }
   renderBattle();scheduleBattle(advanceTurn,360);
 }
+
 function escapeBattle(message) {
   document.getElementById('battle-overlay').classList.add('hidden');
   battle=null;state.stepsSinceBattle=0;state.stats.escapes++;
@@ -2637,7 +2875,7 @@ function endBattle(victory) {
   const wasBoss = battle.isBoss, eventId=battle.eventId, guardianFloor=battle.guardianFloor, defeatedName=battle.enemies[0].name;
   battleEndGuardUntil = Date.now() + 650;
   if (victory) {
-        const gold = battle.enemies.reduce((s, e) => s + e.gold, 0);
+        const gold = battle.enemies.reduce((s,e)=>s+(e.summoned||e.resolution==='fled'?0:Math.floor(e.gold*(e.resolution==='surrendered' ? .5:1))),0);
     state.gold += gold;
     state.stats.wins++;state.stepsSinceBattle=0;
     let rewardText='';
@@ -2645,7 +2883,7 @@ function endBattle(victory) {
     if(event&&!state.events[event.id]) {
       state.events[event.id]='challenge';state.stats.discoveries++;addItemToInventory(event.reward);state.gold+=event.rewardGold;
       rewardText=' · '+ITEMS[event.reward].name+' +'+event.rewardGold+'G';logJourney(event.title+' — Challenge completed. Found '+ITEMS[event.reward].name+'.');
-    } else if(!wasBoss&&Math.random()<.28) {
+    } else if(!wasBoss&&battle.enemies.some(e=>!e.summoned&&!e.resolution)&&Math.random()<.28) {
       const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:state.floor>=3?['greater_tonic','mp_potion','revive_elixir','smoke_bomb']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
       const drop=pool[Math.floor(Math.random()*pool.length)];addItemToInventory(drop);rewardText=' · Loot: '+ITEMS[drop].name;
     }
@@ -3203,7 +3441,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v1.7.0</p>
+    <p class="text-right text-[10px] text-zinc-500">v1.8.0</p>
   </div>`;
 }
 
@@ -3354,11 +3592,12 @@ window.addEventListener('keydown', e => {
     if (e.repeat || battle.mode==='enemy' || battle.mode==='resolving') return;
     if (k==='escape') {cancelBattleChoice();return;}
     if(battle.mode==='main'){
-      if(k==='a')cmdAttack();else if(k==='s')cmdSkills();else if(k==='i')cmdItems();else if(k==='d')cmdDefend();else if(k==='r')cmdFlee();
+      if(k==='a')cmdAttack();else if(k==='s')cmdSkills();else if(k==='i')cmdItems();else if(k==='d')cmdDefend();else if(k==='r')cmdFlee();else if(k==='p')cmdProtect();else if(k==='y')acceptSurrender();else if(k==='?')cmdTactics();
     } else if(/^[1-9]$/.test(k)){
       const idx=Number(k)-1;
       if(battle.mode==='target_enemy')selectEnemyTarget(idx);
       else if(battle.mode==='target_ally')executeHeroAction(idx);
+      else if(battle.mode==='protect_target')protectAlly(idx);
       else if(battle.mode==='item_target')applyBattleItem(idx);
       else if(battle.mode==='skills'){const id=combatSkills(currentHero())[(battle.skillPage||0)*9+idx];if(id)pickSkill(id);}
       else if(battle.mode==='items'){const entry=battleItems()[idx];if(entry)useBattleItem(entry.id);}
