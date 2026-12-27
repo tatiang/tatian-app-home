@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.1.1
+
+- Renumber living combat targets from 1 in on-screen order and make number keys and clicks resolve the correct stable enemy ID, including after deaths and summons.
+- Record B3F level-9 balance feedback for a separate tuning pass; no difficulty or saved-party changes in this patch.
+- Add regression coverage for consecutive numbering, clicks, keyboard shortcuts, invalid targets and single-survivor auto-targeting.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.1
 
 - Add 29 exploration features across all six existing floors: flooded channels, furnace vents, paired mirrors, false walls, hidden traps, counterweights, a secret alcove, darkness, shifting passages, and ritual seals. Include six discoverable inscriptions and NPC clues, optional shortcuts, and caches.

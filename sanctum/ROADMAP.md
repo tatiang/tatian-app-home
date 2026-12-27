@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.1
+Last updated: 2026-12-27 • Current release: v2.1.1
 
 ## Design direction
 
@@ -18,6 +18,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.0.2 | Implemented | Pinned inventory, progression and journal context; preserve pack scroll position |
 | 2.0.3 | Implemented | Item category labels in inventory, merchant stock, selling and comparisons |
 | 2.1 | Implemented (balance playtest pending) | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
+| 2.1.1 | Implemented | Consecutive living-enemy combat targeting; document B3F balance feedback |
 | 2.2 | Next | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
 | 2.3 | Planned | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
 
@@ -119,6 +120,11 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - B6 Sanctum: two ritual seals, an optional passage and the Oathbound Custodian trial, independent of Malakor.
 - Exploration & Map Notes records inscriptions, discoveries and personal annotations; map symbols identify features only when explored/revealed. Reveal Secrets and Frostbolt have actual utility. Wrong puzzle choices may be retried; environmental hazards are difficulty-scaled, nonlethal single-use incidents.
 - All new state is saved per expedition; original routes are never closed. Automated tests cover site uniqueness, reachable guardian routes, quest/contact nonoverlap, hazards, resource costs, secret caches, both shifting routes, optional boss rewards, notes and migration. Full campaign balance and browser playtesting still pending.
+
+## Balance feedback — 2026-12-27
+
+- A level 9 party on B3F in v2.0.3 reported trivial encounters. B3F has fixed level 3–6 enemies, low enemy counts, and no party-level stat adjustment. Gear, level growth and spell multipliers stack while enemy stats remain fixed.
+- Prioritize testing encounter and guardian tuning before adding more powerful loot. Consider bounded elite variants, diverse groups and floor-specific level bands instead of universal scaling. Review XP/reward progression, damage formulas and mitigation jointly. Do not retroactively remove earned levels or gear. This is a proposed balance pass, not a difficulty change shipped in v2.1.1.
 
 ## 2.2 — loot, town, companions
 

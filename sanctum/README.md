@@ -32,7 +32,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.1 (2026-12-27): exploration, unique floor mechanics, optional bosses and map notes. The original six 20×20 layouts and the previous quest, treasure and interface systems are preserved. Earlier saved games migrate automatically.
+v2.1.1 (2026-12-27): consecutive combat target numbering, following v2.1 exploration, unique floor mechanics, optional bosses and map notes. The original six 20×20 layouts and the previous quest, treasure and interface systems are preserved. Earlier saved games migrate automatically.
 
 ### v2.0 story and quests
 
@@ -67,3 +67,7 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 - Press **M** then **Exploration & Map Notes**, or find the same section in the quest journal (**J**). Save a personal note at the current square, review discoveries and clues, and remove notes. Reveal Secrets discovers nearby traps and hidden walls.
 - Exploration flags, the current shifting passage and notes persist independently in named saves. Existing encounters, treasures, guardians, party progress and explored tiles are unchanged.
 - Full campaign difficulty balance, visual rendering and mobile/desktop playtesting remain pending.
+
+### v2.1.1 combat target numbering
+
+- Surviving enemies are always numbered from 1 in their current left-to-right order. Clicks and number keys select the same enemy; turn order and combat effects retain stable internal enemy IDs. Single-survivor attacks still auto-target.

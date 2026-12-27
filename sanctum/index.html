@@ -208,7 +208,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.1 • Built Dec 27, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.1.1 • Built Dec 27, 2026</span>
       </div>
     </div>
 
@@ -3136,15 +3136,17 @@ function currentHero() {
 function canHeroChoose(...modes) {
   return !!currentHero() && modes.includes(battle.mode);
 }
+// Display indices are compact; internal enemy UIDs remain stable for turns and effects.
+function visibleEnemies(){return battle?.enemies.filter(e=>e.hp>0)||[];}
 function renderBattle() {
   if (!battle) return;
   document.getElementById('ctb-bar').innerHTML = `<span class="text-[10px] text-zinc-400 shrink-0">R${battle.round}</span>`+battle.turnQueue.slice(0,8).map((u,i)=>`
     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${u.side==='hero'?'bg-amber-900/60 text-amber-200 border border-amber-400/50':'bg-rose-950/70 text-rose-200 border border-rose-500/40'} ${i===0?'ring-1 ring-amber-300':'opacity-75'}">${escapeSaveText(u.name)}</span>`).join('');
-  document.getElementById('enemy-stage').setAttribute('data-crowded',battle.enemies.filter(e=>e.hp>0).length>=3?'true':'false');
-  document.getElementById('enemy-stage').innerHTML=battle.enemies.map((e,i)=>{
-    if(e.hp<=0)return '';
+  const visible=visibleEnemies();
+  document.getElementById('enemy-stage').setAttribute('data-crowded',visible.length>=3?'true':'false');
+  document.getElementById('enemy-stage').innerHTML=visible.map((e,i)=>{
     const pct=Math.max(0,Math.round(e.hp/e.maxHp*100)), targetable=battle.mode==='target_enemy';
-    return `<button type="button" id="enemy-${i}" ${targetable?`onclick="selectEnemyTarget(${i})"`:'disabled'} class="flex flex-col items-center gap-1 min-w-0 rounded-lg p-1 transition ${targetable?'cursor-pointer ring-1 ring-amber-300 hover:bg-amber-900/30':'opacity-100'}" aria-label="${e.name}, ${Math.max(0,e.hp)} of ${e.maxHp} health">
+    return `<button type="button" id="enemy-${e.uid}" ${targetable?`onclick="selectEnemyTarget(${i})"`:'disabled'} class="flex flex-col items-center gap-1 min-w-0 rounded-lg p-1 transition ${targetable?'cursor-pointer ring-1 ring-amber-300 hover:bg-amber-900/30':'opacity-100'}" aria-label="${targetable?'Target '+(i+1)+': ':''}${e.name}, ${Math.max(0,e.hp)} of ${e.maxHp} health">
       ${getMonsterSVG(e.art||e.id,e.color)}
       <div class="glass-panel rounded px-2 py-1 text-center w-full">
         <div class="font-display text-[11px] font-bold text-amber-100 leading-tight">${targetable?'['+(i+1)+'] ':''}${e.name}</div>
@@ -3308,7 +3310,11 @@ function pickSkill(id) {
     document.getElementById('battle-commands').innerHTML='<button onclick="cmdSkills()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';renderBattle();
   }
 }
-function selectEnemyTarget(idx){if(canHeroChoose('target_enemy'))executeHeroAction(idx);}
+function selectEnemyTarget(idx){
+  if(!canHeroChoose('target_enemy'))return;
+  const target=visibleEnemies()[idx];
+  if(target)executeHeroAction(target.uid);
+}
 function executeHeroAction(index) {
   if(!canHeroChoose('main','skills','target_enemy','target_ally'))return;
   const hero=currentHero(),st=getHeroStats(hero),sk=battle.selectedSkill;
@@ -4263,7 +4269,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.1</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.1.1</p>
   </div>`;
 }
 

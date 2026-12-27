@@ -9,7 +9,7 @@ function element(id='',classes=''){
 const elements=new Map();for(const m of source.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)){if(!m[1].includes('$'))elements.set(m[1],element(m[1],m[0].match(/\bclass="([^"]*)"/)?.[1]||''))}
 const doc={getElementById:id=>elements.get(id)||(/^hero-card-\d+$|^enemy-\d+$/.test(id)?element(id):null),createElement:()=>element(),querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}};
 const local=new Map();const localStorage={getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v)};let scheduled=[];
-let confirmAnswer=true; const window={addEventListener(){},confirm(){return confirmAnswer}};
+let confirmAnswer=true; const keyListeners={}; const window={addEventListener(type,fn){keyListeners[type]=fn},confirm(){return confirmAnswer}};
 const math=Object.create(Math);math.random=()=>0.4;
 const sand={window,document:doc,localStorage,Math:math,console,requestAnimationFrame:()=>0,setTimeout:fn=>{scheduled.push(fn);return scheduled.length},clearTimeout(){}};
 vm.createContext(sand);
@@ -190,6 +190,28 @@ console.log('PASS: legacy percentage XP migration, retained legacy spells, retro
 // Tactical combat test helpers explicitly select the next actor, preserving the real command handlers.
 function heroTurn(h){g.battle.turnQueue=[{side:'hero',id:h.id,name:h.name}];g.battle.mode='main';g.battle.turnPrepared=true;}
 function enemyTurn(e){g.battle.turnQueue=[{side:'enemy',id:e.uid,name:e.name}];g.battle.mode='enemy';g.battle.turnPrepared=true;}
+// Target numbers follow the living enemies' on-screen order, not their persistent UIDs.
+g.startNewGame();g.closeModal();g.startBattle(['slime','goblin','skeleton']);g.battle.enemies[0].hp=0;
+heroTurn(g.state.party[0]);math.random=()=>.4;g.cmdAttack();
+let targetHTML=elements.get('enemy-stage').innerHTML;
+assert(targetHTML.includes('[1] Goblin Raider'));assert(targetHTML.includes('[2] Skeleton Knight'));assert(!targetHTML.includes('[3]'));
+assert.match(targetHTML,/id="enemy-1" onclick="selectEnemyTarget\(0\)"/);
+assert(targetHTML.includes('aria-label="Target 1: Goblin Raider'));
+const goblinBefore=g.battle.enemies[1].hp,skeletonBefore=g.battle.enemies[2].hp;
+g.selectEnemyTarget(0);assert(g.battle.enemies[1].hp<goblinBefore);assert.equal(g.battle.enemies[2].hp,skeletonBefore);
+g.startNewGame();g.closeModal();g.startBattle(['slime','goblin','skeleton','wraith']);
+g.battle.enemies[0].hp=0;g.battle.enemies[2].hp=0;assert(g.summonEnemy('mimic',g.battle.enemies[1]));
+heroTurn(g.state.party[3]);g.cmdSkills();g.pickSkill('frostbolt');
+targetHTML=elements.get('enemy-stage').innerHTML;
+assert(targetHTML.includes('[1] Goblin Raider'));assert(targetHTML.includes('[2] Shadow Wraith'));assert(targetHTML.includes('[3] Gilded Mimic'));
+assert.match(targetHTML,/id="enemy-4" onclick="selectEnemyTarget\(2\)"/);
+const wraithBefore=g.battle.enemies[3].hp,mimicBefore=g.battle.enemies[4].hp,goblinBeforeKey=g.battle.enemies[1].hp;
+keyListeners.keydown({key:'9'});assert.equal(g.battle.mode,'target_enemy');
+keyListeners.keydown({key:'2'});assert(g.battle.enemies[3].hp<wraithBefore);assert.equal(g.battle.enemies[4].hp,mimicBefore);assert.equal(g.battle.enemies[1].hp,goblinBeforeKey);
+g.startNewGame();g.startBattle(['slime','skeleton']);g.battle.enemies[0].hp=0;heroTurn(g.state.party[0]);
+const lastBefore=g.battle.enemies[1].hp;g.cmdAttack();assert(g.battle.enemies[1].hp<lastBefore);
+console.log('PASS: living target numbers are consecutive after kills, clicks and number keys resolve stable IDs, invalid keys do nothing, summons and single-survivor auto-targeting work.');
+
 g.startNewGame();assert.equal(g.damageMultiplier({id:'skeleton'},'blunt'),1.35);assert.equal(g.damageMultiplier({id:'skeleton'},'pierce'),.70);
 assert.equal(g.damageType(g.state.party[1],null),'pierce');
 g.startBattle(['skeleton']);let skel=g.battle.enemies[0],hero=g.state.party[0];
