@@ -552,3 +552,20 @@ g.startNewGame();const tree231=v231.treeLayout(g.state.party[0]);assert(tree231.
 assert(v231.targetBadge(v231.skills.frostbolt).includes('1 foe'));assert(v231.targetBadge(v231.skills.fireball).includes('All foes'));assert(v231.targetBadge(v231.skills.mend).includes('1 ally'));assert(v231.targetBadge(v231.skills.radiant_pulse).includes('All allies'));assert(v231.targetBadge(v231.skills.reveal_secrets).includes('Field'));
 g.openSpellbook(3);assert(elements.get('modal-body').innerHTML.includes('target-badge'));g.closeModal();g.startBattle(['slime','goblin']);heroTurn(g.state.party[3]);g.cmdSkills();assert(elements.get('battle-commands').innerHTML.includes('target-badge'));g.startNewGame();
 console.log('PASS: shared and promotion-exclusive training paths, explicit skill guide, distinct target icons in spellbook and actual combat menus.');
+
+// v2.3.2: readable rarity labels derive from actual catalog data.
+const v232=vm.runInContext('({itemRarityHTML,itemLabelsHTML,itemNameWithRarity,items:ITEMS,treasureRewardHTML,merchantGearHTML,forgeHTML,alchemyHTML})',sand);
+for(const item of Object.values(v232.items)){
+  assert(['common','uncommon','rare','epic'].includes(item.rarity),item.id);
+  assert(v232.itemRarityHTML(item).includes('rarity-'+item.rarity),item.id);
+}
+for(const [id,label] of [['hp_potion','Common'],['revive_elixir','Uncommon'],['emberfang','Rare'],['frost_staff','Epic']]){
+  assert(v232.itemRarityHTML(v232.items[id]).includes('>'+label+'</span>'));
+  assert(v232.itemNameWithRarity(v232.items[id]).endsWith('('+label+')'));
+}
+assert.equal(v232.itemRarityHTML(null),'');assert(v232.itemLabelsHTML(v232.items.frost_staff).includes('Weapon'));
+g.addItemToInventory('frost_staff');g.openModal('inventory');
+assert(elements.get('modal-body').innerHTML.includes('>Epic</span>'));assert(elements.get('modal-body').innerHTML.includes('>Common</span>'));g.closeModal();
+assert(v232.merchantGearHTML().includes('item-rarity'));assert(v232.treasureRewardHTML({gold:5,items:[{id:'emberfang',qty:1}]},3).includes('>Rare</span>'));
+g.startBattle(['slime']);heroTurn(g.state.party[0]);g.cmdItems();assert(elements.get('battle-commands').innerHTML.includes('>Common</span>'));g.startNewGame();
+console.log('PASS: authored rarity labels for every catalog item, gear, merchant equipment, treasure and combat items.');

@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.3.2
+
+- Show explicit Common, Uncommon, Rare and Epic labels in gear, inventory, shops, comparisons, treasure and town services from existing metadata; no gameplay or save changes.
+- Expand roadmap through v2.7: expedition balance, character builds, optional deep floors and replayability.
+- All 47 regression groups pass.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.3.1
 
 - Prefill unique editable location/time save names; draw dungeon and explored-map previews for named games and autosave from each saved snapshot, including legacy games, without changing progress or using thumbnail storage.

@@ -32,7 +32,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.2 (2026-12-27): unique relics, item identification, runes, curses, sets, Oakhaven services, contracts and companions. The v2.1.2 balance changes, consecutive targeting and exploration systems are retained. The original six 20×20 layouts and the previous quest, treasure and interface systems are preserved. Earlier saved games migrate automatically.
+v2.3.2 (2026-12-27): explicit item rarity, save previews, equipment optimization, skill tree guidance, original creature illustrations, bestiary and expanded town services. Six original 20×20 levels, all existing quest systems and prior save compatibility are retained.
 
 ### v2.0 story and quests
 
@@ -106,3 +106,7 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 - **Gear → Equip Best for Party** runs an optional one-time class/row-weighted equipment assignment with confirmation and a change summary. **Settings → Auto-equip best gear** (off by default) also runs on acquisition and active roster changes, including loot acquired in combat after it ends. All four active heroes share finite equipment stock; reserve ownership is untouched. Cursed gear is excluded, relic and Echo-set effects influence scoring, and HP/MP are only clamped, never restored. The algorithm is a heuristic, not a guarantee of perfect combat loadout. Manual equipment choices remain until an optimization is triggered; restoring a named game preserves its exact equipment.
 - **Party → Skill Trees** has a collapsible guide, shared tiers 1–3 and 5, distinct purple/teal promotion branches (level 3 class choice, level 8 exclusive nodes), and explicit rank/level requirements. No added prerequisite chains.
 - Skills and spells carry single-target, group-target or field icons plus explicit target labels in combat, spellbook, known skills, Academy and promotion previews. Actual spell targeting and costs are unchanged.
+
+### v2.3.2 item rarity
+
+- Common (gray), Uncommon (green), Rare (blue) and Epic (purple) are explicitly labeled in item and equipment interfaces, using existing catalog metadata. Values, drop chances and item ownership are unchanged. See the roadmap for planned v2.4–2.7.

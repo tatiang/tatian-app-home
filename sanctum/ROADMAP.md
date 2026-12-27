@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.3.1
+Last updated: 2026-12-27 • Current release: v2.3.2
 
 ## Design direction
 
@@ -23,7 +23,11 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.2 | Implemented (expedition playtest pending) | Rare gear, identification, enchantments, curses, sets, companions, contracts and expanded Oakhaven services |
 | 2.3 | Implemented (full expedition playtest pending) | Original creature artwork, spell effects, ambient sound, bestiary, presentation accessibility and expanded difficulty testing |
 | 2.3.1 | Implemented | Named save suggestions and scene/map previews, optional party gear optimization, skill tree path guide, targeting icons |
-| 2.4 | Next | Expedition pacing, encounter variety, late-game economy and replayable challenges |
+| 2.3.2 | Implemented | Explicit item rarity labels throughout gear, shop, loot and item interfaces |
+| 2.4 | Next | Expedition pacing, varied encounters, resource decisions and challenge calibration |
+| 2.5 | Planned | Distinct character builds, deeper spell progression, legendary gear and crafting |
+| 2.6 | Planned | Two optional 20×20 dungeon floors, new factions, NPC quests and guardians |
+| 2.7 | Planned | Post-victory expeditions, New Game+, challenges, statistics and replayability |
 
 ## 1.7 — progression and spellcasting (implemented)
 
@@ -157,12 +161,42 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Explain SP, rank and level gates; separate shared training from the two promotion-specific paths with distinct labeled panels. Show explicit single/group/field targeting icons in skill and spell lists.
 - 46 regression groups passed; verified named save previews, phone-size cards, shared/promotion tree layout, one-time gear assignment and auto-equip setting in a local browser.
 
-## 2.4 — expedition depth and replayability (next)
+## 2.3.2 — item rarity (implemented)
 
-- Measure several consecutive fights, resource attrition, retreat frequency and gold flow per floor; tune encounter pacing, XP, healing costs and guardian tells with actual play data.
-- Add rare mixed encounter compositions and meaningful alternate solutions, including more noncombat dungeon interactions and escalating patrol pressure. Retain authored floor strength bands.
-- Add optional repeatable challenges with bounded rewards, additional late-game equipment choices and post-victory statistics.
-- Improve navigation accessibility and test save/load, companion rotation, rare gear and campaign outcomes on desktop and phone.
+- Explicit Common, Uncommon, Rare and Epic labels use the authored item metadata, including enchanted variants. Keep the established colors as a secondary cue, not the sole identifier. No change to rarity, power, drop chances or saved item ownership.
+- Show labels in equipment, shared inventory, merchants, comparison panels, treasure rewards, consumables and town services. All 47 automated regression groups pass.
+
+## 2.4 — expedition tension and encounter variety (next)
+
+- Measure consecutive fights without free recovery: time per floor, HP/MP and consumable attrition, retreats, XP and gold flow. Add a local expedition summary to help tune balance, rather than extrapolating from fully rested victories.
+- Introduce rare enemy formations, ambushes, visible elite abilities and tactical combinations: enemy support, reinforcements, cover and interruptible attacks. Add occasional negotiations, surrender and other noncombat alternatives.
+- Make rest and retreat meaningful through limited safe camps, resource tradeoffs, escalating patrol pressure and discoverable escape routes. Avoid unavoidable ambush loops or tedious repeat battles.
+- Refine guardian tells and counterplay, including Malakor. Calibrate Story, Adventurer and Veteran across floors and party builds; retain fixed floor strength bands, not blanket level matching.
+- Acceptance: multiple consecutive battles test resource pressure and recovery; overleveled parties retain their advantage but deeper expeditions offer meaningful tension. Preserve old saves and earned levels.
+
+## 2.5 — character builds and loot identity (planned)
+
+- Expand distinct promotion branches and shared training with useful passive combinations, higher-level spell choices and exploration utility. Add clearer prerequisite previews and a limited, paid skill respec without losing learned legacy spells.
+- Add a small pool of named Legendary items as an additional rarity tier only when their distinctive effects and sources are authored. Tie the best equipment to optional guardians, quests and discoveries rather than repeatable farming.
+- Add gear synergies, alternative set bonuses, salvage, crafting choices and rarity/type filters. Improve comparison of unique effects; allow player-pinned equipment to be excluded from auto-equip.
+- Balance spellcaster progression and resource efficiency against martial roles; avoid making later gear strict upgrades across every stat or turning crafting into mandatory grinding.
+- Acceptance: every class has viable alternative builds, new effects work in combat or exploration, and existing skill/gear ownership is preserved.
+
+## 2.6 — deeper dungeon and evolving world (planned)
+
+- Add two optional original 20×20 levels, B7F and B8F, accessible through a post-finale expedition route. The existing B6F ending remains a valid victory; won campaigns can enter the new content without resetting.
+- Each level has its own environment, traversal rule, secrets, distinctive creatures, multi-phase guardian and shortcuts; connect optional multi-floor puzzles and stories to earlier discoveries.
+- Expand faction relationships, recurring NPCs and rival adventuring parties with consequences that change available information, trade, encounters and quests. Add meaningful choices beyond kill-or-buy interactions.
+- Create original dungeon visuals, bestiary entries and lore; avoid gate conditions that can permanently strand a party or invalidate prior quest outcomes.
+- Acceptance: both levels are reachable, navigable and completable; altered world outcomes survive save/restore; older campaigns keep their original progress and epilogue.
+
+## 2.7 — replayability and endgame (planned)
+
+- Introduce optional post-victory expedition contracts, challenge rooms and modifiers with bounded rewards; an endgame challenge should test both resource strategy and tactical mastery.
+- Offer New Game+ as a separate named save with explicit carry-over rules and seeded encounter/discovery variations. Never overwrite the completed campaign or force a reset.
+- Add a victory and expedition review (turns, discoveries, guardian victories, party builds, difficulty and decisions), achievements tied to alternative quest outcomes and optional endings.
+- Conduct full playthroughs across all difficulties; refine accessibility, desktop/phone layouts, keyboard controls, late-game economy and pacing based on actual campaign results.
+- Acceptance: a campaign has a satisfying conclusion without excessive grinding; replay modes are optional and cannot corrupt original saved games.
 
 ## Cross-release acceptance checklist
 
