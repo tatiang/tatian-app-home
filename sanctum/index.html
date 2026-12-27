@@ -120,6 +120,9 @@
 
     /* Responsive readability: enlarge information on larger screens without
        forcing the narrow mobile layout to overflow. */
+    body:has(#char-create-screen:not(.hidden)) #viewport-wrap + aside,
+    body:has(#town-screen:not(.hidden)) #viewport-wrap + aside{display:none}
+    body:has(#char-create-screen:not(.hidden)) footer{display:none}
     .char-create-content{max-width:1420px}
     .draft-card{min-width:0}
     .draft-preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-top:5px;border-top:1px solid rgba(200,162,86,.2)}
@@ -127,7 +130,7 @@
     .draft-preview span{font-size:10px;color:#a1a1aa}
     .draft-preview b{font-size:13px;color:#e9dfc5;font-variant-numeric:tabular-nums}
     .draft-adjust:disabled{opacity:.3;cursor:not-allowed}
-    .draft-adjust{width:24px;height:24px;font-size:14px;line-height:1}
+    #char-create-grid .draft-adjust{width:24px;height:24px;font-size:14px;line-height:1}
     .draft-name{user-select:text}
     .game-dialog{max-width:min(94vw,1080px)}
     #town-body{max-width:1420px}
@@ -146,25 +149,35 @@
       #modal-body [class~="text-xs"],#town-body [class~="text-xs"]{font-size:13px;line-height:1.45}
       #modal-title{font-size:20px}
       #char-create-screen .text-xs,#char-create-screen [class~="text-[10px]"],#char-create-screen [class~="text-[11px]"]{font-size:13px;line-height:1.4}
-      .draft-name{font-size:18px;min-height:38px}
-      .draft-stat{padding:8px}
-      .draft-stat-value{font-size:22px;line-height:1.2}
-      .draft-adjust{width:30px;height:30px;font-size:18px}
+      #char-create-grid .draft-name{font-size:18px;min-height:38px}
+      #char-create-grid .draft-stat{padding:8px}
+      #char-create-grid .draft-stat-value{font-size:22px;line-height:1.2}
+      #char-create-grid .draft-adjust{width:30px;height:30px;font-size:18px}
       .draft-preview{grid-template-columns:repeat(9,minmax(0,1fr))}
       .draft-preview span{font-size:11px}.draft-preview b{font-size:15px}
     }
     @media(min-width:1200px) and (min-height:700px){
-      .draft-card{padding:20px;gap:13px}
+      #char-create-grid .draft-card{padding:20px;gap:13px}
       #char-create-grid{gap:16px}
-      .draft-stat{padding:10px}.draft-stat-value{font-size:24px}
-      .draft-adjust{width:34px;height:34px}
+      #char-create-grid .draft-stat{padding:10px}#char-create-grid .draft-stat-value{font-size:24px}
+      #char-create-grid .draft-adjust{width:34px;height:34px}
       #char-create-screen .draft-name{font-size:20px}
       #party-strip [class~="text-[10px]"],#party-strip [class~="text-[9px]"]{font-size:11px}
       #party-strip .font-display{font-size:14px}
       #party-strip .hero-card{padding:9px}
     }
     @media(min-width:1480px){#town-body .merchant-lists{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#town-body .merchant-layout{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
-    @media(max-width:375px){.draft-adjust{width:20px;height:23px}.draft-stat{padding:4px}.draft-stats{gap:3px}}
+    @media(min-width:900px) and (max-height:799px){
+      #char-create-screen{padding:12px 18px}
+      #char-create-grid{gap:12px}
+      #char-create-grid .draft-card{padding:11px;gap:7px}
+      #char-create-grid .draft-name{min-height:32px;font-size:18px}
+      #char-create-grid .draft-stat{padding:5px;gap:3px}
+      #char-create-grid .draft-stat-value{font-size:20px}
+      #char-create-grid .draft-adjust{width:27px;height:27px;font-size:16px}
+      #char-create-grid .draft-preview>div{padding:2px}
+    }
+    @media(max-width:375px){#char-create-grid .draft-adjust{width:20px;height:23px}#char-create-grid .draft-stat{padding:4px}.draft-stats{gap:3px}}
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0b0d13; }
