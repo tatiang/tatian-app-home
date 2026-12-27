@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.0.3
+Last updated: 2026-12-27 • Current release: v2.1
 
 ## Design direction
 
@@ -17,8 +17,8 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.0.1 | Implemented | Seeded bonus chest loot, shop equipment comparisons and responsive character creation/readability |
 | 2.0.2 | Implemented | Pinned inventory, progression and journal context; preserve pack scroll position |
 | 2.0.3 | Implemented | Item category labels in inventory, merchant stock, selling and comparisons |
-| 2.1 | Next | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
-| 2.2 | Planned | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
+| 2.1 | Implemented (balance playtest pending) | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
+| 2.2 | Next | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
 | 2.3 | Planned | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
 
 ## 1.7 — progression and spellcasting (implemented)
@@ -108,16 +108,17 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 
 - Display actual equipment slots or inventory categories in the Shared Pack, both merchant interfaces, town selling and comparison panel. Retain rarity colors and all existing item details.
 
-## 2.1 — exploration and unique floor identities
+## 2.1 — exploration and unique floor identities (implemented)
 
-- B1 Sunken Crypt: flooded passages and submerged treasure.
-- B2 Halls of Ash: heat, fire hazards and movable barriers.
-- B3 Gallery of the Broken Mirror: illusions, false walls and teleportation.
-- B4 Iron Vault: mechanical traps and pressure plates.
-- B5 Eclipse Labyrinth: darkness and shifting passages.
-- B6 Sanctum: magical seals and ritual chambers.
-- Add hidden passages, trap disarming, environmental puzzles, secret rooms, optional bosses, dungeon shortcuts, map annotations.
-- Use NPC clues and utility spells; avoid mandatory puzzle softlocks. Test reachability after changes.
+- Added 29 authored sites and six discoverable inscriptions, with optional puzzles and NPC clues. Existing 20×20 base layouts, special tiles, encounters, quests and guardian gates remain intact.
+- B1 Sunken Crypt: life-draining flooded channels, sluice control, submerged treasure and an optional shortcut.
+- B2 Halls of Ash: mana-draining vents, furnace regulator, Frostbolt utility and a moveable side barrier with a cache.
+- B3 Gallery of the Broken Mirror: paired teleporting mirrors, an anchor puzzle, an illusory wall, and the optional Silver Echo boss.
+- B4 Iron Vault: hidden pressure plates, Rogue detection/disarm, a coin-wedge fallback, counterweight puzzle and secret alcove.
+- B5 Eclipse Labyrinth: reduced view and automapping, a brazier puzzle, two alternately opened optional passages and a cache.
+- B6 Sanctum: two ritual seals, an optional passage and the Oathbound Custodian trial, independent of Malakor.
+- Exploration & Map Notes records inscriptions, discoveries and personal annotations; map symbols identify features only when explored/revealed. Reveal Secrets and Frostbolt have actual utility. Wrong puzzle choices may be retried; environmental hazards are difficulty-scaled, nonlethal single-use incidents.
+- All new state is saved per expedition; original routes are never closed. Automated tests cover site uniqueness, reachable guardian routes, quest/contact nonoverlap, hazards, resource costs, secret caches, both shifting routes, optional boss rewards, notes and migration. Full campaign balance and browser playtesting still pending.
 
 ## 2.2 — loot, town, companions
 

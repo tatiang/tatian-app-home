@@ -331,3 +331,69 @@ g.compareMerchantItem('frost_staff');checkCategory(g.merchantGearHTML(),'Staff o
 const labelMerchant=g.fixedContacts.find(e=>e.id==='merchant');Object.assign(g.state,{floor:labelMerchant.floor,x:labelMerchant.x,y:labelMerchant.y});g.openLivingEncounter();checkCategory(modalBody.innerHTML,'Health Potion','Consumable');
 g.state.living.stock['fixed:merchant'].frost_staff={qty:1,price:320};g.openLivingEncounter();checkCategory(modalBody.innerHTML,'Staff of Frost','Weapon');g.closeModal();
 console.log('PASS: actual category labels in pack, town purchases and sales, traveling merchants, and gear comparisons.');
+
+// v2.1: authored exploration features are optional, save-local overlays on original maps.
+vm.runInContext('window.exploreTest={sites:EXPLORATION_SITES,base:BASE_DUNGEON_GRIDS,events:EXPEDITION_EVENTS,known:explorationKnown,active:explorationActive,reveal:explorationReveal,choose:chooseExploration,open:openExplorationSite,target:explorationTarget,mark:markExplored,notes:saveExplorationNote,deleteNote:deleteExplorationNote,apply:applyExplorationLayout,openJournal:openExplorationJournal};',sand);
+const ex=window.exploreTest;
+g.startNewGame();g.closeModal();math.random=()=>.4;
+const coords=new Set();
+for(const q of ex.sites){
+ const key=q.f+':'+q.x+','+q.y;assert(!coords.has(key),'Duplicate site '+key);coords.add(key);
+ assert(!g.fixedContacts.some(e=>e.floor===q.f&&e.x===q.x&&e.y===q.y),'Contact overlap '+q.id);
+ assert(!g.quests.some(e=>e.floor===q.f&&e.x===q.x&&e.y===q.y),'Quest overlap '+q.id);
+ assert(!ex.events.some(e=>e.floor===q.f&&e.x===q.x&&e.y===q.y),'Event overlap '+q.id);
+ assert([0,1].includes(ex.base[q.f][q.y][q.x]),'Original special tile overwritten '+q.id);
+ for(const [x,y] of [...(q.opens||[]),...(q.routes||[]).flat()])assert.equal(ex.base[q.f][y][x],1,'Optional route replaces non-wall '+q.id);
+ assert(!g.livingTile(q.f,q.x,q.y),'Dynamic spawn on '+q.id);
+}
+function reachable(f){
+ const floor=g.floors[f],seen=new Set(),queue=[[floor.startX,floor.startY]];
+ while(queue.length){const [x,y]=queue.shift(),key=x+','+y;if(seen.has(key)||floor.grid[y]?.[x]===undefined||[1,2].includes(floor.grid[y][x]))continue;seen.add(key);queue.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
+ return seen;
+}
+for(let f=0;f<6;f++){
+ const seen=reachable(f),floor=g.floors[f];assert(seen.has(floor.exit.x+','+floor.exit.y),'Main guardian unreachable '+f);
+ for(const q of ex.sites.filter(q=>q.f===f&&ex.base[f][q.y][q.x]===0))assert(seen.has(q.x+','+q.y),'Feature unreachable '+q.id);
+}
+console.log('PASS: all 29 authored exploration locations are unique, avoid existing special content, are spawn-safe, and preserve original guardian reachability.');
+function site(id){return ex.sites.find(q=>q.id===id);}
+function enterSite(id){const q=site(id);g.closeModal();Object.assign(g.state,{floor:q.f,x:q.x,y:q.y,dir:1});g.interact();assert.equal(elements.get('modal-title').textContent,q.title,'Cannot open '+id);return q;}
+function solve(id,choice){const q=enterSite(id);assert(ex.choose(id,String(choice??q.answer)),'Cannot resolve '+id);g.closeModal();return q;}
+function itemQty(id){return g.state.inventory.find(i=>i.id===id)?.qty||0;}
+function walkTo(f,x,y,d){g.closeModal();Object.assign(g.state,{floor:f,x,y,dir:d});g.moveStep(1,0);}
+enterSite('sluice');const sluiceGold=g.state.gold;
+assert(!ex.choose('sluice','0'));assert(elements.get('exploration-feedback').textContent.includes('Nothing moves'));assert.equal(g.state.gold,sluiceGold);assert.equal(g.floors[0].grid[7][14],1);
+assert(ex.choose('sluice','1'));g.closeModal();assert.equal(g.floors[0].grid[7][14],0);assert(!ex.active(site('flood_north')));assert.equal(g.state.gold,sluiceGold+40);
+const cacheQty=itemQty('wayfarer_blade');solve('sunken_cache','open');assert.equal(itemQty('wayfarer_blade'),cacheQty+1);assert(!ex.choose('sunken_cache','open'));assert(reachable(0).has('14,7'));
+g.startNewGame();g.state.party[0].hp=1;const woundedBefore=g.state.party[1].hp;walkTo(0,12,4,0);assert.equal(g.state.party[0].hp,1);assert(g.state.party[1].hp<woundedBefore);const hpAfter=g.state.party[1].hp;
+walkTo(0,12,4,0);assert.equal(g.state.party[1].hp,hpAfter);
+g.startNewGame();const mage3=g.state.party[3];if(!mage3.skills.includes('frostbolt'))mage3.skills.push('frostbolt');const mana0=mage3.mp;
+enterSite('heat_north');assert(ex.choose('heat_north','spell'));assert.equal(mage3.mp,mana0-vm.runInContext('SKILLS.frostbolt.mp',sand));g.closeModal();
+solve('furnace');assert.equal(g.floors[1].grid[7][16],0);assert(!ex.active(site('heat_east')));solve('ash_cache','open');
+console.log('PASS: flood and furnace inscriptions, wrong-answer feedback, drained/cooled hazards, nonlethal one-time damage, Frostbolt utility, cache rewards and shortcuts.');
+g.startNewGame();walkTo(2,17,5,0);assert.deepEqual([g.state.x,g.state.y],[12,9]);walkTo(2,12,10,0);assert.deepEqual([g.state.x,g.state.y],[17,4]);
+solve('mirror_anchor');walkTo(2,17,5,0);assert.deepEqual([g.state.x,g.state.y],[17,4]);assert(ex.known(site('mirror_wall')));
+g.closeModal();Object.assign(g.state,{floor:2,x:13,y:6,dir:2});g.interact();assert.equal(elements.get('modal-title').textContent,'False mirror wall');assert(ex.choose('mirror_wall','open'));g.closeModal();assert.equal(g.floors[2].grid[7][13],0);
+enterSite('mirror_trial');assert(ex.choose('mirror_trial','fight'));assert(g.battle.isBoss&&g.battle.guardianFloor===null);assert.equal(g.battle.explorationTrial,'mirror_trial');const frostBefore=itemQty('frost_staff');g.endBattle(true);g.closeModal();assert.equal(itemQty('frost_staff'),frostBefore+1);assert(!g.state.defeatedGuardians[2]);assert(!g.state.bossDefeated);assert(!ex.active(site('mirror_trial')));
+console.log('PASS: two-way mirror travel, stabilization, false-wall discovery, optional boss and once-only reward without guardian advancement.');
+g.startNewGame();Object.assign(g.state,{floor:3,x:2,y:2,dir:2});ex.mark();assert(ex.known(site('vault_trap')));g.interact();assert.equal(elements.get('modal-title').textContent,'Concealed pressure plate');const trapHp=g.state.party.map(h=>h.hp);
+assert(ex.choose('vault_trap','disarm'));g.closeModal();assert.deepEqual(g.state.party.map(h=>h.hp),trapHp);walkTo(3,2,2,2);assert.deepEqual(g.state.party.map(h=>h.hp),trapHp);
+g.state.party[1].hp=0;Object.assign(g.state,{floor:3,x:8,y:8,dir:1});g.interact();g.state.gold=0;assert(!ex.choose('vault_trap2','jam'));g.state.gold=20;assert(ex.choose('vault_trap2','jam'));assert.equal(g.state.gold,10);g.closeModal();
+solve('vault_plate');assert.equal(g.floors[3].grid[6][6],0);assert(reachable(3).has('6,6'));solve('vault_cache','open');
+g.startNewGame();Object.assign(g.state,{floor:4,x:2,y:2,dir:1});ex.mark();assert(g.state.explored[4][2][2]);assert(!g.state.explored[4][2][3]);
+solve('eclipse_brazier');assert(g.state.explored[4][3][3]);solve('eclipse_shift','shift0');assert.equal(g.floors[4].grid[2][6],0);assert.equal(g.floors[4].grid[4][6],1);assert(reachable(4).has('17,17'));
+solve('eclipse_shift','shift1');assert.equal(g.floors[4].grid[2][6],1);assert.equal(g.floors[4].grid[4][6],0);assert(reachable(4).has('17,17'));solve('eclipse_cache','open');
+console.log('PASS: rogue detection, disarming and non-rogue fallback, hidden alcove, darkness and light restoration, both shifting routes preserve guardian reachability.');
+g.startNewGame();solve('ritual_moon');assert(!ex.active(site('ritual_trial')));solve('ritual_sun');assert(ex.active(site('ritual_trial')));assert.equal(g.floors[5].grid[2][6],0);enterSite('ritual_trial');assert(ex.choose('ritual_trial','fight'));assert.equal(g.battle.enemies[0].id,'oath_custodian');g.endBattle(true);g.closeModal();assert(!g.state.bossDefeated);assert(!g.state.defeatedGuardians[5]);assert(!ex.active(site('ritual_trial')));
+g.startNewGame();Object.assign(g.state,{floor:3,x:2,y:2,dir:1});const revealer=g.state.party[3];revealer.skills.push('reveal_secrets');g.state.party[1].hp=0;assert(!ex.known(site('vault_trap')));assert(g.castFieldSpell(3,'reveal_secrets',0));assert(ex.known(site('vault_trap')));g.closeModal();
+assert(ex.notes('Investigate <this> wall'));assert(elements.get('modal-body').innerHTML.includes('Investigate &lt;this&gt; wall'));assert.equal(g.state.exploration.notes['3:2,2'],'Investigate <this> wall');g.closeModal();
+solve('vault_plate');g.saveNamedGame('Exploration overlay');const exSave=g.readNamedSaves().find(s=>s.name==='Exploration overlay');
+g.startNewGame();assert.equal(g.floors[3].grid[6][6],1);assert(!g.state.exploration.notes['3:2,2']);assert(g.restoreNamedGame(exSave.id));assert.equal(g.floors[3].grid[6][6],0);assert(ex.known(site('vault_trap')));assert.equal(g.state.exploration.notes['3:2,2'],'Investigate <this> wall');assert(ex.deleteNote('3:2,2'));assert(!g.state.exploration.notes['3:2,2']);g.closeModal();
+const legacyExplore=JSON.parse(JSON.stringify(g.snapshotGame()));delete legacyExplore.exploration;local.set('sanctum_mad_overlord_save_v1',JSON.stringify(legacyExplore));assert(g.restoreFromSave());assert.equal(g.floors[3].grid[6][6],1);assert.equal(g.state.party[0].lv,legacyExplore.party[0].lv);assert.equal(g.state.gold,legacyExplore.gold);assert.deepEqual([g.state.x,g.state.y],[legacyExplore.x,legacyExplore.y]);assert(g.state.exploration);
+console.log('PASS: ritual seal gating and optional boss, Reveal Secrets detection, escaped map notes, named-save overlay isolation and backward migration.');
+
+g.startNewGame();enterSite('sluice_clue');assert(ex.choose('sluice_clue','read'));const clueDiscoveries=g.state.stats.discoveries;enterSite('sluice_clue');assert(ex.choose('sluice_clue','read'));assert.equal(g.state.stats.discoveries,clueDiscoveries);enterSite('sluice');assert(modalBody.innerHTML.includes('Recorded clue'));assert(modalBody.innerHTML.includes('deep waters'));g.closeModal();
+console.log('PASS: separate discoverable inscriptions, once-only discovery credit, and contextual previously recorded puzzle clues.');
+g.startNewGame();solve('eclipse_brazier');solve('eclipse_shift','shift0');g.saveNamedGame('Shift north');const shiftingSave=g.readNamedSaves().find(s=>s.name==='Shift north');solve('eclipse_shift','shift1');assert.equal(g.floors[4].grid[4][6],0);assert(g.restoreNamedGame(shiftingSave.id));assert.equal(g.floors[4].grid[2][6],0);assert.equal(g.floors[4].grid[4][6],1);assert.equal(g.state.exploration.shift.eclipse_shift,0);
+g.startNewGame();assert.equal(g.floors[4].grid[2][6],1);for(let f=0;f<6;f++){Object.assign(g.state,{floor:f,x:g.floors[f].startX,y:g.floors[f].startY,dir:g.floors[f].startDir});ex.mark();g.renderDungeon(100);g.drawMinimap(elements.get('minimap-canvas'));}
+console.log('PASS: shifting walls use the selected named save, reset for new expeditions, and all six exploration overlays render through the canvas smoke harness.');

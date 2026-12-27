@@ -32,7 +32,11 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.0.3 (2026-12-27): story, quests and treasure/interface refinement. Six optional interconnected questlines turn the living dungeon into a mystery about the fall of the city and Malakor’s oath. New content includes physical relic discoveries, optional trials, a quest journal and Oakhaven quest board, permanent branching outcomes, three factions, quest gear and spells, an unlockable passage, final-boss assistance and different epilogues. Earlier saved games migrate automatically.
+v2.1 (2026-12-27): exploration, unique floor mechanics, optional bosses and map notes. The original six 20×20 layouts and the previous quest, treasure and interface systems are preserved. Earlier saved games migrate automatically.
+
+### v2.0 story and quests
+
+Six optional interconnected questlines turn the living dungeon into a mystery about the fall of the city and Malakor’s oath. New content includes physical relic discoveries, optional trials, a quest journal and Oakhaven quest board, permanent branching outcomes, three factions, quest gear and spells, an unlockable passage, final-boss assistance and different epilogues. Earlier saved games migrate automatically.
 
 - Press **J** or use Quests to open the journal; the Expedition log remains available there.
 - Get leads from dungeon contacts or Oakhaven’s Quests tab. Explore the hinted area, stand on the relic and interact with SPACE. For early quests, return the evidence to the contact or town board; for deeper quests, decide at the site or contact.
@@ -54,3 +58,12 @@ v2.0.3 (2026-12-27): story, quests and treasure/interface refinement. Six option
 ### v2.0.3 item categories
 
 - Shared Pack, town buy/sell lists, traveling merchants and merchant comparisons display each item’s actual equipment slot or inventory category beside its name: Weapon, Armor, Offhand, Accessory, Consumable or Key.
+
+### v2.1 exploration
+
+- The six floors now contain 29 authored exploration sites. Look for **i** inscriptions, **?** puzzles, **!** hazards, **↔** mirrors, **S** secrets, **◆** caches, **X** optional trials, and **↕** shifting passages on explored maps. Use SPACE/ACT when standing on a feature or facing a revealed trap or false wall.
+- In B1, drain flooded passages and recover submerged loot. In B2, close the furnace vents or use Frostbolt to cool individual vents. In B3, mirrors teleport the party until anchored; search for a false wall and an optional reflection boss. In B4, Rogues detect/disarm hidden traps, and a counterweight opens a secret alcove. In B5, darkness restricts automatic mapping until the brazier is lit; a mechanism shifts between two optional routes. In B6, two seals unlock an optional ritual boss.
+- Inscriptions and NPC conversations provide puzzle clues. Incorrect answers can be retried without a resource penalty. Environmental hazards are nonlethal, difficulty-scaled, and resolve after a single crossing or disarm; no puzzle is mandatory for campaign progression. Optional bosses have their own rewards and do not unlock guardian stairs.
+- Press **M** then **Exploration & Map Notes**, or find the same section in the quest journal (**J**). Save a personal note at the current square, review discoveries and clues, and remove notes. Reveal Secrets discovers nearby traps and hidden walls.
+- Exploration flags, the current shifting passage and notes persist independently in named saves. Existing encounters, treasures, guardians, party progress and explored tiles are unchanged.
+- Full campaign difficulty balance, visual rendering and mobile/desktop playtesting remain pending.

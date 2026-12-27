@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.1
+
+- Add 29 exploration features across all six existing floors: flooded channels, furnace vents, paired mirrors, false walls, hidden traps, counterweights, a secret alcove, darkness, shifting passages, and ritual seals. Include six discoverable inscriptions and NPC clues, optional shortcuts, and caches.
+- Add Silver Echo and Oathbound Custodian optional bosses with distinct charged effects and one-time rewards; neither advances mandatory guardians or ending.
+- Add map icons, a persistent exploration journal, personal coordinate notes, and actual field utility for Reveal Secrets and Frostbolt. Rogues detect and disable traps, with an alternative for parties without a Rogue.
+- Preserve existing routes, contacts, quests, treasure, fog and named saves. Store exploration flags, chosen shifting route and notes per expedition. Wrong puzzle answers are retryable; environmental damage is difficulty-scaled and nonlethal.
+- Extend regression tests for all feature coordinates and reachability, hazard costs and avoidance, puzzle feedback, optional bosses, cache uniqueness, map notes, per-save overlays and compatibility. Update roadmap and Claude Code handoff to v2.2.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.0.3
 
 - Label item categories beside names in shared inventory, Oakhaven buy/sell lists, traveling merchants and comparison cards using the item database's actual equipment slot or inventory type.
