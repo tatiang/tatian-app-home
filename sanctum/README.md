@@ -32,7 +32,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.0.1 (2026-12-26): story, quests and treasure/interface refinement. Six optional interconnected questlines turn the living dungeon into a mystery about the fall of the city and Malakor’s oath. New content includes physical relic discoveries, optional trials, a quest journal and Oakhaven quest board, permanent branching outcomes, three factions, quest gear and spells, an unlockable passage, final-boss assistance and different epilogues. Earlier saved games migrate automatically.
+v2.0.2 (2026-12-27): story, quests and treasure/interface refinement. Six optional interconnected questlines turn the living dungeon into a mystery about the fall of the city and Malakor’s oath. New content includes physical relic discoveries, optional trials, a quest journal and Oakhaven quest board, permanent branching outcomes, three factions, quest gear and spells, an unlockable passage, final-boss assistance and different epilogues. Earlier saved games migrate automatically.
 
 - Press **J** or use Quests to open the journal; the Expedition log remains available there.
 - Get leads from dungeon contacts or Oakhaven’s Quests tab. Explore the hinted area, stand on the relic and interact with SPACE. For early quests, return the evidence to the contact or town board; for deeper quests, decide at the site or contact.
@@ -45,3 +45,8 @@ v2.0.1 (2026-12-26): story, quests and treasure/interface refinement. Six option
 - Treasure chests retain their guaranteed authored content and may include bonus equipment or supplies. The treasure summary lists all rewards even when the party levels up. The saved treasure seed prevents rerolling the same unopened chest within a named expedition.
 - Merchants display the selected hero’s equipped gear. Use **Compare** on shop items or pack equipment to see exact signed stat changes, and **Manage gear & pack** to equip items and return to the merchant.
 - Character creation shows live starting combat statistics and larger attributes and controls on larger screens. Inventory and party menus use more available space.
+
+### v2.0.2 list navigation
+
+- Inventory pins character tabs, equipped gear and the Shared Pack heading while the pack scrolls underneath; switching heroes, equipping or using items preserves the pack scroll position. On very short screens, the equipment grid can scroll separately to preserve space for the pack.
+- Party progression tabs, selected hero and available points or spell choices remain visible in long progression views. Quest and expedition journal navigation also stays pinned.

@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-26 • Current release: v2.0.1
+Last updated: 2026-12-27 • Current release: v2.0.2
 
 ## Design direction
 
@@ -15,6 +15,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 1.9 | Implemented (balance playtest pending) | Living dungeon, NPCs, traveling merchants, rival adventurers, ambushes, dynamic events and discoveries |
 | 2.0 | Implemented (balance playtest pending) | Story and quests, branching decisions, NPC reputation and lasting consequences |
 | 2.0.1 | Implemented | Seeded bonus chest loot, shop equipment comparisons and responsive character creation/readability |
+| 2.0.2 | Implemented | Pinned inventory, progression and journal context; preserve pack scroll position |
 | 2.1 | Next | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
 | 2.2 | Planned | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
 | 2.3 | Planned | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
@@ -96,6 +97,11 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Add an equipped-gear panel to Oakhaven and traveling merchants, selectable for all four heroes, with exact signed stat differences when comparing a shop or pack item against the equipped slot. Return directly to the merchant from equipment management.
 - Enlarge character-creation controls and preview the actual starting HP, MP and combat stats; improve modal, inventory, merchant and party-strip typography on wider screens without compromising mobile layout.
 - Extend tests for repeat-proof loot, deterministic seed and legacy migration, merchant comparisons and actual draft stats. Full playthrough and economy balancing remain pending.
+
+### v2.0.2 — pinned list context
+
+- Freeze hero tabs, equipped items and Shared Pack heading in inventory; preserve scroll during gear changes or hero switching. Bound the equipment panel on short screens to leave room for the pack.
+- Pin progression tabs and hero-specific point/spell context, plus journal navigation. Add regression coverage.
 
 ## 2.1 — exploration and unique floor identities
 

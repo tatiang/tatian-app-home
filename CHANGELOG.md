@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.0.2
+
+- Pin character tabs, current equipment and the Shared Pack heading while scrolling inventory. Preserve scroll position when switching heroes, equipping, unequipping or using items.
+- Keep progression navigation, skill-point and spell-choice context, and journal navigation visible while scrolling. Bound inventory equipment height on compact screens.
+- Add regression tests for pinned context and scroll preservation.
+
 Dec 26, 2026 — Sanctum of the Mad Overlord 2.0.1
 
 - Add floor-appropriate bonus chest gear and supplies, including six new gear items. Preserve original guaranteed rewards and seed loot per expedition, migrating older saves without reopening chests.

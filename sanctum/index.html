@@ -133,6 +133,20 @@
     #char-create-grid .draft-adjust{width:24px;height:24px;font-size:14px;line-height:1}
     .draft-name{user-select:text}
     .game-dialog{max-width:min(94vw,1080px)}
+    /* Keep context and actions visible while the modal list scrolls beneath. */
+    #modal-body{min-height:0;overscroll-behavior:contain}
+    #modal-body .list-pinned{position:sticky;top:0;z-index:10;flex-shrink:0;background:#101119;margin-inline:-1rem;padding:8px 1rem 10px;border-bottom:1px solid rgba(200,162,86,.32);box-shadow:0 5px 10px rgba(0,0,0,.45)}
+    #modal-body .inventory-pinned{max-height:52vh}
+    #modal-body .inventory-pinned>.inventory-tabs,#modal-body .inventory-pinned>.inventory-pack-label,#modal-body .inventory-pinned>button{flex-shrink:0}
+    #modal-body .inventory-slots{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+    @media(max-height:650px){
+      #modal-body .inventory-pinned{gap:5px;padding-block:5px;max-height:47vh}
+      #modal-body .inventory-slots>div{padding-block:4px}
+    }
+    @media(max-width:639px){
+      #modal-body .inventory-slots>div{padding-block:4px}
+      #modal-body .inventory-slots .truncate{white-space:normal;overflow-wrap:anywhere}
+    }
     #town-body{max-width:1420px}
     .merchant-layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
     .merchant-lists{display:grid;gap:16px;min-width:0}
@@ -193,7 +207,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.0.1 • Built Dec 26, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.0.2 • Built Dec 27, 2026</span>
       </div>
     </div>
 
@@ -1378,7 +1392,7 @@ function questJournalHTML(){
 function openQuestJournal(){
   if(!questCanAct())return;
   document.getElementById('modal-overlay').classList.remove('hidden');document.getElementById('modal-title').textContent='Quests & Story';
-  document.getElementById('modal-body').innerHTML='<div class="flex gap-2 mb-3"><button onclick="showJournal()" class="nav-btn px-3 py-2 rounded text-xs">Expedition log</button><button onclick="closeModal()" class="nav-btn px-3 py-2 rounded text-xs">Close</button></div>'+questJournalHTML();
+  document.getElementById('modal-body').innerHTML='<div class="list-pinned flex gap-2 mb-3"><button onclick="showJournal()" class="nav-btn px-3 py-2 rounded text-xs">Expedition log</button><button onclick="closeModal()" class="nav-btn px-3 py-2 rounded text-xs">Close</button></div>'+questJournalHTML();
 }
 function questBossAssistance(){
   if(!battle?.isBoss||battle.guardianFloor!==5)return '';
@@ -1568,7 +1582,7 @@ function resolveExpeditionEvent(choice) {
 function showJournal() {
   const d=difficulty(), floor=FLOORS[state.floor];
   document.getElementById('modal-title').textContent='Expedition Journal';
-  document.getElementById('modal-body').innerHTML=`<div class="flex flex-col gap-4"><button onclick="openQuestJournal()" class="nav-btn p-2 rounded text-xs self-start">Quest journal</button>
+  document.getElementById('modal-body').innerHTML=`<div class="flex flex-col gap-4"><div class="list-pinned"><button onclick="openQuestJournal()" class="nav-btn p-2 rounded text-xs">Quest journal</button></div>
     <div class="glass-panel p-3 rounded-lg border border-amber-500/30"><div class="font-display font-bold text-amber-200">${d.label} • ${floor.code}</div>
       <p class="text-xs text-zinc-300 mt-1">${floorObjective()}</p>
       <div class="grid grid-cols-3 gap-2 mt-3 text-center"><div><b class="text-amber-200">${state.stats.steps}</b><div class="text-[10px] text-zinc-400">Steps</div></div><div><b class="text-amber-200">${state.stats.wins}</b><div class="text-[10px] text-zinc-400">Victories</div></div><div><b class="text-amber-200">${state.stats.discoveries}</b><div class="text-[10px] text-zinc-400">Discoveries</div></div></div></div>
@@ -2439,6 +2453,8 @@ function openModal(type) {
   const overlay = document.getElementById('modal-overlay');
   const title = document.getElementById('modal-title');
   const body = document.getElementById('modal-body');
+  // Preserve pack position on hero changes, equipment changes, and item use.
+  const inventoryScroll=type==='inventory'&&!overlay.classList.contains('hidden')&&title.textContent==='Inventory & Equipment' ? body.scrollTop||0 : 0;
   overlay.classList.remove('hidden');
 
   if (type === 'save') {
@@ -2468,9 +2484,9 @@ function openModal(type) {
       <button onclick="openSpellbook()" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab==='spells'?'bg-sky-900/40 border-sky-400 text-sky-200':'bg-black/40 border-amber-500/20 text-zinc-400'}">Spellbook ${state.party.some(h=>h.spellPicks>0&&availableSpells(h).length)?'•':''}</button>
       <button onclick="partyModalTab='promotion';openModal('party')" class="px-3 py-1.5 rounded-t text-xs font-display font-bold border border-b-0 ${partyModalTab==='promotion'?'bg-purple-900/40 border-purple-400 text-purple-200':'bg-black/40 border-amber-500/20 text-zinc-400'}">Class Upgrades ${state.party.some(h=>h.lv>=3&&!h.promo)?'•':''}</button>
     </div>`;
-    if(partyModalTab==='spells'){body.innerHTML=tabBar+renderSpellbook();return;}
+    if(partyModalTab==='spells'){body.innerHTML=renderSpellbook(tabBar);return;}
     if(partyModalTab==='promotion'){
-      body.innerHTML=tabBar+renderPromotionOptions(true);
+      body.innerHTML=`<div class="list-pinned mb-3">${tabBar}</div>`+renderPromotionOptions(true);
       return;
     }
 
@@ -2501,16 +2517,16 @@ function openModal(type) {
         </div>`;
       }).join('<div class="text-center text-amber-500/40 text-xs">▼</div>');
 
-      body.innerHTML = `${tabBar}
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      body.innerHTML = `<div class="list-pinned mb-3">${tabBar}
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-1.5">${hTabs}</div>
           <div class="text-xs text-amber-200 font-bold">Available SP: <span class="text-amber-400">${hero.sp || 0}</span></div>
-        </div>
+        </div></div>
         <div class="flex flex-col gap-2 bg-black/35 p-3 rounded-lg border border-amber-500/20">${tiers}</div>`;
       return;
     }
 
-    body.innerHTML = `${tabBar}<p class="text-[11px] text-zinc-400 mb-2"><b class="text-sky-200">RES</b> = magical resistance, reducing spell damage. <b class="text-amber-200">VIT</b> = vitality at character creation, increasing HP and DEF.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${state.party.map((h, hIdx) => {
+    body.innerHTML = `<div class="list-pinned mb-3">${tabBar}</div><p class="text-[11px] text-zinc-400 mb-2"><b class="text-sky-200">RES</b> = magical resistance, reducing spell damage. <b class="text-amber-200">VIT</b> = vitality at character creation, increasing HP and DEF.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${state.party.map((h, hIdx) => {
       const st = getHeroStats(h);
       const canPromo = h.lv >= 3 && !h.promo;
       const equipSlots = ['weapon', 'offhand', 'armor', 'accessory'].map(slot => {
@@ -2574,7 +2590,7 @@ function openModal(type) {
     title.textContent = 'Inventory & Equipment';
     const hero = state.party[selectedInvHero];
     const hTabs = state.party.map((h, i) => `
-      <button onclick="selectedInvHero=${i};openModal('inventory')" class="px-3 py-1 rounded-t text-xs font-display font-bold border border-b-0 ${i === selectedInvHero ? 'bg-amber-900/40 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400'}">${h.name}</button>
+      <button onclick="selectedInvHero=${i};openModal('inventory')" aria-pressed="${i===selectedInvHero}" class="px-3 py-1 rounded-t text-xs font-display font-bold border border-b-0 ${i === selectedInvHero ? 'bg-amber-900/40 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400'}">${h.name}</button>
     `).join('');
 
     const slotsHtml = ['weapon', 'armor', 'offhand', 'accessory'].map(slot => {
@@ -2615,12 +2631,14 @@ function openModal(type) {
 
     const returnShop=inQuestTown()?townTab==='merchant':livingHere()?.kind==='merchant';
     body.innerHTML = `<div class="flex flex-col gap-3">
+      <div class="list-pinned inventory-pinned flex flex-col gap-3">
       ${returnShop?'<button onclick="returnToMerchant()" class="nav-btn px-3 py-2 rounded-lg text-sm self-start">Return to merchant</button>':''}
-      <div class="flex flex-wrap gap-1 border-b border-amber-500/30">${hTabs}</div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${slotsHtml}</div>
-      <div class="font-display text-xs text-amber-300 uppercase tracking-wider mt-1">Shared Pack</div>
-      <div class="flex flex-col gap-1.5">${bagHtml}</div>
+      <div class="inventory-tabs flex flex-wrap gap-1 border-b border-amber-500/30">${hTabs}</div>
+      <div class="inventory-slots grid grid-cols-1 sm:grid-cols-2 gap-1.5">${slotsHtml}</div>
+      <div class="inventory-pack-label font-display text-xs text-amber-300 uppercase tracking-wider mt-1">Shared Pack</div></div>
+      <div class="inventory-pack flex flex-col gap-1.5">${bagHtml}</div>
     </div>`;
+    body.scrollTop=inventoryScroll;
     return;
   }
 }
@@ -3284,9 +3302,9 @@ function openSpellbook(index){
   selectedSpellHero=Number.isInteger(index)&&spellcaster(state.party[index])?index:(candidates.find(c=>c.h.spellPicks>0&&availableSpells(c.h).length)||candidates[0]).i;
   partyModalTab='spells';openModal('party');
 }
-function renderSpellbook(){
+function renderSpellbook(tabBar=''){
   const hero=state.party[selectedSpellHero];
-  if(!hero||!spellcaster(hero))return '<p>No spellcasters in the party.</p>';
+  if(!hero||!spellcaster(hero))return `<div class="list-pinned mb-3">${tabBar}</div><p>No spellcasters in the party.</p>`;
   const hTabs=state.party.map((h,i)=>spellcaster(h)?`<button onclick="openSpellbook(${i})" class="nav-btn px-3 py-2 rounded text-xs font-bold ${i===selectedSpellHero?'border-sky-400 text-sky-200':''}">${escapeSaveText(h.name)} · Lv${h.lv} · ${h.spellPicks||0} picks</button>`:'').join('');
   const tierHTML=SPELL_TIERS.map(t=>`<section class="rounded-lg p-3 bg-black/40 border border-sky-500/20"><h4 class="font-display font-bold text-sm ${hero.lv>=t.level?'text-sky-200':'text-zinc-500'} mb-2">${t.name} · Level ${t.level}+</h4><div class="grid sm:grid-cols-2 gap-2">${(t[hero.role]||[]).map(id=>{
     const sk=SKILLS[id],known=hero.skills.includes(id),eligible=hero.lv>=t.level&&(hero.spellPicks||0)>0&&questSpellUnlocked(id);
@@ -3296,7 +3314,7 @@ function renderSpellbook(){
   const tierIds=new Set(SPELL_TIERS.flatMap(t=>t[hero.role]||[]));
   const extra=heroSkills(hero).filter(id=>!tierIds.has(id));
   const extraHTML=extra.length?`<section class="rounded-lg p-3 bg-black/40 border border-purple-500/20"><h4 class="font-display text-sm text-purple-200 font-bold mb-2">Other known spells</h4>${extra.map(id=>{const sk=SKILLS[id];return `<div class="rounded border border-white/10 p-2 mb-1"><div class="flex items-center justify-between gap-2"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP</b>${sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button onclick="chooseFieldSpell(${selectedSpellHero},'${id}')" class="nav-btn px-2 py-1 rounded text-xs">Cast</button>`:''}</div><p class="text-xs text-zinc-300">${escapeSaveText(skillDetails(sk))}</p></div>`;}).join('')}</section>`:'';
-  return `<div class="flex flex-col gap-3"><div class="flex flex-wrap gap-2">${hTabs}</div><div class="glass-panel rounded-lg p-3"><b class="text-sky-200">${hero.spellPicks||0} unspent spell choices</b> <span class="text-xs text-zinc-300">• ${hero.mp}/${getHeroStats(hero).maxMp} MP</span><p class="text-xs text-zinc-300 mt-1">Earn one choice per level. Learn any unlocked spell or save choices for higher tiers. Known legacy and promotion spells remain usable.</p></div>${tierHTML}${extraHTML}</div>`;
+  return `<div class="flex flex-col gap-3"><div class="list-pinned flex flex-col gap-2">${tabBar}<div class="flex flex-wrap gap-2">${hTabs}</div><div class="glass-panel rounded-lg p-3"><b class="text-sky-200">${hero.spellPicks||0} unspent spell choices</b> <span class="text-xs text-zinc-300">• ${hero.mp}/${getHeroStats(hero).maxMp} MP</span><p class="text-xs text-zinc-300 mt-1">Earn one choice per level. Learn any unlocked spell or save choices for higher tiers. Known legacy and promotion spells remain usable.</p></div></div>${tierHTML}${extraHTML}</div>`;
 }
 function learnSpell(index,id){
   const h=state.party[index];
@@ -3999,7 +4017,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.0.1</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.0.2</p>
   </div>`;
 }
 

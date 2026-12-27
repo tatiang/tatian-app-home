@@ -303,3 +303,19 @@ g.selectMerchantHero(3);assert(g.merchantGearHTML().includes('Ashwood Staff'));g
 const nim=g.fixedContacts.find(e=>e.id==='merchant');Object.assign(g.state,{floor:nim.floor,x:nim.x,y:nim.y});g.openLivingEncounter();assert(elements.get('modal-body').innerHTML.includes('Party equipment'));g.merchantInventory();g.returnToMerchant();assert(elements.get('modal-body').innerHTML.includes('Nim')||elements.get('modal-title').textContent.includes('Nim'));g.closeModal();
 g.startNewGame();g.openCharCreate();assert(elements.get('char-create-grid').innerHTML.includes('Starting combat stats'));const draftStats=g.getHeroStats(g.createDraftHero(g.draft[0],0),false);g.modDraftStat(0,'vit',1);const boosted=g.getHeroStats(g.createDraftHero(g.draft[0],0),false);assert.equal(boosted.maxHp,draftStats.maxHp+10);assert.equal(boosted.def,draftStats.def+1);g.finishCharCreate();assert.equal(g.getHeroStats(g.state.party[0]).maxHp,boosted.maxHp);
 console.log('PASS: merchant equipment, signed stat comparisons, purchase/equip/return flow for shops, and character creation preview matching actual starting stats.');
+
+// v2.0.2: keep equipment and list context pinned, with scroll preservation.
+g.startNewGame();g.closeModal();vm.runInContext('selectedInvHero=0',sand);g.addItemToInventory('steel_claymore');
+g.openModal('inventory');const modalBody=elements.get('modal-body');
+assert(modalBody.innerHTML.includes('list-pinned inventory-pinned'));
+assert(modalBody.innerHTML.indexOf('inventory-tabs')<modalBody.innerHTML.indexOf('inventory-slots'));
+assert(modalBody.innerHTML.indexOf('inventory-pack-label')<modalBody.innerHTML.indexOf('inventory-pack flex'));
+assert(modalBody.innerHTML.includes('aria-pressed="true"'));
+modalBody.scrollTop=240;g.equipItem(0,'steel_claymore');assert.equal(modalBody.scrollTop,240);assert(modalBody.innerHTML.includes('Steel Claymore'));
+vm.runInContext("selectedInvHero=3;openModal('inventory')",sand);assert.equal(modalBody.scrollTop,240);assert(modalBody.innerHTML.includes('Ashwood Staff'));
+g.closeModal();g.openModal('inventory');assert.equal(modalBody.scrollTop,0);
+g.openSkillProgress(0);assert(modalBody.innerHTML.includes('list-pinned'));assert(modalBody.innerHTML.indexOf('list-pinned')<modalBody.innerHTML.indexOf('Available SP:'));
+g.openSpellbook(3);assert(modalBody.innerHTML.includes('list-pinned'));assert(modalBody.innerHTML.indexOf('list-pinned')<modalBody.innerHTML.indexOf('unspent spell choices'));
+g.openQuestJournal();assert(modalBody.innerHTML.includes('list-pinned'));
+assert.match(source,/#modal-body \.list-pinned\{position:sticky;top:0/);
+console.log('PASS: pinned inventory context, preserved scroll on equip and hero switch, reset on reopen, and pinned progression and journal navigation.');
