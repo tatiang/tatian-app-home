@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.3.2
+Last updated: 2026-12-27 • Current release: v2.7.0
 
 ## Design direction
 
@@ -24,10 +24,10 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.3 | Implemented (full expedition playtest pending) | Original creature artwork, spell effects, ambient sound, bestiary, presentation accessibility and expanded difficulty testing |
 | 2.3.1 | Implemented | Named save suggestions and scene/map previews, optional party gear optimization, skill tree path guide, targeting icons |
 | 2.3.2 | Implemented | Explicit item rarity labels throughout gear, shop, loot and item interfaces |
-| 2.4 | Next | Expedition pacing, varied encounters, resource decisions and challenge calibration |
-| 2.5 | Planned | Distinct character builds, deeper spell progression, legendary gear and crafting |
-| 2.6 | Planned | Two optional 20×20 dungeon floors, new factions, NPC quests and guardians |
-| 2.7 | Planned | Post-victory expeditions, New Game+, challenges, statistics and replayability |
+| 2.4 | Implemented (campaign playtest pending) | Expedition pacing, varied encounters, resource decisions and challenge calibration |
+| 2.5 | Implemented | Distinct character builds, deeper spell progression, legendary gear and crafting |
+| 2.6 | Implemented (campaign playtest pending) | Two optional 20×20 dungeon floors, new factions, NPC quests and guardians |
+| 2.7 | Implemented (campaign playtest pending) | Post-victory expeditions, New Game+, challenges, statistics and replayability |
 
 ## 1.7 — progression and spellcasting (implemented)
 
@@ -166,37 +166,35 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Explicit Common, Uncommon, Rare and Epic labels use the authored item metadata, including enchanted variants. Keep the established colors as a secondary cue, not the sole identifier. No change to rarity, power, drop chances or saved item ownership.
 - Show labels in equipment, shared inventory, merchants, comparison panels, treasure rewards, consumables and town services. All 47 automated regression groups pass.
 
-## 2.4 — expedition tension and encounter variety (next)
+## 2.4 — expedition tension and encounter variety (implemented)
 
-- Measure consecutive fights without free recovery: time per floor, HP/MP and consumable attrition, retreats, XP and gold flow. Add a local expedition summary to help tune balance, rather than extrapolating from fully rested victories.
-- Introduce rare enemy formations, ambushes, visible elite abilities and tactical combinations: enemy support, reinforcements, cover and interruptible attacks. Add occasional negotiations, surrender and other noncombat alternatives.
-- Make rest and retreat meaningful through limited safe camps, resource tradeoffs, escalating patrol pressure and discoverable escape routes. Avoid unavoidable ambush loops or tedious repeat battles.
-- Refine guardian tells and counterplay, including Malakor. Calibrate Story, Adventurer and Veteran across floors and party builds; retain fixed floor strength bands, not blanket level matching.
-- Acceptance: multiple consecutive battles test resource pressure and recovery; overleveled parties retain their advantage but deeper expeditions offer meaningful tension. Preserve old saves and earned levels.
+- Expedition journal records per-floor steps, fights, rounds, wins, retreats, net HP/MP loss, consumed supplies and earned gold from v2.4 onward. Existing lifetime totals remain intact; old detailed metrics are not fabricated.
+- 12% chance of a coordinated rare formation on B3F+ in Adventurer/Veteran; fixed floor bands remain. Elite enemies may telegraph a charge after three ordinary turns; interrupt with stun/silence or use wards. Existing guardian phase attacks now identify their physical/magical counterplay.
+- New Truce Lantern envoy gives a choice of paid passage, a fight or withdrawal. Patrol pressure grows modestly after repeated fights; the encounter window never drops below seven steps. Camps are available at up stairs or shrines once per floor, cost one Health Potion, restore 25% of max HP/MP to conscious heroes and do not revive anyone. Pathfinder/Camp Steward later enhance field utility. Inn price rises from 35G with depth and varies by difficulty.
+- Balance simulation now covers four successive ordinary encounters with no free restoration, using real mixed/rare encounter selection. Fully rested scenarios are also retained for comparison.
+- Final v2.7 run: 283/288 isolated fights won; 102/144 four-fight expeditions completed. Story completed 48/48, Adventurer 34/48, Veteran 20/48. These are heuristic trials starting with standard supplies and representative gear, not a complete campaign or an optimal player. Veteran is intentionally demanding, and late Adventurer expeditions need resupply.
 
-## 2.5 — character builds and loot identity (planned)
+## 2.5 — character builds and loot identity (implemented)
 
-- Expand distinct promotion branches and shared training with useful passive combinations, higher-level spell choices and exploration utility. Add clearer prerequisite previews and a limited, paid skill respec without losing learned legacy spells.
-- Add a small pool of named Legendary items as an additional rarity tier only when their distinctive effects and sources are authored. Tie the best equipment to optional guardians, quests and discoveries rather than repeatable farming.
-- Add gear synergies, alternative set bonuses, salvage, crafting choices and rarity/type filters. Improve comparison of unique effects; allow player-pinned equipment to be excluded from auto-equip.
-- Balance spellcaster progression and resource efficiency against martial roles; avoid making later gear strict upgrades across every stat or turning crafting into mandatory grinding.
-- Acceptance: every class has viable alternative builds, new effects work in combat or exploration, and existing skill/gear ownership is preserved.
+- Level 14 Ascendant spell tier (Rift Lance, Stormglass, Celestial Chain, Aegis of Dawn), eight promotion-specific level-14 nodes with displayed prerequisite ranks, and new Pathfinder and Camp Steward field passives. Existing XP curve and earned skill points/spells remain unchanged.
+- Four Legendary equipment IDs: Dawnkeeper (first single-target physical strike heals 15% of damage), Codex of the Silver Echo (one damaging spell refunds 4 MP), Oathkeeper Cuirass and Seal (paired DEF/RES bonus). One-time claims at the Blacksmith unlock through the Silver Echo, Sanctum seals/trial, and B8F Memory Prism. Prior completed trials count; no random Legendary drops or repeat farming.
+- Blacksmith can salvage ordinary non-unique Common–Rare shared-pack gear into Rune Dust and craft Tempered Guard for three Rune Dust and 90G. Epic/Legendary and special trait/set items cannot be salvaged. Training respec in town costs 90G, at most twice per hero; refund passive ranks and newly trained techniques only. Preserve learned legacy skills, spells and promotions.
+- Gear pack filters by category/rarity, sorts by acquisition/name/rarity, and allows pinning slots against both automatic and one-time Equip Best. Manual changes remain allowed; shared-stock conservation and no healing through equip changes are preserved.
 
-## 2.6 — deeper dungeon and evolving world (planned)
+## 2.6 — deeper dungeon and evolving world (implemented)
 
-- Add two optional original 20×20 levels, B7F and B8F, accessible through a post-finale expedition route. The existing B6F ending remains a valid victory; won campaigns can enter the new content without resetting.
-- Each level has its own environment, traversal rule, secrets, distinctive creatures, multi-phase guardian and shortcuts; connect optional multi-floor puzzles and stories to earlier discoveries.
-- Expand faction relationships, recurring NPCs and rival adventuring parties with consequences that change available information, trade, encounters and quests. Add meaningful choices beyond kill-or-buy interactions.
-- Create original dungeon visuals, bestiary entries and lore; avoid gate conditions that can permanently strand a party or invalidate prior quest outcomes.
-- Acceptance: both levels are reachable, navigable and completable; altered world outcomes survive save/restore; older campaigns keep their original progress and epilogue.
+- New B7F Drowned Archive and B8F Shattered Firmament, each a distinct original connected 20×20 layout. Malakor remains the B6F campaign finale. Continue from that victory to the archive, or use the throne again; legacy six-floor saves append two unexplored maps without rewriting the old ones.
+- Six original enemy designs (Salt Husk, Tide Witch, Crystal Hound, Rift Scribe, Tide Archon, Heart of Glass) with affinities, tactical roles, bestiary art/lore, new boss charges, ward and reinforcement behavior. New floor colors and ambient noise profiles.
+- Tide gate controls the flooded passage and activates a B8F prism puzzle; prism controls an arcane fracture and hidden shortcut. Correctly align the prism to unlock Dawnkeeper. Neither puzzle is required to reach the guardians. Both floors have treasure, shrines, stairs, living encounters and one-time expedition contracts.
+- Copper Company returns on B7F. Its earlier treatment changes supply prices; assistance in the archive grants a ward against the Heart of Glass and changes the epilogue. B8F Last Archivist offers a clue and assistance. Deep victory has an independent guardian flag and additional ending text based on recovered memories and the Copper Company.
+- Regression checks cover migration, the original finale, both new guardian routes, actual puzzle state, post-finale descent, authored locations, map reachability and restored deep progress.
 
-## 2.7 — replayability and endgame (planned)
+## 2.7 — replayability and endgame (implemented)
 
-- Introduce optional post-victory expedition contracts, challenge rooms and modifiers with bounded rewards; an endgame challenge should test both resource strategy and tactical mastery.
-- Offer New Game+ as a separate named save with explicit carry-over rules and seeded encounter/discovery variations. Never overwrite the completed campaign or force a reset.
-- Add a victory and expedition review (turns, discoveries, guardian victories, party builds, difficulty and decisions), achievements tied to alternative quest outcomes and optional endings.
-- Conduct full playthroughs across all difficulties; refine accessibility, desktop/phone layouts, keyboard controls, late-game economy and pacing based on actual campaign results.
-- Acceptance: a campaign has a satisfying conclusion without excessive grinding; replay modes are optional and cannot corrupt original saved games.
+- Oakhaven Guild unlocks three repeatable challenge rooms after the relevant guardian: Last Watch (elite), Undertow (initial magic wards) and Prismatic Gauntlet (no combat consumables). First clear grants a bounded one-time prize; repeats give no XP, gold or loot. No free healing between trials. Campaign and challenge records remain separate.
+- New Game+ from a victory screen creates two independent named saves atomically: completed campaign and new checkpoint. Carries names, base classes, rows and difficulty, resets progression, equipment, maps and quests to level 1, grants 180G and one additional Health Potion. A new seed changes chest bonuses/roaming encounter selection; combat rolls remain random. Original campaign is not overwritten.
+- Campaign Review in journal or victory screen displays lifetime steps/wins/retreats/discoveries, guardian progress, post-v2.4 rounds, party ranks, quest decisions and ten achievements. The original finale and deeper ending remain independently accessible.
+- 52 regression groups pass; seeded combat tests cover all eight floors in all three difficulty modes (288 isolated fights and 144 four-fight series). Desktop browser checks verified startup, equipment pin/filter controls, expedition journal and campaign review. Full manual campaign playthroughs and exhaustive device testing are still outstanding; use live feedback to tune costs, deep-floor attrition and build balance before a larger content release.
 
 ## Cross-release acceptance checklist
 

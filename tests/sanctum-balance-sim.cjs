@@ -1,8 +1,8 @@
 // Seeded, heuristic combat scenarios. This is not a full exploration playthrough.
 const {g,math,sand,elements,resetScheduled}=require('./sanctum-smoke.test.cjs');
 const vm=require('vm');
-const api=vm.runInContext('({skills:SKILLS,tiers:SPELL_TIERS,monster:MONSTERS,executeHeroAction})',sand);
-function simulate(floor,level,seed,mode='adventurer',boss=false){
+const api=vm.runInContext('({skills:SKILLS,tiers:SPELL_TIERS,monster:MONSTERS,executeHeroAction,chooseRoamingFormation})',sand);
+function simulate(floor,level,seed,mode='adventurer',boss=false,series=1){
   let rng=seed; math.random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
   resetScheduled();elements.get('target-fx-layer').children=[];
   g.selectDifficulty(mode);g.startNewGame();g.state.floor=floor;
@@ -19,13 +19,18 @@ function simulate(floor,level,seed,mode='adventurer',boss=false){
     let st=g.getHeroStats(h);h.hp=st.maxHp;h.mp=st.maxMp;
   }
   g.closeModal();
-  const enemies=boss?[g.floors[floor].guardian]:g.chooseEncounter();
-  g.startBattle(enemies,boss,null,boss?floor:null,!boss);const totalEnemy=g.battle.enemies.reduce((a,e)=>a+e.hp,0);let turns=0,enemyActs=0,rounds=1;
+  let totalEnemy=0,turns=0,enemyActs=0,rounds=0,wins=0;
   const totalHP=g.state.party.reduce((a,h)=>a+h.hp,0),totalMP=g.state.party.reduce((a,h)=>a+h.mp,0);
   function skill(h,id,target){if(!h.skills.includes(id)||h.mp<api.skills[id].mp||g.battle.heroEffects[h.id].silence>0)return false;g.cmdSkills();g.pickSkill(id);if(g.battle?.mode==='target_enemy')g.selectEnemyTarget(target);if(g.battle?.mode==='target_ally')api.executeHeroAction(target);if(g.battle?.mode==='resolving')return true;g.cancelBattleChoice();return false}
   function item(id,idx){if(!g.state.inventory.some(i=>i.id===id&&i.qty))return false;g.cmdItems();g.useBattleItem(id);if(g.battle?.mode==='item_target')g.applyBattleItem(idx);if(g.battle?.mode==='resolving')return true;g.cancelBattleChoice();return false}
-  while(g.battle&&turns++<220){
-    rounds=Math.max(rounds,g.battle.round);
+  for(let fight=0;fight<series;fight++){
+   if(!g.state.party.some(h=>h.hp>0))break;
+   g.closeModal();
+   const enemies=boss?[g.floors[floor].guardian]:api.chooseRoamingFormation().foes;
+   g.startBattle(enemies,boss,null,boss?floor:null,!boss);totalEnemy+=g.battle.enemies.reduce((a,e)=>a+e.hp,0);
+   let fightRounds=1, fightTurns=0;
+   while(g.battle&&fightTurns++<250){
+    turns++;fightRounds=Math.max(fightRounds,g.battle.round);
     if(g.battle.mode==='enemy'){enemyActs++;g.runEnemyTurn(g.battle.turnQueue[0].id);g.advanceTurn();continue}
     if(g.battle.mode==='resolving'){g.advanceTurn();continue}
     const h=g.currentHero();if(!h)break;
@@ -50,11 +55,15 @@ function simulate(floor,level,seed,mode='adventurer',boss=false){
     if(!acted){g.cmdAttack();if(g.battle.mode==='target_enemy')g.selectEnemyTarget(target)}
     if(g.battle)g.advanceTurn();
   }
-  return {win:!g.battle&&g.state.party.some(h=>h.hp>0),rounds,enemyActs,enemyHP:totalEnemy,hp:Math.round(100*g.state.party.reduce((a,h)=>a+h.hp,0)/totalHP),mp:Math.round(100*g.state.party.reduce((a,h)=>a+h.mp,0)/totalMP),turns}
+   rounds+=fightRounds;
+   if(!g.battle&&g.state.party.some(h=>h.hp>0))wins++;else break;
+  }
+  return {win:wins===series,wins,rounds,enemyActs,enemyHP:totalEnemy,hp:Math.round(100*g.state.party.reduce((a,h)=>a+h.hp,0)/totalHP),mp:Math.round(100*g.state.party.reduce((a,h)=>a+h.mp,0)/totalMP),turns}
 }
 const standardCases=[[0,1,'adventurer',false],[0,3,'adventurer',true],[1,5,'adventurer',false],[2,6,'adventurer',false],[2,9,'adventurer',false],[2,9,'adventurer',true],[2,9,'story',false],[2,9,'veteran',false],[3,10,'adventurer',false],[4,12,'adventurer',false],[5,14,'adventurer',false],[5,14,'adventurer',true]];
-const allCases=['story','adventurer','veteran'].flatMap(mode=>[0,1,2,3,4,5].flatMap(f=>[[f,[1,4,6,9,11,13][f],mode,false],[f,[3,5,8,10,12,14][f],mode,true]]));
-const exhaustive=process.argv.includes('--all');
-for(const [f,lv,mode,boss] of (exhaustive?allCases:standardCases)){
- const records=Array.from({length:exhaustive?6:12},(_,i)=>simulate(f,lv,12345+i*7919,mode,boss));const mean=k=>Math.round(records.reduce((s,r)=>s+r[k],0)/records.length*10)/10;console.log({floor:f+1,lv,mode,boss,win:records.filter(r=>r.win).length,rounds:mean('rounds'),enemyActs:mean('enemyActs'),enemyHP:mean('enemyHP'),hp:mean('hp'),mp:mean('mp')})
+const allCases=['story','adventurer','veteran'].flatMap(mode=>[0,1,2,3,4,5,6,7].flatMap(f=>[[f,[1,4,6,9,11,13,15,17][f],mode,false],[f,[3,5,8,10,12,14,16,18][f],mode,true]]));
+const exhaustive=process.argv.includes('--all'),series=process.argv.includes('--expedition')?4:1;
+const cases=series>1?allCases.filter(c=>!c[3]):exhaustive?allCases:standardCases;
+for(const [f,lv,mode,boss] of cases){
+ const records=Array.from({length:exhaustive?6:12},(_,i)=>simulate(f,lv,12345+i*7919,mode,boss,series));const mean=k=>Math.round(records.reduce((s,r)=>s+r[k],0)/records.length*10)/10;console.log({floor:f+1,lv,mode,boss,series,win:records.filter(r=>r.win).length,fightsWon:mean('wins'),rounds:mean('rounds'),enemyActs:mean('enemyActs'),enemyHP:mean('enemyHP'),hp:mean('hp'),mp:mean('mp')})
 }

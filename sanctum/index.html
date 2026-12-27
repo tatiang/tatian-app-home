@@ -82,6 +82,7 @@
     .rarity-uncommon { color: #4ade80; }
     .rarity-rare { color: #60a5fa; }
     .rarity-epic { color: #c084fc; }
+    .rarity-legendary{color:#fbbf24} .item-rarity.rarity-legendary{color:#fcd34d;border-color:#b8973f;background:#36270e}
 
     @keyframes shake {
       0%, 100% { transform: translate(0, 0); }
@@ -251,7 +252,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.3.2 • Built Dec 27, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.7.0 • Built Dec 27, 2026</span>
       </div>
     </div>
 
@@ -340,7 +341,7 @@
           </h1>
           <div class="w-40 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent mb-5"></div>
           <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-7 max-w-md">
-            Descend six treacherous 20 × 20 levels beneath the ruined keep. Map the dark corridors, outfit your four-hero party, master tactical CTB combat, and banish the Arch-Lich Malakor.
+            Explore six 20 × 20 levels beneath the ruined keep, then unlock two optional deeper levels. Map the dark corridors, outfit your four-hero party, master tactical CTB combat, and banish the Arch-Lich Malakor.
           </p>
           <div class="w-full max-w-md mb-3 flex flex-col gap-1 text-left">
             <label for="difficulty-picker" class="text-[11px] font-semibold text-amber-300 uppercase tracking-wider">Difficulty</label>
@@ -430,8 +431,9 @@
       <div id="end-screen" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/88 px-6 text-center backdrop-blur-sm">
         <h2 id="end-title" class="font-display text-4xl sm:text-5xl font-black text-amber-300 mb-3 tracking-wider">Victory</h2>
         <p id="end-desc" class="text-sm text-zinc-300 max-w-md mb-6"></p>
-        <button onclick="startNewGame()" class="gold-btn py-2.5 px-8 rounded-lg font-display font-bold tracking-widest text-sm uppercase">
-          Descend Again
+        <div id="victory-actions" class="hidden flex flex-wrap gap-2 justify-center mb-3"><button id="victory-continue" onclick="resumeVictory()" class="gold-btn rounded-lg px-4 py-2">Continue expedition</button><button onclick="openCampaignReview()" class="nav-btn rounded-lg px-4 py-2">Campaign review</button><button onclick="newGamePlus()" class="nav-btn rounded-lg px-4 py-2">New Game+</button></div>
+        <button onclick="if(window.confirm('Start a fresh game? Named saves will be kept, but autosave will be replaced.'))startNewGame()" class="nav-btn py-2.5 px-8 rounded-lg font-display font-bold tracking-widest text-sm uppercase">
+          Start a fresh game
         </button>
         <button onclick="continueGame()" class="nav-btn mt-3 px-5 py-2 rounded-lg font-display text-xs font-bold">Saved Games</button>
       </div>
@@ -717,6 +719,13 @@ for(const base of Object.values(ITEMS)){
   ITEMS[id]=item;
  }
 }
+Object.assign(ITEMS,{
+ dawnblade:{id:'dawnblade',name:'Dawnkeeper',type:'weapon',rarity:'legendary',atk:27,res:5,trait:'dawn',desc:'First damaging single-target weapon strike each battle heals the wielder for 15% of damage dealt.',price:500},
+ mirror_codex:{id:'mirror_codex',name:'Codex of the Silver Echo',type:'offhand',rarity:'legendary',mag:9,mp:12,trait:'scribe',desc:'First successful damaging spell each battle refunds 4 MP.',price:500},
+ oath_cuirass:{id:'oath_cuirass',name:'Oathkeeper Cuirass',type:'armor',rarity:'legendary',def:16,res:8,hp:15,set:'oath',desc:'Pair with the Oathkeeper Seal for +4 DEF and +5 RES.',price:500},
+ oath_seal:{id:'oath_seal',name:'Oathkeeper Seal',type:'accessory',rarity:'legendary',res:8,mp:10,set:'oath',desc:'Pair with the Oathkeeper Cuirass for +4 DEF and +5 RES.',price:500},
+ tempered_guard:{id:'tempered_guard',name:'Tempered Guard',type:'offhand',rarity:'rare',def:8,res:4,spd:-1,desc:'A reforged shield balancing physical and magical protection.',price:160}
+});
 function gearTrait(h,trait){return Object.values(h?.equip||{}).some(id=>ITEMS[id]?.trait===trait);}
 function activeTrait(trait){return state?.party?.some(h=>h.hp>0&&gearTrait(h,trait));}
 function useRelicTrait(h,trait){
@@ -743,6 +752,10 @@ const CONTRACTS=[
  {floor:4,title:'Light in the Eclipse',goal:5,gold:210,reward:'truth_lantern',extra:'sealed_void',clue:'A lit brazier helps explorers keep their bearings.'},
  {floor:5,title:'The Last Watch',goal:5,gold:240,reward:'phoenix_ring',clue:'The Sanctum’s seals conceal a separate trial.'}
 ];
+CONTRACTS.push(
+ {floor:6,title:'Chart the Drowned Archive',goal:4,gold:280,reward:'tempered_guard',clue:'Defeat four wandering enemy groups in the Drowned Archive.'},
+ {floor:7,title:'Restore the Firmament',goal:4,gold:350,reward:'greater_tonic',clue:'Defeat four wandering enemy groups in the Shattered Firmament.'}
+);
 const RECRUITS=[
  {id:'recruit_bren',name:'Bren Ashford',role:'Fighter',floor:0,detail:'A former gate guard with a steady shield.'},
  {id:'recruit_nessa',name:'Nessa Vale',role:'Rogue',floor:0,detail:'A scout who knows the lesser passages.'},
@@ -750,7 +763,7 @@ const RECRUITS=[
  {id:'recruit_orin',name:'Orin Glass',role:'Mage',floor:1,detail:'A student of the furnace halls and ancient mirrors.'}
 ];
 const TOWN_TABS=['inn','merchant','temple','quests','guild','forge','alchemy','academy','roster'];
-function townProgress(){return Math.min(5,Math.max(state.floor,Math.floor(Number(state.quests?.deepest)||0),...Object.keys(state.defeatedGuardians||{}).filter(k=>/^[0-5]$/.test(k)&&state.defeatedGuardians[k]).map(k=>Math.min(5,Number(k)+1))));}
+function townProgress(){return Math.min(7,Math.max(state.floor,Math.floor(Number(state.quests?.deepest)||0),...Object.keys(state.defeatedGuardians||{}).filter(k=>/^[0-7]$/.test(k)&&state.defeatedGuardians[k]).map(k=>Math.min(7,Number(k)+1))));}
 const SPECIAL_STOCK={scribe_grimoire:1,echo_mail:2,truth_lantern:3,phoenix_ring:4};
 function specialTownStock(){return Object.keys(SPECIAL_STOCK).filter(id=>SPECIAL_STOCK[id]<=townProgress()&&!state.town.purchased[id]);}
 function newTownState(){return {contracts:{},reserve:[],recruited:{},purchased:{}};}
@@ -876,7 +889,7 @@ function itemCategoryHTML(item) {
 }
 
 // Use authored rarity everywhere, including enchanted variants. No drop-rate or stat changes.
-const RARITY_LABELS={common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic'};
+const RARITY_LABELS={common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary'};
 function itemRarityHTML(item){
  const label=RARITY_LABELS[item?.rarity];return label?'<span class="item-rarity rarity-'+item.rarity+'">'+label+'</span>':'';
 }
@@ -1033,9 +1046,31 @@ SKILL_TREES.Mage.push(
   {id:'m_archmage',tier:4,name:'Archmage Mastery',max:3,type:'passive',stat:'mag',perRank:5,promo:'Archmage',desc:'+5 MAG per rank.'},
   {id:'m_warlock',tier:4,name:'Warlock Vitality',max:3,type:'passive',stat:'maxHp',perRank:20,promo:'Warlock',desc:'+20 Max HP per rank.'},
   {id:'m_legend',tier:5,name:'Arcane Reservoir',max:3,type:'passive',stat:'maxMp',perRank:18,desc:'+18 Max MP per rank.'});
-const SKILL_LEVELS=[0,1,3,5,8,11];
-function skillNodeLocked(h,n){return h.lv<SKILL_LEVELS[n.tier]||(n.promoOnly&&!h.promo)||(n.promo&&h.promo!==n.promo);}
-function skillNodeRequirement(n){return 'Level '+SKILL_LEVELS[n.tier]+(n.promo?' · '+n.promo:n.promoOnly?' · Class upgrade':'');}
+Object.assign(SKILLS,{
+ beacon:{id:'beacon',name:'Beacon of Resolve',mp:18,target:'all_allies',stat:'def',heal:.8,guard:true,ward:1,desc:'Restores a little health and guards every living ally; one-turn magic ward.'},
+ fury_lance:{id:'fury_lance',name:'Ruinous Lunge',mp:20,target:'enemy',power:2.35,stat:'atk',lifesteal:.2,desc:'Powerful strike that recovers 20% damage as HP.'},
+ shadow_veil:{id:'shadow_veil',name:'Veil Strike',mp:17,target:'enemy',power:1.55,stat:'atk',stunChance:.8,bossStunChance:.25,critBonus:25,desc:'Precision attack with a strong interrupt chance.'},
+ rally_song:{id:'rally_song',name:'Ballad of Resolve',mp:16,target:'all_allies',stat:'mag',heal:.85,cure:true,ward:1,desc:'Heals, removes ailments and wards every living ally.'},
+ celestial_chain:{id:'celestial_chain',name:'Celestial Chain',mp:25,target:'all_enemies',stat:'mag',power:1.25,delay:true,desc:'Radiant chain damages every enemy and delays unacted enemies.'},
+ aegis_of_dawn:{id:'aegis_of_dawn',name:'Aegis of Dawn',mp:28,target:'all_allies',stat:'mag',heal:1.3,guard:true,ward:3,cure:true,desc:'Heal, cleanse, guard and ward the party for three turns.'},
+ rift_lance:{id:'rift_lance',name:'Rift Lance',mp:28,target:'enemy',stat:'mag',power:2.7,stunChance:.85,bossStunChance:.35,desc:'Heavy arcane strike; interrupts a powerful foe.'},
+ stormglass:{id:'stormglass',name:'Stormglass',mp:31,target:'all_enemies',stat:'mag',power:2.25,delay:true,desc:'Lightning burst that delays unacted enemies.'}
+});
+SPELL_TIERS.push({level:14,name:'Ascendant',Mage:['rift_lance','stormglass'],Cleric:['celestial_chain','aegis_of_dawn']});
+const branchNodes={
+ Fighter:[['f_beacon','Paladin','f_wall','beacon'],['f_fury','Berserker','f_storm','fury_lance']],
+ Rogue:[['r_veil','Assassin','r_phantom','shadow_veil'],['r_rally','Bard','r_blades','rally_song']],
+ Cleric:[['c_resolve','Templar','c_templar','def',4],['c_channel','Oracle','c_oracle','mag',4]],
+ Mage:[['m_storm','Archmage','m_archmage','mag',4],['m_blood','Warlock','m_warlock','res',5]]
+};
+for(const [role,nodes] of Object.entries(branchNodes))for(const [id,promo,requires,kind,perRank] of nodes){
+ const skill=SKILLS[kind];SKILL_TREES[role].push(skill?{id,promo,requires,tier:6,name:skill.name,max:1,type:'skill',skillId:kind,desc:skill.desc}:{id,promo,requires,tier:6,name:promo+' Ascendance',max:2,type:'passive',stat:kind,perRank,desc:'+'+perRank+' '+kind.toUpperCase()+' per rank.'});
+}
+SKILL_TREES.Rogue.push({id:'r_pathfinder',tier:3,name:'Pathfinder',max:1,type:'passive',stat:'eva',perRank:2,desc:'+2% evasion; notices concealed hazards up to two squares away and improves patrol evasion.'});
+SKILL_TREES.Cleric.push({id:'c_camp',tier:3,name:'Camp Steward',max:1,type:'passive',stat:'res',perRank:2,desc:'+2 RES; when conscious, increases camp recovery from 25% to 30%.'});
+const SKILL_LEVELS=[0,1,3,5,8,11,14];
+function skillNodeLocked(h,n){return h.lv<SKILL_LEVELS[n.tier]||(n.promoOnly&&!h.promo)||(n.promo&&h.promo!==n.promo)||(n.requires&&!(h.tree?.[n.requires]>0));}
+function skillNodeRequirement(n){return 'Level '+SKILL_LEVELS[n.tier]+(n.promo?' · '+n.promo:n.promoOnly?' · Class upgrade':'')+(n.requires?' · Requires '+(Object.values(SKILL_TREES).flat().find(t=>t.id===n.requires)?.name||n.requires)+' rank 1':'');}
 const CLASS_TEMPLATES = {
   Fighter: { icon: '⚔️', role: 'Frontline Tank', color: '#ef4444', maxHp: 36, maxMp: 12,  base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 }, equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null }, skills: ['shield_bash'] },
   Rogue:   { icon: '🗡️', role: 'Critical Striker', color: '#22c55e', maxHp: 28, maxMp: 16, base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 }, equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null }, skills: ['twin_strike'] },
@@ -1067,9 +1102,18 @@ const MONSTERS = {
 };
 
 // Tactics are encounter-local; only existing persistent poison survives battle.
+Object.assign(MONSTERS,{
+ salt_husk:{id:'salt_husk',name:'Salt Husk',hp:205,atk:43,def:25,mag:29,res:24,spd:19,xp:185,gold:140,color:'#93d4c7'},
+ tide_witch:{id:'tide_witch',name:'Tide Witch',hp:175,atk:28,def:18,mag:48,res:32,spd:22,xp:200,gold:145,color:'#51bed3'},
+ crystal_hound:{id:'crystal_hound',name:'Crystal Hound',hp:230,atk:51,def:29,mag:24,res:19,spd:26,xp:240,gold:165,color:'#f3b5d0'},
+ rift_scribe:{id:'rift_scribe',name:'Rift Scribe',hp:200,atk:27,def:21,mag:55,res:36,spd:24,xp:245,gold:185,color:'#d4a3ff'},
+ tide_archon:{id:'tide_archon',name:'Tide Archon',hp:1700,atk:62,def:40,mag:65,res:43,spd:28,xp:1300,gold:1000,color:'#76e4dd',boss:true,nova:'Undertow',novaMagic:true},
+ glass_heart:{id:'glass_heart',name:'Heart of Glass',hp:2250,atk:70,def:48,mag:72,res:50,spd:30,xp:1700,gold:1200,color:'#eeb9ff',boss:true,nova:'Prismatic Collapse',novaMagic:true}
+});
 const DAMAGE_LABELS={slash:'Slashing',pierce:'Piercing',blunt:'Blunt',fire:'Fire',frost:'Frost',lightning:'Lightning',holy:'Radiant',shadow:'Shadow',arcane:'Arcane'};
 const WEAPON_TYPES={wayfarer_blade:'slash',sable_stiletto:'pierce',iron_broadsword:'slash',steel_claymore:'slash',runeblade:'slash',duskblade:'slash',twin_daggers:'pierce',shadow_dirk:'pierce',oak_mace:'blunt',sun_mace:'blunt',aurora_mace:'blunt',ash_staff:'blunt',frost_staff:'blunt',starfall_staff:'blunt'};
 const SKILL_TYPES={shield_bash:'blunt',cleave:'slash',blood_frenzy:'slash',twin_strike:'pierce',shadowstep:'pierce',execute:'pierce',turn_undead:'holy',divine_smite:'holy',frostbolt:'frost',fireball:'fire',tempest:'lightning',soul_drain:'shadow',arcane_dart:'arcane',drowse:'arcane',lightning_arc:'lightning',ice_prison:'frost',firestorm:'fire',time_distortion:'arcane',meteor:'fire',star_lance:'arcane',holy_spark:'holy',silencing_word:'holy',radiant_spear:'holy',radiant_judgment:'holy',oathlight:'holy',disarm:'blunt',blade_storm:'slash',feint:'pierce',shadow_blades:'pierce',phantom_strike:'pierce'};
+Object.assign(SKILL_TYPES,{beacon:"holy",fury_lance:"slash",shadow_veil:"pierce",rally_song:"holy",celestial_chain:"holy",aegis_of_dawn:"holy",rift_lance:"arcane",stormglass:"lightning"});
 const TACTICS={
   slime:{weak:['frost'],resist:['pierce'],role:'Acid strikes · poison',damage:'blunt'},
   goblin:{weak:['slash'],resist:[],role:'Cowardly · may call help or surrender',morale:true,damage:'slash'},
@@ -1092,6 +1136,14 @@ const TACTICS={
   oath_custodian:{weak:['holy','lightning'],resist:['shadow','pierce'],role:'Magic ward · silencing ritual',damage:'shadow',phase:'silence'},
   malakor:{weak:['holy'],resist:['shadow','frost'],role:'Summons undead · terror at low HP',damage:'shadow',phase:'lich'}
 };
+Object.assign(TACTICS,{
+ salt_husk:{weak:['fire','blunt'],resist:['frost'],role:'Protects weaker casters',protector:true,damage:'blunt'},
+ tide_witch:{weak:['lightning'],resist:['frost'],role:'Heals wounded allies; frost magic',row:'back',damage:'frost'},
+ crystal_hound:{weak:['blunt'],resist:['slash','pierce'],role:'Fast piercing attacks',damage:'pierce'},
+ rift_scribe:{weak:['holy'],resist:['arcane'],role:'Summons husks; arcane magic',row:'back',damage:'arcane'},
+ tide_archon:{weak:['lightning'],resist:['frost'],role:'Summons a husk · flooding magic',phase:'tide',damage:'frost'},
+ glass_heart:{weak:['blunt','holy'],resist:['arcane','lightning'],role:'Crystal ward · prismatic collapse',phase:'glass',damage:'arcane'}
+});
 /* v2.3: original procedural encounter illustrations, journal and presentation.
    Art is entirely local vector geometry, not external game assets. */
 const CREATURE_LORE={
@@ -1103,6 +1155,9 @@ const BOSS_INTRO={
 const COUNTERPLAY={
  troll:'Use fire to suppress regeneration.',cultist:'Focus the healer or silence it before attacking other foes.',necromancer:'Silence or eliminate the summoner early.',assassin:'Protect wounded rear-row heroes.',gloom_stalker:'Protect vulnerable casters; radiant damage exploits its weakness.',skeleton:'Blunt weapons or radiant magic bypass its piercing resistance.',iron_revenant:'Use lightning; avoid attacking when it is guarding.',mirror_regent:'Prioritize summoned reflections and interrupt the charged attack.',crypt_warden:'Guard or interrupt Grave Tremor.',ash_sentinel:'Use frost; cleanse burns and interrupt Cinder Shock.',vault_colossus:'Lightning is effective. Avoid physical attacks while it guards.',eclipse_oracle:'Radiant magic and interrupts counter its ward and charge.',silver_echo:'Use lightning or radiant magic; interrupt the charged attack.',oath_custodian:'Use radiant or lightning attacks; interrupt its ritual.',malakor:'Radiant damage, protection, interrupts and clearing summons are valuable.'
 };
+Object.assign(CREATURE_LORE,{salt_husk:'Salt-crusted watchers of the buried estuary.',tide_witch:'A keeper of drowned memory who bends water to her will.',crystal_hound:'A living shard that stalks crystalline tunnels.',rift_scribe:'A keeper of fractures between worlds.',tide_archon:'The last steward of the ancient current.',glass_heart:'An imprisoned intelligence built from the kingdom’s discarded memories.'});
+Object.assign(BOSS_INTRO,{tide_archon:'The water rises without a ripple. A crown of coral emerges.',glass_heart:'The chamber resonates with a thousand voices. The crystal unfolds.'});
+Object.assign(COUNTERPLAY,{tide_witch:'Interrupt healing and use lightning.',salt_husk:'Blunt and fire attacks exploit its brittle shell.',crystal_hound:'Shatter its shell with blunt attacks.',rift_scribe:'Silence or defeat the summoner.',tide_archon:'Guard or ward against Undertow; interrupt the charge and defeat its husk.',glass_heart:'Blunt attacks exploit crystal; silence or stun Prismatic Collapse.'});
 function normalizeBestiary(s){
  const old=s.bestiary&&typeof s.bestiary==='object'?s.bestiary:{}, clean={};
  for(const id of Object.keys(MONSTERS)){
@@ -1118,7 +1173,7 @@ function recordSighting(id){
  if(!MONSTERS[id]||!battle||battle.seenSpecies.has(id))return;
  battle.seenSpecies.add(id);
  const e=state.bestiary[id]||{encounters:0,defeated:0,floors:[],legacy:false};
- e.encounters++;if(!e.floors.includes(state.floor))e.floors.push(state.floor);
+ const f=battle.challenge?.floor??state.floor;e.encounters++;if(!e.floors.includes(f))e.floors.push(f);
  state.bestiary[id]=e;
 }
 function recordBattleDefeats(){
@@ -1163,7 +1218,7 @@ function openPresentation(){
  const options=(values,current)=>values.map(([v,l])=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+l+'</option>').join('');
  document.getElementById('modal-body').innerHTML='<div class="max-w-xl mx-auto flex flex-col gap-4"><label class="settings-row">Motion <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'motion\',this.value)">'+options([['system','Follow device'],['reduced','Reduced'],['full','Full']],presentation.motion)+'</select></label><label class="settings-row">Combat pacing <select class="nav-btn px-3 py-2 rounded" onchange="setCombatPacing(this.value)">'+options([['normal','Normal'],['fast','Fast']],combatPacing)+'</select></label><label class="settings-row">Renderer quality <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'quality\',this.value)">'+options([['auto','Automatic'],['low','Performance'],['high','Detailed']],presentation.quality)+'</select></label><label class="settings-row">Dungeon ambience <input type="checkbox" '+(presentation.ambience?'checked':'')+' onchange="setPresentation(\'ambience\',this.checked)"></label><label class="settings-row">Sound volume <input type="range" min="0" max="100" value="'+presentation.volume+'" oninput="setPresentation(\'volume\',this.value)"></label><label class="settings-row">Mute all sounds <input type="checkbox" '+(isMuted?'checked':'')+' onchange="setPresentation(\'muted\',this.checked)"></label><label class="settings-row">Auto-equip best gear <input type="checkbox" '+(presentation.autoEquip?'checked':'')+' onchange="setPresentation(\'autoEquip\',this.checked)"></label><p class="text-xs text-zinc-300">When enabled, optimize active-party equipment after new gear is acquired or companions change. Class-weighted stats and relic effects guide allocation. Curses are excluded; reserve gear is untouched.</p><p class="text-xs text-zinc-400">Settings are stored on this browser, separately from named games. Reduced motion removes camera bob, flicker and combat movement effects.</p></div>';
 }
-const AMBIENCE_PROFILES=[{freq:520,q:.8},{freq:150,q:1.4},{freq:940,q:2.0},{freq:310,q:1.1},{freq:110,q:2.5},{freq:690,q:1.7}];
+const AMBIENCE_PROFILES=[{freq:520,q:.8},{freq:150,q:1.4},{freq:940,q:2.0},{freq:310,q:1.1},{freq:110,q:2.5},{freq:690,q:1.7},{freq:270,q:2.1},{freq:1150,q:1.2}];
 let ambientNode=null,ambientGain=null,ambientFilter=null,masterAudio=null,ambientTarget=-1,masterLevel=-1;
 function syncAmbience(){
  if(!audioCtx)return;
@@ -1347,13 +1402,33 @@ FLOORS.push(
   deepFloor('B5F','B5F • The Eclipse Labyrinth',['#160e24','#5c4679','#8e58af','#211729'],'eclipse_oracle',['gloom_stalker','hollow_drake','iron_revenant','necromancer','assassin'],1,[[17,2,'starfall_staff',220],[2,17,'nightweave',220],[8,2,'aurora_mace',210],[17,11,'greater_tonic',140]]),
   deepFloor('B6F','B6F • Sanctum of the Mad Overlord',['#1b0a18','#70445e','#b34a82','#24131d'],'malakor',['hollow_drake','gloom_stalker','iron_revenant','necromancer'],2,[[17,2,'eclipse_charm',250],[2,17,'greater_tonic',160],[8,2,'revive_elixir',160],[17,11,'mp_potion',160]])
 );
+// Two entirely authored, connected 20-by-20 layouts; all original floors stay untouched.
+function abyssFloor(code,name,tints,boss,foes,rooms,links,chests,shrine){
+ const grid=buildGrid(),f={code,name,fogColor:tints[0],wallTint:tints[1],accentTint:tints[2],floorColor:tints[3],ceilColor:'#100d14',startX:1,startY:1,startDir:1,encounters:foes,grid,chests:{},guardian:boss,exit:{x:17,y:17}};
+ rooms.forEach(r=>room(grid,...r));links.forEach(l=>path(grid,...l));
+ grid[1][1]=8;grid[17][17]=boss==='glass_heart'?9:7;grid[shrine[1]][shrine[0]]=6;
+ for(const [x,y,item,gold] of chests)placeChest(f,x,y,item,gold);
+ return f;
+}
+FLOORS.push(
+ abyssFloor('B7F','B7F • The Drowned Archive',['#071b20','#386a70','#8bd6ba','#142c30'],'tide_archon',['salt_husk','tide_witch','hollow_drake','rift_scribe'],
+ [[1,1,5,5],[8,1,12,5],[15,1,18,7],[1,8,5,12],[8,8,12,12],[15,10,18,13],[1,15,7,18],[9,15,12,18],[15,15,18,18]],
+ [[5,3,8,3],[12,3,15,3],[3,5,3,8],[10,5,10,8],[16,7,16,10],[5,10,8,10],[12,11,15,11],[3,12,3,15],[10,12,10,15],[7,17,9,17],[12,17,15,17],[16,13,16,15]],
+ [[11,2,'greater_tonic',180],[2,16,'revive_elixir',200],[17,2,'tempered_guard',240]], [9,11]),
+ abyssFloor('B8F','B8F • The Shattered Firmament',['#190e28','#735791','#d2b8f3','#271c35'],'glass_heart',['crystal_hound','rift_scribe','tide_witch','salt_husk'],
+ [[1,1,5,4],[8,1,18,4],[1,7,4,12],[7,7,12,12],[15,7,18,12],[1,15,5,18],[8,15,12,18],[15,15,18,18]],
+ [[5,2,8,2],[3,4,3,7],[10,4,10,7],[17,4,17,7],[4,9,7,9],[12,9,15,9],[3,12,3,15],[10,12,10,15],[17,12,17,15],[5,16,8,16],[12,16,15,16]],
+ [[17,2,'starfall_staff',270],[2,16,'greater_tonic',210],[8,8,'revive_elixir',210]],[10,11])
+);
+FLOORS[6].grid[3][6]=3;FLOORS[6].grid[17][8]=3;FLOORS[7].grid[2][6]=3;FLOORS[7].grid[9][13]=3;
 function guardianPending(f=state.floor){return !!FLOORS[f].guardian&&!state.defeatedGuardians?.[f];}
 function beginGuardian(){if(guardianPending())startBattle([FLOORS[state.floor].guardian],true,null,state.floor);}
 function floorObjective(){
   const f=FLOORS[state.floor];
-  if(state.bossDefeated)return 'Malakor has fallen.';
+  if(state.floor===5&&state.bossDefeated)return 'Malakor has fallen. The deeper archive is open at his throne.';
+  if(state.floor===7&&state.defeatedGuardians[7])return 'The Heart of Glass is quiet. Return to Oakhaven or explore.';
   if(state.floor===0&&!state.inventory.some(i=>i.id==='iron_key')&&!state.unlockedDoors['0:8,8'])return 'Find the Crypt Key, explore the eastern wing, and defeat the Crypt Warden.';
-  if(guardianPending())return `Find the ${MONSTERS[f.guardian].name} and defeat it ${state.floor===FLOORS.length-1?'to cleanse the Sanctum':'to unlock the descent'}.`;
+  if(guardianPending())return `Find the ${MONSTERS[f.guardian].name} and defeat it ${state.floor===5?'to cleanse the Sanctum':state.floor===7?'to free the buried memories':'to unlock the descent'}.`;
   return 'Guardian defeated. Find the stairs and descend.';
 }
 
@@ -1413,7 +1488,12 @@ const LIVING_FIXED=[
   {id:'spirit',floor:4,x:9,y:3,kind:'spirit',title:'The Keeper of Unspoken Names',intro:'A translucent figure recites names that have vanished from the kingdom’s records.',clue:'The Keeper: Malakor’s oath was broken long before the kingdom fell. Light the first and last braziers; leave the middle asleep.'},
   {id:'stranger',floor:5,x:15,y:9,kind:'stranger',title:'The Last Pilgrim',intro:'A hooded pilgrim waits in the dark. Beneath the cloak, something moves in time with your heartbeat.',clue:'The pilgrim: Malakor fears light, and his servants multiply when left unchecked. Remember those bound by the oath, then release them.'}
 ];
+LIVING_FIXED.push(
+ {id:'copper_return',floor:6,x:2,y:3,kind:'rivals',title:'The Copper Company Returns',intro:'The Copper Company has followed the broken oath into the archive. Share supplies and they promise to help at the Heart of Glass.',clue:'Turn the tide gate toward the archive, not the sea.'},
+ {id:'archive_keeper',floor:7,x:3,y:2,kind:'aid',title:'The Last Archivist',intro:'A salt-stained archivist grips the records of the lost city. Medicine will let her decipher the inner chamber.',clue:'The prism opens when the blue shard is aligned before the violet shard.'}
+);
 const LIVING_DYNAMIC=[
+  {id:'envoy',kind:'envoy',title:'The Truce Lantern',intro:'An armored dungeon envoy raises an unlit lantern. “Pay for passage, or challenge our escort. The choice is yours.”',clue:'The envoy’s scouts mark a short truce; other travelers may trade more favorably.',weight:2,min:2},
   {id:'peddler',kind:'merchant',title:'A Lantern in the Dark',intro:'A quiet peddler emerges from a side passage, carrying a battered supply pack.',weight:3,min:0},
   {id:'cache',kind:'cache',title:'Abandoned Expedition Pack',intro:'A pack lies beside a broken sword. The buckles are intact, but claw marks cover the leather.',weight:5,min:0},
   {id:'camp',kind:'camp',title:'A Monster Encampment',intro:'Voices echo from a low fire. Supplies are stacked near the sleeping sentries.',clue:'Scouted camp: These creatures guard their supplies but can be avoided.',weight:4,min:0},
@@ -1463,7 +1543,7 @@ function livingFoes(e){
   if(e.kind==='prisoner')return ['wraith','skeleton'];
   const groups=[['goblin','goblin'],['goblin','skeleton'],['wraith','skeleton'],['iron_revenant','assassin'],['gloom_stalker','necromancer'],['hollow_drake','necromancer']];
   if(e.kind==='cache')return f===0?['goblin']:['mimic'];
-  return groups[f];
+  return groups[f]|| (f===6?['salt_husk','tide_witch']:['crystal_hound','rift_scribe']);
 }
 function advancePatrol(){
   const f=state.floor,L=state.living,key='patrol:'+f;
@@ -1502,10 +1582,15 @@ function merchantStock(e){
     {greater_tonic:{qty:2,price:80},mp_potion:{qty:3,price:45},smoke_bomb:{qty:2,price:45},revive_elixir:{qty:1,price:125}});
 }
 function merchantPrice(item){const lantern=Math.max(0,questStanding().lantern);return Math.max(1,Math.round(item.price*(1-Math.max(0,state.living.reputation)*.025-Math.min(.10,lantern*.05))));}
+function livingShareCost(e){
+ const base=20+e.floor*15,prior=state.living.resolved['fixed:rivals'];
+ return e.id==='copper_return'?Math.round(base*(prior==='Supplies shared'?.75:prior==='Supplies taken'?1.25:1)):base;
+}
 function livingChoices(e){
-  const gold=20+e.floor*15, offering=25+e.floor*15;
+  const gold=e.kind==='rivals'?livingShareCost(e):20+e.floor*15, offering=25+e.floor*15;
   const potion=state.inventory.some(i=>i.id==='hp_potion'&&i.qty>0);
   switch(e.kind){
+    case 'envoy':return [['parley','Negotiate passage · '+gold+'G','Avoid battle, gain goodwill and receive an intelligence report.',state.gold<gold],['fight','Challenge the escort','Fight for the usual encounter reward.'],['withdraw','Walk away','Avoid the envoy without gaining goodwill.']];
     case 'aid':return [['help','Give a Health Potion','Aid the traveler; receive information and a small reward.',!potion],['talk','Ask about the dungeon','Learn what they saw, without spending supplies.'],['leave','Leave them','Return later.']];
     case 'prisoner':return [['fight','Break the cage','Fight the guardian and free the keeper.'],['talk','Speak through the glass','Record a clue; the cage remains closed.'],['leave','Return later','Avoid the guardian for now.']];
     case 'rivals':return [['share','Share '+gold+'G','Buy supplies for the other party; earn goodwill and a useful gift.',state.gold<gold],['talk','Exchange stories','Learn a clue and part peacefully.'],['threaten','Demand supplies','Take a small tribute at the cost of your reputation.'],['leave','Move on','Leave the party undisturbed.']];
@@ -1527,7 +1612,8 @@ function renderLivingEncounter(e){
   document.getElementById('modal-title').textContent=e.title;
   const quest=QUESTS.find(q=>e.key==='fixed:'+q.contact&&questEntry(q.id)?.stage!=='completed');
   const merchantFate=e.key==='fixed:merchant'?questEntry('merchant_secret')?.outcome:null;
-  const greeting=merchantFate==='return'?'“You kept your word. The reserve is yours to browse.”':merchantFate==='expose'?'“The guild has my ledger now. I still trade in ordinary supplies.”':e.intro;
+  const prior=state.living.resolved['fixed:rivals'];
+  const greeting=e.id==='copper_return'&&prior==='Supplies shared'?'“Our debt to you is not forgotten. A reduced price will cover the supplies.”':e.id==='copper_return'&&prior==='Supplies taken'?'“We remember your threats. Supplies will cost more this time.”':merchantFate==='return'?'“You kept your word. The reserve is yours to browse.”':merchantFate==='expose'?'“The guild has my ledger now. I still trade in ordinary supplies.”':e.intro;
   const merchant=e.kind==='merchant'?Object.entries(merchantStock(e)).map(([id,item])=>{
     const price=merchantPrice(item);return `<div class="flex gap-2"><button onclick="buyLivingItem('${id}')" ${item.qty<=0||state.gold<price?'disabled':''} class="nav-btn flex-1 rounded-lg p-3 text-left disabled:opacity-40"><b class="rarity-${ITEMS[id].rarity}">${ITEMS[id].name}</b>${itemLabelsHTML(ITEMS[id])}<span class="block text-xs text-zinc-400">${itemStatsText(ITEMS[id])||ITEMS[id].desc} · ${price}G · ${item.qty} remaining</span></button>${merchantCompareButton(id)}</div>`;
   }).join(''):'';
@@ -1550,7 +1636,7 @@ function chooseLivingAction(action){
   const choice=livingChoices(e).find(c=>c[0]===action);if(!choice||choice[3])return false;
   closeModal();
   if(action==='leave'){updateHUD();saveGame(false);return true;}
-  if(action==='fight'||(action==='hide'&&Math.random()>(state.party.some(h=>h.role==='Rogue'&&h.hp>0)?.82:.52))){
+  if(action==='fight'||(action==='hide'&&Math.random()>(state.party.some(h=>h.hp>0&&h.tree?.r_pathfinder)?.92:state.party.some(h=>h.role==='Rogue'&&h.hp>0)?.82:.52))){
     startBattle(livingFoes(e),false,null,null,false,e);return true;
   }
   if(e.kind==='patrol'){
@@ -1562,10 +1648,11 @@ function chooseLivingAction(action){
     if(!state.living.clues.includes(e.clue)){livingClue(e.clue);logJourney(e.title+' — '+e.clue);}showMessage(e.clue,4300);updateHUD();saveGame(false);return true;
   }
   let result='Passed by',loot=null,gold=0,xp=0;
-  if(action==='help'){
+  if(action==='parley'&&e.kind==='envoy'){state.gold-=20+e.floor*15;livingReputation(2);result='Truce negotiated';xp=22+e.floor*8;}
+  else if(action==='help'){
     if(!removeItemFromInventory('hp_potion'))return false;livingReputation(2);result='Traveler aided';gold=15+e.floor*12;xp=30+e.floor*12;
   }else if(action==='share'){
-    state.gold-=20+e.floor*15;livingReputation(1);result='Supplies shared';loot='mp_potion';xp=24+e.floor*10;
+    state.gold-=livingShareCost(e);livingReputation(1);result='Supplies shared';loot='mp_potion';xp=24+e.floor*10;
   }else if(action==='threaten'){livingReputation(-2);result='Supplies taken';loot='hp_potion';gold=10+e.floor*8;
   }else if(action==='offer'){
     state.gold-=25+e.floor*15;livingReputation(1);result='Blessing received';
@@ -1744,6 +1831,7 @@ function openQuestJournal(){
   document.getElementById('modal-body').innerHTML='<div class="list-pinned flex flex-wrap gap-2 mb-3"><button onclick="showJournal()" class="nav-btn px-3 py-2 rounded text-xs">Expedition log</button><button onclick="openBestiary()" class="nav-btn px-3 py-2 rounded text-xs">Bestiary</button><button onclick="openExplorationJournal()" class="nav-btn px-3 py-2 rounded text-xs">Exploration & Map Notes</button><button onclick="closeModal()" class="nav-btn px-3 py-2 rounded text-xs">Close</button></div>'+questJournalHTML();
 }
 function questBossAssistance(){
+  if(battle?.isBoss&&battle.guardianFloor===7&&state.living.resolved['fixed:copper_return']==='Supplies shared'){for(const h of state.party)if(h.hp>0)battle.wards[h.id]=3;return 'The Copper Company lends a protective ward.';}
   if(!battle?.isBoss||battle.guardianFloor!==5)return '';
   const opts=QUESTS.map(q=>questOutcome(q.id)).filter(Boolean),weakness=Math.min(.14,opts.reduce((n,c)=>n+(c.weakness||0),0));
   const ward=opts.some(c=>c.ward),notes=[];
@@ -1770,6 +1858,7 @@ const TREASURE_GEAR=[
  ['moonstone_buckler','astral_locket','nightweave','aurora_mace','frost_staff','sealed_void','truth_lantern'],
  ['astral_locket','moonstone_buckler','eclipse_charm','sentinel_plate','starfall_staff','sealed_void','phoenix_ring']
 ];
+TREASURE_GEAR.push(["tempered_guard","sentinel_plate","astral_locket","rune_dust"],["starfall_staff","nightweave","eclipse_charm","rune_dust"]);
 function treasureHash(key){let hash=2166136261;for(let i=0;i<key.length;i++){hash^=key.charCodeAt(i);hash=Math.imul(hash,16777619);}hash^=hash>>>16;hash=Math.imul(hash,0x7feb352d);hash^=hash>>>15;hash=Math.imul(hash,0x846ca68b);return (hash^(hash>>>16))>>>0;}
 function treasureRoll(s,f,x,y,salt){return treasureHash(s.treasureSeed+':'+f+':'+x+':'+y+':'+salt)/4294967296;}
 function treasureContents(s,f,x,y){
@@ -1827,6 +1916,7 @@ const FLOOR_EXPLORATION=[
  {name:'Darkness and shifting walls',hint:'Only your own square maps in the darkness. Find a brazier, then investigate the shifting stones.'},
  {name:'Seals and ritual chambers',hint:'Two ancient seals sustain an optional ritual chamber; their inscriptions explain how to break the binding.'}
 ];
+FLOOR_EXPLORATION.push({name:"Tidal channels",hint:"Read the archive inscription and turn the tide gate to cross dry channels."},{name:"Prismatic fractures",hint:"The archive gate unlocks an optional prism chamber. Align its shards to uncover a legendary reward."});
 const EXPLORATION_SITES=[
  {id:'sluice_clue',f:0,x:13,y:1,kind:'clue',title:'Waterlogged inscription',detail:'“Let the deep waters run first, then the shallow.” The carved arrows descend toward the lower valve.'},
  {id:'furnace_clue',f:1,x:17,y:5,kind:'clue',title:'Furnace keeper’s warning',detail:'“Starve the fire before opening its breath.” The fuel pipe is marked with a closed hand; the exhaust pipe with an open hand.'},
@@ -1858,6 +1948,14 @@ const EXPLORATION_SITES=[
  {id:'ritual_sun',f:5,x:9,y:2,kind:'puzzle',title:'Seal of release',detail:'A spectral chain winds around the final rune. The oath inscription explains the fate intended for the bound souls.',choices:['Bind the souls again','Demand tribute','Release the souls'],answer:2,success:'The second seal dims. A side passage and ritual chamber awaken.',opens:[[6,2]]},
  {id:'ritual_trial',f:5,x:16,y:3,kind:'trial',title:'The Oathbound Custodian',detail:'An ancient custodian guards the optional ritual chamber. Defeating it does not replace Malakor’s trial.',require:['ritual_moon','ritual_sun'],foe:'oath_custodian',reward:['starfall_staff',270]}
 ];
+EXPLORATION_SITES.push(
+ {id:'archive_clue',f:6,x:4,y:2,kind:'clue',title:'Archive tide chart',detail:'The inscription reads: “Let the archive drink, let the sea sleep.”'},
+ {id:'tide_channel',f:6,x:3,y:9,kind:'hazard',title:'Rising current',detail:'Cold water drains vitality until the tide gate is turned.',element:'water',control:'tide_gate'},
+ {id:'tide_gate',f:6,x:10,y:2,kind:'puzzle',title:'Archive tide gate',detail:'The tide gate controls the flooded channel and opens the east shortcut.',choices:['Turn toward sea','Turn toward archive','Leave both open'],answer:1,success:'The current recedes; an archive passage opens.',opens:[[13,10],[14,10]],reward:['mp_potion',100]},
+ {id:'prism_clue',f:7,x:4,y:2,kind:'clue',title:'Prism inscription',detail:'Blue light precedes violet. The tide must first be turned in the Drowned Archive.'},
+ {id:'rift_hazard',f:7,x:10,y:8,kind:'hazard',title:'Arcane fracture',detail:'A prismatic fracture drains mana until the prism is aligned.',element:'fire',control:'deep_choice'},
+ {id:'deep_choice',f:7,x:9,y:10,kind:'puzzle',title:'The Memory Prism',require:['tide_gate'],detail:'The restored tide gate activates the prism. Align its shards according to the inscription.',choices:['Violet then blue','Blue then violet','Shatter both shards'],answer:1,success:'The hidden memory is released; Dawnkeeper may be claimed at the Blacksmith.',opens:[[13,10],[14,10]],reward:['rune_dust',150]}
+);
 const EXPLORATION_COLORS={clue:'#cbd5e1',hazard:'#fb923c',puzzle:'#67e8f9',portal:'#c084fc',secret:'#a3e635',cache:'#facc15',trial:'#fb7185',shift:'#c4b5fd'};
 function newExplorationState(){return {seen:{},done:{},shift:{},notes:{}};}
 function normalizeExploration(s){
@@ -1886,7 +1984,7 @@ function applyExplorationLayout(s=state){
 function eclipseDark(){return state.floor===4&&!explorationDone('eclipse_brazier');}
 function livingRogue(){return state.party.find(h=>h.hp>0&&h.role==='Rogue');}
 function observeExploration(){
- const lantern=activeTrait('reveal'),radius=lantern?2:eclipseDark()?0:1;
+ const lantern=activeTrait('reveal'),pathfinder=state.party.some(h=>h.hp>0&&h.tree?.r_pathfinder),radius=lantern||pathfinder?2:eclipseDark()?0:1;
  for(const q of EXPLORATION_SITES){
   if(q.f!==state.floor||Math.max(Math.abs(q.x-state.x),Math.abs(q.y-state.y))>radius||!explorationActive(q))continue;
   if(!q.hidden||livingRogue()||lantern||q.x===state.x&&q.y===state.y){
@@ -2024,6 +2122,150 @@ function saveExplorationNote(value){
 }
 function deleteExplorationNote(key){if(!questCanAct()||!Object.hasOwn(state.exploration.notes,key))return false;delete state.exploration.notes[key];saveGame(false);updateHUD();openExplorationJournal();return true;}
 
+// v2.4: expedition-local pressure history and finite recovery.
+function normalizeBuilds(s){
+ s.builds={claimed:{...(s.builds?.claimed||{})}};
+ for(const h of [...s.party,...(s.town?.reserve||[])]){h.gearPins={...(h.gearPins||{})};h.trainedSkills={...(h.trainedSkills||{})};h.respecs=Math.max(0,Math.floor(Number(h.respecs)||0));}
+}
+function resetTraining(i){
+ const h=state.party[i];if(!h||!inQuestTown()||battle||h.respecs>=2||state.gold<90)return false;
+ const defs=SKILL_TREES[h.role],refundable=defs.filter(n=>h.tree?.[n.id]>0&&(n.type==='passive'||h.trainedSkills?.[n.skillId]));
+ if(!refundable.length||!window.confirm('Refund trained passive ranks and newly trained techniques for 90G? Learned spells, promotion and legacy techniques stay.'))return false;
+ state.gold-=90;h.respecs=(h.respecs||0)+1;
+ for(const n of refundable){h.sp+=h.tree[n.id];delete h.tree[n.id];if(n.type==='skill'){h.skills=h.skills.filter(x=>x!==n.skillId);delete h.trainedSkills[n.skillId];}}
+ const st=getHeroStats(h);h.hp=Math.min(h.hp,st.maxHp);h.mp=Math.min(h.mp,st.maxMp);saveGame(false);openModal('party');return true;
+}
+function toggleGearPin(i,slot){
+ if(battle||!GEAR_SLOTS.includes(slot)||!state.party[i])return false;
+ const h=state.party[i];h.gearPins ||= {};h.gearPins[slot]=!h.gearPins[slot];saveGame(false);openModal('inventory');return true;
+}
+let packCategory='all',packRarity='all',packSort='original';
+function filteredPack(){
+ const list=state.inventory.filter(e=>(packCategory==='all'||ITEMS[e.id]?.type===packCategory)&&(packRarity==='all'||ITEMS[e.id]?.rarity===packRarity));
+ return packSort==='name'?list.sort((a,b)=>ITEMS[a.id]?.name.localeCompare(ITEMS[b.id]?.name)):packSort==='rarity'?list.sort((a,b)=>Object.keys(RARITY_LABELS).indexOf(ITEMS[b.id]?.rarity)-Object.keys(RARITY_LABELS).indexOf(ITEMS[a.id]?.rarity)):list;
+}
+function setPackFilter(k,v){if(k==='category')packCategory=v;if(k==='rarity')packRarity=v;if(k==='sort')packSort=v;openModal('inventory');}
+function packFilters(){
+ const sel=(k,v,opts)=>'<label class="text-xs text-zinc-300">'+k+' <select aria-label="Pack '+k+'" class="nav-btn rounded p-1" onchange="setPackFilter(\''+k+'\',this.value)">'+opts.map(([id,label])=>'<option value="'+id+'" '+(id===v?'selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+ return '<div class="flex flex-wrap gap-2 shrink-0">'+sel('category',packCategory,[['all','All types'],...GEAR_SLOTS.map(x=>[x,x[0].toUpperCase()+x.slice(1)]),['consumable','Consumables'],['key','Keys'],['material','Materials']])+sel('rarity',packRarity,[['all','All rarities'],...Object.entries(RARITY_LABELS)])+sel('sort',packSort,[['original','Acquired'],['name','Name'],['rarity','Rarity']])+'</div>';
+}
+const LEGENDARY_SOURCES=[{id:'mirror_codex',site:'mirror_trial'},{id:'oath_cuirass',site:'ritual_trial'},{id:'oath_seal',site:'ritual_sun'},{id:'dawnblade',site:'deep_choice'}];
+function claimLegend(id){
+ const source=LEGENDARY_SOURCES.find(x=>x.id===id);if(!townAction('forge')||!source||state.builds.claimed[id]||!explorationDone(source.site))return false;
+ state.builds.claimed[id]=true;addItemToInventory(id);completeTownAction('forge','Claimed '+ITEMS[id].name+' (Legendary).');return true;
+}
+function salvageGear(id){
+ const it=ITEMS[id];if(!townAction('forge')||!it||!GEAR_SLOTS.includes(it.type)||!['common','uncommon','rare'].includes(it.rarity)||it.trait||it.set||!qtyItem(id)||!window.confirm('Salvage one '+it.name+' for Rune Dust?'))return false;
+ removeItemFromInventory(id);addItemToInventory('rune_dust',it.rarity==='rare'?2:1);completeTownAction('forge','Salvaged '+it.name+'.');return true;
+}
+function craftGuard(){
+ if(!townAction('forge')||qtyItem('rune_dust')<3||state.gold<90)return false;
+ removeItemFromInventory('rune_dust',3);state.gold-=90;addItemToInventory('tempered_guard');completeTownAction('forge','Forged Tempered Guard.');return true;
+}
+function forgeExpansionHTML(){
+ return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-2 mt-3"><h3 class="text-amber-200 font-display">Masterwork forging</h3><button class="nav-btn p-2 rounded" onclick="craftGuard()" '+(qtyItem('rune_dust')<3||state.gold<90?'disabled':'')+'>Craft Tempered Guard · 3 Rune Dust + 90G</button><p class="text-xs">Salvage unneeded ordinary gear from the shared pack only; unique relics and epic/legendary gear are protected.</p>'+state.inventory.filter(e=>{const it=ITEMS[e.id];return it&&GEAR_SLOTS.includes(it.type)&&['common','uncommon','rare'].includes(it.rarity)&&!it.trait&&!it.set;}).map(e=>'<button class="nav-btn p-2 rounded text-left" onclick="salvageGear(\''+e.id+'\')">'+ITEMS[e.id].name+' ×'+e.qty+itemLabelsHTML(ITEMS[e.id])+' · Salvage</button>').join('')+'<h3 class="text-amber-200 font-display">Legendary discoveries</h3>'+LEGENDARY_SOURCES.filter(x=>explorationDone(x.site)).map(x=>'<button class="nav-btn p-2 rounded text-left" onclick="claimLegend(\''+x.id+'\')" '+(state.builds.claimed[x.id]?'disabled':'')+'>'+ITEMS[x.id].name+itemRarityHTML(ITEMS[x.id])+' · '+(state.builds.claimed[x.id]?'Claimed':'Claim once')+'</button>').join('')+'</section>';
+}
+// v2.7: challenges are separate from campaign battles and pay only once.
+const CHALLENGE_ROOMS=[
+ {id:'watch',name:'The Last Watch',floor:5,foes:['iron_revenant','necromancer','hollow_drake'],modifier:'elite',detail:'An elite protector leads a late-game hunting party.',gold:180,loot:'greater_tonic'},
+ {id:'undertow',name:'The Undertow',floor:6,foes:['salt_husk','tide_witch','rift_scribe'],modifier:'warded',detail:'Enemies begin with a magical ward. Physical attacks and interrupts are effective.',gold:240,loot:'tempered_guard'},
+ {id:'prism',name:'The Prismatic Gauntlet',floor:7,foes:['crystal_hound','rift_scribe','salt_husk','tide_witch'],modifier:'attrition',detail:'No combat consumables; spend MP wisely and protect the rear line.',gold:320,loot:'rune_dust'}
+];
+function normalizeReplay(s){
+ const raw=s.replay||{},challenges={};
+ for(const def of CHALLENGE_ROOMS){const c=raw.challenges?.[def.id];if(c)challenges[def.id]={attempts:Math.max(0,Math.floor(Number(c.attempts)||0)),wins:Math.max(0,Math.floor(Number(c.wins)||0)),claimed:!!c.claimed};}
+ s.replay={cycle:Math.max(0,Math.floor(Number(raw.cycle)||0)),seed:Number.isInteger(raw.seed)?raw.seed:s.treasureSeed,encounterIndex:Math.max(0,Math.floor(Number(raw.encounterIndex)||0)),challenges};
+}
+function challengeAvailable(def){return state.bossDefeated&&(def.floor===5||state.defeatedGuardians[def.floor]);}
+function challengeRecord(id){return state.replay.challenges[id] ||= {attempts:0,wins:0,claimed:false};}
+function challengeHTML(){
+ if(!state.bossDefeated)return '';
+ return '<section class="glass-panel rounded-xl p-4 mt-3 flex flex-col gap-2"><h3 class="font-display text-amber-200 text-lg">Oakhaven expedition challenges</h3><p class="text-sm text-zinc-300">No free healing between challenges. First victory grants the listed reward; repeats grant no loot, gold or XP. You can retreat, but a fallen party must restore a save.</p>'+CHALLENGE_ROOMS.map(d=>{const c=state.replay.challenges[d.id];return '<div class="bg-black/40 rounded p-3 border border-white/10"><b>'+d.name+'</b><p class="text-xs text-zinc-300">'+d.detail+'</p><p class="text-xs text-amber-200">'+(c?.claimed?'Reward claimed':d.gold+'G · '+itemNameWithRarity(ITEMS[d.loot]))+' · '+(c?.wins||0)+' clears</p><button class="gold-btn rounded px-3 py-2 mt-2" onclick="startChallenge(\''+d.id+'\')" '+(challengeAvailable(d)?'':'disabled')+'>'+(challengeAvailable(d)?'Enter challenge':'Defeat '+FLOORS[d.floor].guardian.replaceAll('_',' ')+' first')+'</button></div>';}).join('')+'</section>';
+}
+function startChallenge(id){
+ const d=CHALLENGE_ROOMS.find(x=>x.id===id);if(!d||!townAction('guild')||!challengeAvailable(d)||!state.party.some(h=>h.hp>0)||!window.confirm('Enter '+d.name+' with the party’s current HP and MP?'))return false;
+ challengeRecord(id).attempts++;saveGame(false);closeModal();document.getElementById('town-screen').classList.add('hidden');
+ startBattle(d.foes,false,null,null,false,null,null,null,d);return true;
+}
+function finishChallenge(result){
+ const d=battle.challenge,record=challengeRecord(d.id);recordExpeditionBattle(result==='win'?'win':result==='escape'?'escape':'loss',result==='win'&&!record.claimed?d.gold:0);
+ let message=d.name+' — '+(result==='win'?'Victory':result==='escape'?'Retreated':'Party fallen');
+ if(result==='win'){record.wins++;if(!record.claimed){record.claimed=true;state.gold+=d.gold;addItemToInventory(d.loot);message+=' · First-clear reward: '+d.gold+'G, '+itemNameWithRarity(ITEMS[d.loot]);}}
+ document.getElementById('battle-overlay').classList.add('hidden');battle=null;logJourney(message);
+ if(result==='loss'){showEndScreen(false);return;}
+ battleEndGuardUntil=Date.now()+500;
+ openTownHub('guild');showMessage(message,4200);
+}
+function campaignAchievements(){
+ return [
+ ['Oath Broken',state.bossDefeated],['Beyond the Oath',state.defeatedGuardians[6]],['Memory Freed',state.defeatedGuardians[7]],
+ ['Merciful Company',state.living.resolved['fixed:copper_return']==='Supplies shared'],
+ ['Archivist',explorationDone('deep_choice')],['Relic Hunter',Object.values(state.builds.claimed).filter(Boolean).length>=3],
+ ['Champion',CHALLENGE_ROOMS.every(c=>state.replay.challenges[c.id]?.claimed)],['Truth Seeker',questTruth()>=3],
+ ['Veteran Campaign',state.bossDefeated&&state.difficulty==='veteran'],['Second Expedition',state.replay.cycle>0]
+ ];
+}
+function campaignReviewHTML(){
+ const records=Object.values(state.expedition.floors),rounds=records.reduce((n,r)=>n+r.rounds,0);
+ return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-3"><div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">'+[['Difficulty',difficulty().label],['Steps',state.stats.steps],['Victories',state.stats.wins],['Retreats',state.stats.escapes],['Discoveries',state.stats.discoveries],['Guardians',Object.values(state.defeatedGuardians).filter(Boolean).length+'/8'],['Rounds since v2.4',rounds],['Cycle',state.replay.cycle?'New Game+ '+state.replay.cycle:'Original'],['Quest outcomes',QUESTS.filter(q=>questOutcome(q.id)).length+'/'+QUESTS.length]].map(([k,v])=>'<div class="bg-black/40 rounded p-2"><span class="text-zinc-400 text-xs block">'+k+'</span><b class="text-amber-100">'+v+'</b></div>').join('')+'</div><h4 class="font-display text-amber-200">Party builds</h4>'+state.party.map(h=>'<div class="rounded bg-black/40 p-2 text-sm"><b>'+escapeSaveText(h.name)+'</b> · '+(h.promo||h.role)+' · Level '+h.lv+' · '+Object.values(h.tree||{}).reduce((a,b)=>a+b,0)+' training ranks</div>').join('')+'<h4 class="font-display text-amber-200">Decisions</h4>'+QUESTS.filter(q=>questOutcome(q.id)).map(q=>'<p class="text-sm">'+q.title+' — '+questOutcome(q.id).label+'</p>').join('')+'<p class="text-sm">'+(state.living.resolved['fixed:copper_return']||'Copper Company: not met in archive')+'</p><h4 class="font-display text-amber-200">Achievements</h4><div class="grid grid-cols-2 gap-2">'+campaignAchievements().map(([name,earned])=>'<div class="rounded p-2 border border-white/10 '+(earned?'text-emerald-300':'text-zinc-500')+'">'+(earned?'✓ ':'○ ')+name+'</div>').join('')+'</div></section>';
+}
+function openCampaignReview(){
+ if(!state||battle)return;
+ document.getElementById('modal-overlay').classList.remove('hidden');document.getElementById('modal-title').textContent='Campaign review';
+ document.getElementById('modal-body').innerHTML=campaignReviewHTML()+'<button class="nav-btn rounded p-2 mt-2" onclick="closeModal()">Close</button>';
+}
+function uniqueReplayName(slots,base){let name=base,n=2;while(slots.some(s=>s.name.toLowerCase()===name.toLowerCase()))name=base+' ('+(n++)+')';return name;}
+function newGamePlus(){
+ if(!state||battle||!state.bossDefeated||!endVictory||document.getElementById('end-screen').classList.contains('hidden'))return false;
+ if(!window.confirm('Start New Game+? A separate completed-campaign save and a new named checkpoint will be created. Keep hero names, base classes and rows; reset levels, skill points, promotion, gear, quests and maps. Start with 180G and one additional Health Potion.'))return false;
+ const original=snapshotGame(),next=normalizeExpedition(createInitialState()),cycle=state.replay.cycle+1;
+ next.difficulty=state.difficulty;next.gold=180;next.inventory.find(e=>e.id==='hp_potion').qty++;
+ next.party=state.party.map((h,i)=>createDraftHero({name:h.name,role:h.role,row:h.row,bonus:{str:0,dex:0,int:0,vit:0,spd:0}},i));
+ next.party.forEach(h=>initializeProgression(h,true));normalizeBuilds(next);next.treasureSeed=treasureHash(state.treasureSeed+":"+next.treasureSeed+":"+cycle);next.replay={cycle,seed:next.treasureSeed,encounterIndex:0,challenges:{}};
+ next._save={screen:'dungeon',savedAt:new Date().toISOString(),townTab:'inn'};
+ try{
+  const slots=readNamedSaves(),base='Completed campaign '+(state.replay.cycle||'original'),sourceName=uniqueReplayName(slots,base);
+  const id=()=> 'save-'+Date.now().toString(36)+'-'+(++saveSequence).toString(36);
+  const newName=uniqueReplayName(slots,'New Game+ '+cycle);
+  slots.push({id:id(),name:sourceName,snapshot:original},{id:id(),name:newName,snapshot:next});writeNamedSaves(slots);
+  restoreSnapshot(next,newName);return true;
+ }catch(e){showMessage('Unable to start New Game+. Existing campaign remains available.',3500);return false;}
+}
+function normalizeExpeditionRun(s){
+ const raw=s.expedition||{},floors={};
+ for(const [key,value] of Object.entries(raw.floors||{})){
+  if(!/^\d+$/.test(key)||+key>=FLOORS.length||!value)continue;
+  const f={};for(const k of ['fights','rounds','wins','retreats','hpLost','mpSpent','gold','supplies','camps','steps'])f[k]=Math.max(0,Math.floor(Number(value[k])||0));
+  floors[key]=f;
+ }
+ s.expedition={floors,rests:Math.max(0,Math.floor(Number(raw.rests)||0)),recalls:Math.max(0,Math.floor(Number(raw.recalls)||0))};
+}
+function expeditionRecord(f=state.floor){
+ return state.expedition.floors[f] ||= {fights:0,rounds:0,wins:0,retreats:0,hpLost:0,mpSpent:0,gold:0,supplies:0,camps:0,steps:0};
+}
+function expeditionResources(){
+ return {hp:state.party.reduce((n,h)=>n+h.hp,0),mp:state.party.reduce((n,h)=>n+h.mp,0),supplies:state.inventory.filter(e=>ITEMS[e.id]?.type==='consumable').reduce((n,e)=>n+e.qty,0)};
+}
+function recordExpeditionBattle(outcome,gold=0){
+ const before=battle?.expeditionStart;if(!before)return;
+ const r=expeditionRecord(battle.challenge?.floor??state.floor),after=expeditionResources();r.fights++;r.rounds+=battle.round;r.wins+=outcome==='win'?1:0;r.retreats+=outcome==='escape'?1:0;
+ r.hpLost+=Math.max(0,before.hp-after.hp);r.mpSpent+=Math.max(0,before.mp-after.mp);r.supplies+=Math.max(0,before.supplies-after.supplies);r.gold+=gold;
+}
+function campAvailable(){
+ const tile=FLOORS[state.floor].grid[state.y][state.x];
+ return !battle&&!inQuestTown()&&questCanAct()&&[6,8].includes(tile)&&!expeditionRecord().camps&&qtyItem('hp_potion')>0&&state.party.some(h=>h.hp>0&&(h.hp<getHeroStats(h).maxHp||h.mp<getHeroStats(h).maxMp));
+}
+function campFraction(){return state.party.some(h=>h.hp>0&&h.tree?.c_camp)?.30:.25;}
+function makeCamp(){
+ const pct=campFraction();if(!campAvailable()||!window.confirm('Spend one Health Potion to recover '+Math.round(pct*100)+'% maximum HP and MP for conscious heroes? Once per floor.'))return false;
+ removeItemFromInventory('hp_potion');expeditionRecord().camps++;
+ for(const h of state.party)if(h.hp>0){const st=getHeroStats(h);h.hp=Math.min(st.maxHp,h.hp+Math.ceil(st.maxHp*pct));h.mp=Math.min(st.maxMp,h.mp+Math.ceil(st.maxMp*pct));}
+ state.stepsSinceBattle=Math.min(encounterWindow().min-2,state.stepsSinceBattle+3);
+ logJourney(FLOORS[state.floor].code+' — Camp used: one Health Potion.');updateHUD();saveGame(false);showJournal();return true;
+}
+function expeditionSummaryHTML(){
+ return '<section class="glass-panel p-3 rounded-lg flex flex-col gap-2"><h3 class="font-display text-amber-200">Expedition report</h3><p class="text-xs text-zinc-300">Since v2.4 · net resource loss across battles, not total incoming damage. Town rests: '+state.expedition.rests+' · Recalls: '+state.expedition.recalls+'</p>'+Object.entries(state.expedition.floors).map(([f,r])=>'<div class="rounded bg-black/40 p-2 text-sm"><b>'+FLOORS[f].code+'</b> · '+r.steps+' steps · '+r.wins+'/'+r.fights+' victories · '+r.retreats+' retreats<br><span class="text-zinc-300">'+r.rounds+' rounds · −'+r.hpLost+' net HP · −'+r.mpSpent+' net MP · '+r.supplies+' supplies · +'+r.gold+'G · Camp '+(r.camps?'used':'available')+'</span></div>').join('')+'<button onclick="makeCamp()" class="nav-btn rounded p-2 text-left" '+(campAvailable()?'':'disabled')+'><b>Make camp</b><span class="block text-xs">At a stairway up or shrine, once per floor. Spend one Health Potion for '+Math.round(campFraction()*100)+'% HP/MP; no revival.</span></button></section>';
+}
 function normalizeExpedition(s) {
   if(s.dungeonVersion!==DUNGEON_VERSION){
     const old=s.explored||[];
@@ -2033,19 +2275,23 @@ function normalizeExpedition(s) {
     if(s.bossDefeated){s.defeatedGuardians[2]=true;s.bossDefeated=false;if(s._save?.screen==='victory')s._save.screen='dungeon';}
     s.dungeonVersion=DUNGEON_VERSION;
   }
+  if(s.explored.length<FLOORS.length){for(let f=s.explored.length;f<FLOORS.length;f++)s.explored.push(FLOORS[f].grid.map(row=>row.map(()=>false)));}
   s.defeatedGuardians ||= {};
+  if(s.bossDefeated)s.defeatedGuardians[5]=true;
   s.difficulty = Object.prototype.hasOwnProperty.call(DIFFICULTIES,s.difficulty) ? s.difficulty : 'adventurer';
   s.events = s.events && typeof s.events === 'object' ? s.events : {};
   s.shrines = s.shrines && typeof s.shrines === 'object' ? s.shrines : {};
   s.stats = {...{steps:0,wins:0,escapes:0,discoveries:0},...(s.stats || {})};
+  normalizeExpeditionRun(s);
   normalizeLiving(s);
   normalizeQuests(s);
   normalizeExploration(s);
-  normalizeTown(s);
-  normalizeBestiary(s);
+  normalizeTown(s);normalizeBuilds(s);
+  normalizeBestiary(s);normalizeReplay(s);
   if(!Number.isInteger(s.treasureSeed))s.treasureSeed=treasureHash((s.party||[]).map(h=>h.name+":"+h.role).join("|"));
   s.journal = Array.isArray(s.journal) ? s.journal.slice(0,30) : [];
   if(!s.explorationMilestones)s.explorationMilestones=FLOORS.map((f,i)=>Math.floor(countMapped(s,i)/25));
+  while(s.explorationMilestones.length<FLOORS.length)s.explorationMilestones.push(0);
   s.party.forEach(h => { h.poison = Math.max(0,Math.min(3,Number(h.poison)||0)); initializeProgression(h); });
 
   return s;
@@ -2103,7 +2349,8 @@ function logJourney(text) {
 }
 function encounterWindow() {
   const d=difficulty(), floor=state.floor;
-  const min=Math.max(7,Math.round((13-Math.min(floor,4))/d.encounter));
+  const patrolHeat=floor>=2?Math.min(2,Math.floor((state.expedition?.floors[floor]?.fights||0)/5)):0;
+  const min=Math.max(7,Math.round((13-Math.min(floor,4))/d.encounter)-patrolHeat);
   return {min, max:min+Math.round(10/d.encounter)};
 }
 function encounterPressure() {
@@ -2119,12 +2366,14 @@ const FLOOR_BALANCE=[
   {level:10,upper:12,hp:2.55,attack:1.51,def:9,spd:7,elite:.28},
   {level:12,upper:15,hp:2.70,attack:1.57,def:11,spd:8,elite:.30}
 ];
+FLOOR_BALANCE.push({level:14,upper:17,hp:2.65,attack:1.56,def:12,spd:8,elite:.32},{level:16,upper:20,hp:2.70,attack:1.60,def:14,spd:9,elite:.35});
 const BOSS_BALANCE={
   crypt_warden:[1.42,1.06,1],ash_sentinel:[1.50,1.14,3],mirror_regent:[1.85,1.32,6],
   vault_colossus:[1.60,1.28,7],eclipse_oracle:[1.60,1.27,8],malakor:[1.70,1.27,10],
   silver_echo:[1.40,1.22,5],oath_custodian:[1.55,1.24,8]
 };
 // Formation slots are front-to-back; tactical enemy roles determine individual rows.
+Object.assign(BOSS_BALANCE,{tide_archon:[1.65,1.25,11],glass_heart:[1.75,1.28,13]});
 const FLOOR_FORMATIONS=[
   [],
   [['skeleton','cultist'],['goblin','skeleton'],['troll','cultist'],['wraith','skeleton']],
@@ -2133,24 +2382,37 @@ const FLOOR_FORMATIONS=[
   [['iron_revenant','necromancer'],['hollow_drake','gloom_stalker','assassin'],['iron_revenant','necromancer','hollow_drake'],['iron_revenant','gloom_stalker','necromancer','assassin']],
   [['hollow_drake','necromancer'],['iron_revenant','hollow_drake','gloom_stalker'],['iron_revenant','necromancer','gloom_stalker'],['iron_revenant','hollow_drake','necromancer','gloom_stalker']]
 ];
+FLOOR_FORMATIONS.push([["salt_husk","tide_witch"],["salt_husk","rift_scribe","tide_witch"],["salt_husk","hollow_drake","tide_witch"]],[["crystal_hound","rift_scribe"],["salt_husk","crystal_hound","rift_scribe"],["crystal_hound","tide_witch","rift_scribe","salt_husk"]]);
 function eliteChance(floor=state.floor){
   const p=FLOOR_BALANCE[floor],average=state.party.reduce((n,h)=>n+h.lv,0)/state.party.length;
   const excess=floor>=2?Math.min(.12,Math.max(0,average-p.upper)*.04):0;
   return Math.min(.50,(p.elite+excess)*(state.difficulty==='story'?.45:state.difficulty==='veteran'?1.30:1));
 }
+function rareExpeditionFormation(){
+ const f=state.floor;
+ return f>=6?['salt_husk','rift_scribe','tide_witch',f===6?'hollow_drake':'crystal_hound']:f===2?['skeleton','cultist','assassin','wraith']:f===3?['iron_revenant','cultist','assassin']:['iron_revenant','necromancer','hollow_drake','gloom_stalker'];
+}
+function chooseRoamingFormation(){
+ const cycle=state.replay?.cycle,roll=cycle?treasureHash(state.replay.seed+':rare:'+state.floor+':'+state.replay.encounterIndex)/4294967296:Math.random();
+ const rare=state.floor>=2&&state.difficulty!=='story'&&roll<.12;
+ if(rare&&cycle)state.replay.encounterIndex++;
+ return {rare,foes:rare?rareExpeditionFormation():chooseEncounter()};
+}
 function chooseEncounter() {
   const floor=state.floor;
-  if (floor===0 && state.stats.wins===0) return [Math.random()<0.65?'slime':'goblin'];
+  let seq=0,index=state.replay?.cycle?state.replay.encounterIndex++:0;
+  const rollFor=()=>state.replay?.cycle?treasureHash(state.replay.seed+':encounter:'+floor+':'+index+':'+seq++)/4294967296:Math.random();
+  if (floor===0 && state.stats.wins===0) return [rollFor()<0.65?'slime':'goblin'];
   const weights = floor===0?['slime','slime','goblin','goblin','skeleton']:FLOORS[floor].encounters;
-  const roll=Math.random(),story=state.difficulty==='story';
+  const roll=rollFor(),story=state.difficulty==='story';
   if(floor>0&&roll<(story?.35:.78)){
     const formations=FLOOR_FORMATIONS[floor].filter(group=>!story||group.length<=2);
-    return [...formations[Math.floor(Math.random()*formations.length)]];
+    return [...formations[Math.floor(rollFor()*formations.length)]];
   }
   const count=floor===0?(roll<.65?1:roll<.9?2:3):
     floor===1?(roll<.82?1:roll<.97?2:3):
     story?(roll<.62?1:2):(roll<.82?2:roll<.90?3:4);
-  return Array.from({length:count},()=>weights[Math.floor(Math.random()*weights.length)]);
+  return Array.from({length:count},()=>weights[Math.floor(rollFor()*weights.length)]);
 }
 function currentEvent() {
   return EXPEDITION_EVENTS.find(e=>e.floor===state.floor && e.x===state.x && e.y===state.y && !state.events[e.id]);
@@ -2183,7 +2445,7 @@ function showJournal() {
     <div class="glass-panel p-3 rounded-lg border border-amber-500/30"><div class="font-display font-bold text-amber-200">${d.label} • ${floor.code}</div>
       <p class="text-xs text-zinc-300 mt-1">${floorObjective()}</p>
       <div class="grid grid-cols-3 gap-2 mt-3 text-center"><div><b class="text-amber-200">${state.stats.steps}</b><div class="text-[10px] text-zinc-400">Steps</div></div><div><b class="text-amber-200">${state.stats.wins}</b><div class="text-[10px] text-zinc-400">Victories</div></div><div><b class="text-amber-200">${state.stats.discoveries}</b><div class="text-[10px] text-zinc-400">Discoveries</div></div></div></div>
-    <label class="text-xs text-zinc-300 flex items-center justify-between">Combat animation speed <select onchange="setCombatPacing(this.value)" class="nav-btn px-3 py-2 rounded" aria-label="Combat speed"><option value="normal" ${combatPacing==='normal'?'selected':''}>Normal</option><option value="fast" ${combatPacing==='fast'?'selected':''}>Fast</option></select></label>
+    ${expeditionSummaryHTML()}<button class="nav-btn rounded p-2" onclick="openCampaignReview()">Campaign review & achievements</button><label class="text-xs text-zinc-300 flex items-center justify-between">Combat animation speed <select onchange="setCombatPacing(this.value)" class="nav-btn px-3 py-2 rounded" aria-label="Combat speed"><option value="normal" ${combatPacing==='normal'?'selected':''}>Normal</option><option value="fast" ${combatPacing==='fast'?'selected':''}>Fast</option></select></label>
     <div class="glass-panel rounded-lg border border-teal-500/25 p-3"><h4 class="font-display text-sm font-bold text-teal-200">Dungeon contacts</h4><p class="text-xs text-zinc-300 mt-1">${Object.keys(state.living.met).length} encounters met · Reputation ${state.living.reputation>=0?'+':''}${state.living.reputation}</p><div class="flex flex-col gap-1 mt-2">${state.living.clues.length?state.living.clues.map(c=>`<p class="text-xs text-zinc-300 border-l-2 border-teal-500/40 pl-2">${escapeSaveText(c)}</p>`).join(''):'<p class="text-xs text-zinc-500">No contact clues yet.</p>'}</div></div>
     <div><h4 class="font-display text-sm font-bold text-amber-200 mb-2">Recent discoveries</h4><div class="flex flex-col gap-2">${state.journal.length?state.journal.map(entry=>`<div class="border-l-2 border-amber-500/40 pl-3 text-xs text-zinc-300">${escapeSaveText(entry)}</div>`).join(''):'<p class="text-xs text-zinc-400">No discoveries recorded yet.</p>'}</div></div></div>`;
 }
@@ -2194,7 +2456,7 @@ function requestTown(tab) {
   const cost=atEntrance?0:Math.max(1,Math.round(difficulty().recall*(state.floor+1)*(1-Math.min(.20,Math.max(0,questStanding().guild)*.05))));
   if(state.gold<cost){showMessage(`Recall costs ${cost}G. Return to the entrance for free.`,3000);return;}
   if(cost && !window.confirm(`Recall to Oakhaven for ${cost}G? You can resume from this location.`))return;
-  state.gold-=cost;openTownHub(tab);
+  state.gold-=cost;state.expedition.recalls++;openTownHub(tab);
 }
 function canExplore() {
   return !!state && !battle && isModalClosed() && ['title-screen','char-create-screen','town-screen','end-screen'].every(id=>document.getElementById(id).classList.contains('hidden'));
@@ -2278,6 +2540,7 @@ function getHeroStats(hero,includeBlessing=true) {
     }
   });
   if(gearSet(hero)){s.def+=3;s.res+=4;}
+  if(ITEMS[hero.equip.armor]?.set==="oath"&&ITEMS[hero.equip.accessory]?.set==="oath"){s.def+=4;s.res+=5;}
   // Apply skill tree passives
   const treeDefs = SKILL_TREES[hero.role] || [];
   const treeState = hero.tree || {};
@@ -2308,7 +2571,7 @@ let autoGearPendingState=null;
 function roleGearScore(hero,equip){
  const h={...hero,equip},s=getHeroStats(h,false),w={...AUTO_GEAR_WEIGHTS[h.role]};
  if(h.row==='front'){w.def+=.23;w.maxHp+=.018;}if(h.promo==='Bard'){w.mag+=.65;w.maxMp+=.16;}if(h.promo==='Templar'){w.atk+=.65;w.def+=.2;}if(h.promo==='Berserker'||h.promo==='Assassin')w.atk+=.22;
- const traits={ignite:h.role==='Fighter'||h.role==='Rogue'?10:3,reflect:8,scout:5,reveal:9,phoenix:16,scribe:spellcaster(h)?11:1,curse:-1000};
+ const traits={ignite:h.role==='Fighter'||h.role==='Rogue'?10:3,reflect:8,scout:5,reveal:9,phoenix:16,scribe:spellcaster(h)?11:1,dawn:10,curse:-1000};
  let score=Object.entries(w).reduce((n,[k,v])=>n+(s[k]||0)*v,0);
  for(const id of Object.values(equip))score+=traits[ITEMS[id]?.trait]||0;
  return score;
@@ -2322,12 +2585,13 @@ function optimizePartyGear(){
   for(const slot of slots){
    const count=new Map();
    for(const e of state.inventory)if(ITEMS[e.id]?.type===slot&&e.qty>0&&ITEMS[e.id].trait!=='curse')count.set(e.id,(count.get(e.id)||0)+e.qty);
-   for(const e of old)if(e[slot]&&ITEMS[e[slot]]?.trait!=='curse')count.set(e[slot],(count.get(e[slot])||0)+1);
+   for(const [i,e] of old.entries())if(!heroes[i].gearPins?.[slot]&&e[slot]&&ITEMS[e[slot]]?.trait!=='curse')count.set(e[slot],(count.get(e[slot])||0)+1);
    const ids=[...count.keys()];
    const options=heroes.map((h,i)=>{
     // At most four heroes compete. Top four distinct owned candidates plus
     // empty and incumbent suffice for this slot; one item can only be assigned once.
     const value=id=>roleGearScore(h,{...plan[i],[slot]:id});
+    if(h.gearPins?.[slot])return [{id:plan[i][slot],score:value(plan[i][slot]),pinned:true}];
     const top=ids.map(id=>({id,score:value(id)})).sort((a,b)=>b.score-a.score||String(a.id).localeCompare(String(b.id))).slice(0,4);
     const incumbent=plan[i][slot];if(incumbent&&ITEMS[incumbent]?.trait!=='curse'&&!top.some(x=>x.id===incumbent))top.push({id:incumbent,score:value(incumbent)});
     return [...top,{id:null,score:value(null)}];
@@ -2336,7 +2600,7 @@ function optimizePartyGear(){
    const pick=[];
    function visit(i,score,changes){
     if(i===heroes.length){if(score>bestScore+1e-7||(Math.abs(score-bestScore)<1e-7&&changes<bestChanges)){best=[...pick];bestScore=score;bestChanges=changes;}return;}
-    for(const o of options[i]){if(o.id&&(count.get(o.id)||0)<=0)continue;if(o.id)count.set(o.id,count.get(o.id)-1);pick.push(o.id);visit(i+1,score+o.score,changes+(o.id!==plan[i][slot]?1:0));pick.pop();if(o.id)count.set(o.id,count.get(o.id)+1);}
+    for(const o of options[i]){if(!o.pinned&&o.id&&(count.get(o.id)||0)<=0)continue;if(!o.pinned&&o.id)count.set(o.id,count.get(o.id)-1);pick.push(o.id);visit(i+1,score+o.score,changes+(o.id!==plan[i][slot]?1:0));pick.pop();if(!o.pinned&&o.id)count.set(o.id,count.get(o.id)+1);}
    }
    visit(0,0,0);
    if(best)best.forEach((id,i)=>{if(plan[i][slot]!==id){plan[i][slot]=id;improved=true;}});
@@ -2763,7 +3027,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
 
   // Warm torchlight radial vignette
   const vignette = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.12, w * 0.5, h * 0.5, w * 0.72);
-  const torchTints=['255,190,90','255,105,44','156,189,255','239,195,100','175,128,255','211,150,255'];
+  const torchTints=['255,190,90','255,105,44','156,189,255','239,195,100','175,128,255','211,150,255','85,206,185','210,155,255'];
   vignette.addColorStop(0, 'rgba('+torchTints[state.floor]+','+(.06+flicker*.035)+')');
   vignette.addColorStop(0.6, 'rgba(0,0,0,0.18)');
   vignette.addColorStop(1, eclipseDark()?'rgba(0,0,0,0.87)':'rgba(0,0,0,0.68)');
@@ -2914,7 +3178,7 @@ function moveStep(fwd, strafe) {
   state.x = nx;
   state.y = ny;
   state.stepsSinceBattle++;
-  state.stats.steps++;
+  state.stats.steps++;expeditionRecord().steps++;
   playSfx('step');
   markExplored();
   updateHUD();
@@ -2942,7 +3206,8 @@ function moveStep(fwd, strafe) {
   if (tile === 0 && !currentEvent() && state.stepsSinceBattle >= min &&
       (state.stepsSinceBattle>=max || Math.random() < 0.14+pressure*0.42)) {
     if(Math.random()<.36&&spawnLivingEncounter()){state.stepsSinceBattle=0;openLivingEncounter();updateHUD();return;}
-    startBattle(chooseEncounter(),false,null,null,true);
+    const {foes:formation,rare}=chooseRoamingFormation();startBattle(formation,false,null,null,true);
+    if(rare&&battle)battleMessage('Rare formation: a coordinated hunting party. Break the support line first.');
   } else {
     if(state.stepsSinceBattle===max-2)showMessage('Something stirs in the darkness...',1800);
     const exploreXP=collectExplorationXP();if(exploreXP)awardExpeditionXP(exploreXP,'New area mapped');else saveGame(false);
@@ -2972,7 +3237,7 @@ function updateContextPrompt() {
   else if(explorationTarget()){txt.textContent=explorationTarget().kind==='secret'?'Inspect Wall':explorationTarget().title;wrap.classList.remove('hidden');}
   else if (here === 5 && !state.openedChests[`${state.floor}:${state.x},${state.y}`]) { txt.textContent = 'Open Chest'; wrap.classList.remove('hidden'); }
   else if (here === 6) { txt.textContent = (state.shrines[state.floor]||0)>=difficulty().shrine?'Shrine Exhausted':'Drink from Shrine'; wrap.classList.remove('hidden'); }
-  else if (here===9&&guardianPending()) {txt.textContent='Challenge Malakor';wrap.classList.remove('hidden');}
+  else if (here===9&&(guardianPending()||state.floor===5&&state.bossDefeated)) {txt.textContent=guardianPending()?'Challenge '+MONSTERS[FLOORS[state.floor].guardian].name:'Enter Drowned Archive';wrap.classList.remove('hidden');}
   else if (here === 7) { txt.textContent = guardianPending()?'Challenge '+MONSTERS[FLOORS[state.floor].guardian].name:'Descend Stairs'; wrap.classList.remove('hidden'); }
   else if (here === 8) { txt.textContent = state.floor===0?'Return to Oakhaven':'Ascend Stairs'; wrap.classList.remove('hidden'); }
   else if (front.tile === 3) { txt.textContent = 'Open Door'; wrap.classList.remove('hidden'); }
@@ -3016,7 +3281,7 @@ function interact() {
     return;
   }
   if ((here===7||here===9)&&guardianPending()){beginGuardian();return;}
-  if (here === 7 && state.floor < FLOORS.length - 1) {
+  if ((here === 7 || here===9&&state.floor===5&&state.bossDefeated) && state.floor < FLOORS.length - 1) {
     state.floor++;
     state.stepsSinceBattle=0;
     const nf = FLOORS[state.floor];
@@ -3035,7 +3300,7 @@ function interact() {
     state.stepsSinceBattle=0;
     const nf = FLOORS[state.floor];
     const y=nf.grid.findIndex(row=>row.includes(7));
-    state.x = y>=0?nf.grid[y].indexOf(7):nf.startX; state.y = y>=0?y:nf.startY;
+    state.x = y>=0?nf.grid[y].indexOf(7):nf.exit.x; state.y = y>=0?y:nf.exit.y;
     const facing=DIR_VEC.findIndex(v=>[0,5,6,7,8].includes(nf.grid[state.y+v.y]?.[state.x+v.x]));state.dir=facing>=0?facing:nf.startDir;
     camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
     markExplored();
@@ -3199,7 +3464,7 @@ function openModal(type) {
           <div class="flex flex-wrap gap-1.5">${hTabs}</div>
           <div class="text-xs text-amber-200 font-bold">Available SP: <span class="text-amber-400">${hero.sp || 0}</span></div>
         </div></div>
-        <div class="flex flex-col gap-3">${treeLayout(hero)}</div>`;
+        <div class="flex flex-col gap-3">${inQuestTown()?'<button class="nav-btn p-2 rounded" onclick="resetTraining('+selectedTreeHero+')">Respec training · 90G · '+(2-(hero.respecs||0))+' uses left</button>':''}${treeLayout(hero)}</div>`;
       return;
     }
 
@@ -3281,13 +3546,15 @@ function openModal(type) {
           ${eqStats ? `<div class="text-[10px] text-amber-300/80">${eqStats}</div>` : ''}
           ${itemTraitText(it)?`<div class="text-xs text-sky-200">${itemTraitText(it)}</div>`:''}
         </div>
+        <button onclick="toggleGearPin(${selectedInvHero}, '${slot}')" class="nav-btn px-2 py-1 rounded text-xs" aria-pressed="${!!hero.gearPins?.[slot]}" title="Protect this slot from automatic equipment changes">${hero.gearPins?.[slot]?'Pinned':'Pin'}</button>
         ${it ? `<button onclick="unequipItem(${selectedInvHero}, '${slot}')" class="nav-btn px-2 py-0.5 rounded text-[10px] shrink-0">Unequip</button>` : ''}
       </div>`;
     }).join('');
 
-    const bagHtml = state.inventory.length === 0
-      ? `<div class="text-zinc-500 text-xs italic p-2">Your pack is empty.</div>`
-      : state.inventory.map(entry => {
+    const visiblePack=filteredPack();
+    const bagHtml = visiblePack.length === 0
+      ? `<div class="text-zinc-500 text-xs italic p-2">No matching items.</div>`
+      : visiblePack.map(entry => {
           const it = ITEMS[entry.id];
           if (!it) return '';
           const isEquip = ['weapon', 'armor', 'offhand', 'accessory'].includes(it.type);
@@ -3314,7 +3581,7 @@ function openModal(type) {
       <div class="flex flex-wrap items-center justify-between gap-2"><div class="text-xs text-zinc-300">Auto-equip: <b class="text-amber-200">${presentation.autoEquip?'On':'Off'}</b></div><button onclick="equipBestOnce()" class="gold-btn px-3 py-2 rounded text-xs font-bold">Equip Best for Party</button></div><p id="gear-opt-result" class="text-xs text-emerald-300" role="status"></p>
       <div class="inventory-tabs flex flex-wrap gap-1 border-b border-amber-500/30">${hTabs}</div>
       <div class="inventory-slots grid grid-cols-1 sm:grid-cols-2 gap-1.5">${slotsHtml}</div>
-      <div class="inventory-pack-label font-display text-xs text-amber-300 uppercase tracking-wider mt-1">Shared Pack</div></div>
+      <div class="inventory-pack-label font-display text-xs text-amber-300 uppercase tracking-wider mt-1">Shared Pack</div>${packFilters()}</div>
       <div class="inventory-pack flex flex-col gap-1.5">${bagHtml}</div>
     </div>`;
     body.scrollTop=inventoryScroll;
@@ -3339,7 +3606,7 @@ function spendSkillPoint(heroIdx, nodeId) {
   hero.tree[nodeId] = rank + 1;
   hero.sp--;
   if (node.type === 'skill' && node.skillId && !hero.skills.includes(node.skillId)) {
-    hero.skills.push(node.skillId);
+    hero.skills.push(node.skillId);hero.trainedSkills ||= {};hero.trainedSkills[node.skillId]=true;
   }
   playSfx('heal');
   saveGame(false);
@@ -3423,6 +3690,12 @@ function getMonsterSVG(id,color){
  case 'iron_revenant':body=armor+shield+sword+P('M43 35l12-17h30l12 17v32l-27 12-27-12Z','url(#metal)')+P('M48 43h44v10H48Z','#151821')+eyes(48);break;
  case 'gloom_stalker':body=P('M48 29L24 45 10 73 22 91 11 123 42 104 70 125 98 104 129 123 118 91 130 73 116 45 92 29Z','url(#cloth)',c)+P('M70 18L45 46 48 73 70 91 92 73 95 46Z','#242437')+[[-17,44],[0,37],[17,44],[-9,57],[9,57]].map(([x,y])=>E(70+x,y,4,4,c)).join('');break;
  case 'hollow_drake':body=P('M52 75L12 22 5 82 34 70 27 110 58 100M88 75l40-53 7 60-29-12 7 40-31-10','url(#cloth)',c)+P('M50 64L61 36 50 17 69 28 90 14 84 40 96 65 88 99 70 126 52 99Z','url(#gold)',c)+eyes(55,11)+P('M57 70l26 0-13 16z','#281922')+P('M70 88l-11 22 11-8 11 8z',c);break;
+ case 'salt_husk':body=armor+P('M44 36L58 17 85 21 96 42 86 65 54 65Z','url(#bone)',c)+eyes(46)+P('M35 85l-15 20 14 15 12-18m52-17 17 20-14 15-12-18','url(#metal)',c);break;
+ case 'tide_witch':body=cloak+hood+staff+P('M25 104Q5 64 32 44Q3 71 47 94M115 104Q135 64 108 44Q137 71 93 94','url(#slime)',c,2)+orb(70,79,11);break;
+ case 'crystal_hound':body=P('M15 89L30 58 72 57 102 37 122 56 130 74 106 84 99 117 85 115 83 88 54 89 40 119 26 118 30 90Z','url(#metal)',c,2)+P('M30 64l12-22 15 20 11-33 16 30 14-22 9 20','url(#gold)',c)+E(112,63,4,4,'#fff');break;
+ case 'rift_scribe':body=cloak+hood+P('M24 72l30 4 16 11 16-11 30-4-7 29-23 4-16 8-16-8-23-4z','url(#gold)',c)+orb(70,44,8);break;
+ case 'tide_archon':body=cloak+armor+P('M43 40L37 9 56 25 70 5 84 25 103 9 97 40 85 65H55Z','url(#slime)',c,2)+eyes(45)+P('M25 73Q5 92 25 116L52 112M115 73Q135 92 115 116L88 112','url(#slime)',c,2)+orb(70,91,15);break;
+ case 'glass_heart':body=P('M70 8L103 37 126 70 104 111 70 132 36 111 14 70 37 37Z','url(#metal)',c,3)+P('M70 8L70 132M14 70H126M37 37L104 111M103 37L36 111','none',c,2)+orb(70,70,22)+E(70,70,8,8,'#fff5ea');break;
  case 'crypt_warden':body=armor+skull+shield+sword+crown;break;
  case 'ash_sentinel':body=armor+sword+P('M43 36l15-20 12 10 12-10 15 20-7 37H50Z','url(#metal)',c,2)+P('M55 40l15 18 15-18-5 28H60Z','#59220e',c,2)+eyes(47)+P('M41 84l12 14 17-8 17 8 12-14','none','#ffb765',3);break;
  case 'mirror_regent':body=cloak+crown+P('M70 28l23 24-23 29-23-29z','url(#metal)',c,2)+P('M70 28v53M47 52h46','none','#e1eaff')+P('M18 49l16 17-16 23-12-23zM122 49l12 17-12 23-16-23z','url(#metal)',c);break;
@@ -3510,18 +3783,18 @@ function makeEnemy(id,uid,summoned=false,elite=false,scaleFloor=state.floor){
 }
 function summonEnemy(id,source){
   if(battle.enemies.length>=9||battle.enemies.filter(e=>e.hp>0).length>=4)return false;
-  const enemy=makeEnemy(id,battle.enemies.length,true);battle.enemies.push(enemy);recordSighting(id);
+  const enemy=makeEnemy(id,battle.enemies.length,true,false,battle.challenge?.floor??state.floor);battle.enemies.push(enemy);recordSighting(id);
   // Reinforcements join the following round, so the player has a chance to react.
   battleMessage(source.name+' calls '+enemy.name+'! It joins next round.');return true;
 }
 // A front-line defender shields rear allies from sweeping attacks, until removed.
 function formationCover(e){
-  return state.floor>=2&&e.row==='back'&&battle.enemies.some(a=>a.hp>0&&a.row==='front'&&TACTICS[a.id]?.protector);
+  return (battle?.challenge?.floor??state.floor)>=2&&e.row==='back'&&battle.enemies.some(a=>a.hp>0&&a.row==='front'&&TACTICS[a.id]?.protector);
 }
 function enemyProfile(e){
   const p=TACTICS[e.id]||{};
   const weakness=(p.weak||[]).map(t=>DAMAGE_LABELS[t]).join(', '),resist=(p.resist||[]).map(t=>DAMAGE_LABELS[t]).join(', ');
-  return `<div class="text-[9px] text-zinc-300 leading-tight">${e.elite?'ELITE · ':''}${escapeSaveText(p.role||'')}</div>${formationCover(e)?'<div class="text-[9px] text-sky-300">Covered · −25% area damage</div>':''}${weakness?`<div class="text-[9px] text-emerald-300">Weak: ${weakness}</div>`:''}${resist?`<div class="text-[9px] text-amber-300">Resists: ${resist}</div>`:''}`;
+  return `<div class="text-[9px] text-zinc-300 leading-tight">${e.elite?'ELITE · Charged shockwave · ':''}${escapeSaveText(p.role||'')}</div>${formationCover(e)?'<div class="text-[9px] text-sky-300">Covered · −25% area damage</div>':''}${weakness?`<div class="text-[9px] text-emerald-300">Weak: ${weakness}</div>`:''}${resist?`<div class="text-[9px] text-amber-300">Resists: ${resist}</div>`:''}`;
 }
 function partyCardClick(index){
   if(!battle){openHeroProgress(index);return;}
@@ -3546,17 +3819,19 @@ function buildTurnQueue() {
   battle.enemies.forEach((e,i)=>{if(e.hp>0)units.push({side:'enemy',id:i,name:e.name,spd:e.spd*(e.effects.fear>0 ? .75:1)+Math.random()*2});});
   return units.sort((a,b)=>b.spd-a.spd);
 }
-function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roaming=false,livingEncounter=null,questTrial=null,explorationTrial=null) {
+function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roaming=false,livingEncounter=null,questTrial=null,explorationTrial=null,challenge=null) {
   if(battle||!state)return;
   const d=difficulty();
   const eliteIndex=roaming&&!isBoss&&!eventId&&state.floor>0&&Math.random()<eliteChance()?Math.floor(Math.random()*enemyIds.length):-1;
   battle={
-    isBoss,eventId,guardianFloor,livingEncounter,questTrial,explorationTrial,roaming,round:1,turnPrepared:false,token:0,
-    enemies:enemyIds.map((id,i)=>makeEnemy(id,i,false,i===eliteIndex)),
+    challenge,expeditionStart:expeditionResources(),isBoss,eventId,guardianFloor,livingEncounter,questTrial,explorationTrial,roaming,round:1,turnPrepared:false,token:0,
+    enemies:enemyIds.map((id,i)=>makeEnemy(id,i,false,i===eliteIndex||challenge?.modifier==='elite'&&i===0,challenge?.floor??state.floor)),
     turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,relicUses:{},seenSpecies:new Set(),mode:'main',history:[],opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
 
   };
+  if(challenge?.modifier==="warded")for(const e of battle.enemies)e.magicWard=true;
   battle.enemies.forEach(e=>recordSighting(e.id));
+  if(challenge)battleMessage(challenge.name+" · "+challenge.detail);
   state.stepsSinceBattle=0;
   const assistance=questBossAssistance();
   battle.turnQueue=buildTurnQueue();
@@ -3690,7 +3965,7 @@ function applyConsumable(item,hero) {
   if(item.healMp)hero.mp=Math.min(st.maxMp,hero.mp+item.healMp);
   if(item.cure||item.revive)hero.poison=0;
 }
-function battleItems() {return state.inventory.filter(e=>e.qty>0&&ITEMS[e.id]?.type==='consumable');}
+function battleItems() {if(battle?.challenge?.modifier==="attrition")return [];return state.inventory.filter(e=>e.qty>0&&ITEMS[e.id]?.type==='consumable');}
 function cmdItems() {
   if(!canHeroChoose('main','item_target'))return;
   battle.mode='items';battle.selectedItem=null;
@@ -3823,6 +4098,7 @@ function executeHeroAction(index) {
     });
     const oldHp=hero.hp,oldMp=hero.mp;
     if(hero.hp>0&&magical&&sk&&dealt>0&&useRelicTrait(hero,'scribe')){hero.mp=Math.min(st.maxMp,hero.mp+4);hitTexts.push('Grimoire refunds '+(hero.mp-oldMp)+' MP');}
+    if(hero.hp>0&&!magical&&targets.length===1&&dealt>0&&useRelicTrait(hero,'dawn')){hero.hp=Math.min(st.maxHp,hero.hp+Math.max(1,Math.floor(dealt*.15)));hitTexts.push('Dawnkeeper restores vitality');}
     if(hero.hp>0&&sk?.lifesteal)hero.hp=Math.min(st.maxHp,hero.hp+Math.floor(dealt*sk.lifesteal));
     if(hero.hp>0&&sk?.selfHeal)hero.hp=Math.min(st.maxHp,hero.hp+sk.selfHeal);
     heroRecoveryEffect(hero,oldHp,oldMp);
@@ -3936,6 +4212,7 @@ function enemySpecial(enemy,living){
     if(p.phase==='burn')applyEnemyStatus(enemy,h,'burn',.72,2);
     if(p.phase==='silence')applyEnemyStatus(enemy,h,'silence',.62,2);
     if(p.phase==='lich')applyEnemyStatus(enemy,h,'fear',.66,2);
+    if(p.phase==='tide')applyEnemyStatus(enemy,h,'frozen',.45,1);if(p.phase==='glass')applyEnemyStatus(enemy,h,'blind',.55,2);
     return h.name+' −'+amount;
   });
   playSfx('spell');triggerShake();battleMessage(enemy.name+' unleashes '+enemy.nova+'! '+damages.join(' · '));
@@ -3948,18 +4225,22 @@ function runEnemyTurn(idx) {
   periodicDamage('enemy',enemy,enemy.effects);
   if(enemy.hp<=0){renderBattle();scheduleBattle(advanceTurn,260);return;}
   // A guard stance expires when the enemy next acts, but a boss's charged attack keeps its protection.
-  if(!enemy.charging){enemy.guarding=false;enemy.protecting=null;enemy.magicWard=false;enemy.counterUsed=false;}
+  if(!enemy.charging){enemy.guarding=false;enemy.protecting=null;enemy.magicWard=battle.challenge?.modifier==="warded"&&battle.round===1;enemy.counterUsed=false;}
   if(enemy.stun>0){enemy.stun--;enemy.charging=false;battleMessage(enemy.name+' is stunned and loses its turn!');}
   else if(enemy.charging){if(enemy.effects.silence>0&&enemy.novaMagic!==false){enemy.charging=false;battleMessage(enemy.name+' cannot cast its charged spell while silenced!');}else enemySpecial(enemy,living);}
   else if(enemy.boss&&(!enemy.effects.silence||enemy.novaMagic===false)&&((enemy.hp<=enemy.maxHp*(['crypt_warden','ash_sentinel'].includes(enemy.id)?.55:.72)&&(enemy.turns%3===0||!enemy.phaseTwo))||(enemy.id==='malakor'&&enemy.turns>0&&enemy.turns%(enemy.hp<=enemy.maxHp*.25?2:4)===0))){
     const entering=!enemy.phaseTwo;enemy.phaseTwo=true;enemy.charging=true;enemy.turns++;
-    const notes=[];
+    const notes=[enemy.novaMagic===false?'physical area attack: guard':'magical area attack: ward or silence'];
     if(p.phase==='fortify'||p.phase==='counter'){enemy.guarding=true;enemy.counterUsed=false;notes.push('armored stance');}
-    if(p.phase==='silence'){enemy.magicWard=true;notes.push('magic ward');}
+    if(p.phase==='silence'||p.phase==='glass'){enemy.magicWard=true;notes.push('magic ward');}
+    if(entering&&p.phase==='tide'&&summonEnemy('salt_husk',enemy))notes.push('salt husk reinforcement');
     if(entering&&(p.phase==='mirror'||p.phase==='lich')){
       if(summonEnemy(p.phase==='mirror'?'wraith':'skeleton',enemy))notes.push('reinforcement next round');
     }
     battleMessage(enemy.name+' prepares '+enemy.nova+'! Defend or interrupt before the next enemy turn.'+(notes.length?' · '+notes.join(' · '):''));
+  } else if(enemy.elite&&enemy.turns>0&&enemy.turns%3===0&&!enemy.effects.silence){
+    enemy.nova='Rallying shockwave';enemy.novaMagic=true;enemy.charging=true;enemy.turns++;
+    battleMessage(enemy.name+' prepares Rallying shockwave! Guard, stun or silence it before its next turn.');
   } else {
     enemy.turns++;
     const silenced=enemy.effects.silence>0;
@@ -3978,12 +4259,12 @@ function runEnemyTurn(idx) {
       else {enemy.yielding=true;battleMessage(enemy.name+' drops its weapon and offers surrender!');}
     } else if(enemy.id==='goblin'&&moraleAllowed&&battle.round>=2&&!battle.goblinCalled&&Math.random()<.28&&summonEnemy('goblin',enemy)){
       battle.goblinCalled=true;
-    } else if(enemy.id==='necromancer'&&!silenced&&!enemy.hasSummoned&&Math.random()<.55&&summonEnemy('skeleton',enemy)){
+    } else if(['necromancer','rift_scribe'].includes(enemy.id)&&!silenced&&!enemy.hasSummoned&&Math.random()<.55&&summonEnemy(enemy.id==='rift_scribe'?'salt_husk':'skeleton',enemy)){
       enemy.hasSummoned=true;
-    } else if(enemy.id==='cultist'&&!silenced&&injured.length){
+    } else if(['cultist','tide_witch'].includes(enemy.id)&&!silenced&&injured.length){
       const ally=injured[0],amount=Math.min(ally.maxHp-ally.hp,Math.floor(enemy.mag*.9));ally.hp+=amount;targetEffect('enemy',ally,'+'+amount+' HP','heal');battleMessage(enemy.name+' restores '+amount+' HP to '+ally.name+'!');
     } else if(p.protector&&injured.length&&Math.random()<.50){guardEnemy(enemy,injured[0]);}
-    else if(p.protector&&state.floor>=2&&battle.round===1&&allies.some(a=>['cultist','necromancer'].includes(a.id))&&Math.random()<.65){
+    else if(p.protector&&(battle.challenge?.floor??state.floor)>=2&&battle.round===1&&allies.some(a=>['cultist','necromancer'].includes(a.id))&&Math.random()<.65){
       guardEnemy(enemy,allies.find(a=>['cultist','necromancer'].includes(a.id)));}
     else {
       const magical=!silenced&&(enemy.mag>enemy.atk||['cultist','hollow_drake'].includes(enemy.id));
@@ -3994,7 +4275,8 @@ function runEnemyTurn(idx) {
 }
 
 function escapeBattle(message) {
-  recordBattleDefeats();
+  if(battle?.challenge){recordBattleDefeats();finishChallenge("escape");return;}
+  recordExpeditionBattle("escape");recordBattleDefeats();
   document.getElementById('battle-overlay').classList.add('hidden');
   if(battle.livingEncounter?.kind==='patrol')state.living.evaded[battle.livingEncounter.key]=state.stats.steps+5;
   battle=null;state.stepsSinceBattle=0;state.stats.escapes++;
@@ -4121,7 +4403,7 @@ function showLevelUpModal(leveledDetails,extraHTML="") {
 }
 
 function endBattle(victory) {
-  recordBattleDefeats();
+  recordBattleDefeats();if(battle.challenge){finishChallenge(victory?"win":"loss");return;}
   const wasBoss = battle.isBoss, eventId=battle.eventId, guardianFloor=battle.guardianFloor, defeatedName=battle.enemies[0].name;
   battleEndGuardUntil = Date.now() + 650;
   if (victory) {
@@ -4129,7 +4411,7 @@ function endBattle(victory) {
     const band=FLOOR_BALANCE[state.floor],overleveled=state.party.every(h=>h.lv>band.upper+2);
     const roamingGold=battle.roaming&&!wasBoss?(count>=4?.75:count===3?.85:1)*(overleveled?.70:1):1;
     const gold = battle.enemies.reduce((s,e)=>s+(e.summoned||e.resolution==='fled'?0:Math.floor(e.gold*roamingGold*(e.resolution==='surrendered' ? .5:1))),0);
-    state.gold += gold;
+    recordExpeditionBattle("win",gold);state.gold += gold;
     state.stats.wins++;state.stepsSinceBattle=0;creditContract();
     let rewardText='';
     const trial=battle.questTrial;
@@ -4162,7 +4444,7 @@ function endBattle(victory) {
     battle = null;
     if(wasBoss&&guardianFloor!==null){
       state.defeatedGuardians[guardianFloor]=true;
-      if(guardianFloor!==FLOORS.length-1){
+      if(guardianFloor!==5&&guardianFloor!==7){
         logJourney(defeatedName+' defeated — stairs unlocked.');
         showMessage(defeatedName+' defeated! The stairs are unlocked.',4000);
         updateHUD();saveGame(false);
@@ -4170,8 +4452,8 @@ function endBattle(victory) {
         return;
       }
     }
-    if (wasBoss && (guardianFloor===FLOORS.length-1||defeatedName==='Arch-Lich Malakor')) {
-      state.bossDefeated = true;logJourney('Malakor defeated — Sanctum cleansed!');
+    if (wasBoss && (guardianFloor===5||guardianFloor===7)) {
+      if(guardianFloor===5){state.bossDefeated = true;logJourney('Malakor defeated — Sanctum cleansed!');}else logJourney('Heart of Glass defeated — memories released.');
       showEndScreen(true);
       saveGame(false);updateHUD();
       if(leveledDetails.length)showLevelUpModal(leveledDetails);
@@ -4183,16 +4465,27 @@ function endBattle(victory) {
     if (leveledDetails.length > 0) showLevelUpModal(leveledDetails);
   } else {
     document.getElementById('battle-overlay').classList.add('hidden');
-    battle = null;
+    recordExpeditionBattle("loss");battle = null;
     showEndScreen(false);
   }
 }
 
+let endVictory=false;
+function resumeVictory(){
+ if(!state||battle||!endVictory)return false;
+ document.getElementById('end-screen').classList.add('hidden');
+ if(state.bossDefeated&&!state.defeatedGuardians[7]&&state.floor===5){state.x=FLOORS[5].exit.x;state.y=FLOORS[5].exit.y;closeModal();interact();}
+ updateHUD();saveGame(false);return true;
+}
 function showEndScreen(win) {
+  endVictory=win;
+  const deep=win&&state.defeatedGuardians[7];
+  const actions=document.getElementById('victory-actions');actions.classList.toggle('hidden',!win);
+  document.getElementById('victory-continue').textContent=deep?'Continue exploring':'Continue to the Drowned Archive';
   const el = document.getElementById('end-screen');
-  document.getElementById('end-title').textContent = win ? 'Sanctum Cleansed!' : 'Party Fallen';
+  document.getElementById('end-title').textContent = win ? (deep?'The Buried Memories Freed!':'Sanctum Cleansed!') : 'Party Fallen';
   document.getElementById('end-desc').textContent = win
-    ? questEpilogue()
+    ? (deep?questEpilogue()+(explorationDone('deep_choice')?' The Memory Prism records the forgotten citizens.': ' The glass fragments scatter, their memories free but unrecorded.')+(state.living.resolved['fixed:copper_return']==='Supplies shared'?' The Copper Company carries the surviving records home.':' The party returns alone, bearing the archive’s secrets.'):questEpilogue())
     : 'Your party perished in the dark corridors beneath the keep. Gather your courage and descend once more.';
   el.classList.remove('hidden');
 }
@@ -4421,13 +4714,13 @@ function merchantGearHTML(){
 function merchantCompareButton(id){return GEAR_SLOTS.includes(ITEMS[id]?.type)?`<button onclick="compareMerchantItem('${id}')" class="nav-btn px-2 py-1.5 rounded text-xs shrink-0">Compare</button>`:'';}
 function renderTownBody() {
   const body = document.getElementById('town-body');
-  if(townTab==='forge'){body.innerHTML=forgeHTML();}
+  if(townTab==='forge'){body.innerHTML=forgeHTML()+forgeExpansionHTML();}
   else if(townTab==='alchemy'){body.innerHTML=alchemyHTML();}
   else if(townTab==='academy'){body.innerHTML=academyHTML();}
   else if(townTab==='roster'){body.innerHTML=rosterHTML();}
   else if(townTab==='quests'){body.innerHTML=questJournalHTML();}
   else if (townTab === 'inn') {
-    const cost = 35;
+    const cost = innCost();
     body.innerHTML = `<div class="glass-panel rounded-xl p-5 flex flex-col gap-3 max-w-xl mx-auto text-center">
       <div class="text-4xl">🍺</div>
       <h3 class="font-display text-xl font-bold text-amber-200">The Gilded Lantern Inn</h3>
@@ -4493,7 +4786,7 @@ function renderTownBody() {
       </div>
     </div><aside id="town-merchant-gear-panel" class="merchant-gear-side">${merchantGearHTML()}</aside></div>`;
   } else if (townTab === 'guild') {
-    body.innerHTML = renderPromotionOptions(false);
+    body.innerHTML = renderPromotionOptions(false)+challengeHTML();
   }
 }
 
@@ -4523,9 +4816,10 @@ function renderPromotionOptions(inModal) {
     </div>`;
 }
 
+function innCost(){return Math.round((35+Math.max(0,state.floor-1)*7)*(state.difficulty==="story"?.8:state.difficulty==="veteran"?1.15:1));}
 function townRest(cost) {
-  if (state.gold < cost) return;
-  state.gold -= cost;
+  if (!townAction("inn")||cost!==innCost()||state.gold < cost) return;
+  state.gold -= cost;state.expedition.rests++;state.stepsSinceBattle=0;
   state.party.forEach(h => {
     const st = getHeroStats(h);
     h.hp = st.maxHp; h.mp = st.maxMp;h.poison=0;
@@ -4619,7 +4913,7 @@ function validSnapshot(s) {
       h && typeof h.name === 'string' && CLASS_TEMPLATES[h.role] && h.base && h.equip &&
       Array.isArray(h.skills) && Number.isFinite(h.lv) && Number.isFinite(h.hp) && Number.isFinite(h.mp)) &&
     Array.isArray(s.inventory) && Array.isArray(s.explored) &&
-    ((s.dungeonVersion===DUNGEON_VERSION&&s.explored.length===FLOORS.length&&s.explored.every(f=>Array.isArray(f)&&f.length===MAP_SIZE&&f.every(row=>Array.isArray(row)&&row.length===MAP_SIZE)))||
+    ((s.dungeonVersion===DUNGEON_VERSION&&[6,FLOORS.length].includes(s.explored.length)&&s.floor<s.explored.length&&s.explored.every(f=>Array.isArray(f)&&f.length===MAP_SIZE&&f.every(row=>Array.isArray(row)&&row.length===MAP_SIZE)))||
     (s.dungeonVersion!==DUNGEON_VERSION&&s.floor<3&&s.x<12&&s.y<12&&s.explored.length===3&&s.explored.every(f=>Array.isArray(f)&&f.length===12&&f.every(row=>Array.isArray(row)&&row.length===12))));
 }
 
@@ -4664,7 +4958,7 @@ function snapshotGame() {
   const snapshot = JSON.parse(JSON.stringify(state));
   snapshot._save = {
     savedAt: new Date().toISOString(),
-    screen: !document.getElementById('end-screen').classList.contains('hidden') ? (state.bossDefeated ? 'victory' : 'defeat')
+    screen: !document.getElementById('end-screen').classList.contains('hidden') ? (endVictory ? 'victory' : 'defeat')
       : !document.getElementById('town-screen').classList.contains('hidden') ? 'town' : 'dungeon',
     townTab
   };
@@ -4726,14 +5020,14 @@ function treeNodeHTML(hero,n){
 function treeLayout(hero){
  const nodes=SKILL_TREES[hero.role]||[],promotions=PROMOTIONS[hero.role]||[];
  const section=t=>'<section class="tree-tier"><h4 class="font-display text-amber-200 font-bold mb-2">Tier '+t+' · Level '+SKILL_LEVELS[t]+'+</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+nodes.filter(n=>n.tier===t).map(n=>treeNodeHTML(hero,n)).join('')+'</div></section>';
- return '<details class="tree-guide" open><summary class="font-display text-amber-200 font-bold cursor-pointer">How skill trees work</summary><p class="mt-2 text-sm text-zinc-200">Gain 1 skill point (SP) each level, plus 1 on promotion. Spend one point per rank. Passive ranks stack; learned techniques are usable in combat. A node needs its listed level and sometimes a class upgrade, but does not require buying a node above it. Unspent points carry forward.</p><p class="mt-2 text-sm text-zinc-200">At level 3 choose one permanent class upgrade. Both paths share tiers 1–3 and 5; tier 3 requires promotion and level 5, and exclusive tier-4 nodes unlock at level 8. Clerics and mages learn spells separately in the Spellbook.</p></details><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared training</h4>'+[1,2,3].map(section).join('')+'</div><div class="tree-path-heading"><h4 class="font-display text-lg text-purple-200">Advanced paths · Tier 4 · Level 8+</h4><button onclick="openModal(\'promotion\')" class="nav-btn px-3 py-2 rounded text-xs">Class upgrades</button></div><div class="tree-branches">'+promotions.map((p,i)=>'<section class="tree-branch branch-'+i+'"><div class="font-display font-bold">'+p.name+'</div><p class="text-xs mt-1 mb-2">'+(hero.promo===p.name?'Chosen path':hero.promo?'Other path · unavailable':'Choose this class upgrade at level 3')+'</p>'+nodes.filter(n=>n.promo===p.name&&n.tier===4).map(n=>treeNodeHTML(hero,n)).join('')+'</section>').join('')+'</div><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared mastery</h4>'+section(5)+'</div>';
+ return '<details class="tree-guide" open><summary class="font-display text-amber-200 font-bold cursor-pointer">How skill trees work</summary><p class="mt-2 text-sm text-zinc-200">Gain 1 skill point (SP) each level, plus 1 on promotion. Spend one point per rank. Passive ranks stack; learned techniques are usable in combat. A node needs its listed level and sometimes a class upgrade, and Ascendant nodes require a rank in their preceding promotion node; other nodes do not require buying a node above it. Unspent points carry forward.</p><p class="mt-2 text-sm text-zinc-200">At level 3 choose one permanent class upgrade. Both paths share tiers 1–3 and 5; tier 3 requires promotion and level 5, and exclusive tier-4 nodes unlock at level 8; Ascendant nodes unlock at level 14. Clerics and mages learn spells separately in the Spellbook.</p></details><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared training</h4>'+[1,2,3].map(section).join('')+'</div><div class="tree-path-heading"><h4 class="font-display text-lg text-purple-200">Advanced paths · Level 8+ / Ascendant 14+</h4><button onclick="openModal(\'promotion\')" class="nav-btn px-3 py-2 rounded text-xs">Class upgrades</button></div><div class="tree-branches">'+promotions.map((p,i)=>'<section class="tree-branch branch-'+i+'"><div class="font-display font-bold">'+p.name+'</div><p class="text-xs mt-1 mb-2">'+(hero.promo===p.name?'Chosen path':hero.promo?'Other path · unavailable':'Choose this class upgrade at level 3')+'</p>'+nodes.filter(n=>n.promo===p.name&&(n.tier===4||n.tier===6)).map(n=>treeNodeHTML(hero,n)).join('')+'</section>').join('')+'</div><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared mastery</h4>'+section(5)+'</div>';
 }
 
 function saveInfo(snapshot) {
   const at = snapshot._save?.savedAt;
   const date = at && !Number.isNaN(new Date(at).getTime()) ? new Date(at).toLocaleString([], {year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : 'Date unavailable (legacy save)';
   const location = snapshot._save?.screen === 'town' ? 'Oakhaven • Town' : snapshot._save?.screen === 'victory' ? 'Sanctum Cleansed' : snapshot._save?.screen === 'defeat' ? 'Party Fallen' : `${FLOORS[snapshot.floor].code} • (${snapshot.x}, ${snapshot.y})`;
-  return `<div class="text-[11px] text-zinc-400">${escapeSaveText(date)} · ${escapeSaveText(location)} · ${snapshot.gold}G · ${(DIFFICULTIES[snapshot.difficulty]||DIFFICULTIES.adventurer).label}</div>
+  return `<div class="text-[11px] text-zinc-400">${escapeSaveText(date)} · ${escapeSaveText(location)} · ${snapshot.gold}G · ${snapshot.replay?.cycle?'NG+ '+snapshot.replay.cycle+' · ':''}${(DIFFICULTIES[snapshot.difficulty]||DIFFICULTIES.adventurer).label}</div>
     <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-amber-100">${snapshot.party.map(h => `<span>${escapeSaveText(h.name)} <b class="text-amber-300">Lv.${h.lv}</b></span>`).join('')}</div>`;
 }
 
@@ -4786,7 +5080,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.3.2</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.7.0</p>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
 }
@@ -4839,7 +5133,7 @@ function restoreSnapshot(snapshot, label) {
   resetDungeonDoors(state.unlockedDoors);applyQuestShortcut();applyExplorationLayout();merchantHeroIndex=0;merchantCompareId=null;
   battle = null;
   partyEquipPicker = null;
-  selectedInvHero = selectedTreeHero = 0;
+  selectedInvHero = selectedTreeHero = 0;packCategory=packRarity="all";packSort="original";
   camX = state.x + 0.5;
   camY = state.y + 0.5;
   camAngle = angleToTarget(state.dir);

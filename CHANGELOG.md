@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.7.0 (includes 2.4, 2.5 and 2.6)
+
+- v2.4: expedition reports, finite partial camps, depth-scaled inn prices, rare coordinated formations, negotiated passage, elite warning and guardian counterplay.
+- v2.5: Ascendant spells/training, field passives, Legendary discoveries and set effects, paid training resets, salvage/crafting, pin slots and filter/sort gear.
+- v2.6: two optional original 20×20 levels after Malakor, six new creatures and two guardians, cross-floor puzzle, recurring NPCs, contracts and alternate deep epilogue. Existing snapshots preserve the original six floors.
+- v2.7: three endgame challenge rooms with bounded rewards, independent seeded New Game+ saves and campaign review/achievements.
+- 52 regression groups pass; 283/288 isolated fights and 102/144 four-fight series completed in seeded heuristic tests. Desktop UI inspected; full manual campaign and device playtests remain pending.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.3.2
 
 - Show explicit Common, Uncommon, Rare and Epic labels in gear, inventory, shops, comparisons, treasure and town services from existing metadata; no gameplay or save changes.

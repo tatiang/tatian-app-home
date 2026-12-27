@@ -127,7 +127,7 @@ for (const [i,f] of g.floors.entries()) {
   assert(Object.keys(f.chests).every(k=>seen.has(k)),'unreachable chest '+f.code);
   for(let y=0;y<20;y++)for(let x=0;x<20;x++)if(f.grid[y][x]===6)assert(seen.has(x+','+y),'unreachable shrine '+f.code);
 }
-console.log('PASS: six 20×20 maps; all stairs, shrines and treasures are reachable.');
+console.log('PASS: eight 20×20 maps; all stairs, shrines and treasures are reachable.');
 // Simulate original 1.5.x snapshot and restore without losing party, coordinates, fog or loot.
 g.startNewGame();
 const old=JSON.parse(JSON.stringify(g.snapshotGame()));
@@ -136,7 +136,7 @@ old.explored=old.explored.slice(0,3).map(f=>f.slice(0,12).map(r=>r.slice(0,12)))
 old.floor=1;old.x=3;old.y=9;old.explored[1][9][3]=true;old.gold=951;old.party[0].lv=5;
 assert(g.validSnapshot(old));
 local.set('sanctum_mad_overlord_save_v1',JSON.stringify(old));assert(g.restoreFromSave());
-assert.equal(g.state.floor,1);assert.equal(g.state.x,3);assert.equal(g.state.y,9);assert.equal(g.state.gold,951);assert.equal(g.state.party[0].lv,5);assert.equal(g.state.explored.length,6);assert(g.state.explored[1][9][3]);assert(g.state.defeatedGuardians[0]);
+assert.equal(g.state.floor,1);assert.equal(g.state.x,3);assert.equal(g.state.y,9);assert.equal(g.state.gold,951);assert.equal(g.state.party[0].lv,5);assert.equal(g.state.explored.length,8);assert(g.state.explored[1][9][3]);assert(g.state.defeatedGuardians[0]);
 old.floor=2;old.x=5;old.y=1;old.bossDefeated=true;old._save.screen='victory';
 local.set('sanctum_mad_overlord_save_v1',JSON.stringify(old));assert(g.restoreFromSave());assert(!g.state.bossDefeated);assert(g.state.defeatedGuardians[2]);
 assert(elements.get('end-screen').classList.contains('hidden'));
@@ -373,11 +373,11 @@ function reachable(f){
  while(queue.length){const [x,y]=queue.shift(),key=x+','+y;if(seen.has(key)||floor.grid[y]?.[x]===undefined||[1,2].includes(floor.grid[y][x]))continue;seen.add(key);queue.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
  return seen;
 }
-for(let f=0;f<6;f++){
+for(let f=0;f<8;f++){
  const seen=reachable(f),floor=g.floors[f];assert(seen.has(floor.exit.x+','+floor.exit.y),'Main guardian unreachable '+f);
  for(const q of ex.sites.filter(q=>q.f===f&&ex.base[f][q.y][q.x]===0))assert(seen.has(q.x+','+q.y),'Feature unreachable '+q.id);
 }
-console.log('PASS: all 29 authored exploration locations are unique, avoid existing special content, are spawn-safe, and preserve original guardian reachability.');
+console.log('PASS: all authored exploration locations are unique, avoid existing special content, are spawn-safe, and preserve original guardian reachability.');
 function site(id){return ex.sites.find(q=>q.id===id);}
 function enterSite(id){const q=site(id);g.closeModal();Object.assign(g.state,{floor:q.f,x:q.x,y:q.y,dir:1});g.interact();assert.equal(elements.get('modal-title').textContent,q.title,'Cannot open '+id);return q;}
 function solve(id,choice){const q=enterSite(id);assert(ex.choose(id,String(choice??q.answer)),'Cannot resolve '+id);g.closeModal();return q;}
@@ -417,8 +417,8 @@ console.log('PASS: ritual seal gating and optional boss, Reveal Secrets detectio
 g.startNewGame();enterSite('sluice_clue');assert(ex.choose('sluice_clue','read'));const clueDiscoveries=g.state.stats.discoveries;enterSite('sluice_clue');assert(ex.choose('sluice_clue','read'));assert.equal(g.state.stats.discoveries,clueDiscoveries);enterSite('sluice');assert(modalBody.innerHTML.includes('Recorded clue'));assert(modalBody.innerHTML.includes('deep waters'));g.closeModal();
 console.log('PASS: separate discoverable inscriptions, once-only discovery credit, and contextual previously recorded puzzle clues.');
 g.startNewGame();solve('eclipse_brazier');solve('eclipse_shift','shift0');g.saveNamedGame('Shift north');const shiftingSave=g.readNamedSaves().find(s=>s.name==='Shift north');solve('eclipse_shift','shift1');assert.equal(g.floors[4].grid[4][6],0);assert(g.restoreNamedGame(shiftingSave.id));assert.equal(g.floors[4].grid[2][6],0);assert.equal(g.floors[4].grid[4][6],1);assert.equal(g.state.exploration.shift.eclipse_shift,0);
-g.startNewGame();assert.equal(g.floors[4].grid[2][6],1);for(let f=0;f<6;f++){Object.assign(g.state,{floor:f,x:g.floors[f].startX,y:g.floors[f].startY,dir:g.floors[f].startDir});ex.mark();g.renderDungeon(100);g.drawMinimap(elements.get('minimap-canvas'));}
-console.log('PASS: shifting walls use the selected named save, reset for new expeditions, and all six exploration overlays render through the canvas smoke harness.');
+g.startNewGame();assert.equal(g.floors[4].grid[2][6],1);for(let f=0;f<8;f++){Object.assign(g.state,{floor:f,x:g.floors[f].startX,y:g.floors[f].startY,dir:g.floors[f].startDir});ex.mark();g.renderDungeon(100);g.drawMinimap(elements.get('minimap-canvas'));}
+console.log('PASS: shifting walls use the selected named save, reset for new expeditions, and all exploration overlays render through the canvas smoke harness.');
 
 // v2.1.2: floor bands, formations and elites do not continuously match party levels.
 const bal=vm.runInContext('({profiles:FLOOR_BALANCE,formations:FLOOR_FORMATIONS,monsters:MONSTERS,makeEnemy,eliteChance,formationCover,skills:SKILLS})',sand);
@@ -519,17 +519,17 @@ g.startBattle(['slime','slime','goblin']);assert.equal(g.state.bestiary.slime.en
 assert(g.summonEnemy('skeleton',g.battle.enemies[0]));assert.equal(g.state.bestiary.skeleton.encounters,1);
 g.battle.enemies[0].hp=0;g.battle.enemies[1].hp=0;g.battle.enemies[2].hp=0;g.battle.enemies[3].hp=0;g.endBattle(true);g.closeModal();
 assert.equal(g.state.bestiary.slime.defeated,2);assert.equal(g.state.bestiary.goblin.defeated,1);assert.equal(g.state.bestiary.skeleton.defeated,0);
-v23.openBestiary('all');assert(elements.get('modal-body').innerHTML.includes('Acid Slime'));assert(!elements.get('modal-body').innerHTML.includes('Arch-Lich Malakor'));assert(elements.get('modal-body').innerHTML.includes('3/20 discovered'));g.closeModal();
+v23.openBestiary('all');assert(elements.get('modal-body').innerHTML.includes('Acid Slime'));assert(!elements.get('modal-body').innerHTML.includes('Arch-Lich Malakor'));assert(elements.get('modal-body').innerHTML.includes('3/26 discovered'));g.closeModal();
 g.saveNamedGame('Bestiary checkpoint');const b23=g.readNamedSaves().find(s=>s.name==='Bestiary checkpoint');
 g.state.floor=1;g.startBattle(['slime','troll']);g.battle.enemies[0].hp=0;g.escapeBattle('Escaped');assert.equal(g.state.bestiary.slime.encounters,2);assert.equal(g.state.bestiary.slime.defeated,3);assert.equal(g.state.bestiary.troll.defeated,0);
 assert(g.restoreNamedGame(b23.id));assert.equal(g.state.bestiary.slime.encounters,1);assert(!g.state.bestiary.troll);assert.equal(g.state.bestiary.slime.defeated,2);
 const legacy23=g.createInitialState();delete legacy23.bestiary;legacy23.defeatedGuardians[0]=true;v23.normalizeBestiary(legacy23);assert.equal(legacy23.bestiary.crypt_warden.legacy,true);assert.equal(legacy23.bestiary.crypt_warden.defeated,0);
 console.log('PASS: discovered-only bestiary, per-battle sightings, non-summon defeats, escape records, independent named snapshots and honest legacy guardian migration.');
-const art23=Object.keys(v23.monsters).map(id=>v23.getMonsterSVG(id,v23.monsters[id].color));assert.equal(art23.length,20);assert.equal(new Set(art23.map(x=>x.replace(/creature-\d+/g,'creature-X'))).size,20);assert(art23.every(x=>x.includes('viewBox="0 0 140 140"')&&x.includes('aria-hidden="true"')));
+const art23=Object.keys(v23.monsters).map(id=>v23.getMonsterSVG(id,v23.monsters[id].color));assert.equal(art23.length,26);assert.equal(new Set(art23.map(x=>x.replace(/creature-\d+/g,'creature-X'))).size,26);assert(art23.every(x=>x.includes('viewBox="0 0 140 140"')&&x.includes('aria-hidden="true"')));
 v23.openPresentation();assert(elements.get('modal-body').innerHTML.includes('Dungeon ambience'));v23.setPresentation('motion','reduced');assert(v23.reducedMotion());v23.setPresentation('volume',105);assert.equal(v23.presentation().volume,100);v23.setPresentation('quality','low');v23.setPresentation('ambience',false);v23.setPresentation('muted',true);
 const settingsSaved=JSON.parse(local.get('sanctum_presentation_v23'));assert.equal(settingsSaved.motion,'reduced');assert.equal(settingsSaved.muted,true);assert.equal(settingsSaved.ambience,false);assert(!g.snapshotGame().presentation);v23.restorePresentation();assert(v23.reducedMotion());v23.setPresentation('motion','system');v23.setPresentation('quality','auto');v23.setPresentation('muted',false);v23.setPresentation('ambience',true);v23.setPresentation('volume',60);g.closeModal();g.renderDungeon(300);
-assert.equal(v23.AMBIENCE_PROFILES.length,6);
-console.log('PASS: twenty distinct local creature illustrations, persisted browser-only presentation controls, reduced-motion renderer and six ambient profiles.');
+assert.equal(v23.AMBIENCE_PROFILES.length,8);
+console.log('PASS: twenty-six distinct local creature illustrations, persisted browser-only presentation controls, reduced-motion renderer and eight ambient profiles.');
 
 // v2.3.1: meaningful prefilled save names, snapshot-only thumbnail rendering,
 // class-aware finite shared gear assignment, and targeting/skill path labels.
@@ -548,7 +548,7 @@ const changes231=v231.optimizePartyGear();assert(changes231.length>0);assert.dee
 g.saveNamedGame('Before auto');const autoSlot231=g.readNamedSaves().find(s=>s.name==='Before auto');v231.setPresentation('autoEquip',true);assert(v231.presentation().autoEquip);g.addItemToInventory('starfall_staff');g.saveGame();assert(g.state.party.some(h=>h.equip.weapon==='starfall_staff'));assert(g.restoreNamedGame(autoSlot231.id));assert(!g.state.party.some(h=>h.equip.weapon==='starfall_staff'));assert(v231.presentation().autoEquip);
 g.addItemToInventory('starfall_staff');g.startBattle(['slime']);assert(!v231.optimizePartyGear().length);g.battle.enemies[0].hp=0;g.endBattle(true);assert(g.state.party.some(h=>h.equip.weapon==='starfall_staff'));v231.setPresentation('autoEquip',false);g.closeModal();
 g.openModal('inventory');assert(elements.get('modal-body').innerHTML.includes('Equip Best for Party'));g.closeModal();console.log('PASS: role-weighted shared gear allocation preserves all quantities, avoids curses, preserves HP/MP, is idempotent, defers combat changes, and preserves restored gear.');
-g.startNewGame();const tree231=v231.treeLayout(g.state.party[0]);assert(tree231.includes('Paladin')&&tree231.includes('Berserker')&&tree231.includes('Shared training')&&tree231.includes('Shared mastery')&&tree231.includes('Level 8+'));assert(tree231.includes('does not require buying a node above it'));
+g.startNewGame();const tree231=v231.treeLayout(g.state.party[0]);assert(tree231.includes('Paladin')&&tree231.includes('Berserker')&&tree231.includes('Shared training')&&tree231.includes('Shared mastery')&&tree231.includes('Level 8+'));assert(tree231.includes('do not require buying a node above it'));
 assert(v231.targetBadge(v231.skills.frostbolt).includes('1 foe'));assert(v231.targetBadge(v231.skills.fireball).includes('All foes'));assert(v231.targetBadge(v231.skills.mend).includes('1 ally'));assert(v231.targetBadge(v231.skills.radiant_pulse).includes('All allies'));assert(v231.targetBadge(v231.skills.reveal_secrets).includes('Field'));
 g.openSpellbook(3);assert(elements.get('modal-body').innerHTML.includes('target-badge'));g.closeModal();g.startBattle(['slime','goblin']);heroTurn(g.state.party[3]);g.cmdSkills();assert(elements.get('battle-commands').innerHTML.includes('target-badge'));g.startNewGame();
 console.log('PASS: shared and promotion-exclusive training paths, explicit skill guide, distinct target icons in spellbook and actual combat menus.');
@@ -556,7 +556,7 @@ console.log('PASS: shared and promotion-exclusive training paths, explicit skill
 // v2.3.2: readable rarity labels derive from actual catalog data.
 const v232=vm.runInContext('({itemRarityHTML,itemLabelsHTML,itemNameWithRarity,items:ITEMS,treasureRewardHTML,merchantGearHTML,forgeHTML,alchemyHTML})',sand);
 for(const item of Object.values(v232.items)){
-  assert(['common','uncommon','rare','epic'].includes(item.rarity),item.id);
+  assert(['common','uncommon','rare','epic','legendary'].includes(item.rarity),item.id);
   assert(v232.itemRarityHTML(item).includes('rarity-'+item.rarity),item.id);
 }
 for(const [id,label] of [['hp_potion','Common'],['revive_elixir','Uncommon'],['emberfang','Rare'],['frost_staff','Epic']]){
@@ -569,3 +569,58 @@ assert(elements.get('modal-body').innerHTML.includes('>Epic</span>'));assert(ele
 assert(v232.merchantGearHTML().includes('item-rarity'));assert(v232.treasureRewardHTML({gold:5,items:[{id:'emberfang',qty:1}]},3).includes('>Rare</span>'));
 g.startBattle(['slime']);heroTurn(g.state.party[0]);g.cmdItems();assert(elements.get('battle-commands').innerHTML.includes('>Common</span>'));g.startNewGame();
 console.log('PASS: authored rarity labels for every catalog item, gear, merchant equipment, treasure and combat items.');
+
+// v2.4: cumulative expedition tracking, camps and finite recovery.
+const v24=vm.runInContext('({expeditionRecord,expeditionSummaryHTML,campAvailable,makeCamp,innCost,rareExpeditionFormation,escapeBattle})',sand);
+g.selectDifficulty('adventurer');g.startNewGame();g.state.floor=2;g.state.party[0].hp=1;g.state.party[0].mp=0;
+const shrine=g.floors[2].grid.flatMap((row,y)=>row.map((t,x)=>({t,x,y}))).find(p=>p.t===6);
+Object.assign(g.state,{x:shrine.x,y:shrine.y});const campQty=itemQty('hp_potion'),campHp=g.state.party[0].hp;
+assert(v24.campAvailable());assert(v24.makeCamp());assert.equal(itemQty('hp_potion'),campQty-1);assert(g.state.party[0].hp>campHp);assert(!v24.campAvailable());assert(!v24.makeCamp());g.closeModal();
+g.startBattle(['skeleton']);g.state.party[0].hp=1;g.battle.round=3;g.battle.enemies[0].hp=0;g.endBattle(true);g.closeModal();
+const expRecord=v24.expeditionRecord();assert.equal(expRecord.fights,1);assert.equal(expRecord.rounds,3);assert.equal(expRecord.wins,1);assert(expRecord.hpLost>=0);assert(expRecord.gold>0);
+g.startBattle(['skeleton']);v24.escapeBattle('Retreat');assert.equal(expRecord.retreats,1);assert(v24.expeditionSummaryHTML().includes('Expedition report'));
+g.saveNamedGame('Expedition report test');const expSlot=g.readNamedSaves().find(x=>x.name==='Expedition report test');g.startNewGame();assert(g.restoreNamedGame(expSlot.id));assert.equal(v24.expeditionRecord().camps,1);assert.equal(v24.expeditionRecord().fights,2);g.startNewGame();
+console.log('PASS: finite partial camps, successive victory/retreat metrics, persisted expedition records and no extra recovery.');
+
+// v2.5: actual build unlocks, equipment pins, filters, legendary claims, crafting and respec.
+const v25=vm.runInContext('({toggleGearPin,filteredPack,setPackFilter,skillNodeLocked,skillNodeRequirement,skillTrees:SKILL_TREES,resetTraining,claimLegend,salvageGear,craftGuard,items:ITEMS,spellTiers:SPELL_TIERS})',sand);
+g.addItemToInventory('steel_claymore');const pinHero=g.state.party[0],pinnedWeapon=pinHero.equip.weapon;v25.toggleGearPin(0,'weapon');g.closeModal();v231.optimizePartyGear();assert.equal(pinHero.equip.weapon,pinnedWeapon);assert(pinHero.gearPins.weapon);
+v25.toggleGearPin(0,'weapon');g.closeModal();v231.optimizePartyGear();assert.notEqual(pinHero.equip.weapon,pinnedWeapon);
+g.addItemToInventory('frost_staff');v25.setPackFilter('rarity','epic');assert(v25.filteredPack().every(e=>v25.items[e.id].rarity==='epic'));v25.setPackFilter('rarity','all');v25.setPackFilter('category','weapon');assert(v25.filteredPack().every(e=>v25.items[e.id].type==='weapon'));v25.setPackFilter('category','all');g.closeModal();
+pinHero.lv=14;pinHero.sp=6;pinHero.promo='Paladin';const beaconNode=v25.skillTrees.Fighter.find(n=>n.id==='f_beacon');assert(v25.skillNodeLocked(pinHero,beaconNode));assert(v25.skillNodeRequirement(beaconNode).includes('Iron Wall'));g.spendSkillPoint(0,'f_wall');assert(!v25.skillNodeLocked(pinHero,beaconNode));g.spendSkillPoint(0,'f_beacon');assert(pinHero.skills.includes('beacon'));g.closeModal();
+g.state.gold=1000;g.openTownHub('guild');assert(v25.resetTraining(0));assert(!pinHero.skills.includes('beacon'));assert(!pinHero.tree.f_wall);assert(pinHero.skills.includes('shield_bash'));assert.equal(pinHero.respecs,1);g.closeModal();
+g.state.exploration.done.mirror_trial=true;g.openTownHub('forge');assert(v25.claimLegend('mirror_codex'));assert(!v25.claimLegend('mirror_codex'));assert.equal(itemQty('mirror_codex'),1);
+g.addItemToInventory('iron_broadsword');const oldDust=itemQty('rune_dust');assert(v25.salvageGear('iron_broadsword'));assert.equal(itemQty('rune_dust'),oldDust+1);assert(!v25.salvageGear('mirror_codex'));g.addItemToInventory('rune_dust',3);assert(v25.craftGuard());assert(itemQty('tempered_guard')>0);
+assert(v25.spellTiers.some(t=>t.level===14&&t.Mage.includes('stormglass')));g.startNewGame();
+console.log('PASS: pinned shared equipment, real rarity/type filtering, promotion prerequisites, bounded training reset, unique rewards and material crafting.');
+
+// v2.6: legacy six-floor preservation, optional original finale, two deep guardians and cross-floor puzzle.
+const v26=vm.runInContext('({resumeVictory,showEndScreen,treasureContents,livingFoes,sites:EXPLORATION_SITES,normalizeExpedition,openExplorationSite})',sand);
+const oldSix=JSON.parse(JSON.stringify(g.snapshotGame()));oldSix.explored=oldSix.explored.slice(0,6);oldSix.explored[2][2][2]=true;oldSix.explorationMilestones=oldSix.explorationMilestones.slice(0,6);oldSix.floor=5;oldSix.bossDefeated=true;oldSix._save.screen='victory';oldSix.defeatedGuardians={0:true,1:true,2:true,3:true,4:true,5:true};assert(g.validSnapshot(oldSix));
+const restoredSix=v26.normalizeExpedition(oldSix);assert.equal(restoredSix.explored.length,8);assert(restoredSix.explored[2][2][2]);assert(restoredSix.bossDefeated);assert(!restoredSix.defeatedGuardians[6]);
+g.startNewGame();g.state.floor=5;Object.assign(g.state,g.floors[5].exit);g.startBattle(['malakor'],true,null,5);g.battle.enemies[0].hp=0;g.endBattle(true);g.closeModal();assert(g.state.bossDefeated);assert.equal(elements.get('end-title').textContent,'Sanctum Cleansed!');assert(v26.resumeVictory());assert.equal(g.state.floor,6);
+assert.equal(g.floors[6].grid.length,20);assert.equal(g.floors[7].grid.length,20);assert(reachable(6).has('17,17'));assert(reachable(7).has('17,17'));
+assert(v26.livingFoes({floor:6,kind:'patrol'}).includes('salt_husk'));assert(v26.treasureContents(g.state,6,11,2).items.length>=1);
+solve('tide_gate');assert(g.state.exploration.done.tide_gate);assert.equal(g.floors[6].grid[10][13],0);
+g.closeModal();Object.assign(g.state,{floor:6,...g.floors[6].exit});g.interact();assert(g.battle);g.battle.enemies[0].hp=0;g.endBattle(true);g.closeModal();assert(g.state.defeatedGuardians[6]);g.interact();assert.equal(g.state.floor,7);solve('deep_choice');assert(g.state.exploration.done.deep_choice);
+g.closeModal();Object.assign(g.state,{floor:7,...g.floors[7].exit});g.interact();assert(g.battle);g.battle.enemies[0].hp=0;g.endBattle(true);g.closeModal();assert(g.state.defeatedGuardians[7]);assert.equal(elements.get('end-title').textContent,'The Buried Memories Freed!');g.saveNamedGame('Deep finale');const deepSave=g.readNamedSaves().find(e=>e.name==='Deep finale');assert(deepSave.snapshot.defeatedGuardians[7]);
+console.log('PASS: six-floor snapshot migration, preserved B6 victory, reachable B7/B8, cross-floor puzzle, separate deep victory and persisted progress.');
+
+// v2.7: optional challenge rooms, no repeat farming, separate NG+ saves and deterministic formations.
+const v27=vm.runInContext('({startChallenge,newGamePlus,campaignReviewHTML,challengeHTML,battleItems,showEndScreen,resumeVictory,chooseEncounter})',sand);
+assert(v27.resumeVictory());g.openTownHub('guild');assert(v27.challengeHTML().includes('Prismatic Gauntlet'));
+const chGold=g.state.gold;const xpCh=g.state.party.map(h=>h.xp);assert(v27.startChallenge('watch'));assert(g.battle.enemies[0].elite);g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);assert.equal(g.state.gold,chGold+180);assert.deepEqual(g.state.party.map(h=>h.xp),xpCh);assert.equal(g.state.replay.challenges.watch.wins,1);
+assert(v27.startChallenge('watch'));g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);assert.equal(g.state.gold,chGold+180);assert.equal(g.state.replay.challenges.watch.wins,2);
+assert(v27.startChallenge('prism'));assert.equal(v27.battleItems().length,0);g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);assert(g.state.replay.challenges.prism.claimed);
+assert(v27.campaignReviewHTML().includes('Memory Freed'));g.descendFromTown();v27.showEndScreen(true);
+const ngNames=g.state.party.map(h=>h.name),ngBefore=g.readNamedSaves().length;assert(v27.newGamePlus());assert.equal(g.readNamedSaves().length,ngBefore+2);assert.equal(g.state.replay.cycle,1);assert(!g.state.bossDefeated);assert(g.state.party.every(h=>h.lv===1&&!h.promo));assert.deepEqual(g.state.party.map(h=>h.name),ngNames);assert(g.readNamedSaves().some(s=>s.name.startsWith('Completed campaign')&&s.snapshot.defeatedGuardians[7]));
+g.state.stats.wins=1;g.state.floor=3;const idx=g.state.replay.encounterIndex,formation=JSON.stringify(v27.chooseEncounter());g.state.replay.encounterIndex=idx;assert.equal(JSON.stringify(v27.chooseEncounter()),formation);assert(g.restoreNamedGame(deepSave.id));assert(g.state.bossDefeated&&g.state.defeatedGuardians[7]);g.startNewGame();
+console.log('PASS: challenge modifiers and first-clear rewards, no repeat XP/gold, review, separate New Game+ checkpoints, deterministic replay encounters and original campaign restore.');
+const advanced27=vm.runInContext('({livingShareCost,livingChoices,campFraction,chooseRoamingFormation,items:ITEMS,contracts:CONTRACTS,claimLegend,showEndScreen})',sand);
+g.state.floor=2;g.startBattle(['skeleton']);const elite=g.battle.enemies[0];elite.elite=true;elite.turns=3;g.battle.mode='enemy';g.battle.turnQueue=[{side:'enemy',id:0,name:elite.name}];g.runEnemyTurn(0);assert(elite.charging);assert.equal(elite.nova,'Rallying shockwave');g.startNewGame();
+const hSet=g.state.party[0];hSet.equip.armor='oath_cuirass';hSet.equip.accessory=null;const single=g.getHeroStats(hSet);hSet.equip.accessory='oath_seal';const paired=g.getHeroStats(hSet);assert.equal(paired.def-single.def,4);assert.equal(paired.res-single.res,13);
+hSet.equip.weapon='dawnblade';hSet.hp=1;g.startBattle(['slime']);heroTurn(hSet);math.random=()=>0;g.cmdAttack();if(g.battle.mode==='target_enemy')g.selectEnemyTarget(0);assert(hSet.hp>1);math.random=()=>.4;g.startNewGame();
+assert.equal(advanced27.contracts.length,8);g.state.floor=6;g.state.living.resolved['fixed:rivals']='Supplies shared';assert.equal(advanced27.livingShareCost({id:'copper_return',floor:6}),83);g.state.living.resolved['fixed:rivals']='Supplies taken';assert.equal(advanced27.livingShareCost({id:'copper_return',floor:6}),138);
+g.state.party[2].tree.c_camp=1;assert.equal(advanced27.campFraction(),.30);
+g.state.replay.cycle=1;g.state.replay.seed=1234;const seedIdx=g.state.replay.encounterIndex,firstF=JSON.stringify(advanced27.chooseRoamingFormation());g.state.replay.encounterIndex=seedIdx;assert.equal(JSON.stringify(advanced27.chooseRoamingFormation()),firstF);
+g.startNewGame();console.log('PASS: elite telegraph, legendary lifesteal and set bonus, deep contracts, recurring NPC pricing, camp utility and seeded roaming variations.');

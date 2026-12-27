@@ -32,7 +32,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.3.2 (2026-12-27): explicit item rarity, save previews, equipment optimization, skill tree guidance, original creature illustrations, bestiary and expanded town services. Six original 20×20 levels, all existing quest systems and prior save compatibility are retained.
+v2.7.0 (2026-12-27): eight original 20×20 floors (six main + two optional post-finale), finite camps, expedition reports, deeper training, Legendary loot, gear pins and filters, challenge rooms, New Game+, and campaign review. Existing named saves and original B6F ending remain compatible.
 
 ### v2.0 story and quests
 
@@ -110,3 +110,15 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 ### v2.3.2 item rarity
 
 - Common (gray), Uncommon (green), Rare (blue) and Epic (purple) are explicitly labeled in item and equipment interfaces, using existing catalog metadata. Values, drop chances and item ownership are unchanged. See the roadmap for planned v2.4–2.7.
+
+
+### v2.4–2.7: expedition and endgame guide
+
+- **Quests → Expedition log**: per-floor net resource use, camp availability, campaign review and achievements. Camp once per floor while standing on an up stair or shrine; costs one Health Potion and recovers conscious heroes' HP/MP. The inn remains full recovery at a depth-dependent price.
+- **Gear**: pin individual equipment slots to keep auto-equip from replacing them. Filter the pack by type and rarity; sort by name, rarity or acquisition.
+- **Party → Skill Trees / Spellbook**: advanced paths at level 8, Ascendant nodes and spell tier at 14, explicit prerequisite ranks. Up to two 90G training resets per hero in town; promotion and legacy skills/spells stay.
+- **Oakhaven → Blacksmith**: salvage eligible ordinary gear, craft Tempered Guard, claim finite Legendary rewards from solved trials and puzzles. Claims persist in the save.
+- **B6F victory**: choose Continue to the Drowned Archive to access optional B7F and B8F. Older victory saves can resume. Defeat the Tide Archon and Heart of Glass; find clues to the optional Memory Prism. Returning to the previous floor uses the up stairs; paid return to Oakhaven remains available.
+- **Oakhaven → Guild**: challenge rooms after guardian unlocks. First-clear rewards only. Repeating a challenge consumes resources without generating more loot or XP.
+- **Victory → New Game+**: a separate completed-campaign checkpoint and new named game are created. Keep hero names/classes/rows/difficulty, reset level, gear, quest and map progress, gain 180G and an extra Health Potion. Original named saves are not changed.
+- **Balance tests:** `node tests/sanctum-balance-sim.cjs --all` for 288 isolated scenarios, and `node tests/sanctum-balance-sim.cjs --all --expedition` for 144 four-fight series. These are heuristic simulations, not a substitute for a full manual playthrough.
