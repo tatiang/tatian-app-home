@@ -1,5 +1,12 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.3
+
+- Add twenty original distinct creature illustrations, unique guardian introductions, elemental spell overlays and sound cues, floor-specific ambient noise, torch tint, and animated shrine/portal details.
+- Add discovery-only bestiary with lore, floor sightings, encounter and kill counts, tactical affinities, counterplay, and backward-compatible named-save migration.
+- Add persistent browser presentation settings: master volume/mute, ambience, reduced motion, combat speed and rendering quality. Skip obscured raycast rendering, cap resolution, and improve accessible controls.
+- 43 regression groups passed; expanded 216 seeded fights across all six floors and three difficulties (215 wins). Desktop and phone-size bestiary checked locally; full campaign and listening tests remain pending.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.2
 
 - Add rare gear with actual combat and exploration abilities, an Echo equipment set, deterministic sealed relic identification, four permanent rune types, cursed equipment and Temple cleansing.

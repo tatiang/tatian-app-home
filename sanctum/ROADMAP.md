@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.2
+Last updated: 2026-12-27 • Current release: v2.3
 
 ## Design direction
 
@@ -21,7 +21,8 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.1.1 | Implemented | Consecutive living-enemy combat targeting; document B3F balance feedback |
 | 2.1.2 | Implemented (expedition playtest pending) | Fixed floor bands, mixed formations, elites, stronger guardians, XP/loot/spell/equipment rebalance |
 | 2.2 | Implemented (expedition playtest pending) | Rare gear, identification, enchantments, curses, sets, companions, contracts and expanded Oakhaven services |
-| 2.3 | Next | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
+| 2.3 | Implemented (full expedition playtest pending) | Original creature artwork, spell effects, ambient sound, bestiary, presentation accessibility and expanded difficulty testing |
+| 2.4 | Next | Expedition pacing, encounter variety, late-game economy and replayable challenges |
 
 ## 1.7 — progression and spellcasting (implemented)
 
@@ -140,12 +141,20 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Four recruitable candidates (including one rescued keeper); depth/party-level bounded recruiting, four active party members, reserve retains gear, stats, wounds, spells and level progress. Swap only in town. Preserve all prior active party records, named saves and campaign gates. No free passive progression or reserve recovery.
 - Verified deterministic identity, exact stat changes and enchantment stacking limits, actual trait effects, curse cleansing, recipe costs, contracts and nonrepeatable claims, recruited/reserve save round trips, spell retraining gates, merchant stock persistence and legacy restoration. Full expedition and mobile/desktop playtest remain pending.
 
-## 2.3 — atmosphere and balancing
+## 2.3 — atmosphere and balancing (implemented)
 
-- Original monster art, animated objects, elemental spell effects, unique guardian introductions, torchlight, original sound design.
-- More contextual journal and bestiary.
-- Test Story/Adventurer/Veteran from beginning to final guardian, including mobile/desktop controls, animation timing, accessibility/reduced motion, and save restores.
-- Evaluate difficulty by decisions and counterplay, not time spent repeating trivial fights.
+- Twenty distinct original vector creature illustrations, unique introductions for every guardian and optional boss, elemental target effects and sound sweeps, floor-tinted torchlight, animated shrines and portals. Six non-musical ambient noise profiles, no external art/audio dependencies.
+- Discovery-only bestiary with lore, floor sightings, encounters, defeats, actual affinities and counterplay. Separate named saves retain separate discoveries; old known guardian victories migrate without fabricating counts.
+- Settings for ambient sound, master mute/volume, animation speed, reduced motion or device preference, and renderer quality. Skip rendering hidden dungeon views; cap raycast resolution and throttle default rendering. Accessible labels and visible keyboard focus.
+- Existing 43 smoke groups pass; expanded seeded simulation exercises ordinary fights and guardians for all six floors in every difficulty (216 trials, 215 victories; lone defeat was a level 6 Veteran B3F encounter). Fully rested test parties are not an actual campaign. No blanket difficulty increase without resource-attrition evidence.
+- Browser-tested settings, opening battle and discovery after retreat, with bestiary layout inspected at desktop and phone size. Full human campaign, late encounters and listening tests remain pending.
+
+## 2.4 — expedition depth and replayability (next)
+
+- Measure several consecutive fights, resource attrition, retreat frequency and gold flow per floor; tune encounter pacing, XP, healing costs and guardian tells with actual play data.
+- Add rare mixed encounter compositions and meaningful alternate solutions, including more noncombat dungeon interactions and escalating patrol pressure. Retain authored floor strength bands.
+- Add optional repeatable challenges with bounded rewards, additional late-game equipment choices and post-victory statistics.
+- Improve navigation accessibility and test save/load, companion rotation, rare gear and campaign outcomes on desktop and phone.
 
 ## Cross-release acceptance checklist
 

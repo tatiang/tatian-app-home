@@ -510,3 +510,23 @@ g.state.floor=1;g.openTownHub('merchant');assert(elements.get('town-body').inner
 g.townBuy('scribe_grimoire',245);assert.equal(itemQty('scribe_grimoire'),1);assert(g.state.town.purchased.scribe_grimoire);g.townBuy('scribe_grimoire',245);assert.equal(itemQty('scribe_grimoire'),1);
 g.saveNamedGame('Merchant stock v22');const stock22=g.readNamedSaves().find(s=>s.name==='Merchant stock v22');g.startNewGame();g.restoreNamedGame(stock22.id);assert(g.state.town.purchased.scribe_grimoire);assert(!elements.get('town-body').innerHTML.includes('One in stock'));
 console.log('PASS: depth-unlocked limited merchant stock, purchase validation and independent restored stock.');
+
+// v2.3: journal discovery, summoned creatures, independent named saves, settings and artwork.
+const v23=vm.runInContext('({normalizeBestiary,openBestiary,openPresentation,setPresentation,restorePresentation,reducedMotion,getMonsterSVG,monsters:MONSTERS,presentation:()=>presentation,recordSighting,AMBIENCE_PROFILES})',sand);
+g.startNewGame();assert.equal(Object.keys(g.state.bestiary).length,0);
+v23.openBestiary('all');assert(elements.get('modal-body').innerHTML.includes('No creatures recorded'));g.closeModal();
+g.startBattle(['slime','slime','goblin']);assert.equal(g.state.bestiary.slime.encounters,1);assert.equal(g.state.bestiary.goblin.encounters,1);
+assert(g.summonEnemy('skeleton',g.battle.enemies[0]));assert.equal(g.state.bestiary.skeleton.encounters,1);
+g.battle.enemies[0].hp=0;g.battle.enemies[1].hp=0;g.battle.enemies[2].hp=0;g.battle.enemies[3].hp=0;g.endBattle(true);g.closeModal();
+assert.equal(g.state.bestiary.slime.defeated,2);assert.equal(g.state.bestiary.goblin.defeated,1);assert.equal(g.state.bestiary.skeleton.defeated,0);
+v23.openBestiary('all');assert(elements.get('modal-body').innerHTML.includes('Acid Slime'));assert(!elements.get('modal-body').innerHTML.includes('Arch-Lich Malakor'));assert(elements.get('modal-body').innerHTML.includes('3/20 discovered'));g.closeModal();
+g.saveNamedGame('Bestiary checkpoint');const b23=g.readNamedSaves().find(s=>s.name==='Bestiary checkpoint');
+g.state.floor=1;g.startBattle(['slime','troll']);g.battle.enemies[0].hp=0;g.escapeBattle('Escaped');assert.equal(g.state.bestiary.slime.encounters,2);assert.equal(g.state.bestiary.slime.defeated,3);assert.equal(g.state.bestiary.troll.defeated,0);
+assert(g.restoreNamedGame(b23.id));assert.equal(g.state.bestiary.slime.encounters,1);assert(!g.state.bestiary.troll);assert.equal(g.state.bestiary.slime.defeated,2);
+const legacy23=g.createInitialState();delete legacy23.bestiary;legacy23.defeatedGuardians[0]=true;v23.normalizeBestiary(legacy23);assert.equal(legacy23.bestiary.crypt_warden.legacy,true);assert.equal(legacy23.bestiary.crypt_warden.defeated,0);
+console.log('PASS: discovered-only bestiary, per-battle sightings, non-summon defeats, escape records, independent named snapshots and honest legacy guardian migration.');
+const art23=Object.keys(v23.monsters).map(id=>v23.getMonsterSVG(id,v23.monsters[id].color));assert.equal(art23.length,20);assert.equal(new Set(art23.map(x=>x.replace(/creature-\d+/g,'creature-X'))).size,20);assert(art23.every(x=>x.includes('viewBox="0 0 140 140"')&&x.includes('aria-hidden="true"')));
+v23.openPresentation();assert(elements.get('modal-body').innerHTML.includes('Dungeon ambience'));v23.setPresentation('motion','reduced');assert(v23.reducedMotion());v23.setPresentation('volume',105);assert.equal(v23.presentation().volume,100);v23.setPresentation('quality','low');v23.setPresentation('ambience',false);v23.setPresentation('muted',true);
+const settingsSaved=JSON.parse(local.get('sanctum_presentation_v23'));assert.equal(settingsSaved.motion,'reduced');assert.equal(settingsSaved.muted,true);assert.equal(settingsSaved.ambience,false);assert(!g.snapshotGame().presentation);v23.restorePresentation();assert(v23.reducedMotion());v23.setPresentation('motion','system');v23.setPresentation('quality','auto');v23.setPresentation('muted',false);v23.setPresentation('ambience',true);v23.setPresentation('volume',60);g.closeModal();g.renderDungeon(300);
+assert.equal(v23.AMBIENCE_PROFILES.length,6);
+console.log('PASS: twenty distinct local creature illustrations, persisted browser-only presentation controls, reduced-motion renderer and six ambient profiles.');

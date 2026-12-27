@@ -52,6 +52,9 @@ function simulate(floor,level,seed,mode='adventurer',boss=false){
   }
   return {win:!g.battle&&g.state.party.some(h=>h.hp>0),rounds,enemyActs,enemyHP:totalEnemy,hp:Math.round(100*g.state.party.reduce((a,h)=>a+h.hp,0)/totalHP),mp:Math.round(100*g.state.party.reduce((a,h)=>a+h.mp,0)/totalMP),turns}
 }
-for(const [f,lv,mode,boss] of [[0,1,'adventurer',false],[0,3,'adventurer',true],[1,5,'adventurer',false],[2,6,'adventurer',false],[2,9,'adventurer',false],[2,9,'adventurer',true],[2,9,'story',false],[2,9,'veteran',false],[3,10,'adventurer',false],[4,12,'adventurer',false],[5,14,'adventurer',false],[5,14,'adventurer',true]]){
- const records=Array.from({length:12},(_,i)=>simulate(f,lv,12345+i*7919,mode,boss));const mean=k=>Math.round(records.reduce((s,r)=>s+r[k],0)/records.length*10)/10;console.log({floor:f+1,lv,mode,boss,win:records.filter(r=>r.win).length,rounds:mean('rounds'),enemyActs:mean('enemyActs'),enemyHP:mean('enemyHP'),hp:mean('hp'),mp:mean('mp')})
+const standardCases=[[0,1,'adventurer',false],[0,3,'adventurer',true],[1,5,'adventurer',false],[2,6,'adventurer',false],[2,9,'adventurer',false],[2,9,'adventurer',true],[2,9,'story',false],[2,9,'veteran',false],[3,10,'adventurer',false],[4,12,'adventurer',false],[5,14,'adventurer',false],[5,14,'adventurer',true]];
+const allCases=['story','adventurer','veteran'].flatMap(mode=>[0,1,2,3,4,5].flatMap(f=>[[f,[1,4,6,9,11,13][f],mode,false],[f,[3,5,8,10,12,14][f],mode,true]]));
+const exhaustive=process.argv.includes('--all');
+for(const [f,lv,mode,boss] of (exhaustive?allCases:standardCases)){
+ const records=Array.from({length:exhaustive?6:12},(_,i)=>simulate(f,lv,12345+i*7919,mode,boss));const mean=k=>Math.round(records.reduce((s,r)=>s+r[k],0)/records.length*10)/10;console.log({floor:f+1,lv,mode,boss,win:records.filter(r=>r.win).length,rounds:mean('rounds'),enemyActs:mean('enemyActs'),enemyHP:mean('enemyHP'),hp:mean('hp'),mp:mean('mp')})
 }

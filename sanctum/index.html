@@ -198,7 +198,24 @@
     ::-webkit-scrollbar-track { background: #0b0d13; }
     ::-webkit-scrollbar-thumb { background: #4f4024; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: #c8a256; }
-  </style>
+      .creature-art{width:clamp(92px,15vw,178px);height:clamp(92px,15vw,178px);filter:drop-shadow(0 6px 11px #0009)}
+    .guardian-art{width:clamp(120px,21vw,225px);height:clamp(120px,21vw,225px)}
+    .bestiary-art .creature-art{width:clamp(76px,16vw,116px);height:auto}
+    .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#101018;border:1px solid #59462a;border-radius:8px;color:#f1e5ce}
+    button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f4cb72;outline-offset:3px}
+    .target-fx[data-element]::after{content:"";position:absolute;inset:12%;background:radial-gradient(ellipse,transparent 15%,var(--element-color) 40%,transparent 70%);border-radius:50%;animation:elementBurst .58s ease-out forwards;pointer-events:none}
+    .target-fx[data-element="frost"]::after{border:4px double #b8f2ff;background:repeating-conic-gradient(from 20deg,transparent 0deg 25deg,#b8f2ff 28deg 31deg,transparent 33deg 60deg)}
+    .target-fx[data-element="fire"]::after{background:radial-gradient(ellipse at 50% 85%,#fff4a4 8%,#fb923c 25%,#c2410c 48%,transparent 70%)}
+    .target-fx[data-element="lightning"]::after{background:repeating-conic-gradient(from 0deg,transparent 0deg 38deg,#ddfaff 42deg 47deg,transparent 51deg 72deg)}
+    .target-fx[data-element="holy"]::after,.target-fx[data-element="heal"]::after{border:3px solid var(--element-color);box-shadow:inset 0 0 20px var(--element-color);background:none}
+    @keyframes elementBurst{0%{opacity:.8;transform:scale(.45)}70%{opacity:.42}100%{opacity:0;transform:scale(1.22)}}
+    .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after{animation:none!important;transition:none!important}
+    .reduce-motion .target-fx-number{opacity:1;transform:translate(-50%,-50%)}
+    .reduce-motion .target-fx[data-element]::after{opacity:.22}
+    .reduce-motion .target-fx::before{opacity:.35}
+    #guardian-intro{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:min(90%,560px);z-index:3;pointer-events:none;text-align:center;padding:12px;background:linear-gradient(90deg,transparent,#080810e8 12%,#080810e8 88%,transparent);color:#ffe6a5;text-shadow:0 2px 4px #000}
+    @media(max-width:600px){.settings-row{font-size:13px}.bestiary-art .creature-art{width:78px}}
+    </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -208,7 +225,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.2 • Built Dec 27, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.3 • Built Dec 27, 2026</span>
       </div>
     </div>
 
@@ -233,8 +250,9 @@
       <button onclick="requestTown()" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide border-amber-400/45 text-amber-200" title="Return to Oakhaven Town Hub (T)">
         <span class="hidden sm:inline">Town</span> <span class="text-amber-300/80">[T]</span>
       </button>
-      <button onclick="openModal('journal')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Quests & Expedition Journal (J)" aria-label="Quests and Expedition Journal">Quests</button>
+      <button onclick="openModal('journal')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Quests, Expedition Journal (J) & Bestiary (B)" aria-label="Quests and Expedition Journal">Quests</button>
       <button onclick="openModal('save')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Save & Restore Progress">💾</button>
+      <button onclick="openPresentation()" class="nav-btn px-2 py-1 rounded text-[11px]" title="Settings" aria-label="Settings">⚙</button>
       <button id="mute-btn" onclick="toggleMute()" class="nav-btn px-2 py-1 rounded text-[11px]" title="Toggle Audio">🔊</button>
     </div>
   </header>
@@ -244,7 +262,7 @@
 
     <!-- 3D VIEWPORT CONTAINER -->
     <main id="viewport-wrap" class="relative flex-1 bg-black min-h-0 overflow-hidden flex items-center justify-center">
-      <canvas id="dungeon-canvas" class="w-full h-full block"></canvas>
+      <canvas id="dungeon-canvas" role="img" aria-label="First-person dungeon view; use navigation and map controls to explore" class="w-full h-full block"></canvas>
 
       <!-- Floating Toast / Exploration Message -->
       <div id="message-banner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-medium text-amber-100 border border-amber-400/50 opacity-0 transition-opacity duration-300 whitespace-nowrap max-w-[92%] truncate">
@@ -272,6 +290,7 @@
         </div>
 
         <!-- Enemy Stage -->
+        <div id="guardian-intro" class="hidden" role="status"></div>
         <div id="enemy-stage" class="flex-1 flex items-center justify-center flex-wrap content-center gap-2 sm:gap-4 px-2 py-2 overflow-y-auto min-h-0"></div>
 
         <!-- Battle Command Bar -->
@@ -318,7 +337,7 @@
             <span><b class="text-amber-300/90">A / D</b> Turn 90°</span>
             <span><b class="text-amber-300/90">Q / E</b> Strafe</span>
             <span><b class="text-amber-300/90">Space</b> Interact</span>
-            <span><b class="text-amber-300/90">I / C / M / T / J</b> Menus</span>
+            <span><b class="text-amber-300/90">I / C / M / T / J / B</b> Menus</span>
           </div>
         </div>
       </div>
@@ -401,7 +420,7 @@
           <span id="minimap-floor" class="text-[10px] text-zinc-400">B1F</span>
         </div>
         <div class="relative rounded-lg overflow-hidden border border-amber-500/40 bg-black/80 shadow-inner">
-          <canvas id="minimap-canvas" width="168" height="168" class="w-28 h-28 sm:w-32 sm:h-32 lg:w-44 lg:h-44 block cursor-pointer" onclick="openModal('map')"></canvas>
+          <canvas id="minimap-canvas" role="img" aria-label="Explored dungeon minimap" width="168" height="168" class="w-28 h-28 sm:w-32 sm:h-32 lg:w-44 lg:h-44 block cursor-pointer" onclick="openModal('map')"></canvas>
         </div>
       </div>
 
@@ -449,11 +468,11 @@
   <div id="target-fx-layer" aria-hidden="true"></div>
 
   <!-- MODAL OVERLAY (Inventory / Party Stats / Full Map) -->
-  <div id="modal-overlay" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+  <div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
     <div class="game-dialog glass-panel rounded-xl border border-amber-400/50 w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-amber-500/30 bg-black/40">
         <h3 id="modal-title" class="font-display text-lg font-bold tracking-wider text-amber-200">Modal</h3>
-        <button onclick="closeModal()" class="nav-btn w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold">✕</button>
+        <button onclick="closeModal()" aria-label="Close dialog" class="nav-btn w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold">✕</button>
       </div>
       <div id="modal-body" class="flex-1 overflow-y-auto p-4 text-sm"></div>
     </div>
@@ -472,11 +491,11 @@ function initAudio() {
     if (AudioContext) audioCtx = new AudioContext();
   }
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  syncAmbience();
 }
 
 function toggleMute() {
-  isMuted = !isMuted;
-  document.getElementById('mute-btn').textContent = isMuted ? '🔇' : '🔊';
+  setPresentation('muted',!isMuted);if(!isMuted)initAudio();
 }
 
 function playSfx(type) {
@@ -485,7 +504,7 @@ function playSfx(type) {
   if (!audioCtx) return;
   const now = audioCtx.currentTime;
   const gain = audioCtx.createGain();
-  gain.connect(audioCtx.destination);
+  gain.connect(masterAudio||audioCtx.destination);
 
   try {
     if (type === 'step') {
@@ -515,6 +534,10 @@ function playSfx(type) {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
       osc.connect(gain);
       osc.start(now); osc.stop(now + 0.13);
+    } else if (['fire','frost','lightning','holy','shadow','arcane'].includes(type)) {
+      const params={fire:['sawtooth',145,48,.26],frost:['triangle',1260,480,.19],lightning:['square',680,95,.10],holy:['sine',560,1100,.24],shadow:['triangle',170,65,.32],arcane:['sine',360,860,.22]}[type];
+      const osc=audioCtx.createOscillator();osc.type=params[0];osc.frequency.setValueAtTime(params[1],now);osc.frequency.exponentialRampToValueAtTime(params[2],now+params[3]);
+      gain.gain.setValueAtTime(type==='lightning'?.045:.075,now);gain.gain.exponentialRampToValueAtTime(.001,now+params[3]);osc.connect(gain);osc.start(now);osc.stop(now+params[3]+.01);
     } else if (type === 'spell') {
       const osc = audioCtx.createOscillator();
       osc.type = 'sine';
@@ -533,7 +556,7 @@ function playSfx(type) {
         osc.frequency.setValueAtTime(f, now + i * 0.06);
         g.gain.setValueAtTime(0.08, now + i * 0.06);
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
-        osc.connect(g); g.connect(audioCtx.destination);
+        osc.connect(g); g.connect(masterAudio||audioCtx.destination);
         osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.26);
       });
     } else if (type === 'chest') {
@@ -544,7 +567,7 @@ function playSfx(type) {
         osc.frequency.setValueAtTime(f, now + i * 0.07);
         g.gain.setValueAtTime(0.1, now + i * 0.07);
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
-        osc.connect(g); g.connect(audioCtx.destination);
+        osc.connect(g); g.connect(masterAudio||audioCtx.destination);
         osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.24);
       });
     } else if (type === 'victory') {
@@ -555,7 +578,7 @@ function playSfx(type) {
         osc.frequency.setValueAtTime(f, now + i * 0.1);
         g.gain.setValueAtTime(0.035, now + i * 0.1);
         g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
-        osc.connect(g); g.connect(audioCtx.destination);
+        osc.connect(g); g.connect(masterAudio||audioCtx.destination);
         osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.36);
       });
     }
@@ -1029,13 +1052,107 @@ const TACTICS={
   hollow_drake:{weak:['frost'],resist:['fire'],role:'Flame breath · burning',damage:'fire'},
   crypt_warden:{weak:['blunt','holy'],resist:['pierce'],role:'Fortifies before Grave Tremor',damage:'blunt',phase:'fortify'},
   ash_sentinel:{weak:['frost'],resist:['fire'],role:'Cinder Shock burns the party',damage:'fire',phase:'burn'},
-  mirror_regent:{weak:['lightning'],resist:['shadow'],role:'Conjures a reflection at half health',damage:'arcane',phase:'mirror'},
+  mirror_regent:{weak:['lightning'],resist:['shadow'],role:'Conjures a reflection during its phase change',damage:'arcane',phase:'mirror'},
   vault_colossus:{weak:['lightning'],resist:['slash','pierce'],role:'Armored counterattack · Vaultquake',damage:'blunt',phase:'counter'},
   eclipse_oracle:{weak:['holy'],resist:['shadow','arcane'],role:'Magic wards · silencing eclipse',damage:'shadow',phase:'silence'},
   silver_echo:{weak:['lightning','holy'],resist:['shadow'],role:'Summons a reflection · charged freeze',damage:'arcane',phase:'mirror'},
   oath_custodian:{weak:['holy','lightning'],resist:['shadow','pierce'],role:'Magic ward · silencing ritual',damage:'shadow',phase:'silence'},
   malakor:{weak:['holy'],resist:['shadow','frost'],role:'Summons undead · terror at low HP',damage:'shadow',phase:'lich'}
 };
+/* v2.3: original procedural encounter illustrations, journal and presentation.
+   Art is entirely local vector geometry, not external game assets. */
+const CREATURE_LORE={
+ slime:'A pool of corroded alchemical waste that learned to hunt.',goblin:'Scavengers of the upper crypts. Break their morale before they call for aid.',skeleton:'The keep’s dead soldiers still guard their former comrades.',wraith:'A restless shade, barely touched by ordinary weapons.',mimic:'A patient predator disguised as an unattended prize.',troll:'Moss and stone protect a body that rapidly repairs itself.',cultist:'An ember-worshipping adept who keeps allies alive.',assassin:'A masked blade in the dark, hunting vulnerable spellcasters.',necromancer:'A weaver of stolen bones and forbidden rites.',iron_revenant:'A hollow suit of armor animated by an ancient oath.',gloom_stalker:'A many-eyed hunter that follows the party’s shadows.',hollow_drake:'A winged remnant of the furnaces, still breathing fire.',crypt_warden:'The crypt’s last knight bars the passage below.',ash_sentinel:'A furnace guardian whose armor glows from within.',mirror_regent:'A sovereign of fractured glass and stolen reflections.',vault_colossus:'An enormous brass construct built to keep the vault sealed.',eclipse_oracle:'A sightless prophet surrounded by an eclipsed halo.',silver_echo:'A reflection that escaped the silver mirror.',oath_custodian:'A bound guardian whose oath outlived the keep.',malakor:'The fallen arch-lich who binds his court to an endless night.'
+};
+const BOSS_INTRO={
+ crypt_warden:'Stone scrapes against stone. The dead knight lifts its blade.',ash_sentinel:'The furnace roars; molten light leaks through the sentinel’s armor.',mirror_regent:'Every reflection turns toward you. One steps out of the glass.',vault_colossus:'The vault trembles as ancient gears begin to turn.',eclipse_oracle:'The torchlight collapses into a black halo.',silver_echo:'Your reflection moves a heartbeat too late.',oath_custodian:'A solemn bell rings from beyond the sealed gate.',malakor:'The stars gutter. A crown rises from the throne of bones.'
+};
+const COUNTERPLAY={
+ troll:'Use fire to suppress regeneration.',cultist:'Focus the healer or silence it before attacking other foes.',necromancer:'Silence or eliminate the summoner early.',assassin:'Protect wounded rear-row heroes.',gloom_stalker:'Protect vulnerable casters; radiant damage exploits its weakness.',skeleton:'Blunt weapons or radiant magic bypass its piercing resistance.',iron_revenant:'Use lightning; avoid attacking when it is guarding.',mirror_regent:'Prioritize summoned reflections and interrupt the charged attack.',crypt_warden:'Guard or interrupt Grave Tremor.',ash_sentinel:'Use frost; cleanse burns and interrupt Cinder Shock.',vault_colossus:'Lightning is effective. Avoid physical attacks while it guards.',eclipse_oracle:'Radiant magic and interrupts counter its ward and charge.',silver_echo:'Use lightning or radiant magic; interrupt the charged attack.',oath_custodian:'Use radiant or lightning attacks; interrupt its ritual.',malakor:'Radiant damage, protection, interrupts and clearing summons are valuable.'
+};
+function normalizeBestiary(s){
+ const old=s.bestiary&&typeof s.bestiary==='object'?s.bestiary:{}, clean={};
+ for(const id of Object.keys(MONSTERS)){
+  const e=old[id];if(!e||typeof e!=='object')continue;
+  const n=v=>Math.min(999999,Math.max(0,Math.floor(Number(v)||0)));
+  clean[id]={encounters:n(e.encounters),defeated:n(e.defeated),floors:[...new Set((Array.isArray(e.floors)?e.floors:[]).filter(f=>Number.isInteger(f)&&f>=0&&f<FLOORS.length))],legacy:!!e.legacy};
+ }
+ // Known old guardian victories are evidence; unknown historic counts are not fabricated.
+ FLOORS.forEach((f,i)=>{if(s.defeatedGuardians?.[i]&&!clean[f.guardian])clean[f.guardian]={encounters:0,defeated:0,floors:[i],legacy:true};});
+ s.bestiary=clean;
+}
+function recordSighting(id){
+ if(!MONSTERS[id]||!battle||battle.seenSpecies.has(id))return;
+ battle.seenSpecies.add(id);
+ const e=state.bestiary[id]||{encounters:0,defeated:0,floors:[],legacy:false};
+ e.encounters++;if(!e.floors.includes(state.floor))e.floors.push(state.floor);
+ state.bestiary[id]=e;
+}
+function recordBattleDefeats(){
+ for(const e of battle.enemies)if(e.hp<=0&&!e.summoned&&!e.resolution&&state.bestiary[e.id])state.bestiary[e.id].defeated++;
+}
+let bestiaryFilter='all';
+function openBestiary(filter=bestiaryFilter){
+ if(!questCanAct())return;
+ bestiaryFilter=['all','guardian','ordinary'].includes(filter)?filter:'all';
+ document.getElementById('modal-overlay').classList.remove('hidden');
+ document.getElementById('modal-title').textContent='Bestiary';
+ const ids=Object.keys(MONSTERS).filter(id=>state.bestiary[id]&&(bestiaryFilter==='all'||!!MONSTERS[id].boss===(bestiaryFilter==='guardian')));
+ const count=Object.keys(state.bestiary).length;
+ document.getElementById('modal-body').innerHTML='<div class="list-pinned flex flex-wrap gap-2 items-center mb-3"><button onclick="openQuestJournal()" class="nav-btn px-3 py-2 rounded">Quests</button><button onclick="showJournal()" class="nav-btn px-3 py-2 rounded">Expedition log</button>'+['all','ordinary','guardian'].map(f=>'<button class="nav-btn px-3 py-2 rounded '+(f===bestiaryFilter?'border-amber-300 text-amber-200':'')+'" aria-pressed="'+(f===bestiaryFilter)+'" onclick="openBestiary(\''+f+'\')">'+({all:'All',ordinary:'Creatures',guardian:'Guardians'})[f]+'</button>').join('')+'<span class="text-amber-200 ml-auto">'+count+'/'+Object.keys(MONSTERS).length+' discovered</span></div>'+
+ (ids.length?'<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">'+ids.map(id=>{const m=MONSTERS[id],t=TACTICS[id],e=state.bestiary[id];return '<article class="glass-panel p-3 rounded-xl flex items-start gap-3"><div class="bestiary-art shrink-0">'+getMonsterSVG(id,m.color)+'</div><div class="min-w-0"><h4 class="font-display text-amber-200 font-bold text-base">'+m.name+'</h4><p class="text-xs text-zinc-300 mt-1">'+CREATURE_LORE[id]+'</p><p class="text-xs text-zinc-400 mt-1">'+e.floors.map(f=>FLOORS[f].code).join(', ')+' · '+e.encounters+' recorded encounter'+(e.encounters===1?'':'s')+' · '+e.defeated+' defeated'+(e.legacy?' · prior guardian victory':'')+'</p><p class="text-sm text-emerald-300 mt-2">Weak: '+(t.weak.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-rose-300">Resists: '+(t.resist.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-zinc-200 mt-2">'+t.role+'</p><p class="text-xs text-amber-200 mt-1">'+(COUNTERPLAY[id]||'Exploit weaknesses and protect wounded allies.')+'</p></div></article>';}).join('')+'</div>':'<p class="text-zinc-300 py-8 text-center">No creatures recorded in this category. Explore the dungeon to discover them.</p>');
+}
+const PRESENTATION_KEY='sanctum_presentation_v23';
+let presentation={motion:'system',ambience:true,volume:60,quality:'auto',muted:false};
+function reducedMotion(){return presentation.motion==='reduced'||(presentation.motion==='system'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);}
+function applyPresentation(){
+ document.documentElement?.classList.toggle('reduce-motion',reducedMotion());
+ const b=document.getElementById('mute-btn');if(b){b.textContent=isMuted?'🔇':'🔊';b.setAttribute('aria-pressed',String(isMuted));}
+}
+function setPresentation(key,value){
+ if(key==='motion'&&['system','reduced','full'].includes(value))presentation.motion=value;
+ if(key==='quality'&&['auto','low','high'].includes(value))presentation.quality=value;
+ if(key==='ambience')presentation.ambience=!!value;
+ if(key==='volume')presentation.volume=Math.max(0,Math.min(100,Number(value)||0));
+ if(key==='muted'){isMuted=!!value;presentation.muted=isMuted;}
+ try{localStorage.setItem(PRESENTATION_KEY,JSON.stringify(presentation));}catch(e){}
+ applyPresentation();syncAmbience();if(key==='quality')resizeCanvas();
+}
+function restorePresentation(){
+ try{const p=JSON.parse(localStorage.getItem(PRESENTATION_KEY)||'{}');if(['system','reduced','full'].includes(p.motion))presentation.motion=p.motion;if(['auto','low','high'].includes(p.quality))presentation.quality=p.quality;if(typeof p.ambience==='boolean')presentation.ambience=p.ambience;if(Number.isFinite(p.volume))presentation.volume=Math.max(0,Math.min(100,p.volume));isMuted=presentation.muted=!!p.muted;}catch(e){}
+ applyPresentation();
+}
+function openPresentation(){
+ if(battle){showMessage('Settings are available after combat.');return;}
+ document.getElementById('modal-overlay').classList.remove('hidden');
+ document.getElementById('modal-title').textContent='Settings';
+ const options=(values,current)=>values.map(([v,l])=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+l+'</option>').join('');
+ document.getElementById('modal-body').innerHTML='<div class="max-w-xl mx-auto flex flex-col gap-4"><label class="settings-row">Motion <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'motion\',this.value)">'+options([['system','Follow device'],['reduced','Reduced'],['full','Full']],presentation.motion)+'</select></label><label class="settings-row">Combat pacing <select class="nav-btn px-3 py-2 rounded" onchange="setCombatPacing(this.value)">'+options([['normal','Normal'],['fast','Fast']],combatPacing)+'</select></label><label class="settings-row">Renderer quality <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'quality\',this.value)">'+options([['auto','Automatic'],['low','Performance'],['high','Detailed']],presentation.quality)+'</select></label><label class="settings-row">Dungeon ambience <input type="checkbox" '+(presentation.ambience?'checked':'')+' onchange="setPresentation(\'ambience\',this.checked)"></label><label class="settings-row">Sound volume <input type="range" min="0" max="100" value="'+presentation.volume+'" oninput="setPresentation(\'volume\',this.value)"></label><label class="settings-row">Mute all sounds <input type="checkbox" '+(isMuted?'checked':'')+' onchange="setPresentation(\'muted\',this.checked)"></label><p class="text-xs text-zinc-400">Settings are stored on this browser, separately from named games. Reduced motion removes camera bob, flicker and combat movement effects.</p></div>';
+}
+const AMBIENCE_PROFILES=[{freq:520,q:.8},{freq:150,q:1.4},{freq:940,q:2.0},{freq:310,q:1.1},{freq:110,q:2.5},{freq:690,q:1.7}];
+let ambientNode=null,ambientGain=null,ambientFilter=null,masterAudio=null,ambientTarget=-1,masterLevel=-1;
+function syncAmbience(){
+ if(!audioCtx)return;
+ try{
+  if(!masterAudio){masterAudio=audioCtx.createGain();masterAudio.connect(audioCtx.destination);}
+  const level=isMuted?0:presentation.volume/100;if(level!==masterLevel){masterLevel=level;masterAudio.gain.setTargetAtTime(level,audioCtx.currentTime,.08);}
+  const active=!!state&&presentation.ambience&&!isMuted&&!document.hidden&&!battle&&['title-screen','town-screen','end-screen','char-create-screen'].every(id=>document.getElementById(id).classList.contains('hidden'));
+  if(!active&&!ambientNode)return;
+  if(active&&!ambientNode){
+   // Loop of non-musical environmental noise, filtered separately for each dungeon.
+   const buf=audioCtx.createBuffer(1,audioCtx.sampleRate*4,audioCtx.sampleRate),samples=buf.getChannelData(0);let seed=123456,prev=0;
+   for(let i=0;i<samples.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;prev=.93*prev+.07*(seed/2147483648-1);samples[i]=prev;}
+   ambientNode=audioCtx.createBufferSource();ambientNode.buffer=buf;ambientNode.loop=true;
+   ambientFilter=audioCtx.createBiquadFilter();ambientFilter.type='bandpass';ambientGain=audioCtx.createGain();ambientGain.gain.value=0;ambientNode.connect(ambientFilter);ambientFilter.connect(ambientGain);ambientGain.connect(masterAudio);ambientNode.start();
+  }
+  if(ambientNode&&ambientTarget!==(active?state.floor:-1)){
+   ambientTarget=active?state.floor:-1;
+   if(active){const p=AMBIENCE_PROFILES[state.floor];ambientFilter.frequency.setTargetAtTime(p.freq,audioCtx.currentTime,.4);ambientFilter.Q.setTargetAtTime(p.q,audioCtx.currentTime,.4);}
+   ambientGain.gain.setTargetAtTime(active?.20:0,audioCtx.currentTime,.25);
+  }
+ }catch(e){/* Audio availability must not affect gameplay. */}
+}
+
 const STATUS_INFO={
   burn:{name:'Burn',short:'BURN',color:'text-orange-300',desc:'Fire damage at the start of each turn.'},
   bleed:{name:'Bleed',short:'BLEED',color:'text-rose-300',desc:'Physical damage at the start of each turn.'},
@@ -1590,7 +1707,7 @@ function questJournalHTML(){
 function openQuestJournal(){
   if(!questCanAct())return;
   document.getElementById('modal-overlay').classList.remove('hidden');document.getElementById('modal-title').textContent='Quests & Story';
-  document.getElementById('modal-body').innerHTML='<div class="list-pinned flex flex-wrap gap-2 mb-3"><button onclick="showJournal()" class="nav-btn px-3 py-2 rounded text-xs">Expedition log</button><button onclick="openExplorationJournal()" class="nav-btn px-3 py-2 rounded text-xs">Exploration & Map Notes</button><button onclick="closeModal()" class="nav-btn px-3 py-2 rounded text-xs">Close</button></div>'+questJournalHTML();
+  document.getElementById('modal-body').innerHTML='<div class="list-pinned flex flex-wrap gap-2 mb-3"><button onclick="showJournal()" class="nav-btn px-3 py-2 rounded text-xs">Expedition log</button><button onclick="openBestiary()" class="nav-btn px-3 py-2 rounded text-xs">Bestiary</button><button onclick="openExplorationJournal()" class="nav-btn px-3 py-2 rounded text-xs">Exploration & Map Notes</button><button onclick="closeModal()" class="nav-btn px-3 py-2 rounded text-xs">Close</button></div>'+questJournalHTML();
 }
 function questBossAssistance(){
   if(!battle?.isBoss||battle.guardianFloor!==5)return '';
@@ -1864,7 +1981,7 @@ function openExplorationJournal(){
  const records=EXPLORATION_SITES.filter(q=>explorationKnown(q)).map(q=>`<div class="rounded border border-white/10 p-2"><b class="text-amber-100">${q.title}</b><span class="text-xs text-zinc-400"> · ${FLOORS[q.f].code} (${q.x},${q.y}) · ${explorationDone(q.id)?'Resolved':q.kind==='hazard'&&!explorationActive(q)?'Disabled':'Discovered'}</span><p class="text-xs text-zinc-300">${q.detail}</p></div>`).join('');
  const notes=Object.entries(state.exploration.notes).map(([k,v])=>`<div class="rounded border border-white/10 p-2 flex justify-between gap-2"><div><b class="text-amber-100">B${Number(k[0])+1}F (${k.slice(2)})</b><p class="text-xs text-zinc-300 break-words">${escapeSaveText(v)}</p></div><button onclick="deleteExplorationNote('${k}')" class="nav-btn px-2 rounded text-xs">Remove</button></div>`).join('');
  const here=state.floor+':'+state.x+','+state.y,editable=document.getElementById('town-screen').classList.contains('hidden');
- document.getElementById('modal-body').innerHTML=`<div class="flex flex-col gap-3"><div class="list-pinned flex flex-wrap gap-2"><button onclick="openQuestJournal()" class="nav-btn p-2 rounded text-xs">Quest journal</button><button onclick="openModal('map')" class="nav-btn p-2 rounded text-xs">View map</button></div><div class="glass-panel rounded-lg p-3"><b class="font-display text-teal-200">${FLOOR_EXPLORATION[state.floor].name}</b><p class="text-xs text-zinc-300 mt-1">${FLOOR_EXPLORATION[state.floor].hint}</p></div>${editable?`<form onsubmit="saveExplorationNote();return false" class="glass-panel rounded-lg p-3 flex flex-col gap-2"><label for="explore-note" class="text-amber-200 text-xs">Note at current square (${state.x},${state.y})</label><input id="explore-note" maxlength="120" value="${escapeSaveText(state.exploration.notes[here]||'')}" placeholder="e.g. Search this wall later" class="bg-black border border-amber-500/30 rounded p-2 text-sm text-zinc-100"><button type="submit" class="gold-btn py-2 rounded">Save map note</button></form>`:''}<h4 class="font-display text-amber-200">Map notes</h4>${notes||'<p class="text-xs text-zinc-400">No personal notes yet.</p>'}<h4 class="font-display text-amber-200">Discoveries</h4>${records||'<p class="text-xs text-zinc-400">Investigate dungeon features to record them here.</p>'}</div>`;
+ document.getElementById('modal-body').innerHTML=`<div class="flex flex-col gap-3"><div class="list-pinned flex flex-wrap gap-2"><button onclick="openQuestJournal()" class="nav-btn p-2 rounded text-xs">Quest journal</button> <button onclick="openBestiary()" class="nav-btn p-2 rounded text-xs">Bestiary</button><button onclick="openModal('map')" class="nav-btn p-2 rounded text-xs">View map</button></div><div class="glass-panel rounded-lg p-3"><b class="font-display text-teal-200">${FLOOR_EXPLORATION[state.floor].name}</b><p class="text-xs text-zinc-300 mt-1">${FLOOR_EXPLORATION[state.floor].hint}</p></div>${editable?`<form onsubmit="saveExplorationNote();return false" class="glass-panel rounded-lg p-3 flex flex-col gap-2"><label for="explore-note" class="text-amber-200 text-xs">Note at current square (${state.x},${state.y})</label><input id="explore-note" maxlength="120" value="${escapeSaveText(state.exploration.notes[here]||'')}" placeholder="e.g. Search this wall later" class="bg-black border border-amber-500/30 rounded p-2 text-sm text-zinc-100"><button type="submit" class="gold-btn py-2 rounded">Save map note</button></form>`:''}<h4 class="font-display text-amber-200">Map notes</h4>${notes||'<p class="text-xs text-zinc-400">No personal notes yet.</p>'}<h4 class="font-display text-amber-200">Discoveries</h4>${records||'<p class="text-xs text-zinc-400">Investigate dungeon features to record them here.</p>'}</div>`;
 }
 function saveExplorationNote(value){
  if(!questCanAct()||!document.getElementById('town-screen').classList.contains('hidden'))return false;
@@ -1891,6 +2008,7 @@ function normalizeExpedition(s) {
   normalizeQuests(s);
   normalizeExploration(s);
   normalizeTown(s);
+  normalizeBestiary(s);
   if(!Number.isInteger(s.treasureSeed))s.treasureSeed=treasureHash((s.party||[]).map(h=>h.name+":"+h.role).join("|"));
   s.journal = Array.isArray(s.journal) ? s.journal.slice(0,30) : [];
   if(!s.explorationMilestones)s.explorationMilestones=FLOORS.map((f,i)=>Math.floor(countMapped(s,i)/25));
@@ -2051,7 +2169,7 @@ function canExplore() {
 
 function createInitialState() {
   const initial={
-    treasureSeed:Math.floor(Math.random()*4294967296)>>>0, town:newTownState(), exploration:newExplorationState(), quests:newQuestState(), living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
+    bestiary:{}, treasureSeed:Math.floor(Math.random()*4294967296)>>>0, town:newTownState(), exploration:newExplorationState(), quests:newQuestState(), living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
     floor: 0,
     x: 1, y: 1, dir: 1,
     gold: 120,
@@ -2269,8 +2387,9 @@ for (let i = 0; i < 36; i++) {
 function resizeCanvas() {
   const wrap = document.getElementById('viewport-wrap');
   const rect = wrap.getBoundingClientRect();
-  canvas.width = Math.max(320, Math.floor(rect.width * 0.85));
-  canvas.height = Math.max(240, Math.floor(rect.height * 0.85));
+  const factor=presentation.quality==='low'?.48:presentation.quality==='high'?.95:.75;
+  canvas.width = Math.max(320, Math.min(1200,Math.floor(rect.width * factor)));
+  canvas.height = Math.max(240, Math.min(950,Math.floor(rect.height * factor)));
 }
 
 function angleToTarget(dir) {
@@ -2297,14 +2416,15 @@ function renderDungeon(time) {
   const ty = state.y + 0.5;
   const dx = tx - camX;
   const dy = ty - camY;
-  camX += dx * 0.42;
-  camY += dy * 0.42;
+  const calm=reducedMotion();
+  camX += dx * (calm?1:.42);
+  camY += dy * (calm?1:.42);
   if (Math.hypot(dx, dy) > 0.015) bobPhase += 0.28;
 
   const targetA = angleToTarget(state.dir);
-  camAngle += shortestAngleDiff(camAngle, targetA) * 0.42;
+  camAngle += shortestAngleDiff(camAngle, targetA) * (calm?1:.42);
 
-  const bob = Math.sin(bobPhase) * 1.6 * Math.min(1, Math.hypot(dx, dy) * 5);
+  const bob = (calm?0:Math.sin(bobPhase)) * 1.6 * Math.min(1, Math.hypot(dx, dy) * 5);
   const horizon = h * 0.5 + bob;
 
   // Ceiling gradient
@@ -2325,7 +2445,7 @@ function renderDungeon(time) {
   const dirY = Math.sin(camAngle);
   const planeX = -dirY * 0.66;
   const planeY = dirX * 0.66;
-  const flicker = 0.94 + Math.sin(time * 0.008) * 0.04 + Math.sin(time * 0.023) * 0.02;
+  const flicker = calm?.94:0.94 + Math.sin(time * 0.008) * 0.04 + Math.sin(time * 0.023) * 0.02;
 
   zBuffer = new Array(w);
 
@@ -2445,7 +2565,7 @@ function renderDungeon(time) {
     if(s.type==='feature'){
       const color=s.element==='water'?'#38bdf8':s.element==='trap'?'#fbbf24':EXPLORATION_COLORS[s.kind],cy=midY+size*.27,r=size*.17;
       ctx.save();ctx.globalAlpha=alpha*.7;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(screenX,cy+r*.35,r,r*.32,0,0,Math.PI*2);ctx.fill();ctx.restore();
-      if(s.kind==='portal'){ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,size*.014);ctx.beginPath();ctx.ellipse(screenX,midY,r*.65,size*.32,0,0,Math.PI*2);ctx.stroke();}
+      if(s.kind==='portal'){ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,size*.014);ctx.beginPath();ctx.ellipse(screenX,midY,r*.65,size*.32,0,0,Math.PI*2);ctx.stroke();ctx.save();ctx.globalAlpha=alpha*.65;ctx.beginPath();ctx.ellipse(screenX,midY,r*.50,size*.29,0,calm?0:time*.0015,(calm?0:time*.0015)+Math.PI*1.4);ctx.stroke();ctx.restore();}
       else if(s.kind==='hazard'){ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,size*.012);if(s.element==='trap'){ctx.strokeRect(screenX-r,cy-r*.25,r*2,r*.5);ctx.beginPath();ctx.moveTo(screenX-r,cy-r*.25);ctx.lineTo(screenX+r,cy+r*.25);ctx.stroke();}else for(let i=-1;i<=1;i++){ctx.beginPath();if(s.element==='fire'){ctx.moveTo(screenX+i*r*.42,cy+r*.2);ctx.quadraticCurveTo(screenX+i*r*.42-r*.24,cy-r*.6,screenX+i*r*.42,cy-r);}else{ctx.moveTo(screenX-r,cy+i*r*.22);ctx.quadraticCurveTo(screenX,cy+i*r*.22-r*.25,screenX+r,cy+i*r*.22);}ctx.stroke();}}
       else{ctx.fillStyle='#20222d';ctx.fillRect(screenX-r*.65,cy-r,r*1.3,r*1.3);ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,size*.008);ctx.strokeRect(screenX-r*.65,cy-r,r*1.3,r*1.3);}
       ctx.font='bold '+Math.max(9,Math.min(32,size*.075))+'px sans-serif';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(({clue:'i',hazard:'!',puzzle:'?',portal:'↔',secret:'S',cache:'◆',trial:'X',shift:'↕'})[s.kind],screenX,cy-r*.4);
@@ -2496,7 +2616,7 @@ function renderDungeon(time) {
       ctx.restore();
     } else if (s.type === 'shrine') {
       const glow = ctx.createRadialGradient(screenX, midY, 2, screenX, midY, size * 0.4);
-      glow.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+      glow.addColorStop(0, 'rgba(56, 189, 248,'+(calm?.70:.64+.18*Math.sin(time*.003))+')');
       glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath(); ctx.arc(screenX, midY, size * 0.4, 0, Math.PI * 2); ctx.fill();
@@ -2517,7 +2637,8 @@ function renderDungeon(time) {
       ctx.fillText(s.type === 'down' ? '▼' : '▲', screenX, midY + size * 0.24);
     } else if (s.type === 'boss') {
       const glow = ctx.createRadialGradient(screenX, midY - size * 0.05, 4, screenX, midY - size * 0.05, size * 0.52);
-      glow.addColorStop(0, 'rgba(192, 132, 252, 0.85)');
+      const guardianTint=MONSTERS[floor.guardian].color;const pulse=calm?.72:.68+.14*Math.sin(time*.003);
+      glow.addColorStop(0, guardianTint+Math.round(pulse*255).toString(16).padStart(2,'0'));
       glow.addColorStop(1, 'rgba(192, 132, 252, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath(); ctx.arc(screenX, midY - size * 0.05, size * 0.52, 0, Math.PI * 2); ctx.fill();
@@ -2527,7 +2648,7 @@ function renderDungeon(time) {
       ctx.lineTo(screenX - size * 0.22, midY + size * 0.32);
       ctx.lineTo(screenX + size * 0.22, midY + size * 0.32);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#f0abfc';
+      ctx.fillStyle = guardianTint;
       ctx.beginPath(); ctx.arc(screenX - size * 0.05, midY - size * 0.12, Math.max(2, size * 0.025), 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(screenX + size * 0.05, midY - size * 0.12, Math.max(2, size * 0.025), 0, Math.PI * 2); ctx.fill();
     }
@@ -2536,7 +2657,8 @@ function renderDungeon(time) {
 
   // Warm torchlight radial vignette
   const vignette = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.12, w * 0.5, h * 0.5, w * 0.72);
-  vignette.addColorStop(0, 'rgba(255, 190, 90, 0.06)');
+  const torchTints=['255,190,90','255,105,44','156,189,255','239,195,100','175,128,255','211,150,255'];
+  vignette.addColorStop(0, 'rgba('+torchTints[state.floor]+','+(.06+flicker*.035)+')');
   vignette.addColorStop(0.6, 'rgba(0,0,0,0.18)');
   vignette.addColorStop(1, eclipseDark()?'rgba(0,0,0,0.87)':'rgba(0,0,0,0.68)');
   ctx.fillStyle = vignette;
@@ -2544,7 +2666,7 @@ function renderDungeon(time) {
 
   // Floating dust motes
   ctx.fillStyle = '#f0d080';
-  for (const m of dustMotes) {
+  for (const m of calm?[]:dustMotes) {
     m.x += m.vx * 0.08;
     m.y += m.vy * 0.08;
     if (m.y < 0) { m.y = 1; m.x = Math.random(); }
@@ -2932,6 +3054,7 @@ function openModal(type) {
   }
 
   if (type === 'journal') {openQuestJournal();return;}
+  if (type === 'bestiary') {openBestiary();return;}
 
   if (type === 'map') {
     title.textContent = `${FLOORS[state.floor].name} — Explored Map`;
@@ -3186,57 +3309,52 @@ function useConsumableOut(heroIdx, itemId) {
 /* ============================================================================
    8. SVG MONSTER ILLUSTRATIONS & CTB TURN-BASED COMBAT
    ============================================================================ */
-function getMonsterSVG(id, color) {
-  if (id === 'slime') {
-    return `<svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-[0_6px_14px_rgba(74,222,128,0.45)]">
-      <path d="M18,95 C14,55 34,26 60,26 C86,26 106,55 102,95 C98,108 22,108 18,95 Z" fill="${color}" fill-opacity="0.82" stroke="#dcfce7" stroke-width="2.5"/>
-      <ellipse cx="44" cy="64" rx="7" ry="10" fill="#052e16"/><ellipse cx="76" cy="64" rx="7" ry="10" fill="#052e16"/>
-      <circle cx="42" cy="60" r="2.5" fill="#fff"/><circle cx="74" cy="60" r="2.5" fill="#fff"/>
-    </svg>`;
-  }
-  if (id === 'goblin') {
-    return `<svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-[0_6px_14px_rgba(163,230,53,0.35)]">
-      <polygon points="15,48 40,42 36,64" fill="#65a30d"/><polygon points="105,48 80,42 84,64" fill="#65a30d"/>
-      <circle cx="60" cy="54" r="28" fill="#84cc16" stroke="#1a2e05" stroke-width="2.5"/>
-      <polygon points="40,50 54,54 42,58" fill="#ef4444"/><polygon points="80,50 66,54 78,58" fill="#ef4444"/>
-      <path d="M44,70 Q60,82 76,70" stroke="#1a2e05" stroke-width="3" fill="none"/>
-      <path d="M36,84 L84,84 L90,112 L30,112 Z" fill="#44403c" stroke="#1c1917" stroke-width="2"/>
-    </svg>`;
-  }
-  if (id === 'skeleton') {
-    return `<svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-36 sm:h-36 drop-shadow-[0_6px_16px_rgba(226,232,240,0.35)]">
-      <path d="M38,44 C38,22 82,22 82,44 L78,66 L42,66 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
-      <rect x="47" y="42" width="10" height="12" rx="3" fill="#0f172a"/><rect x="63" y="42" width="10" height="12" rx="3" fill="#0f172a"/>
-      <rect x="52" y="64" width="16" height="8" rx="2" fill="#cbd5e1"/>
-      <path d="M32,76 L88,76 L84,114 L36,114 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
-      <line x1="88" y1="22" x2="104" y2="96" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
-    </svg>`;
-  }
-  if (id === 'wraith') {
-    return `<svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_0_18px_rgba(167,139,250,0.65)]">
-      <path d="M60,12 C32,28 24,72 18,108 L42,96 L60,112 L78,96 L102,108 C96,72 88,28 60,12 Z" fill="#3b0764" stroke="#a78bfa" stroke-width="2.5"/>
-      <ellipse cx="48" cy="48" rx="5" ry="7" fill="#e9d5ff"/><ellipse cx="72" cy="48" rx="5" ry="7" fill="#e9d5ff"/>
-    </svg>`;
-  }
-  if (id === 'mimic') {
-    return `<svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_6px_16px_rgba(250,204,21,0.45)]">
-      <rect x="20" y="34" width="80" height="66" rx="8" fill="#713f12" stroke="#facc15" stroke-width="3.5"/>
-      <path d="M22,60 L98,60" stroke="#1c1917" stroke-width="10"/>
-      <polygon points="30,55 38,66 46,55 54,66 62,55 70,66 78,55 86,66" fill="#fef08a"/>
-      <circle cx="44" cy="44" r="4" fill="#ef4444"/><circle cx="76" cy="44" r="4" fill="#ef4444"/>
-    </svg>`;
-  }
-  // Boss: Arch-Lich Malakor
-  return `<svg viewBox="0 0 140 140" class="w-36 h-36 sm:w-48 sm:h-48 drop-shadow-[0_0_28px_rgba(192,132,252,0.75)]">
-    <path d="M70,8 L96,26 L88,46 L52,46 L44,26 Z" fill="#c8a256" stroke="#fef08a" stroke-width="2"/>
-    <path d="M70,22 C36,36 22,82 14,132 L48,118 L70,134 L92,118 L126,132 C118,82 104,36 70,22 Z" fill="#1e1033" stroke="#c084fc" stroke-width="3"/>
-    <path d="M50,42 C50,28 90,28 90,42 L86,68 L54,68 Z" fill="#e9d5ff" stroke="#581c87" stroke-width="2"/>
-    <circle cx="60" cy="50" r="5" fill="#f0abfc"/><circle cx="80" cy="50" r="5" fill="#f0abfc"/>
-    <circle cx="70" cy="96" r="14" fill="rgba(192,132,252,0.3)" stroke="#f0d080" stroke-width="2"/>
-  </svg>`;
+// Each species has an original silhouette and ornament; shared gradients keep the art cohesive.
+function getMonsterSVG(id,color){
+ const m=MONSTERS[id]||MONSTERS.malakor,c=m.color||color, boss=!!m.boss;
+ const P=(d,f='url(#metal)',s='#191921',w=1.5)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+ const E=(x,y,rx,ry,f)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"/>';
+ const eyes=(y=48,spread=10)=>E(70-spread,y,3.5,2.8,'#ffe9a8')+E(70+spread,y,3.5,2.8,'#ffe9a8');
+ const skull=P('M49 43 Q48 20 70 19 Q92 20 91 43 L85 57 79 60 79 69 61 69 61 60 55 57Z','url(#bone)')+E(60,45,7,6,'#171620')+E(80,45,7,6,'#171620')+P('M70 48l-4 9h8z','#24212a')+P('M62 62h16M66 60v8m8-8v8','none','#544940',1);
+ const cloak=P('M49 54 Q35 62 30 86 L16 126 52 115 70 132 90 115 124 126 110 86 Q105 62 91 54Z','url(#cloth)')+P('M49 58L70 114 91 58M40 73l-12 43m72-43 12 43','none',c,1.4);
+ const armor=P('M47 69L29 82 35 110 48 113 49 127 91 127 92 113 105 110 111 82 93 69 70 76Z')+P('M48 74L70 86 92 74 89 105 70 118 51 105Z','url(#metal)',c)+P('M70 87v28M48 94l22 9 22-9','none','#e0cba7',1.4);
+ const sword=P('M110 19l8 68-5 10-7-10z','url(#bone)')+P('M100 89l25-1v6h-25z','#b48b47')+P('M110 94h6v18h-6z','#584337');
+ const staff=P('M103 42l5 84h-5l-5-84z','#a67f50')+E(101,35,11,12,c)+E(101,35,6,7,'#f5f2df');
+ const hood=P('M70 12Q39 30 39 59L49 70 70 60 91 70 101 59Q101 30 70 12Z','url(#cloth)',c)+P('M70 24Q50 37 52 53L70 65 88 53Q90 37 70 24Z','#0c101a')+eyes();
+ const shield=P('M20 78l22-8 22 8-6 31-16 15-16-15z','url(#metal)',c,2)+P('M42 80v32M26 94h32','none','#d4c49b',2);
+ const crown=P('M47 34l-6-23 16 10L70 5l13 16 16-10-6 23z','url(#gold)','#e9d49c',1.8);
+ const orb=(x,y,r)=>E(x,y,r,r,c)+E(x-2,y-3,r*.45,r*.45,'#fff4cf');
+ let body='';
+ switch(id){
+ case 'slime':body=P('M14 111Q14 93 24 82Q29 60 50 54Q58 32 75 45Q94 38 106 60Q124 79 128 110Q110 125 70 122Q28 126 14 111Z','url(#slime)',c,2)+E(46,76,10,14,'#244b35')+E(88,78,10,14,'#244b35')+E(43,71,4,5,'#d9ffd8')+E(85,73,4,5,'#d9ffd8')+P('M37 98l12-8 11 7 10-8 10 8 10-7 12 8','none','#183d2c',3)+E(62,57,10,4,'#c4ffbe');break;
+ case 'goblin':body=armor+sword+P('M47 38L15 24 31 56 48 59M93 38l32-14-16 32-17 3','url(#slime)')+P('M43 36Q70 14 97 36L93 62 78 78 59 76 47 62Z','url(#slime)')+eyes(46,12)+P('M58 61l24-2-6 11-3-6-5 7-5-7z','#211a19');break;
+ case 'skeleton':body=armor+skull+shield+sword;break;
+ case 'wraith':body=cloak+hood+P('M37 71l-21 16 10 20 8-17 12 17M103 71l21 16-10 20-8-17-12 17','url(#cloth)',c);break;
+ case 'mimic':body=P('M17 75l9-42 79-5 18 44-13 44H27Z','url(#gold)')+P('M20 70L34 49 105 49 122 70 110 89 32 89Z','#241820')+P('M30 59l8 15 9-15 10 15 9-15 10 15 9-15 10 15 10-15M32 89l10-12 10 12 10-12 10 12 10-12 10 12 10-12','url(#bone)')+P('M36 32v16m66-17v17M29 96v17m80-17v17','none','#f1c873',7)+E(48,44,5,4,'#ff9565')+E(91,44,5,4,'#ff9565');break;
+ case 'troll':body=P('M32 52L8 78 12 112 37 115 43 92 48 125H96L101 92 110 115 132 112 135 78 110 52 95 37H45Z','url(#slime)')+P('M43 39L52 20 88 19 100 40 93 65 70 79 47 65Z','url(#slime)')+eyes(47,13)+P('M48 63l13-9 9 8 10-8 12 9-8 13H56Z','#493d36')+P('M23 75l12-19 12 11-8 20M101 62l11-13 12 26-14 11','url(#metal)');break;
+ case 'cultist':body=cloak+hood+staff+P('M70 73l-9 18 9 13 9-13z','#f9a54e')+orb(101,30,8);break;
+ case 'assassin':body=cloak+hood+P('M50 51h40l-8 17H58Z','#384554')+P('M22 73l19 37-8 7-19-38zM118 73l-19 37 8 7 19-38z','url(#bone)');break;
+ case 'necromancer':body=cloak+skull+staff+E(39,83,12,14,'#b5aaa0')+E(36,81,3,4,'#15121c')+E(43,81,3,4,'#15121c')+P('M50 69l20 18 20-18','none',c,3);break;
+ case 'iron_revenant':body=armor+shield+sword+P('M43 35l12-17h30l12 17v32l-27 12-27-12Z','url(#metal)')+P('M48 43h44v10H48Z','#151821')+eyes(48);break;
+ case 'gloom_stalker':body=P('M48 29L24 45 10 73 22 91 11 123 42 104 70 125 98 104 129 123 118 91 130 73 116 45 92 29Z','url(#cloth)',c)+P('M70 18L45 46 48 73 70 91 92 73 95 46Z','#242437')+[[-17,44],[0,37],[17,44],[-9,57],[9,57]].map(([x,y])=>E(70+x,y,4,4,c)).join('');break;
+ case 'hollow_drake':body=P('M52 75L12 22 5 82 34 70 27 110 58 100M88 75l40-53 7 60-29-12 7 40-31-10','url(#cloth)',c)+P('M50 64L61 36 50 17 69 28 90 14 84 40 96 65 88 99 70 126 52 99Z','url(#gold)',c)+eyes(55,11)+P('M57 70l26 0-13 16z','#281922')+P('M70 88l-11 22 11-8 11 8z',c);break;
+ case 'crypt_warden':body=armor+skull+shield+sword+crown;break;
+ case 'ash_sentinel':body=armor+sword+P('M43 36l15-20 12 10 12-10 15 20-7 37H50Z','url(#metal)',c,2)+P('M55 40l15 18 15-18-5 28H60Z','#59220e',c,2)+eyes(47)+P('M41 84l12 14 17-8 17 8 12-14','none','#ffb765',3);break;
+ case 'mirror_regent':body=cloak+crown+P('M70 28l23 24-23 29-23-29z','url(#metal)',c,2)+P('M70 28v53M47 52h46','none','#e1eaff')+P('M18 49l16 17-16 23-12-23zM122 49l12 17-12 23-16-23z','url(#metal)',c);break;
+ case 'vault_colossus':body=P('M15 64l26-19 14 10V35h30v20l14-10 26 19 7 42-26 12-11-23-5 35H50l-5-35-11 23-26-12z','url(#gold)')+P('M47 25h46v39H47z','url(#metal)',c,2)+eyes(46,14)+E(70,86,18,18,'#412e25')+orb(70,86,10)+P('M45 112h50M25 71v25m90-25v25','none','#f9d68d',3);break;
+ case 'eclipse_oracle':body=E(70,40,35,35,c)+E(70,40,28,28,'#171222')+cloak+hood+P('M53 44h34l-6 9H59Z','#e2b6d5')+staff;break;
+ case 'silver_echo':body=E(70,70,45,60,'#344357')+cloak+P('M70 24l25 24-25 33-25-33z','url(#metal)',c,2)+eyes(48)+P('M70 82l-18 36 18-10 18 10z',c);break;
+ case 'oath_custodian':body=cloak+armor+shield+staff+P('M44 37l26-23 26 23-7 32H51Z','url(#gold)')+P('M53 44h34v7H53Z','#241e1c')+P('M70 73v25m-12-13h24','none','#fff1b0',2.5);break;
+ default:body=cloak+skull+crown+staff+orb(70,92,15)+P('M36 73l-22 18 12 19 10-19 12 19M104 73l22 18-12 19-10-19-12 19','url(#bone)');break;
+ }
+ // Use unique gradient IDs on repeated species and in the bestiary, avoiding SVG href collisions.
+ const u='creature-'+(++artSerial);
+ const defs='<defs><linearGradient id="metal" x2=".75" y2="1"><stop stop-color="#bac1c6"/><stop offset=".43" stop-color="#606873"/><stop offset="1" stop-color="#292d39"/></linearGradient><linearGradient id="bone" x2=".7" y2="1"><stop stop-color="#fff1d4"/><stop offset="1" stop-color="#94867b"/></linearGradient><linearGradient id="cloth" x2=".8" y2="1"><stop stop-color="'+c+'"/><stop offset=".38" stop-color="#41364b"/><stop offset="1" stop-color="#14141d"/></linearGradient><linearGradient id="gold" x2=".7" y2="1"><stop stop-color="#f1d28b"/><stop offset=".48" stop-color="#9b713d"/><stop offset="1" stop-color="#382820"/></linearGradient><radialGradient id="slime" cx=".35" cy=".25" r=".9"><stop stop-color="#b6e398"/><stop offset=".5" stop-color="'+c+'"/><stop offset="1" stop-color="#244438"/></radialGradient></defs>';
+ return '<svg viewBox="0 0 140 140" class="creature-art '+(boss?'guardian-art':'')+'" aria-hidden="true">'+(defs+E(70,129,53,7,'#0009')+body).replace(/id="(metal|bone|cloth|gold|slime)"/g,'id="'+u+'-$1"').replace(/url\(#(metal|bone|cloth|gold|slime)\)/g,'url(#'+u+'-$1)')+'</svg>';
 }
+let artSerial=0;
 
-function targetEffect(side, target, label, kind) {
+function targetEffect(side, target, label, kind, element) {
   const index=side==='hero'?state.party.indexOf(target):target.uid;
   const anchor=document.getElementById(side==='hero'?`hero-card-${index}`:`enemy-${index}`);
   const layer=document.getElementById('target-fx-layer');
@@ -3245,6 +3363,7 @@ function targetEffect(side, target, label, kind) {
   if(!rect.width||!rect.height)return;
   const el=document.createElement('div');
   el.className='target-fx';
+  const palette={fire:'#fb923c',frost:'#67e8f9',lightning:'#e0f2fe',holy:'#fde68a',shadow:'#c084fc',arcane:'#a5b4fc',heal:'#86efac'};const fx=element||(kind==='heal'?'heal':null);if(palette[fx]){el.setAttribute('data-element',fx);el.style.setProperty('--element-color',palette[fx]);}
   const colors={damage:'#fb7185',critical:'#fde047',heal:'#86efac',mana:'#7dd3fc',poison:'#bef264'};
   el.style.setProperty('--fx-color',colors[kind]||colors.damage);
   Object.assign(el.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
@@ -3262,6 +3381,7 @@ function heroRecoveryEffect(hero, oldHp, oldMp, wasPoisoned=false) {
 }
 
 function triggerShake() {
+  if(reducedMotion())return;
   const wrap = document.getElementById('viewport-wrap');
   wrap.classList.remove('shake');
   void wrap.offsetWidth;
@@ -3305,7 +3425,7 @@ function makeEnemy(id,uid,summoned=false,elite=false,scaleFloor=state.floor){
 }
 function summonEnemy(id,source){
   if(battle.enemies.length>=9||battle.enemies.filter(e=>e.hp>0).length>=4)return false;
-  const enemy=makeEnemy(id,battle.enemies.length,true);battle.enemies.push(enemy);
+  const enemy=makeEnemy(id,battle.enemies.length,true);battle.enemies.push(enemy);recordSighting(id);
   // Reinforcements join the following round, so the player has a chance to react.
   battleMessage(source.name+' calls '+enemy.name+'! It joins next round.');return true;
 }
@@ -3348,9 +3468,10 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
   battle={
     isBoss,eventId,guardianFloor,livingEncounter,questTrial,explorationTrial,roaming,round:1,turnPrepared:false,token:0,
     enemies:enemyIds.map((id,i)=>makeEnemy(id,i,false,i===eliteIndex)),
-    turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,relicUses:{},mode:'main',history:[],opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
+    turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,relicUses:{},seenSpecies:new Set(),mode:'main',history:[],opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
 
   };
+  battle.enemies.forEach(e=>recordSighting(e.id));
   state.stepsSinceBattle=0;
   const assistance=questBossAssistance();
   battle.turnQueue=buildTurnQueue();
@@ -3360,6 +3481,8 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
   if(eliteIndex>=0)battleMessage(battle.enemies[eliteIndex].name+' leads the formation — greater health, strength and resistance.');
   if(assistance)battleMessage(assistance);
   playSfx('hit');processTurn();
+  const intro=document.getElementById('guardian-intro');intro.classList.add('hidden');
+  if(isBoss){const ref=battle;intro.textContent=BOSS_INTRO[enemyIds[0]]||'A guardian rises to challenge the party.';intro.classList.remove('hidden');setTimeout(()=>{if(battle===ref)intro.classList.add('hidden');},reducedMotion()?2200:1800);}
 }
 function battleMessage(message) {
   if(!battle)return;
@@ -3389,7 +3512,7 @@ function renderBattle() {
   document.getElementById('enemy-stage').innerHTML=visible.map((e,i)=>{
     const pct=Math.max(0,Math.round(e.hp/e.maxHp*100)), targetable=battle.mode==='target_enemy';
     return `<button type="button" id="enemy-${e.uid}" ${targetable?`onclick="selectEnemyTarget(${i})"`:'disabled'} class="flex flex-col items-center gap-1 min-w-0 rounded-lg p-1 transition ${targetable?'cursor-pointer ring-1 ring-amber-300 hover:bg-amber-900/30':'opacity-100'}" aria-label="${targetable?'Target '+(i+1)+': ':''}${e.name}, ${Math.max(0,e.hp)} of ${e.maxHp} health">
-      ${getMonsterSVG(e.art||e.id,e.color)}
+      ${getMonsterSVG(e.id,e.color)}
       <div class="glass-panel rounded px-2 py-1 text-center w-full">
         <div class="font-display text-[11px] font-bold text-amber-100 leading-tight">${targetable?'['+(i+1)+'] ':''}${e.name}</div>
         <div class="text-[10px] text-zinc-300 tabular-nums">${Math.max(0,e.hp)}/${e.maxHp} HP</div>
@@ -3607,7 +3730,7 @@ function executeHeroAction(index) {
       if(e.hp>0&&status&&Math.random()<status[1]*(e.boss ? .45:1)){addStatus(e.effects,status[0],status[2]);if(status[0]==='silence'&&e.novaMagic!==false)e.charging=false;}
       if(e.hp>0&&sk?.delay){const pos=battle.turnQueue.findIndex(u=>u.side==='enemy'&&u.id===e.uid);if(pos>0)battle.turnQueue.push(...battle.turnQueue.splice(pos,1));}
       const affinityLabel=affinity>1?'WEAK':affinity<1?'RESIST':'';
-      targetEffect('enemy',e,[crit?'CRIT':'',affinityLabel,comboLabel,'−'+actual].filter(Boolean).join(' '),crit||affinity>1?'critical':'damage');
+      targetEffect('enemy',e,[crit?'CRIT':'',affinityLabel,comboLabel,'−'+actual].filter(Boolean).join(' '),crit||affinity>1?'critical':'damage',type);
       hitTexts.push(e.name+' −'+actual+(affinityLabel?' ('+affinityLabel+')':'')+(comboLabel?' · '+comboLabel:'')+(e.stun?' · stun':'')+(misses?' · '+misses+' miss':''));
       if(e.hp>0&&!magical&&e.guarding&&!e.counterUsed&&(e.id==='iron_revenant'||e.id==='vault_colossus')){
         e.counterUsed=true;const ret=enemyDamage(e,hero,false,.55);hitTexts.push(e.name+' counters −'+ret);
@@ -3618,7 +3741,7 @@ function executeHeroAction(index) {
     if(hero.hp>0&&sk?.lifesteal)hero.hp=Math.min(st.maxHp,hero.hp+Math.floor(dealt*sk.lifesteal));
     if(hero.hp>0&&sk?.selfHeal)hero.hp=Math.min(st.maxHp,hero.hp+sk.selfHeal);
     heroRecoveryEffect(hero,oldHp,oldMp);
-    playSfx(sk?'spell':'hit');triggerShake();battleMessage(`${hero.name} ${sk?'uses '+sk.name:'attacks'}: ${hitTexts.join(' · ')}`);
+    playSfx(magical?type:'hit');triggerShake();battleMessage(`${hero.name} ${sk?'uses '+sk.name:'attacks'}: ${hitTexts.join(' · ')}`);
   } else {
     const targets=sk.target==='all_allies'?state.party:[state.party[index]].filter(Boolean);
     if(!targets.some(h=>h.hp>0||sk.reviveAll))return;
@@ -3678,7 +3801,7 @@ function enemyDamage(enemy,target,magical,power=1) {
   const mitigationFloor=enemy.boss?.24:(state.floor>=2?.18:0);
   const damage=Math.max(1,Math.floor(Math.max(raw*mitigationFloor,raw-(magical?st.res:st.def)*.60)*guard*ward));
   const actual=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
-  targetEffect('hero',target,'−'+actual,'damage');
+  targetEffect('hero',target,'−'+actual,'damage',magical?(TACTICS[enemy.id]?.damage||'arcane'):null);
   phoenixRescue(target);
   if(actual>0&&enemy.hp>0&&target.hp>0&&useRelicTrait(target,'reflect')){const reflected=Math.min(enemy.hp,20,Math.max(1,Math.floor(actual*.25)));enemy.hp-=reflected;targetEffect('enemy',enemy,'ECHO −'+reflected,'critical');battleMessage(target.name+' reflects '+reflected+' damage with Shield of Echoes.');}
   return actual;
@@ -3786,6 +3909,7 @@ function runEnemyTurn(idx) {
 }
 
 function escapeBattle(message) {
+  recordBattleDefeats();
   document.getElementById('battle-overlay').classList.add('hidden');
   if(battle.livingEncounter?.kind==='patrol')state.living.evaded[battle.livingEncounter.key]=state.stats.steps+5;
   battle=null;state.stepsSinceBattle=0;state.stats.escapes++;
@@ -3912,6 +4036,7 @@ function showLevelUpModal(leveledDetails,extraHTML="") {
 }
 
 function endBattle(victory) {
+  recordBattleDefeats();
   const wasBoss = battle.isBoss, eventId=battle.eventId, guardianFloor=battle.guardianFloor, defeatedName=battle.enemies[0].name;
   battleEndGuardUntil = Date.now() + 650;
   if (victory) {
@@ -4531,7 +4656,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.2</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.3</p>
   </div>`;
 }
 
@@ -4671,10 +4796,10 @@ function continueGame() {
 
 // Keyboard controls
 window.addEventListener('keydown', e => {
-  if (!state || !document.getElementById('title-screen').classList.contains('hidden')) return;
-  if (!document.getElementById('char-create-screen').classList.contains('hidden')) return;
   const k = e.key.toLowerCase();
   if (!isModalClosed()) { if (k === 'escape') closeModal(); return; }
+  if (!state || !document.getElementById('title-screen').classList.contains('hidden')) return;
+  if (!document.getElementById('char-create-screen').classList.contains('hidden')) return;
   if (e.target?.matches?.('input,textarea,select,[contenteditable]')) return;
 
   // Battle keyboard shortcuts. Every command checks the current actor and mode.
@@ -4700,6 +4825,7 @@ window.addEventListener('keydown', e => {
   if (k === 'm') { openModal('map'); return; }
   if (k === 't') { requestTown(); return; }
   if (k === 'j') { openModal('journal'); return; }
+  if (k === 'b') { openModal('bestiary'); return; }
   if (!document.getElementById('town-screen').classList.contains('hidden')) return;
   if (!isModalClosed()) return;
   if (Date.now() < battleEndGuardUntil) return;
@@ -4719,13 +4845,18 @@ window.addEventListener('keydown', e => {
 
 window.addEventListener('resize', resizeCanvas);
 
+let lastFrame=-Infinity;
 function gameLoop(time) {
-  renderDungeon(time);
+  const visible=!document.hidden&&state&&['title-screen','town-screen','end-screen','char-create-screen','battle-overlay'].every(id=>document.getElementById(id).classList.contains('hidden'));
+  syncAmbience();
+  if(visible&&time-lastFrame>=(presentation.quality==='high'?15:30)){renderDungeon(time);lastFrame=time;}
   requestAnimationFrame(gameLoop);
 }
 
 window.onload = function () {
-  resizeCanvas();
+  restorePresentation();resizeCanvas();
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',applyPresentation);
+  document.addEventListener('visibilitychange',syncAmbience);
   try { migrateLegacySave();setCombatPacing(localStorage.getItem('sanctum_combat_pacing')); } catch (e) { /* The save manager will show the error. */ }
   requestAnimationFrame(gameLoop);
 };
