@@ -32,6 +32,10 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v1.9.0 (2026-12-26): living dungeon with six authored contacts, weighted dynamic encounters, roaming patrols, finite traveling-merchant stock, noncombat decisions, persistent reputation and journal clues. Existing v1.7 progression and v1.8 tactical combat remain compatible; older saves initialize the new living-dungeon state automatically.
+v2.0.0 (2026-12-26): story and quests. Six optional interconnected questlines turn the living dungeon into a mystery about the fall of the city and Malakor’s oath. New content includes physical relic discoveries, optional trials, a quest journal and Oakhaven quest board, permanent branching outcomes, three factions, quest gear and spells, an unlockable passage, final-boss assistance and different epilogues. Earlier saved games migrate automatically.
 
-Use SPACE or the contextual action to speak, trade or investigate a contact. Teal map dots mark contacts, amber dots merchants and rose dots threats. Patrols and dynamic discoveries may open an encounter automatically. Named saves preserve all expedition decisions and inventories.
+- Press **J** or use Quests to open the journal; the Expedition log remains available there.
+- Get leads from dungeon contacts or Oakhaven’s Quests tab. Explore the hinted area, stand on the relic and interact with SPACE. For early quests, return the evidence to the contact or town board; for deeper quests, decide at the site or contact.
+- Indigo diamonds indicate quest locations on explored maps; tracked objectives appear pale gold. Teal/amber/rose markers identify contacts, merchants and threats.
+- Quest spells require their narrative unlock, the usual character-level gate and a spell choice. Quests are optional; no guardian or mandatory passage requires a quest.
+- Named saves preserve story choices, contact stock, shortcut, tracking, faction standing and spell unlocks.

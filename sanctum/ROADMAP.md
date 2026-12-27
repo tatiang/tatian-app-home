@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-26 • Current release: v1.9.0
+Last updated: 2026-12-26 • Current release: v2.0.0
 
 ## Design direction
 
@@ -13,8 +13,8 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 1.7 | Implemented (balance playtest pending) | Class-specific XP, slower advancement, spell tiers and spellbook, field spells, expanded level-gated skill trees, exploration XP |
 | 1.8 | Implemented (balance playtest pending) | Tactical combat, distinct enemy behavior, elemental damage, status conditions, initiative, counterattacks, enemy morale, boss phases |
 | 1.9 | Implemented (balance playtest pending) | Living dungeon, NPCs, traveling merchants, rival adventurers, ambushes, dynamic events and discoveries |
-| 2.0 | Next | Story and quests, branching decisions, NPC reputation and lasting consequences |
-| 2.1 | Planned | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
+| 2.0 | Implemented (balance playtest pending) | Story and quests, branching decisions, NPC reputation and lasting consequences |
+| 2.1 | Next | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
 | 2.2 | Planned | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
 | 2.3 | Planned | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
 
@@ -68,13 +68,25 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Verified all fixed contacts are reachable and regression-tested one-time rewards, finite stock, escape versus victory, patrol movement, dynamic gating and older-save migration. Full campaign pacing and economy require browser playtests.
 - v2.0 builds on these contact IDs and clue records for quest chains, faction reputation and branching outcomes.
 
-## 2.0 — narrative and quests
+## 2.0 — narrative and quests (implemented)
 
 - Gradually reveal the original mystery of Malakor and the ruined kingdom through journals, dialogue, murals and artifacts.
 - Example questlines: The Missing Cartographer, A Debt to the Dead, The Merchant's Secret, The Forgotten Heir, The Broken Seal, The Lich's Betrayal.
 - Quest journal with active/completed states, clues, varied rewards and optional objectives.
 - Choices change access, NPC behavior, reputation, merchant stock, shortcuts, spells and boss assistance.
 - Let consequences unfold without requiring one correct choice.
+
+### Shipped in v2.0.0
+
+- Six interconnected, original optional questlines: The Missing Cartographer (B1), The Merchant’s Secret (B2), A Debt to the Dead (B3), The Forgotten Heir (B4), The Broken Seal (B5) and The Lich’s Betrayal (B6). Each has a lead, a reachable physical discovery, an immutable outcome, lore and distinct rewards. The first four require returning to the relevant contact or Oakhaven’s quest board after recovering evidence.
+- Learn leads from existing NPCs or Oakhaven’s new Quests tab. The J key opens the quest journal, featuring active, decision-ready and completed states, tracking, discovered clues, alternate outcomes and faction standings. Quest relics are rendered in the first-person dungeon and shown on explored maps; tracked objectives glow gold.
+- Optional echo trials on B3 and B5 are resolved only on victory; fleeing leaves the evidence available. Reveal Secrets identifies nearby quest evidence.
+- Branching outcomes alter general reputation and three derived factions. Guild standing reduces recall fees, Lantern Trader standing discounts traveling merchants, and keeper-related choices grant magic assistance or other rewards. Returning Nim’s ledger adds finite reserve stock and changes the merchant’s dialogue; exposing it does not.
+- Three quest-specific accessories, plus Oathlight (Cleric level 5) and Seal Ward (Mage level 8). Quest spells require the appropriate decision, level and a normal spell pick; no progression bypass.
+- Sharing the heir’s evidence opens a save-specific northern Iron Vault shortcut. Mending the seal and speaking the city’s true history reduce Malakor’s opening HP by up to 14%; remembering the dead grants limited opening magic wards. The final truth branch requires two truth-bearing earlier outcomes. Three optional testament outcomes change the victory epilogue; ignoring the questline preserves the original campaign ending.
+- All new choices, recovered evidence and tracking persist in named saves. Derived effects reapply on restore without repeated rewards. Earlier saves initialize known leads from prior NPC meetings but never fabricate artifacts or completed quests.
+- Regression tests cover all six reachable sites, return-stage gating, one-time outcomes, factions, finite reserve stock, trial outcomes, actual learned-spell effects, shortcut and save isolation, final boss assistance, alternate endings, town tab restores and migration.
+- Full campaign difficulty, quest economy and browser rendering remain playtest items. Future quest chains may deepen NPC relationships, recurring allies and environmental puzzles in v2.1–2.2.
 
 ## 2.1 — exploration and unique floor identities
 

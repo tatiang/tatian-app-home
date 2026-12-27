@@ -133,7 +133,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v1.9.0 • Built Dec 26, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.0.0 • Built Dec 26, 2026</span>
       </div>
     </div>
 
@@ -158,7 +158,7 @@
       <button onclick="requestTown()" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide border-amber-400/45 text-amber-200" title="Return to Oakhaven Town Hub (T)">
         <span class="hidden sm:inline">Town</span> <span class="text-amber-300/80">[T]</span>
       </button>
-      <button onclick="openModal('journal')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Expedition Journal (J)" aria-label="Expedition Journal">J</button>
+      <button onclick="openModal('journal')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Quests & Expedition Journal (J)" aria-label="Quests and Expedition Journal">Quests</button>
       <button onclick="openModal('save')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Save & Restore Progress">💾</button>
       <button id="mute-btn" onclick="toggleMute()" class="nav-btn px-2 py-1 rounded text-[11px]" title="Toggle Audio">🔊</button>
     </div>
@@ -295,6 +295,7 @@
           <button id="town-tab-inn" onclick="setTownTab('inn')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">🍺 Inn & Tavern</button>
           <button id="town-tab-merchant" onclick="setTownTab('merchant')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">⚖️ Merchant</button>
           <button id="town-tab-temple" onclick="setTownTab('temple')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">✝ Temple</button>
+          <button id="town-tab-quests" onclick="setTownTab('quests')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">Quests</button>
           <button id="town-tab-guild" onclick="setTownTab('guild')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">⚜ Guildhall</button>
         </div>
 
@@ -355,6 +356,8 @@
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-purple-400 inline-block"></span> Stairs</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-300 inline-block"></span> Contact</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span> Threat</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-indigo-300 inline-block"></span> Quest</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-yellow-200 inline-block"></span> Tracked</div>
       </div>
     </aside>
   </div>
@@ -484,6 +487,9 @@ function playSfx(type) {
    2. GAME DATA: ITEMS, SKILLS, MONSTERS, FLOORS
    ============================================================================ */
 const ITEMS = {
+  cartographer_compass:{id:'cartographer_compass',name:'Ilyra’s Compass',type:'accessory',rarity:'uncommon',eva:5,spd:2,desc:'A steady needle guides quick reflexes.',price:100},
+  lanternkeeper_seal:{id:'lanternkeeper_seal',name:'Lanternkeeper’s Seal',type:'accessory',rarity:'rare',res:9,mp:15,desc:'A ward engraved with the names of the dead.',price:240},
+  copper_signet:{id:'copper_signet',name:'Copper Company Signet',type:'accessory',rarity:'rare',crit:9,def:4,desc:'A battered emblem of the rival expedition.',price:200},
   // Weapons
   iron_broadsword: { id: 'iron_broadsword', name: 'Iron Broadsword', type: 'weapon', rarity: 'common', atk: 8, desc: 'Reliable forged blade.' },
   steel_claymore: { id: 'steel_claymore', name: 'Steel Claymore', type: 'weapon', rarity: 'uncommon', atk: 15, spd: -1, desc: 'Heavy two-handed cleaver.' },
@@ -592,6 +598,8 @@ const SKILLS = {
   resurrection:{id:'resurrection',name:'Resurrection',mp:22,target:'ally',heal:1.85,stat:'mag',reviveAll:true,field:'heal',desc:'Revives a fallen ally or heals a living ally.'},
   divine_bulwark:{id:'divine_bulwark',name:'Divine Bulwark',mp:23,target:'all_allies',heal:1.3,stat:'mag',guard:true,ward:2,desc:'Heals and guards every living ally, halving magical damage for two turns.'},
   dawn_miracle:{id:'dawn_miracle',name:'Dawn Miracle',mp:32,target:'all_allies',heal:3.0,stat:'mag',reviveAll:true,cure:true,field:'heal',desc:'Restores health, revives the fallen and cures poison and combat ailments.'},
+  oathlight:{id:'oathlight',name:'Oathlight',mp:15,target:'all_enemies',power:1.45,stat:'mag',desc:'Radiant light strikes all enemies. Unlocked by restoring the forgotten names; requires Cleric level 5 and a spell pick.'},
+  seal_ward:{id:'seal_ward',name:'Seal Ward',mp:18,target:'all_allies',stat:'mag',ward:3,desc:'Halves incoming magic damage for three turns. Unlocked by repairing the eclipse seal; requires Mage level 8 and a spell pick.'},
   radiant_judgment:{id:'radiant_judgment',name:'Radiant Judgment',mp:29,target:'all_enemies',power:2.5,stat:'mag',desc:'A brilliant wave of holy energy.'},
   disarm:{id:'disarm',name:'Disarm',mp:8,target:'enemy',power:1.2,stat:'atk',stunChance:.65,bossStunChance:.20,desc:'Deflects a foe’s weapon and interrupts its attack on a successful stun.'},
   iron_wall:{id:'iron_wall',name:'Iron Wall',mp:14,target:'all_allies',heal:.65,stat:'def',guard:true,desc:'Guards the living party and restores a little health.'},
@@ -607,8 +615,8 @@ const PROGRESSION_VERSION=1, XP_MULTIPLIER={Rogue:.90,Fighter:1,Cleric:1.15,Mage
 const SPELL_TIERS=[
   {level:1,name:'Apprentice',Mage:['arcane_dart','frostbolt','drowse'],Cleric:['mend','holy_spark','purify']},
   {level:3,name:'Adept',Mage:['lightning_arc','reveal_secrets','mana_ward'],Cleric:['radiant_pulse','turn_undead','guardian_spirit']},
-  {level:5,name:'Expert',Mage:['fireball','ice_prison'],Cleric:['cleansing_wave','radiant_spear','silencing_word']},
-  {level:8,name:'Master',Mage:['firestorm','time_distortion'],Cleric:['resurrection','divine_bulwark']},
+  {level:5,name:'Expert',Mage:['fireball','ice_prison'],Cleric:['cleansing_wave','radiant_spear','silencing_word','oathlight']},
+  {level:8,name:'Master',Mage:['firestorm','time_distortion','seal_ward'],Cleric:['resurrection','divine_bulwark']},
   {level:11,name:'Grandmaster',Mage:['meteor','star_lance'],Cleric:['dawn_miracle','radiant_judgment']}
 ];
 const STARTER_SPELLS={Mage:['arcane_dart','frostbolt'],Cleric:['mend','holy_spark']};
@@ -625,7 +633,7 @@ function initializeProgression(h,fresh=false){
   h.spellPicks=spellcaster(h)?(fresh?0:Math.max(0,h.lv-1)):0;
   h.progressionVersion=PROGRESSION_VERSION;
 }
-function availableSpells(h){return SPELL_TIERS.filter(t=>h.lv>=t.level).flatMap(t=>t[h.role]||[]).filter(id=>!h.skills.includes(id));}
+function availableSpells(h){return SPELL_TIERS.filter(t=>h.lv>=t.level).flatMap(t=>t[h.role]||[]).filter(id=>!h.skills.includes(id)&&questSpellUnlocked(id));}
 
 const PROMOTIONS = {
   Fighter: [
@@ -730,7 +738,7 @@ const MONSTERS = {
 // Tactics are encounter-local; only existing persistent poison survives battle.
 const DAMAGE_LABELS={slash:'Slashing',pierce:'Piercing',blunt:'Blunt',fire:'Fire',frost:'Frost',lightning:'Lightning',holy:'Radiant',shadow:'Shadow',arcane:'Arcane'};
 const WEAPON_TYPES={iron_broadsword:'slash',steel_claymore:'slash',runeblade:'slash',duskblade:'slash',twin_daggers:'pierce',shadow_dirk:'pierce',oak_mace:'blunt',sun_mace:'blunt',aurora_mace:'blunt',ash_staff:'blunt',frost_staff:'blunt',starfall_staff:'blunt'};
-const SKILL_TYPES={shield_bash:'blunt',cleave:'slash',blood_frenzy:'slash',twin_strike:'pierce',shadowstep:'pierce',execute:'pierce',turn_undead:'holy',divine_smite:'holy',frostbolt:'frost',fireball:'fire',tempest:'lightning',soul_drain:'shadow',arcane_dart:'arcane',drowse:'arcane',lightning_arc:'lightning',ice_prison:'frost',firestorm:'fire',time_distortion:'arcane',meteor:'fire',star_lance:'arcane',holy_spark:'holy',silencing_word:'holy',radiant_spear:'holy',radiant_judgment:'holy',disarm:'blunt',blade_storm:'slash',feint:'pierce',shadow_blades:'pierce',phantom_strike:'pierce'};
+const SKILL_TYPES={shield_bash:'blunt',cleave:'slash',blood_frenzy:'slash',twin_strike:'pierce',shadowstep:'pierce',execute:'pierce',turn_undead:'holy',divine_smite:'holy',frostbolt:'frost',fireball:'fire',tempest:'lightning',soul_drain:'shadow',arcane_dart:'arcane',drowse:'arcane',lightning_arc:'lightning',ice_prison:'frost',firestorm:'fire',time_distortion:'arcane',meteor:'fire',star_lance:'arcane',holy_spark:'holy',silencing_word:'holy',radiant_spear:'holy',radiant_judgment:'holy',oathlight:'holy',disarm:'blunt',blade_storm:'slash',feint:'pierce',shadow_blades:'pierce',phantom_strike:'pierce'};
 const TACTICS={
   slime:{weak:['frost'],resist:['pierce'],role:'Acid strikes · poison',damage:'blunt'},
   goblin:{weak:['slash'],resist:[],role:'Cowardly · may call help or surrender',morale:true,damage:'slash'},
@@ -1016,6 +1024,7 @@ function livingTile(f,x,y){
   return BASE_DUNGEON_GRIDS[f]?.[y]?.[x]===0 &&
     !EXPEDITION_EVENTS.some(e=>e.floor===f&&e.x===x&&e.y===y)&&
     !LIVING_FIXED.some(e=>e.floor===f&&e.x===x&&e.y===y)&&
+    !QUESTS.some(q=>q.floor===f&&q.x===x&&q.y===y)&&
     !(state.living.dynamic[f]?.x===x&&state.living.dynamic[f]?.y===y);
 }
 function livingClue(text){if(text&&!state.living.clues.includes(text))state.living.clues.push(text);}
@@ -1063,7 +1072,7 @@ function merchantStock(e){
     {hp_potion:{qty:3,price:27},mp_potion:{qty:2,price:38},antidote:{qty:2,price:20},revive_elixir:{qty:1,price:105}}:
     {greater_tonic:{qty:2,price:80},mp_potion:{qty:3,price:45},smoke_bomb:{qty:2,price:45},revive_elixir:{qty:1,price:125}});
 }
-function merchantPrice(item){return Math.max(1,Math.round(item.price*(1-Math.max(0,state.living.reputation)*.025)));}
+function merchantPrice(item){const lantern=Math.max(0,questStanding().lantern);return Math.max(1,Math.round(item.price*(1-Math.max(0,state.living.reputation)*.025-Math.min(.10,lantern*.05))));}
 function livingChoices(e){
   const gold=20+e.floor*15, offering=25+e.floor*15;
   const potion=state.inventory.some(i=>i.id==='hp_potion'&&i.qty>0);
@@ -1081,16 +1090,19 @@ function livingChoices(e){
 }
 function openLivingEncounter(){
   const e=livingHere();if(!e||!canExplore())return;
-  state.living.met[e.key]=true;
+  state.living.met[e.key]=true;markQuestLead(e);
   renderLivingEncounter(e);saveGame(false);
 }
 function renderLivingEncounter(e){
   document.getElementById('modal-overlay').classList.remove('hidden');
   document.getElementById('modal-title').textContent=e.title;
+  const quest=QUESTS.find(q=>e.key==='fixed:'+q.contact&&questEntry(q.id)?.stage!=='completed');
+  const merchantFate=e.key==='fixed:merchant'?questEntry('merchant_secret')?.outcome:null;
+  const greeting=merchantFate==='return'?'“You kept your word. The reserve is yours to browse.”':merchantFate==='expose'?'“The guild has my ledger now. I still trade in ordinary supplies.”':e.intro;
   const merchant=e.kind==='merchant'?Object.entries(merchantStock(e)).map(([id,item])=>{
     const price=merchantPrice(item);return `<button onclick="buyLivingItem('${id}')" ${item.qty<=0||state.gold<price?'disabled':''} class="nav-btn rounded-lg p-3 text-left disabled:opacity-40"><b class="text-amber-200">${ITEMS[id].name}</b><span class="block text-xs text-zinc-400">${price}G · ${item.qty} remaining</span></button>`;
   }).join(''):'';
-  document.getElementById('modal-body').innerHTML=`<div class="max-w-lg mx-auto flex flex-col gap-3"><div class="glass-panel border border-teal-500/30 p-4 rounded-xl"><div class="text-xs uppercase tracking-wider text-teal-300 mb-2">${e.kind==='patrol'?'Hostile':e.kind==='merchant'?'Traveling merchant':'Dungeon encounter'}</div><p class="text-sm text-zinc-200 leading-relaxed">${e.intro}</p></div>${e.kind==='merchant'?'<p class="text-xs text-amber-200">Party gold: '+state.gold+'G · Stock is limited</p>':''}${merchant}${livingChoices(e).map(([id,label,detail,disabled])=>`<button onclick="chooseLivingAction('${id}')" ${disabled?'disabled':''} class="${id==='fight'?'gold-btn':'nav-btn'} p-3 rounded-lg text-left disabled:opacity-40"><b>${label}</b><span class="block text-xs opacity-75">${detail}</span></button>`).join('')}</div>`;
+  document.getElementById('modal-body').innerHTML=`<div class="max-w-lg mx-auto flex flex-col gap-3"><div class="glass-panel border border-teal-500/30 p-4 rounded-xl"><div class="text-xs uppercase tracking-wider text-teal-300 mb-2">${e.kind==='patrol'?'Hostile':e.kind==='merchant'?'Traveling merchant':'Dungeon encounter'}</div><p class="text-sm text-zinc-200 leading-relaxed">${greeting}</p></div>${e.kind==='merchant'?'<p class="text-xs text-amber-200">Party gold: '+state.gold+'G · Stock is limited</p>':''}${quest?`<button onclick="openQuestDetail('${quest.id}')" class="nav-btn p-3 rounded-lg text-left border-indigo-400/40"><b class="text-indigo-200">Quest: ${quest.title}</b></button>`:''}${merchant}${livingChoices(e).map(([id,label,detail,disabled])=>`<button onclick="chooseLivingAction('${id}')" ${disabled?'disabled':''} class="${id==='fight'?'gold-btn':'nav-btn'} p-3 rounded-lg text-left disabled:opacity-40"><b>${label}</b><span class="block text-xs opacity-75">${detail}</span></button>`).join('')}</div>`;
 }
 function buyLivingItem(id){
   const e=livingHere();if(!e||e.kind!=='merchant'||battle||isModalClosed())return false;
@@ -1138,6 +1150,187 @@ function chooseLivingAction(action){
   if(xp)awardExpeditionXP(xp,result);return true;
 }
 
+// Narrative quests use stable IDs and immutable outcomes. All six are optional:
+// the guardians and existing dungeon progression remain independent of quests.
+const QUESTS=[
+ {id:'cartographer',floor:0,x:14,y:2,contact:'cartographer',title:'The Missing Cartographer',artifact:'Ilyra’s waterlogged charts',hint:'Search the northern chamber of the eastern wing, near the cartographer.',
+  lead:'Ilyra’s notes mention a floodgate beneath the keep. Her expedition vanished while mapping it. Recover her missing charts and decide who deserves the knowledge.',
+  lore:'A chart bears Ilyra’s seal. Beneath the floodgate is a route labeled “Evacuation Passage.” Someone scratched out the names of the people who were meant to escape.',
+  choices:[
+   {id:'publish',label:'Return the charts to Oakhaven',desc:'Preserve the missing expedition’s record. Earn guild trust and a compass.',story:'The guild copies Ilyra’s maps and records the missing names. Other expeditions now know whom to search for.',gold:45,loot:'cartographer_compass',rep:1,faction:'guild',truth:1},
+   {id:'sell',label:'Sell the secret routes privately',desc:'Earn more gold, but the expedition’s story remains hidden.',story:'A private collector pays for the routes. Ilyra’s missing companions remain unrecorded.',gold:100,rep:-1,faction:'lantern'}]},
+ {id:'merchant_secret',floor:1,x:14,y:5,contact:'merchant',title:'The Merchant’s Secret',artifact:'The sealed ash ledger',hint:'Look for an abandoned ledger in the eastern wing, southeast of Nim’s lantern.',
+  lead:'Nim once supplied the keep. A sealed ledger lists what was delivered before its fall. Find it: the goods may have been intended for more than ordinary commerce.',
+  lore:'The ledger lists hundreds of spirit-lamps, charged crystals and salted rations. The last order is signed by Malakor, with a note: “No one leaves until the covenant is fulfilled.”',
+  choices:[
+   {id:'return',label:'Return the ledger to Nim',desc:'Gain Nim’s trust, unlock three discounted reserve items, and keep the trade records private.',story:'Nim admits the supplies sustained a failed ritual. They open a hidden reserve for trusted customers.',gold:35,rep:1,faction:'lantern',stock:true},
+   {id:'expose',label:'Send the ledger to the guild',desc:'Reveal what happened and earn a substantial reward. Nim will not share the reserve.',story:'The guild names the suppliers and discovers that many had no choice. The records become public evidence.',gold:125,loot:'mp_potion',rep:1,faction:'guild',truth:1}]},
+ {id:'debt',floor:2,x:14,y:3,contact:'prisoner',title:'A Debt to the Dead',artifact:'The mirror of forgotten names',hint:'A mirror stands east of the imprisoned lantern keeper.',
+  lead:'The lantern keeper speaks of the dead whose names were stolen from the city records. Recover the names held in a fractured mirror.',
+  lore:'The reflection is not your party: it is a crowd waiting at a sealed gate. Their names appear, one by one, and the last is the keeper’s sister.',
+  trial:['wraith','skeleton'],
+  choices:[
+   {id:'remember',label:'Restore the names',desc:'Honor the dead. Gain the Lanternkeeper’s Seal, access to Oathlight, and magic protection against Malakor.',story:'The names are spoken aloud. The mirror clears, and the keeper promises that the dead will stand beside the party in the final chamber.',gold:40,loot:'lanternkeeper_seal',rep:2,faction:'keepers',truth:1,ward:true,spell:'oathlight'},
+   {id:'bind',label:'Bind the echoes into a crystal',desc:'Take the concentrated energy as supplies and gold, at the cost of the dead’s trust.',story:'The mirror darkens. Its captured energy is valuable, but the keeper turns away from the party.',gold:135,loot:'greater_tonic',rep:-2,faction:'keepers',negative:true}]},
+ {id:'heir',floor:3,x:9,y:8,contact:'rivals',title:'The Forgotten Heir',artifact:'A broken royal signet',hint:'Find the signet in the central chamber of the Iron Vault.',
+  lead:'The Copper Company believes the sealed vault contains proof that the royal line survived the flood. They are not the only people looking for it.',
+  lore:'A letter wrapped around a broken signet is signed by a young heir. “The crown is not worth the lives of the city. I asked Malakor to open the gates. He refused.”',
+  choices:[
+   {id:'share',label:'Entrust the evidence to the Copper Company',desc:'Share the discovery, earn a signet, and have the company open a hidden route across the northern vault.',story:'The company swears to carry the heir’s letter to Oakhaven. They open a concealed east-west passage between the two northeastern vault chambers.',gold:60,loot:'copper_signet',rep:1,faction:'guild',truth:1,shortcut:true},
+   {id:'claim',label:'Keep the signet and claim the reward',desc:'Keep the valuable signet and extra gold. The company leaves the concealed passage closed.',story:'The party keeps the proof. The Copper Company withdraws its offer to open the vault passage.',gold:180,loot:'copper_signet',rep:-1,faction:'guild',negative:true}]},
+ {id:'seal',floor:4,x:15,y:3,contact:'spirit',title:'The Broken Seal',artifact:'The cracked eclipse seal',hint:'Seek the cracked seal in the northeastern chamber of the Eclipse Labyrinth.',
+  lead:'The Keeper knows that a ritual once held the city’s restless souls. The seal has split, and its power is feeding the Sanctum below.',
+  lore:'The seal reveals the original oath: keep the people safe until dawn. Malakor changed a single line, binding the souls of the city to his own life.',
+  trial:['gloom_stalker','necromancer'],
+  choices:[
+   {id:'mend',label:'Repair the seal',desc:'Weakens Malakor before the final battle and unlocks the Seal Ward spell for Mages.',story:'The repaired seal cuts one of Malakor’s streams of power. The Keeper’s whisper becomes a clear voice.',gold:80,loot:'revive_elixir',rep:2,faction:'keepers',truth:1,weakness:.06,spell:'seal_ward'},
+   {id:'siphon',label:'Draw power from the fracture',desc:'Gain a rare charm and gold, while leaving Malakor’s connection intact.',story:'The fracture burns brightly as the party draws its energy into a charm. The Sanctum continues feeding on the city’s souls.',gold:175,loot:'eclipse_charm',rep:-2,faction:'keepers',negative:true}]},
+ {id:'betrayal',floor:5,x:14,y:9,contact:'stranger',title:'The Lich’s Betrayal',artifact:'Malakor’s final testament',hint:'Read the testament near the Last Pilgrim, in the eastern middle chamber of the Sanctum.',
+  lead:'The Last Pilgrim guards Malakor’s testament. Other discoveries may reveal a way to break the lich’s oath before facing him.',
+  lore:'“I could not save the city before dawn. I would not let the dead depart. If I kept them, I told myself, I could still save them.” The testament ends with an oath that makes the lich and his prisoners one.',
+  choices:[
+   {id:'release',label:'Speak the city’s true history',desc:'Requires two earlier truth-bearing outcomes. Release the trapped souls, weakening Malakor further.',story:'The names, charts and testimony answer the oath. The city’s prisoners begin to leave, and the binding tears apart.',gold:100,loot:'revive_elixir',rep:2,faction:'keepers',truth:1,weakness:.08,requiresTruth:2},
+   {id:'shatter',label:'Break the testament’s binding',desc:'No earlier quests required. Destroy the binding and face Malakor without additional help.',story:'The testament splits into ash. Its remaining magic disperses, but Malakor still holds the souls until his defeat.',gold:75,loot:'greater_tonic',faction:'guild'},
+   {id:'claim',label:'Claim the final testament',desc:'Take a powerful artifact and extra gold. The ancient oath remains intact.',story:'The party claims the last testament, and Malakor’s oath survives until he falls.',gold:230,loot:'archmage_sigil',rep:-2,faction:'keepers',negative:true}]}
+];
+const QUEST_FACTIONS={guild:'Oakhaven Guild',lantern:'Lantern Traders',keepers:'Keepers of Memory'};
+function newQuestState(){return {version:1,deepest:0,entries:{},tracked:null};}
+function questDefinition(id){return QUESTS.find(q=>q.id===id);}
+function questEntry(id,s=state){return s?.quests?.entries?.[id]||null;}
+function questOutcome(id,s=state){const e=questEntry(id,s),q=questDefinition(id);return e?.stage==='completed'?q?.choices.find(c=>c.id===e.outcome):null;}
+function normalizeQuests(s){
+  const old=s.quests&&typeof s.quests==='object'?s.quests:{};
+  const entries={};
+  for(const q of QUESTS){const e=old.entries?.[q.id];if(e&&['active','ready','completed'].includes(e.stage)){
+    if(e.stage==='completed'&&!q.choices.some(c=>c.id===e.outcome))continue;
+    entries[q.id]={stage:e.stage,outcome:e.stage==='completed'?e.outcome:null,proof:e.proof==='trial'?'trial':e.proof==='study'?'study':null};
+  }}
+  const explored=(s.explored||[]).reduce((n,f,i)=>f.some(row=>row.some(Boolean))?Math.max(n,i):n,0);
+  s.quests={version:1,deepest:Math.min(FLOORS.length-1,Math.max(s.floor,explored,Number(old.deepest)||0)),entries,tracked:QUESTS.some(q=>q.id===old.tracked)?old.tracked:null};
+  // An old contact meeting unlocks the lead, never fabricates a recovered relic or reward.
+  for(const q of QUESTS)if(!entries[q.id]&&(s.living.met['fixed:'+q.contact]||s.living.resolved['fixed:'+q.contact]))entries[q.id]={stage:'active',outcome:null,proof:null};
+}
+function questTruth(s=state){return QUESTS.reduce((n,q)=>n+(q.id==='betrayal'?0:questOutcome(q.id,s)?.truth||0),0);}
+function questStanding(s=state){
+  const standing={guild:0,lantern:0,keepers:0};
+  for(const q of QUESTS){const c=questOutcome(q.id,s);if(c?.faction)standing[c.faction]+=c.negative?-1:1;}
+  return standing;
+}
+function questAt(f,x,y,s=state){return QUESTS.find(q=>q.floor===f&&q.x===x&&q.y===y&&questEntry(q.id,s)?.stage!=='completed'&&(q.floor>=4||questEntry(q.id,s)?.stage!=='ready'))||null;}
+function questContactAt(f,x,y,s=state){
+  const contact=LIVING_FIXED.find(e=>e.floor===f&&e.x===x&&e.y===y);
+  return contact?QUESTS.find(q=>q.contact===contact.id&&questEntry(q.id,s)?.stage!=='completed')||null:null;
+}
+function questLocation(q){return state.floor===q.floor&&state.x===q.x&&state.y===q.y;}
+function questContactLocation(q){const c=LIVING_FIXED.find(e=>e.id===q.contact);return !!c&&state.floor===c.floor&&state.x===c.x&&state.y===c.y;}
+function inQuestTown(){return !document.getElementById('town-screen').classList.contains('hidden');}
+function questCanAct(){return !!state&&!battle&&document.getElementById('title-screen').classList.contains('hidden')&&document.getElementById('end-screen').classList.contains('hidden')&&document.getElementById('char-create-screen').classList.contains('hidden');}
+function questAccessible(q){return q.floor<=state.quests.deepest||state.floor===q.floor;}
+function activateQuest(id){
+  const q=questDefinition(id);if(!q||!questCanAct()||!questAccessible(q))return false;
+  if(!questEntry(id)){
+    if(!inQuestTown()&&!questContactLocation(q)&&!questLocation(q))return false;
+    state.quests.entries[id]={stage:'active',outcome:null,proof:null};if(!state.quests.tracked)state.quests.tracked=id;
+    logJourney('Quest begun: '+q.title);saveGame(false);
+  }return true;
+}
+function markQuestLead(e){
+  if(!e.key.startsWith('fixed:'))return;
+  const q=QUESTS.find(q=>q.contact===e.id);if(q&&!questEntry(q.id))activateQuest(q.id);
+}
+function questChoicesHTML(q){
+  return q.choices.map(c=>{
+    const locked=c.requiresTruth&&questTruth()<c.requiresTruth;
+    const reward=[c.gold?c.gold+'G':null,c.loot?ITEMS[c.loot].name:null,c.spell?SKILLS[c.spell].name+' unlocked':null].filter(Boolean).join(' · ');
+    return `<button onclick="chooseQuestOutcome('${q.id}','${c.id}')" ${locked?'disabled':''} class="nav-btn p-3 rounded-lg text-left disabled:opacity-40"><b class="text-amber-100">${c.label}</b><span class="block text-xs text-zinc-300 mt-1">${c.desc}</span><span class="block text-[10px] text-emerald-300 mt-1">${reward}${locked?' · '+questTruth()+'/'+c.requiresTruth+' truth records':''}</span></button>`;
+  }).join('');
+}
+function openQuestDetail(id){
+  const q=questDefinition(id);if(!q||!questCanAct()||!questAccessible(q))return false;
+  const e=questEntry(id),stage=e?.stage||'unstarted',site=!inQuestTown()&&questLocation(q);
+  const contact=!inQuestTown()&&questContactLocation(q);
+  const claim=stage==='ready'&&(contact||(q.floor>=4&&site)||(inQuestTown()&&q.floor<4));
+  const completed=questOutcome(id);
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('modal-title').textContent=q.title;
+  document.getElementById('modal-body').innerHTML=`<div class="max-w-xl mx-auto flex flex-col gap-3">
+    <div class="glass-panel rounded-xl p-4 border border-indigo-400/30"><p class="text-xs uppercase tracking-wider text-indigo-300 mb-2">${FLOORS[q.floor].code} · ${stage==='completed'?'Completed':stage==='ready'?'Evidence recovered':stage==='active'?'Active':'Available'}</p><p class="text-sm text-zinc-200 leading-relaxed">${q.lead}</p></div>
+    ${stage==='unstarted'&&(site||contact||inQuestTown())?`<button onclick="beginQuestFromUI('${id}')" class="gold-btn p-3 rounded-lg">Begin quest</button>`:''}
+    ${stage==='active'?`<p class="text-xs text-zinc-300"><b class="text-indigo-200">Objective:</b> ${q.hint}</p>`:''}
+    ${stage==='active'&&site?`<div class="glass-panel p-4 rounded-xl border border-indigo-400/20"><h4 class="font-display font-bold text-indigo-200 mb-2">${q.artifact}</h4><p class="text-sm text-zinc-200">${q.lore}</p></div><button onclick="recoverQuestRelic('${id}')" class="gold-btn p-3 rounded-lg">Recover the evidence</button>${q.trial?`<button onclick="beginQuestTrial('${id}')" class="nav-btn p-3 rounded-lg text-left"><b>Challenge the guarding echoes</b><span class="block text-xs text-zinc-400">Optional battle · additional XP on quest completion. Evidence remains available if you flee.</span></button>`:''}`:''}
+    ${stage==='ready'||stage==='completed'?`<div class="glass-panel p-4 rounded-xl border border-indigo-400/20"><b class="text-indigo-200">${q.artifact}</b><p class="text-sm text-zinc-200 mt-2">${q.lore}</p>${e.proof==='trial'?'<p class="text-xs text-emerald-300 mt-2">Echo trial completed.</p>':''}</div>`:''}
+    ${claim?`<p class="text-xs text-zinc-400">Choose one permanent outcome. All other options remain closed for this expedition.</p>${questChoicesHTML(q)}`:stage==='ready'?'<p class="text-xs text-zinc-300">Return to '+(q.floor<4?LIVING_FIXED.find(e=>e.id===q.contact).title+' or the Oakhaven quest board':'the discovery site or its contact')+' to make your decision.</p>':''}
+    ${completed?`<div class="rounded-lg p-3 border border-emerald-500/35 bg-emerald-950/20"><b class="text-emerald-200">${completed.label}</b><p class="text-sm text-zinc-200 mt-1">${completed.story}</p></div>`:''}
+    <div class="flex gap-2 flex-wrap"><button onclick="openQuestJournal()" class="nav-btn px-3 py-2 rounded text-xs">Quest journal</button><button onclick="closeModal()" class="nav-btn px-3 py-2 rounded text-xs">Close</button></div></div>`;
+  return true;
+}
+function beginQuestFromUI(id){if(!activateQuest(id))return false;openQuestDetail(id);return true;}
+function openQuestSite(q){if(!q||!questCanAct()||inQuestTown()||!questLocation(q))return false;activateQuest(q.id);return openQuestDetail(q.id);}
+function finishQuestEvidence(id,proof){
+  const q=questDefinition(id),e=questEntry(id);if(!q||e?.stage!=='active')return false;
+  e.stage='ready';e.proof=proof;state.stats.discoveries++;livingClue(q.artifact+': '+q.lore);logJourney(q.title+' — evidence recovered.');return true;
+}
+function recoverQuestRelic(id){
+  const q=questDefinition(id);if(!q||!questCanAct()||inQuestTown()||!questLocation(q)||isModalClosed()||!finishQuestEvidence(id,'study'))return false;
+  playSfx('chest');saveGame(false);updateHUD();openQuestDetail(id);return true;
+}
+function beginQuestTrial(id){
+  const q=questDefinition(id);if(!q?.trial||!questCanAct()||inQuestTown()||!questLocation(q)||isModalClosed()||questEntry(id)?.stage!=='active')return false;
+  closeModal();startBattle(q.trial,false,null,null,false,null,id);return true;
+}
+function applyQuestShortcut(s=state){if(questOutcome('heir',s)?.shortcut)FLOORS[3].grid[3][12]=0;}
+function chooseQuestOutcome(id,choiceId){
+  const q=questDefinition(id),e=questEntry(id),c=q?.choices.find(c=>c.id===choiceId);
+  if(!q||!c||!questCanAct()||isModalClosed()||e?.stage!=='ready')return false;
+  if(!(inQuestTown()?q.floor<4:questContactLocation(q)||(q.floor>=4&&questLocation(q))))return false;
+  if(c.requiresTruth&&questTruth()<c.requiresTruth)return false;
+  // Commit the immutable outcome BEFORE issuing rewards or changing the world.
+  e.stage='completed';e.outcome=c.id;
+  if(state.quests.tracked===id)state.quests.tracked=null;
+  state.gold+=c.gold||0;if(c.loot)addItemToInventory(c.loot);if(c.rep)livingReputation(c.rep);
+  if(c.stock){const nim={...LIVING_FIXED.find(x=>x.id==='merchant'),key:'fixed:merchant'},stock=merchantStock(nim);
+    stock.greater_tonic||={qty:1,price:55};stock.smoke_bomb||={qty:1,price:28};stock.brass_ring||={qty:1,price:52};}
+  if(c.shortcut)applyQuestShortcut();
+  livingClue(q.title+': '+c.story);logJourney('Quest complete: '+q.title+' — '+c.label+'.');
+  closeModal();if(inQuestTown()){document.getElementById('town-gold').textContent=state.gold;renderTownBody();}
+  playSfx('victory');updateHUD();saveGame(false);
+  const xp=35+q.floor*18+(e.proof==='trial'?25:0);
+  if(!awardExpeditionXP(xp,'Quest complete: '+q.title))openQuestDetail(id);
+  return true;
+}
+function trackQuest(id){
+  const e=questEntry(id);if(!questCanAct()||!e||!['active','ready'].includes(e.stage))return false;
+  state.quests.tracked=state.quests.tracked===id?null:id;saveGame(false);if(inQuestTown()&&isModalClosed())renderTownBody();else openQuestJournal();return true;
+}
+function questJournalHTML(){
+  const standing=questStanding(),known=QUESTS.filter(q=>questAccessible(q)||questEntry(q.id)),completed=QUESTS.filter(q=>questOutcome(q.id)).length;
+  const cards=known.map(q=>{const e=questEntry(q.id),c=questOutcome(q.id),stage=e?.stage||'unstarted',active=stage==='active'||stage==='ready',tracked=state.quests.tracked===q.id;
+    return `<section class="rounded-lg p-3 border ${tracked?'border-indigo-400/70 bg-indigo-950/30':'border-white/10 bg-black/30'}"><div class="flex justify-between gap-2 items-start"><b class="text-amber-100 text-sm">${q.title}</b><span class="text-[10px] shrink-0 ${c?'text-emerald-300':stage==='ready'?'text-amber-300':'text-indigo-300'}">${c?'Completed':stage==='ready'?'Decision ready':stage==='active'?'Active':'Available'}</span></div><p class="text-xs text-zinc-400 mt-1">${FLOORS[q.floor].code} · ${c?c.label:stage==='ready'?(q.floor<4?'Return to '+LIVING_FIXED.find(e=>e.id===q.contact).title+' or the Oakhaven board.':'Evidence found; choose its fate at the site or contact.'):q.hint}</p><div class="flex flex-wrap gap-2 mt-2"><button onclick="openQuestDetail('${q.id}')" class="nav-btn px-3 py-1.5 rounded text-xs">${c?'Read outcome':stage==='unstarted'?'Read lead':'View quest'}</button>${active?`<button onclick="trackQuest('${q.id}')" class="nav-btn px-3 py-1.5 rounded text-xs">${tracked?'Untrack':'Track'}</button>`:''}</div></section>`;
+  }).join('');
+  return `<div class="flex flex-col gap-3"><div class="glass-panel p-3 rounded-lg border border-indigo-400/30"><div class="flex justify-between text-sm"><b class="font-display text-indigo-200">Quest journal</b><span class="text-zinc-300">${completed}/${QUESTS.length} completed</span></div><p class="text-xs text-zinc-300 mt-1">Optional discoveries · ${questTruth()} truth records</p><div class="grid grid-cols-3 gap-2 mt-3 text-center">${Object.entries(standing).map(([k,v])=>`<div><b class="text-sm ${v<0?'text-rose-300':'text-emerald-300'}">${v>=0?'+':''}${v}</b><p class="text-[10px] text-zinc-400">${QUEST_FACTIONS[k]}</p></div>`).join('')}</div></div>${cards}<p class="text-xs text-zinc-500">Guild standing reduces recall costs; Lantern Trader standing discounts dungeon merchants. Tracked objectives glow pale gold on explored maps. More leads emerge as you descend.</p></div>`;
+}
+function openQuestJournal(){
+  if(!questCanAct())return;
+  document.getElementById('modal-overlay').classList.remove('hidden');document.getElementById('modal-title').textContent='Quests & Story';
+  document.getElementById('modal-body').innerHTML='<div class="flex gap-2 mb-3"><button onclick="showJournal()" class="nav-btn px-3 py-2 rounded text-xs">Expedition log</button><button onclick="closeModal()" class="nav-btn px-3 py-2 rounded text-xs">Close</button></div>'+questJournalHTML();
+}
+function questBossAssistance(){
+  if(!battle?.isBoss||battle.guardianFloor!==5)return '';
+  const opts=QUESTS.map(q=>questOutcome(q.id)).filter(Boolean),weakness=Math.min(.14,opts.reduce((n,c)=>n+(c.weakness||0),0));
+  const ward=opts.some(c=>c.ward),notes=[];
+  if(weakness){const boss=battle.enemies[0];boss.hp=Math.max(1,Math.round(boss.maxHp*(1-weakness)));notes.push('The broken oath weakens Malakor by '+Math.round(weakness*100)+'%.');}
+  if(ward){for(const h of state.party)if(h.hp>0)battle.wards[h.id]=3;notes.push('The remembered dead grant two turns of magic protection.');}
+  return notes.join(' ');
+}
+function questSpellUnlocked(id){return !['oathlight','seal_ward'].includes(id)||QUESTS.some(q=>questOutcome(q.id)?.spell===id);}
+function questEpilogue(){
+  const finale=questEntry('betrayal')?.outcome;
+  if(finale==='release')return 'The city’s imprisoned souls pass into the dawn. The truth of Malakor’s oath is carried back to Oakhaven, and the people he once tried to save are finally free.';
+  if(finale==='claim')return 'Malakor falls, but the party carries his testament out of the ruins. Oakhaven celebrates its victory while the old oath’s terrible history remains unresolved.';
+  if(finale==='shatter')return 'The testament’s binding crumbles with Malakor. The city’s dead find peace, and Oakhaven begins to record the story that was nearly lost.';
+  return 'Arch-Lich Malakor crumbles into ash. Light returns to the ruined keep, and the names of your heroes will echo through eternity.';
+}
+
 function difficulty() { return DIFFICULTIES[state?.difficulty] || DIFFICULTIES.adventurer; }
 function selectDifficulty(id) {
   if (!Object.prototype.hasOwnProperty.call(DIFFICULTIES,id)) return;
@@ -1164,6 +1357,7 @@ function normalizeExpedition(s) {
   s.shrines = s.shrines && typeof s.shrines === 'object' ? s.shrines : {};
   s.stats = {...{steps:0,wins:0,escapes:0,discoveries:0},...(s.stats || {})};
   normalizeLiving(s);
+  normalizeQuests(s);
   s.journal = Array.isArray(s.journal) ? s.journal.slice(0,30) : [];
   if(!s.explorationMilestones)s.explorationMilestones=FLOORS.map((f,i)=>Math.floor(countMapped(s,i)/25));
   s.party.forEach(h => { h.poison = Math.max(0,Math.min(3,Number(h.poison)||0)); initializeProgression(h); });
@@ -1261,7 +1455,7 @@ function resolveExpeditionEvent(choice) {
 function showJournal() {
   const d=difficulty(), floor=FLOORS[state.floor];
   document.getElementById('modal-title').textContent='Expedition Journal';
-  document.getElementById('modal-body').innerHTML=`<div class="flex flex-col gap-4">
+  document.getElementById('modal-body').innerHTML=`<div class="flex flex-col gap-4"><button onclick="openQuestJournal()" class="nav-btn p-2 rounded text-xs self-start">Quest journal</button>
     <div class="glass-panel p-3 rounded-lg border border-amber-500/30"><div class="font-display font-bold text-amber-200">${d.label} • ${floor.code}</div>
       <p class="text-xs text-zinc-300 mt-1">${floorObjective()}</p>
       <div class="grid grid-cols-3 gap-2 mt-3 text-center"><div><b class="text-amber-200">${state.stats.steps}</b><div class="text-[10px] text-zinc-400">Steps</div></div><div><b class="text-amber-200">${state.stats.wins}</b><div class="text-[10px] text-zinc-400">Victories</div></div><div><b class="text-amber-200">${state.stats.discoveries}</b><div class="text-[10px] text-zinc-400">Discoveries</div></div></div></div>
@@ -1273,7 +1467,7 @@ function requestTown(tab) {
   if (!state || battle || !document.getElementById('end-screen').classList.contains('hidden')) return;
   if (!document.getElementById('town-screen').classList.contains('hidden')) {openTownHub(tab);return;}
   const atEntrance=state.floor===0 && state.x===1 && state.y===1;
-  const cost=atEntrance?0:difficulty().recall*(state.floor+1);
+  const cost=atEntrance?0:Math.max(1,Math.round(difficulty().recall*(state.floor+1)*(1-Math.min(.20,Math.max(0,questStanding().guild)*.05))));
   if(state.gold<cost){showMessage(`Recall costs ${cost}G. Return to the entrance for free.`,3000);return;}
   if(cost && !window.confirm(`Recall to Oakhaven for ${cost}G? You can resume from this location.`))return;
   state.gold-=cost;openTownHub(tab);
@@ -1285,7 +1479,7 @@ function canExplore() {
 
 function createInitialState() {
   const initial={
-    living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
+    quests:newQuestState(), living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
     floor: 0,
     x: 1, y: 1, dir: 1,
     gold: 120,
@@ -1639,6 +1833,7 @@ function renderDungeon(time) {
       const t = grid[y][x];
       const presence=livingAt(state.floor,x,y);
       if(presence) sprites.push({x:x+.5,y:y+.5,type:'living',kind:presence.kind});
+      else if(questAt(state.floor,x,y)||questContactAt(state.floor,x,y))sprites.push({x:x+.5,y:y+.5,type:'quest'});
       else if (t === 5 && !state.openedChests[`${state.floor}:${x},${y}`]) {
         sprites.push({ x: x + 0.5, y: y + 0.5, type: 'chest' });
       } else if (t === 6) {
@@ -1673,7 +1868,12 @@ function renderDungeon(time) {
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    if(s.type==='living'){
+    if(s.type==='quest'){
+      const radius=size*.20,cy=midY+size*.15;
+      const glow=ctx.createRadialGradient(screenX,cy,0,screenX,cy,radius*1.6);glow.addColorStop(0,'rgba(165,180,252,.72)');glow.addColorStop(1,'rgba(129,140,248,0)');ctx.fillStyle=glow;ctx.fillRect(screenX-radius*1.6,cy-radius*1.6,radius*3.2,radius*3.2);
+      ctx.fillStyle='#343550';ctx.fillRect(screenX-radius*.7,cy+radius*.1,radius*1.4,radius*.85);
+      ctx.fillStyle='#b9a7d8';ctx.beginPath();ctx.moveTo(screenX,cy-radius*.9);ctx.lineTo(screenX+radius*.55,cy);ctx.lineTo(screenX,cy+radius*.55);ctx.lineTo(screenX-radius*.55,cy);ctx.closePath();ctx.fill();ctx.strokeStyle='#f1dbff';ctx.lineWidth=Math.max(1,size*.008);ctx.stroke();
+    }else if(s.type==='living'){
       if(s.kind==='cache'){ctx.fillStyle='#875e39';ctx.fillRect(screenX-size*.14,midY+size*.25,size*.28,size*.18);ctx.fillStyle='#d6af68';ctx.fillRect(screenX-size*.025,midY+size*.25,size*.05,size*.18);ctx.restore();continue;}
       const color=['patrol','camp','stranger'].includes(s.kind)?'#93404b':s.kind==='merchant'?'#94723b':'#356c70';
       ctx.translate(screenX,midY+size*.04);ctx.scale(size*.30,size*.43);
@@ -1784,6 +1984,7 @@ function renderDungeon(time) {
    ============================================================================ */
 function markExplored() {
   const f = state.floor;
+  state.quests.deepest=Math.max(state.quests.deepest,f);
   for (let dy = -1; dy <= 1; dy++) {
     for (let dx = -1; dx <= 1; dx++) {
       const nx = state.x + dx;
@@ -1816,7 +2017,8 @@ function drawMinimap(targetCanvas, fullMode = false) {
 
       const discovery=EXPEDITION_EVENTS.find(e=>e.floor===state.floor&&e.x===x&&e.y===y&&!state.events[e.id]);
       const presence=livingAt(state.floor,x,y);
-      if(presence){mctx.fillStyle=['patrol','camp','stranger'].includes(presence.kind)?'#fb7185':presence.kind==='merchant'?'#fbbf24':'#5eead4';mctx.beginPath();mctx.arc((x+.5)*cell,(y+.5)*cell,cell*.30,0,Math.PI*2);mctx.fill();}
+      if(presence){const contactQuest=questContactAt(state.floor,x,y);if(contactQuest?.id===state.quests.tracked){mctx.strokeStyle='#fef08a';mctx.lineWidth=Math.max(1,cell*.10);mctx.strokeRect(x*cell+cell*.12,y*cell+cell*.12,cell*.76,cell*.76);}mctx.fillStyle=['patrol','camp','stranger'].includes(presence.kind)?'#fb7185':presence.kind==='merchant'?'#fbbf24':'#5eead4';mctx.beginPath();mctx.arc((x+.5)*cell,(y+.5)*cell,cell*.30,0,Math.PI*2);mctx.fill();}
+      else if(questAt(state.floor,x,y)||questContactAt(state.floor,x,y)){const marker=questAt(state.floor,x,y)||questContactAt(state.floor,x,y);mctx.fillStyle=marker.id===state.quests.tracked?'#fef08a':'#a5b4fc';mctx.beginPath();mctx.moveTo((x+.5)*cell,(y+.14)*cell);mctx.lineTo((x+.86)*cell,(y+.5)*cell);mctx.lineTo((x+.5)*cell,(y+.86)*cell);mctx.lineTo((x+.14)*cell,(y+.5)*cell);mctx.closePath();mctx.fill();}
       else if(discovery) {
         mctx.fillStyle='#f0abfc'; mctx.fillRect(x*cell+cell*.32,y*cell+cell*.32,cell*.36,cell*.36);
       } else if (t === 5 && !state.openedChests[`${state.floor}:${x},${y}`]) {
@@ -1910,6 +2112,8 @@ function moveStep(fwd, strafe) {
     if(encounter.kind==='patrol'){openLivingEncounter();updateHUD();return;}
     const xp=collectExplorationXP();updateHUD();if(xp)awardExpeditionXP(xp,'New area mapped');else saveGame(false);return;
   }
+  const quest=questAt(state.floor,state.x,state.y)||questContactAt(state.floor,state.x,state.y);
+  if(quest){showMessage(quest.title+' — investigate with SPACE.',2800);const xp=collectExplorationXP();updateHUD();if(xp)awardExpeditionXP(xp,'New area mapped');else saveGame(false);return;}
   // Escalating encounter pressure leaves breathing room after each fight.
   const {min,max}=encounterWindow();
   const pressure=encounterPressure();
@@ -1942,6 +2146,7 @@ function updateContextPrompt() {
   const here = FLOORS[state.floor].grid[state.y][state.x];
   const front = getFrontTile();
   if (livingHere()) { txt.textContent=livingHere().kind==='merchant'?'Trade':'Encounter';wrap.classList.remove('hidden'); }
+  else if (questAt(state.floor,state.x,state.y)||questContactAt(state.floor,state.x,state.y)) {txt.textContent='Quest';wrap.classList.remove('hidden');}
   else if (currentEvent()) { txt.textContent='Investigate'; wrap.classList.remove('hidden'); }
   else if (here === 5 && !state.openedChests[`${state.floor}:${state.x},${state.y}`]) { txt.textContent = 'Open Chest'; wrap.classList.remove('hidden'); }
   else if (here === 6) { txt.textContent = (state.shrines[state.floor]||0)>=difficulty().shrine?'Shrine Exhausted':'Drink from Shrine'; wrap.classList.remove('hidden'); }
@@ -1956,6 +2161,8 @@ function updateContextPrompt() {
 function interact() {
   if (!canExplore()) return;
   if (livingHere()) {openLivingEncounter();return;}
+  const quest=questAt(state.floor,state.x,state.y);if(quest){openQuestSite(quest);return;}
+  const lead=questContactAt(state.floor,state.x,state.y);if(lead){activateQuest(lead.id);openQuestDetail(lead.id);return;}
   if (currentEvent()) {openExpeditionEvent();return;}
   const floor = FLOORS[state.floor];
   const here = floor.grid[state.y][state.x];
@@ -2134,7 +2341,7 @@ function openModal(type) {
     return;
   }
 
-  if (type === 'journal') {showJournal();return;}
+  if (type === 'journal') {openQuestJournal();return;}
 
   if (type === 'map') {
     title.textContent = `${FLOORS[state.floor].name} — Explored Map`;
@@ -2524,20 +2731,22 @@ function buildTurnQueue() {
   battle.enemies.forEach((e,i)=>{if(e.hp>0)units.push({side:'enemy',id:i,name:e.name,spd:e.spd*(e.effects.fear>0 ? .75:1)+Math.random()*2});});
   return units.sort((a,b)=>b.spd-a.spd);
 }
-function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roaming=false,livingEncounter=null) {
+function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roaming=false,livingEncounter=null,questTrial=null) {
   if(battle||!state)return;
   const d=difficulty();
   battle={
-    isBoss,eventId,guardianFloor,livingEncounter,round:1,turnPrepared:false,token:0,
+    isBoss,eventId,guardianFloor,livingEncounter,questTrial,round:1,turnPrepared:false,token:0,
     enemies:enemyIds.map((id,i)=>makeEnemy(id,i)),
     turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,mode:'main',history:[],opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
 
   };
   state.stepsSinceBattle=0;
+  const assistance=questBossAssistance();
   battle.turnQueue=buildTurnQueue();
   if(battle.opener!=='normal')battle.turnQueue=battle.turnQueue.filter(u=>u.side===(battle.opener==='ambush'?'enemy':'hero'));
   document.getElementById('battle-overlay').classList.remove('hidden');
   battleMessage(isBoss?MONSTERS[enemyIds[0]].name+' challenges the party! Prepare for a prolonged battle.':livingEncounter?livingEncounter.title+' — combat begins!':eventId?'The challenge awakens its guardians!':battle.opener==='ambush'?'Ambush! Enemies act first.':battle.opener==='surprise'?'Surprise! The party acts first.':'Monsters approach the party!');
+  if(assistance)battleMessage(assistance);
   playSfx('hit');processTurn();
 }
 function battleMessage(message) {
@@ -2972,8 +3181,8 @@ function renderSpellbook(){
   if(!hero||!spellcaster(hero))return '<p>No spellcasters in the party.</p>';
   const hTabs=state.party.map((h,i)=>spellcaster(h)?`<button onclick="openSpellbook(${i})" class="nav-btn px-3 py-2 rounded text-xs font-bold ${i===selectedSpellHero?'border-sky-400 text-sky-200':''}">${escapeSaveText(h.name)} · Lv${h.lv} · ${h.spellPicks||0} picks</button>`:'').join('');
   const tierHTML=SPELL_TIERS.map(t=>`<section class="rounded-lg p-3 bg-black/40 border border-sky-500/20"><h4 class="font-display font-bold text-sm ${hero.lv>=t.level?'text-sky-200':'text-zinc-500'} mb-2">${t.name} · Level ${t.level}+</h4><div class="grid sm:grid-cols-2 gap-2">${(t[hero.role]||[]).map(id=>{
-    const sk=SKILLS[id],known=hero.skills.includes(id),eligible=hero.lv>=t.level&&(hero.spellPicks||0)>0;
-    const action=known?(sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button class="nav-btn px-2 py-1 rounded text-xs text-sky-200" onclick="chooseFieldSpell(${selectedSpellHero},'${id}')">Cast</button>`:'<span class="text-emerald-300 text-[10px]">KNOWN</span>'):eligible?`<button class="gold-btn px-2 py-1 rounded text-xs" onclick="learnSpell(${selectedSpellHero},'${id}')">Learn</button>`:'<span class="text-zinc-500 text-[10px]">'+(hero.lv<t.level?'LOCKED':'No picks')+'</span>';
+    const sk=SKILLS[id],known=hero.skills.includes(id),eligible=hero.lv>=t.level&&(hero.spellPicks||0)>0&&questSpellUnlocked(id);
+    const action=known?(sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button class="nav-btn px-2 py-1 rounded text-xs text-sky-200" onclick="chooseFieldSpell(${selectedSpellHero},'${id}')">Cast</button>`:'<span class="text-emerald-300 text-[10px]">KNOWN</span>'):eligible?`<button class="gold-btn px-2 py-1 rounded text-xs" onclick="learnSpell(${selectedSpellHero},'${id}')">Learn</button>`:'<span class="text-zinc-500 text-[10px]">'+(!questSpellUnlocked(id)?'Quest locked':hero.lv<t.level?'LOCKED':'No picks')+'</span>';
     return `<div class="p-2 rounded border border-white/10 ${known?'bg-emerald-950/20':'bg-black/30'}"><div class="flex justify-between gap-2 items-center"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP</b>${action}</div><p class="text-[11px] text-zinc-300 mt-1">${escapeSaveText(skillDetails(sk))}</p></div>`;
   }).join('')}</div></section>`).join('');
   const tierIds=new Set(SPELL_TIERS.flatMap(t=>t[hero.role]||[]));
@@ -3005,6 +3214,7 @@ function castFieldSpell(index,id,targetIndex){
       state.explored[f][y][x]=true;
       if(FLOORS[f].grid[y][x]===5&&!state.openedChests[`${f}:${x},${y}`])near.push('treasure at '+x+','+y);
       if(EXPEDITION_EVENTS.some(e=>e.floor===f&&e.x===x&&e.y===y&&!state.events[e.id]))near.push('unusual presence at '+x+','+y);
+      if(questAt(f,x,y))near.push('quest evidence at '+x+','+y);
     }
     h.mp-=sk.mp;closeModal();playSfx('spell');updateHUD();saveGame(false);
     const xp=collectExplorationXP();if(xp)awardExpeditionXP(xp,'Magic revealed new passages');
@@ -3079,6 +3289,8 @@ function endBattle(victory) {
     state.gold += gold;
     state.stats.wins++;state.stepsSinceBattle=0;
     let rewardText='';
+    const trial=battle.questTrial;
+    if(trial&&finishQuestEvidence(trial,'trial'))rewardText=' · Quest evidence recovered';
     const contact=battle.livingEncounter;
     if(contact&&!state.living.resolved[contact.key]){
       const loot=contact.kind==='prisoner'?'revive_elixir':contact.floor<2?'mp_potion':'greater_tonic';
@@ -3091,7 +3303,7 @@ function endBattle(victory) {
     if(event&&!state.events[event.id]) {
       state.events[event.id]='challenge';state.stats.discoveries++;addItemToInventory(event.reward);state.gold+=event.rewardGold;
       rewardText=' · '+ITEMS[event.reward].name+' +'+event.rewardGold+'G';logJourney(event.title+' — Challenge completed. Found '+ITEMS[event.reward].name+'.');
-    } else if(!contact&&!wasBoss&&battle.enemies.some(e=>!e.summoned&&!e.resolution)&&Math.random()<.28) {
+    } else if(!trial&&!contact&&!wasBoss&&battle.enemies.some(e=>!e.summoned&&!e.resolution)&&Math.random()<.28) {
       const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:state.floor>=3?['greater_tonic','mp_potion','revive_elixir','smoke_bomb']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
       const drop=pool[Math.floor(Math.random()*pool.length)];addItemToInventory(drop);rewardText=' · Loot: '+ITEMS[drop].name;
     }
@@ -3135,7 +3347,7 @@ function showEndScreen(win) {
   const el = document.getElementById('end-screen');
   document.getElementById('end-title').textContent = win ? 'Sanctum Cleansed!' : 'Party Fallen';
   document.getElementById('end-desc').textContent = win
-    ? 'Arch-Lich Malakor crumbles into ash. Light returns to the ruined keep, and the names of your heroes will echo through eternity.'
+    ? questEpilogue()
     : 'Your party perished in the dark corridors beneath the keep. Gather your courage and descend once more.';
   el.classList.remove('hidden');
 }
@@ -3311,7 +3523,7 @@ function openTownHub(tab) {
   document.getElementById('town-screen').classList.remove('hidden');
   document.getElementById('town-gold').textContent = state.gold;
   document.getElementById('town-bless-badge').classList.toggle('hidden', !state.blessed);
-  ['inn','merchant','temple','guild'].forEach(t => {
+  ['inn','merchant','temple','guild','quests'].forEach(t => {
     const btn = document.getElementById(`town-tab-${t}`);
     if (btn) btn.className = `px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap ${townTab === t ? 'bg-amber-900/45 border-amber-400 text-amber-200' : 'bg-black/40 border-amber-500/20 text-zinc-400 hover:text-amber-100'}`;
   });
@@ -3335,7 +3547,8 @@ function descendFromTown() {
 
 function renderTownBody() {
   const body = document.getElementById('town-body');
-  if (townTab === 'inn') {
+  if(townTab==='quests'){body.innerHTML=questJournalHTML();}
+  else if (townTab === 'inn') {
     const cost = 35;
     body.innerHTML = `<div class="glass-panel rounded-xl p-5 flex flex-col gap-3 max-w-xl mx-auto text-center">
       <div class="text-4xl">🍺</div>
@@ -3649,7 +3862,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v1.9.0</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.0.0</p>
   </div>`;
 }
 
@@ -3697,7 +3910,7 @@ function restoreSnapshot(snapshot, label) {
   document.getElementById('difficulty-picker').value=state.difficulty;
   state.openedChests ||= {};
   state.unlockedDoors ||= {};
-  resetDungeonDoors(state.unlockedDoors);
+  resetDungeonDoors(state.unlockedDoors);applyQuestShortcut();
   battle = null;
   partyEquipPicker = null;
   selectedInvHero = selectedTreeHero = 0;
@@ -3710,7 +3923,7 @@ function restoreSnapshot(snapshot, label) {
   resizeCanvas();
   updateHUD();
   const screen = state._save?.screen;
-  if (screen === 'town') openTownHub(['inn','merchant','temple','guild'].includes(state._save.townTab) ? state._save.townTab : 'inn');
+  if (screen === 'town') openTownHub(['inn','merchant','temple','guild','quests'].includes(state._save.townTab) ? state._save.townTab : 'inn');
   else if (screen === 'victory' || screen === 'defeat') showEndScreen(screen === 'victory');
   saveGame(false);
   showMessage(`Restored “${label}”.`, 2400);

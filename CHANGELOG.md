@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 26, 2026 — Sanctum of the Mad Overlord 2.0.0
+
+- Add six linked optional story quests, each with a lead, reachable relic, branching outcome, lore and one-time reward. Early quests require returning evidence to a contact or Oakhaven's quest board; two deeper quests support optional echo trials.
+- Add a quest journal, progress statuses, tracking, three faction standings, physical relic sprites, map markers and Reveal Secrets integration. Returning Nim's ledger unlocks finite reserve stock; faction standing influences recall fees and traveling-merchant pricing.
+- Add three narrative accessories, Oathlight and Seal Ward as level- and quest-gated spells, and a save-specific Iron Vault shortcut. Decisions influence Malakor's opening HP, magic wards and the campaign epilogue. No quest is mandatory for guardian progression.
+- Persist quest stages, evidence, choices and tracking; initialize leads from prior contact meetings without retroactively granting rewards. Expand regression tests for branching, actual spell effects, town turn-in, shortcut restoration, final aid and legacy saves.
+- Update the roadmap and Claude Code handoff to v2.1.
+
 Dec 26, 2026 — Sanctum of the Mad Overlord 1.9.0
 
 - Introduce six authored contacts and seven weighted dynamic encounter types, including adventurers, traveling merchants, prisoners, spirits, camps, abandoned supplies and suspicious strangers.
