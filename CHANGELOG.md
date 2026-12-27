@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 26, 2026 — Sanctum of the Mad Overlord 2.0.1
+
+- Add floor-appropriate bonus chest gear and supplies, including six new gear items. Preserve original guaranteed rewards and seed loot per expedition, migrating older saves without reopening chests.
+- Show treasure rewards (names, stats, gold and XP) directly, retaining the summary when a level-up occurs.
+- Add equipped-party views at town and traveling shops, per-hero comparisons of stat gains and losses, and direct equipment management with a return-to-merchant action.
+- Enlarge character creation and other panels responsively; preview actual starting combat stats, improve item descriptions and increase text size on wider screens.
+- Add regression tests for seed persistence, once-only loot, treasure notices, merchant buy/equip/compare flows and live draft stat accuracy.
+
 Dec 26, 2026 — Sanctum of the Mad Overlord 2.0.0
 
 - Add six linked optional story quests, each with a lead, reachable relic, branching outcome, lore and one-time reward. Early quests require returning evidence to a contact or Oakhaven's quest board; two deeper quests support optional echo trials.

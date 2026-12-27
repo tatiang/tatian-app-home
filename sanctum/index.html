@@ -118,6 +118,53 @@
     }
     .pulse-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
 
+    /* Responsive readability: enlarge information on larger screens without
+       forcing the narrow mobile layout to overflow. */
+    .char-create-content{max-width:1420px}
+    .draft-card{min-width:0}
+    .draft-preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-top:5px;border-top:1px solid rgba(200,162,86,.2)}
+    .draft-preview>div{display:flex;flex-direction:column;align-items:center;padding:4px;background:#090b10;border-radius:4px}
+    .draft-preview span{font-size:10px;color:#a1a1aa}
+    .draft-preview b{font-size:13px;color:#e9dfc5;font-variant-numeric:tabular-nums}
+    .draft-adjust:disabled{opacity:.3;cursor:not-allowed}
+    .draft-adjust{width:24px;height:24px;font-size:14px;line-height:1}
+    .draft-name{user-select:text}
+    .game-dialog{max-width:min(94vw,1080px)}
+    #town-body{max-width:1420px}
+    .merchant-layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+    .merchant-lists{display:grid;gap:16px;min-width:0}
+    .merchant-gear-side{min-width:0;order:-1}
+    .merchant-equipment{font-size:14px}
+    .merchant-slot b,.merchant-hero-tab b{overflow-wrap:anywhere}
+    .merchant-lists .min-w-0{overflow-wrap:anywhere}
+    .merchant-layout .merchant-lists .gold-btn,.merchant-layout .merchant-lists .nav-btn{min-height:32px}
+    @media(min-width:900px){
+      .merchant-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+      .merchant-gear-side{order:initial;position:sticky;top:0}
+      #modal-body .merchant-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+      #modal-body [class~="text-[9px]"],#modal-body [class~="text-[10px]"],#modal-body [class~="text-[11px]"],#town-body [class~="text-[10px]"],#town-body [class~="text-[11px]"]{font-size:12px;line-height:1.45}
+      #modal-body [class~="text-xs"],#town-body [class~="text-xs"]{font-size:13px;line-height:1.45}
+      #modal-title{font-size:20px}
+      #char-create-screen .text-xs,#char-create-screen [class~="text-[10px]"],#char-create-screen [class~="text-[11px]"]{font-size:13px;line-height:1.4}
+      .draft-name{font-size:18px;min-height:38px}
+      .draft-stat{padding:8px}
+      .draft-stat-value{font-size:22px;line-height:1.2}
+      .draft-adjust{width:30px;height:30px;font-size:18px}
+      .draft-preview{grid-template-columns:repeat(9,minmax(0,1fr))}
+      .draft-preview span{font-size:11px}.draft-preview b{font-size:15px}
+    }
+    @media(min-width:1200px) and (min-height:700px){
+      .draft-card{padding:20px;gap:13px}
+      #char-create-grid{gap:16px}
+      .draft-stat{padding:10px}.draft-stat-value{font-size:24px}
+      .draft-adjust{width:34px;height:34px}
+      #char-create-screen .draft-name{font-size:20px}
+      #party-strip [class~="text-[10px]"],#party-strip [class~="text-[9px]"]{font-size:11px}
+      #party-strip .font-display{font-size:14px}
+      #party-strip .hero-card{padding:9px}
+    }
+    @media(min-width:1480px){#town-body .merchant-lists{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#town-body .merchant-layout{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+    @media(max-width:375px){.draft-adjust{width:20px;height:23px}.draft-stat{padding:4px}.draft-stats{gap:3px}}
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0b0d13; }
@@ -133,7 +180,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.0.0 • Built Dec 26, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.0.1 • Built Dec 26, 2026</span>
       </div>
     </div>
 
@@ -250,11 +297,11 @@
 
       <!-- CHARACTER CREATION OVERLAY -->
       <div id="char-create-screen" class="hidden absolute inset-0 z-50 flex flex-col bg-[#080a0f]/96 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
-        <div class="max-w-5xl w-full mx-auto flex flex-col gap-3 flex-1">
+        <div class="char-create-content w-full mx-auto flex flex-col gap-3 flex-1">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 pb-2.5">
             <div>
               <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-200 tracking-wider">Assemble Your Party</h2>
-              <p class="text-xs text-zinc-400">Customize each hero's name, starting class, row, and allocate 4 bonus stat points.</p>
+              <p class="text-xs text-zinc-400">Choose each hero’s class, row and name. Roll and allocate bonus points; starting combat stats update immediately.</p>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="randomizePartyNames()" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">🎲 Randomize Names</button>
@@ -299,7 +346,7 @@
           <button id="town-tab-guild" onclick="setTownTab('guild')" class="px-3.5 py-2 rounded-t-lg text-xs font-display font-bold border border-b-0 whitespace-nowrap">⚜ Guildhall</button>
         </div>
 
-        <div id="town-body" class="flex-1 overflow-y-auto p-4 max-w-5xl w-full mx-auto"></div>
+        <div id="town-body" class="flex-1 overflow-y-auto p-4 w-full mx-auto"></div>
       </div>
 
       <!-- VICTORY / GAME OVER OVERLAY -->
@@ -371,7 +418,7 @@
 
   <!-- MODAL OVERLAY (Inventory / Party Stats / Full Map) -->
   <div id="modal-overlay" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="glass-panel rounded-xl border border-amber-400/50 w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="game-dialog glass-panel rounded-xl border border-amber-400/50 w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-amber-500/30 bg-black/40">
         <h3 id="modal-title" class="font-display text-lg font-bold tracking-wider text-amber-200">Modal</h3>
         <button onclick="closeModal()" class="nav-btn w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold">✕</button>
@@ -487,6 +534,12 @@ function playSfx(type) {
    2. GAME DATA: ITEMS, SKILLS, MONSTERS, FLOORS
    ============================================================================ */
 const ITEMS = {
+  wayfarer_blade:{id:'wayfarer_blade',name:'Wayfarer Blade',type:'weapon',rarity:'uncommon',atk:11,spd:2,desc:'A balanced blade left by an experienced explorer.',price:92},
+  oakward_charm:{id:'oakward_charm',name:'Oakward Charm',type:'accessory',rarity:'uncommon',res:4,hp:8,desc:'A small ward carved from ancient oak.',price:84},
+  ashguard_mail:{id:'ashguard_mail',name:'Ashguard Mail',type:'armor',rarity:'rare',def:10,res:4,desc:'Chain rings hardened in the ash halls.',price:165},
+  sable_stiletto:{id:'sable_stiletto',name:'Sable Stiletto',type:'weapon',rarity:'rare',atk:17,crit:6,spd:3,desc:'A narrow black blade balanced for quick strikes.',price:195},
+  moonstone_buckler:{id:'moonstone_buckler',name:'Moonstone Buckler',type:'offhand',rarity:'rare',def:14,res:9,desc:'A silver shield that repels hostile spells.',price:315},
+  astral_locket:{id:'astral_locket',name:'Astral Locket',type:'accessory',rarity:'epic',mag:10,res:10,mp:12,desc:'A fragment of starlight held inside a silver locket.',price:380},
   cartographer_compass:{id:'cartographer_compass',name:'Ilyra’s Compass',type:'accessory',rarity:'uncommon',eva:5,spd:2,desc:'A steady needle guides quick reflexes.',price:100},
   lanternkeeper_seal:{id:'lanternkeeper_seal',name:'Lanternkeeper’s Seal',type:'accessory',rarity:'rare',res:9,mp:15,desc:'A ward engraved with the names of the dead.',price:240},
   copper_signet:{id:'copper_signet',name:'Copper Company Signet',type:'accessory',rarity:'rare',crit:9,def:4,desc:'A battered emblem of the rival expedition.',price:200},
@@ -737,7 +790,7 @@ const MONSTERS = {
 
 // Tactics are encounter-local; only existing persistent poison survives battle.
 const DAMAGE_LABELS={slash:'Slashing',pierce:'Piercing',blunt:'Blunt',fire:'Fire',frost:'Frost',lightning:'Lightning',holy:'Radiant',shadow:'Shadow',arcane:'Arcane'};
-const WEAPON_TYPES={iron_broadsword:'slash',steel_claymore:'slash',runeblade:'slash',duskblade:'slash',twin_daggers:'pierce',shadow_dirk:'pierce',oak_mace:'blunt',sun_mace:'blunt',aurora_mace:'blunt',ash_staff:'blunt',frost_staff:'blunt',starfall_staff:'blunt'};
+const WEAPON_TYPES={wayfarer_blade:'slash',sable_stiletto:'pierce',iron_broadsword:'slash',steel_claymore:'slash',runeblade:'slash',duskblade:'slash',twin_daggers:'pierce',shadow_dirk:'pierce',oak_mace:'blunt',sun_mace:'blunt',aurora_mace:'blunt',ash_staff:'blunt',frost_staff:'blunt',starfall_staff:'blunt'};
 const SKILL_TYPES={shield_bash:'blunt',cleave:'slash',blood_frenzy:'slash',twin_strike:'pierce',shadowstep:'pierce',execute:'pierce',turn_undead:'holy',divine_smite:'holy',frostbolt:'frost',fireball:'fire',tempest:'lightning',soul_drain:'shadow',arcane_dart:'arcane',drowse:'arcane',lightning_arc:'lightning',ice_prison:'frost',firestorm:'fire',time_distortion:'arcane',meteor:'fire',star_lance:'arcane',holy_spark:'holy',silencing_word:'holy',radiant_spear:'holy',radiant_judgment:'holy',oathlight:'holy',disarm:'blunt',blade_storm:'slash',feint:'pierce',shadow_blades:'pierce',phantom_strike:'pierce'};
 const TACTICS={
   slime:{weak:['frost'],resist:['pierce'],role:'Acid strikes · poison',damage:'blunt'},
@@ -1100,9 +1153,9 @@ function renderLivingEncounter(e){
   const merchantFate=e.key==='fixed:merchant'?questEntry('merchant_secret')?.outcome:null;
   const greeting=merchantFate==='return'?'“You kept your word. The reserve is yours to browse.”':merchantFate==='expose'?'“The guild has my ledger now. I still trade in ordinary supplies.”':e.intro;
   const merchant=e.kind==='merchant'?Object.entries(merchantStock(e)).map(([id,item])=>{
-    const price=merchantPrice(item);return `<button onclick="buyLivingItem('${id}')" ${item.qty<=0||state.gold<price?'disabled':''} class="nav-btn rounded-lg p-3 text-left disabled:opacity-40"><b class="text-amber-200">${ITEMS[id].name}</b><span class="block text-xs text-zinc-400">${price}G · ${item.qty} remaining</span></button>`;
+    const price=merchantPrice(item);return `<div class="flex gap-2"><button onclick="buyLivingItem('${id}')" ${item.qty<=0||state.gold<price?'disabled':''} class="nav-btn flex-1 rounded-lg p-3 text-left disabled:opacity-40"><b class="rarity-${ITEMS[id].rarity}">${ITEMS[id].name}</b><span class="block text-xs text-zinc-400">${itemStatsText(ITEMS[id])||ITEMS[id].desc} · ${price}G · ${item.qty} remaining</span></button>${merchantCompareButton(id)}</div>`;
   }).join(''):'';
-  document.getElementById('modal-body').innerHTML=`<div class="max-w-lg mx-auto flex flex-col gap-3"><div class="glass-panel border border-teal-500/30 p-4 rounded-xl"><div class="text-xs uppercase tracking-wider text-teal-300 mb-2">${e.kind==='patrol'?'Hostile':e.kind==='merchant'?'Traveling merchant':'Dungeon encounter'}</div><p class="text-sm text-zinc-200 leading-relaxed">${greeting}</p></div>${e.kind==='merchant'?'<p class="text-xs text-amber-200">Party gold: '+state.gold+'G · Stock is limited</p>':''}${quest?`<button onclick="openQuestDetail('${quest.id}')" class="nav-btn p-3 rounded-lg text-left border-indigo-400/40"><b class="text-indigo-200">Quest: ${quest.title}</b></button>`:''}${merchant}${livingChoices(e).map(([id,label,detail,disabled])=>`<button onclick="chooseLivingAction('${id}')" ${disabled?'disabled':''} class="${id==='fight'?'gold-btn':'nav-btn'} p-3 rounded-lg text-left disabled:opacity-40"><b>${label}</b><span class="block text-xs opacity-75">${detail}</span></button>`).join('')}</div>`;
+  document.getElementById('modal-body').innerHTML=`<div class="${e.kind==='merchant'?'merchant-layout':'max-w-lg mx-auto'}"><div class="flex flex-col gap-3"><div class="glass-panel border border-teal-500/30 p-4 rounded-xl"><div class="text-xs uppercase tracking-wider text-teal-300 mb-2">${e.kind==='patrol'?'Hostile':e.kind==='merchant'?'Traveling merchant':'Dungeon encounter'}</div><p class="text-sm text-zinc-200 leading-relaxed">${greeting}</p></div>${e.kind==='merchant'?'<p class="text-xs text-amber-200">Party gold: '+state.gold+'G · Stock is limited</p>':''}${quest?`<button onclick="openQuestDetail('${quest.id}')" class="nav-btn p-3 rounded-lg text-left border-indigo-400/40"><b class="text-indigo-200">Quest: ${quest.title}</b></button>`:''}${merchant}${livingChoices(e).map(([id,label,detail,disabled])=>`<button onclick="chooseLivingAction('${id}')" ${disabled?'disabled':''} class="${id==='fight'?'gold-btn':'nav-btn'} p-3 rounded-lg text-left disabled:opacity-40"><b>${label}</b><span class="block text-xs opacity-75">${detail}</span></button>`).join('')}</div>${e.kind==='merchant'?`<aside id="living-merchant-gear-panel" class="merchant-gear-side">${merchantGearHTML()}</aside>`:''}</div>`;
 }
 function buyLivingItem(id){
   const e=livingHere();if(!e||e.kind!=='merchant'||battle||isModalClosed())return false;
@@ -1331,6 +1384,52 @@ function questEpilogue(){
   return 'Arch-Lich Malakor crumbles into ash. Light returns to the ruined keep, and the names of your heroes will echo through eternity.';
 }
 
+// Authored treasure is never removed or randomized away; extra gear and supplies
+// are determined independently per chest by a persisted expedition seed.
+const TREASURE_GEAR=[
+ ['wayfarer_blade','oakward_charm','brass_ring','steel_claymore','silver_tome'],
+ ['ashguard_mail','sable_stiletto','oakward_charm','silver_tome','lucky_coin'],
+ ['ashguard_mail','sable_stiletto','runed_buckler','sun_mace','plate_armor'],
+ ['moonstone_buckler','ashguard_mail','shadow_dirk','duskblade','archmage_sigil'],
+ ['moonstone_buckler','astral_locket','nightweave','aurora_mace','frost_staff'],
+ ['astral_locket','moonstone_buckler','eclipse_charm','sentinel_plate','starfall_staff']
+];
+function treasureHash(key){let hash=2166136261;for(let i=0;i<key.length;i++){hash^=key.charCodeAt(i);hash=Math.imul(hash,16777619);}hash^=hash>>>16;hash=Math.imul(hash,0x7feb352d);hash^=hash>>>15;hash=Math.imul(hash,0x846ca68b);return (hash^(hash>>>16))>>>0;}
+function treasureRoll(s,f,x,y,salt){return treasureHash(s.treasureSeed+':'+f+':'+x+':'+y+':'+salt)/4294967296;}
+function treasureContents(s,f,x,y){
+  const authored=FLOORS[f].chests[x+','+y]||{loot:'hp_potion',gold:25};
+  const items=[{id:authored.loot,qty:1,bonus:false}];
+  const primary=ITEMS[authored.loot],chance=primary?.type==='consumable'?.38:primary?.type==='key'?.18:.23;
+  if(treasureRoll(s,f,x,y,'gear')<chance){
+    const pool=TREASURE_GEAR[f].filter(id=>id!==authored.loot);
+    items.push({id:pool[Math.floor(treasureRoll(s,f,x,y,'kind')*pool.length)],qty:1,bonus:true});
+  }else if(treasureRoll(s,f,x,y,'supplies')<.20){
+    const pool=f<2?['hp_potion','mp_potion','antidote','smoke_bomb']:['greater_tonic','mp_potion','revive_elixir','smoke_bomb'];
+    items.push({id:pool[Math.floor(treasureRoll(s,f,x,y,'supply-kind')*pool.length)],qty:1,bonus:true});
+  }
+  return {gold:authored.gold,items};
+}
+const EQUIP_STATS={atk:'ATK',def:'DEF',mag:'MAG',res:'RES',spd:'SPD',crit:'CRIT',eva:'EVA',hp:'HP',mp:'MP'};
+function itemStatsText(it){return Object.keys(EQUIP_STATS).filter(k=>it[k]).map(k=>EQUIP_STATS[k]+(it[k]>0?'+':'')+it[k]).join(' · ');}
+function treasureRewardHTML(result,xp){
+  return `<div class="glass-panel rounded-xl border border-amber-500/35 p-4 flex flex-col gap-3"><div class="flex items-center justify-between gap-3"><b class="font-display text-amber-200 text-lg">Treasure recovered</b><div class="text-amber-200 font-semibold tabular-nums">+${result.gold}G · +${xp} XP</div></div>${result.items.map(e=>{const it=ITEMS[e.id];return `<div class="rounded-lg p-3 bg-black/40 border border-white/10"><div class="flex items-center justify-between gap-2"><b class="rarity-${it.rarity}">${it.name}${e.qty>1?' ×'+e.qty:''}</b>${e.bonus?'<span class="text-xs text-amber-300">Bonus find</span>':''}</div><p class="text-xs text-zinc-300 mt-1">${itemStatsText(it)||it.desc}</p>${itemStatsText(it)?`<p class="text-xs text-zinc-400 mt-1">${it.desc}</p>`:''}</div>`;}).join('')}</div>`;
+}
+function openTreasureChest(){
+  const f=state.floor,x=state.x,y=state.y,key=f+':'+x+','+y;
+  if(!canExplore()||FLOORS[f].grid[y][x]!==5||state.openedChests[key])return false;
+  const result=treasureContents(state,f,x,y),xp=15+f*8;
+  state.openedChests[key]=true;state.gold+=result.gold;result.items.forEach(e=>addItemToInventory(e.id,e.qty));state.stats.discoveries++;
+  const names=result.items.map(e=>ITEMS[e.id].name).join(', ');
+  logJourney(FLOORS[f].code+' — Treasure: '+names+' · +'+result.gold+'G · +'+xp+' XP.');
+  const levels=gainExperience(xp);playSfx('chest');updateHUD();saveGame(false);
+  showMessage('Found '+names+' · +'+result.gold+'G',3600);
+  const summary=treasureRewardHTML(result,xp);
+  if(levels.length){showLevelUpModal(levels,summary);return true;}
+  document.getElementById('modal-title').textContent='Treasure Chest';
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('modal-body').innerHTML=summary+`<div class="flex flex-wrap justify-center gap-2 mt-4"><button onclick="openModal('inventory')" class="nav-btn px-4 py-2 rounded-lg font-semibold">View Gear & Pack</button><button onclick="closeModal()" class="gold-btn px-5 py-2 rounded-lg font-semibold">Continue</button></div>`;
+  return true;
+}
 function difficulty() { return DIFFICULTIES[state?.difficulty] || DIFFICULTIES.adventurer; }
 function selectDifficulty(id) {
   if (!Object.prototype.hasOwnProperty.call(DIFFICULTIES,id)) return;
@@ -1358,6 +1457,7 @@ function normalizeExpedition(s) {
   s.stats = {...{steps:0,wins:0,escapes:0,discoveries:0},...(s.stats || {})};
   normalizeLiving(s);
   normalizeQuests(s);
+  if(!Number.isInteger(s.treasureSeed))s.treasureSeed=treasureHash((s.party||[]).map(h=>h.name+":"+h.role).join("|"));
   s.journal = Array.isArray(s.journal) ? s.journal.slice(0,30) : [];
   if(!s.explorationMilestones)s.explorationMilestones=FLOORS.map((f,i)=>Math.floor(countMapped(s,i)/25));
   s.party.forEach(h => { h.poison = Math.max(0,Math.min(3,Number(h.poison)||0)); initializeProgression(h); });
@@ -1479,7 +1579,7 @@ function canExplore() {
 
 function createInitialState() {
   const initial={
-    quests:newQuestState(), living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
+    treasureSeed:Math.floor(Math.random()*4294967296)>>>0, quests:newQuestState(), living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
     floor: 0,
     x: 1, y: 1, dir: 1,
     gold: 120,
@@ -1535,7 +1635,7 @@ function createInitialState() {
   initial.party.forEach(h=>initializeProgression(h,true));return initial;
 }
 
-function getHeroStats(hero) {
+function getHeroStats(hero,includeBlessing=true) {
   const s = { ...hero.base, maxHp: hero.maxHp, maxMp: hero.maxMp };
   // Apply equipment bonuses
   ['weapon', 'armor', 'offhand', 'accessory'].forEach(slot => {
@@ -1563,7 +1663,7 @@ function getHeroStats(hero) {
     }
   });
   // Apply Temple blessing
-  if (state && state.blessed) {
+  if (includeBlessing && state && state.blessed) {
     s.atk = Math.floor(s.atk * 1.1);
     s.def = Math.floor(s.def * 1.1);
   }
@@ -2170,15 +2270,7 @@ function interact() {
 
   // Standing on interactive tile
   if (here === 5 && !state.openedChests[`${state.floor}:${state.x},${state.y}`]) {
-    const key = `${state.x},${state.y}`;
-    const chest = floor.chests[key] || { loot: 'hp_potion', gold: 25, msg: 'You found a Health Potion!' };
-    state.openedChests[`${state.floor}:${key}`] = true;
-    state.gold += chest.gold;
-    addItemToInventory(chest.loot, 1);
-    state.stats.discoveries++;logJourney(floor.code+' — '+chest.msg);
-    playSfx('chest');
-    showMessage(`${chest.msg} (+${chest.gold}G)`, 3200);
-    saveGame(false);updateHUD();awardExpeditionXP(15+state.floor*8,'Treasure discovered');
+    openTreasureChest();
     return;
   }
   if (here === 6) {
@@ -2318,6 +2410,7 @@ function isModalClosed() {
 
 function closeModal() {
   document.getElementById('modal-overlay').classList.add('hidden');
+  if(state&&!battle&&inQuestTown()&&townTab==='merchant')renderTownBody();
 }
 
 let selectedInvHero = 0;
@@ -2492,13 +2585,13 @@ function openModal(type) {
           if (!it) return '';
           const isEquip = ['weapon', 'armor', 'offhand', 'accessory'].includes(it.type);
           const statBadges = [];
-          ['atk','def','mag','res','spd','crit','hp','mp'].forEach(k => {
+          ['atk','def','mag','res','spd','crit','eva','hp','mp'].forEach(k => {
             if (it[k]) statBadges.push(`${k.toUpperCase()} ${it[k] > 0 ? '+' : ''}${it[k]}`);
           });
           return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/40 border border-white/10 text-xs">
             <div class="min-w-0">
               <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400 font-normal">x${entry.qty}</span></div>
-              <div class="text-[10px] text-zinc-400 truncate">${it.desc} ${statBadges.join(' • ')}</div>
+              <div class="text-[10px] text-zinc-400">${it.desc} ${statBadges.join(' • ')}</div>
             </div>
             <div class="shrink-0">
               ${isEquip ? `<button onclick="equipItem(${selectedInvHero}, '${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Equip</button>` : ''}
@@ -2507,8 +2600,10 @@ function openModal(type) {
           </div>`;
         }).join('');
 
+    const returnShop=inQuestTown()?townTab==='merchant':livingHere()?.kind==='merchant';
     body.innerHTML = `<div class="flex flex-col gap-3">
-      <div class="flex gap-1 border-b border-amber-500/30">${hTabs}</div>
+      ${returnShop?'<button onclick="returnToMerchant()" class="nav-btn px-3 py-2 rounded-lg text-sm self-start">Return to merchant</button>':''}
+      <div class="flex flex-wrap gap-1 border-b border-amber-500/30">${hTabs}</div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${slotsHtml}</div>
       <div class="font-display text-xs text-amber-300 uppercase tracking-wider mt-1">Shared Pack</div>
       <div class="flex flex-col gap-1.5">${bagHtml}</div>
@@ -3242,7 +3337,7 @@ function openHeroProgress(index) {
   else if(hero?.sp>0)openSkillProgress(index);
   else {partyModalTab='stats';openModal('party');}
 }
-function showLevelUpModal(leveledDetails) {
+function showLevelUpModal(leveledDetails,extraHTML="") {
   const promotion=leveledDetails.some(d=>d.unlockedPromo);
   const learns=leveledDetails.some(d=>d.spells>0);
   const first=state.party.findIndex(h=>h.id===leveledDetails[0].id);
@@ -3252,6 +3347,7 @@ function showLevelUpModal(leveledDetails) {
   overlay.classList.remove('hidden');
   title.textContent = '★ Level Up! ★';
   body.innerHTML = `<div class="flex flex-col gap-3">
+    ${extraHTML}
     ${leveledDetails.map(d => `
       <div class="rounded-lg border border-amber-400/50 bg-black/55 p-3 flex flex-col gap-1.5">
         <div class="flex items-center justify-between">
@@ -3409,68 +3505,7 @@ function randomizePartyNames() {
   renderCharCreate();
 }
 
-function renderCharCreate() {
-  const grid = document.getElementById('char-create-grid');
-  grid.innerHTML = charDraft.map((d, idx) => {
-    const tpl = CLASS_TEMPLATES[d.role];
-    const statKeys = ['str','dex','int','vit','spd'];
-    // Class baseline primary stats for displaying actual Wizardry-style numbers
-    const classBase = {
-      Fighter: { str: 14, dex: 10, int: 6,  vit: 13, spd: 9  },
-      Rogue:   { str: 10, dex: 15, int: 8,  vit: 9,  spd: 14 },
-      Cleric:  { str: 9,  dex: 9,  int: 13, vit: 11, spd: 10 },
-      Mage:    { str: 6,  dex: 10, int: 15, vit: 8,  spd: 11 },
-    }[d.role];
-    return `<div class="glass-panel rounded-xl p-3.5 flex flex-col gap-2.5 border border-amber-500/30">
-      <div class="flex items-center justify-between gap-2">
-        <input type="text" value="${d.name}" maxlength="14" oninput="charDraft[${idx}].name=this.value" class="flex-1 bg-black/50 border border-amber-500/30 rounded px-2.5 py-1 text-sm font-display font-bold text-amber-200 focus:outline-none focus:border-amber-300" />
-        <button onclick="charDraft[${idx}].row=charDraft[${idx}].row==='front'?'back':'front';renderCharCreate()" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${d.row} Row</button>
-      </div>
-      <div class="flex flex-wrap gap-1.5">
-        ${Object.keys(CLASS_TEMPLATES).map(cls => `
-          <button onclick="charDraft[${idx}].role='${cls}';renderCharCreate()" class="px-2.5 py-1 rounded text-xs font-bold border ${d.role === cls ? 'bg-amber-900/55 border-amber-300 text-amber-100' : 'bg-black/45 border-white/10 text-zinc-400'}">${CLASS_TEMPLATES[cls].icon} ${cls}</button>
-        `).join('')}
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
-        <span>${tpl.role} • Bonus Points Left: <b class="${(d.rolledMax || 4) >= 10 ? 'text-emerald-300' : 'text-amber-300'}">${d.pts}</b>${(d.rolledMax || 4) >= 10 ? ' <span class="text-emerald-400 font-bold">✦ High Roll!</span>' : ''}</span>
-        <div class="flex items-center gap-1.5">
-          <button onclick="rollBonusPoints(${idx})" class="gold-btn px-2 py-0.5 rounded text-[10px] font-bold">🎲 Roll</button>
-          <button onclick="charDraft[${idx}].pts=charDraft[${idx}].rolledMax||4;charDraft[${idx}].bonus={str:0,dex:0,int:0,vit:0,spd:0};renderCharCreate()" class="text-[10px] text-amber-400/80 hover:underline">Reset</button>
-        </div>
-      </div>
-      <div class="grid grid-cols-5 gap-1.5 text-center">
-        ${statKeys.map(k => {
-          const rb = (d.randBase && d.randBase[k]) || 0;
-          const totalMod = rb + d.bonus[k];
-          const actualVal = Math.max(1, classBase[k] + totalMod);
-          return `
-          <div class="bg-black/45 rounded p-1.5 border border-white/10 flex flex-col items-center gap-1">
-            <span class="text-[10px] uppercase text-zinc-400 font-bold">${k}</span>
-            <span class="text-sm font-bold tabular-nums ${d.bonus[k] > 0 ? 'text-amber-300' : rb > 0 ? 'text-emerald-300' : rb < 0 ? 'text-rose-300' : 'text-zinc-100'}">${actualVal}</span>
-            <div class="flex gap-1">
-              <button onclick="modDraftStat(${idx},'${k}',-1)" class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">-</button>
-              <button onclick="modDraftStat(${idx},'${k}',1)" class="w-5 h-5 rounded bg-amber-800/80 hover:bg-amber-700 text-xs font-bold">+</button>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function modDraftStat(idx, key, delta) {
-  const d = charDraft[idx];
-  if (delta > 0 && d.pts <= 0) return;
-  if (delta < 0 && d.bonus[key] <= 0) return;
-  d.bonus[key] += delta;
-  d.pts -= delta;
-  renderCharCreate();
-}
-
-function finishCharCreate() {
-  resetDungeonDoors();
-  state = normalizeExpedition(createInitialState());
-  state.party = charDraft.map((d, i) => {
+function createDraftHero(d,i) {
     const tpl = CLASS_TEMPLATES[d.role];
     const rb = d.randBase || { str: 0, dex: 0, int: 0, vit: 0, spd: 0 };
     const b = {
@@ -3506,7 +3541,72 @@ function finishCharCreate() {
       skills: [...tpl.skills],
       color: tpl.color
     };
-  });
+}
+
+function renderCharCreate() {
+  const grid = document.getElementById('char-create-grid');
+  grid.innerHTML = charDraft.map((d, idx) => {
+    const tpl = CLASS_TEMPLATES[d.role];
+    const statKeys = ['str','dex','int','vit','spd'];
+    const preview=getHeroStats(createDraftHero(d,idx),false);
+    // Class baseline primary stats for displaying actual Wizardry-style numbers
+    const classBase = {
+      Fighter: { str: 14, dex: 10, int: 6,  vit: 13, spd: 9  },
+      Rogue:   { str: 10, dex: 15, int: 8,  vit: 9,  spd: 14 },
+      Cleric:  { str: 9,  dex: 9,  int: 13, vit: 11, spd: 10 },
+      Mage:    { str: 6,  dex: 10, int: 15, vit: 8,  spd: 11 },
+    }[d.role];
+    return `<div class="draft-card glass-panel rounded-xl p-3.5 flex flex-col gap-2.5 border border-amber-500/30">
+      <div class="flex items-center justify-between gap-2">
+        <input type="text" value="${escapeSaveText(d.name)}" aria-label="Hero ${idx+1} name" maxlength="14" oninput="charDraft[${idx}].name=this.value" class="draft-name min-w-0 flex-1 bg-black/50 border border-amber-500/30 rounded px-2.5 py-1 text-sm font-display font-bold text-amber-200 focus:outline-none focus:border-amber-300" />
+        <button onclick="charDraft[${idx}].row=charDraft[${idx}].row==='front'?'back':'front';renderCharCreate()" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${d.row} Row</button>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${Object.keys(CLASS_TEMPLATES).map(cls => `
+          <button onclick="charDraft[${idx}].role='${cls}';renderCharCreate()" class="px-2.5 py-1 rounded text-xs font-bold border ${d.role === cls ? 'bg-amber-900/55 border-amber-300 text-amber-100' : 'bg-black/45 border-white/10 text-zinc-400'}">${CLASS_TEMPLATES[cls].icon} ${cls}</button>
+        `).join('')}
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+        <span>${tpl.role} • Bonus Points Left: <b class="${(d.rolledMax || 4) >= 10 ? 'text-emerald-300' : 'text-amber-300'}">${d.pts}</b>${(d.rolledMax || 4) >= 10 ? ' <span class="text-emerald-400 font-bold">✦ High Roll!</span>' : ''}</span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="rollBonusPoints(${idx})" class="gold-btn px-2 py-0.5 rounded text-[10px] font-bold">🎲 Roll</button>
+          <button onclick="charDraft[${idx}].pts=charDraft[${idx}].rolledMax||4;charDraft[${idx}].bonus={str:0,dex:0,int:0,vit:0,spd:0};renderCharCreate()" class="text-[10px] text-amber-400/80 hover:underline">Reset</button>
+        </div>
+      </div>
+      <div class="draft-stats grid grid-cols-5 gap-1.5 text-center">
+        ${statKeys.map(k => {
+          const rb = (d.randBase && d.randBase[k]) || 0;
+          const totalMod = rb + d.bonus[k];
+          const actualVal = Math.max(1, classBase[k] + totalMod);
+          return `
+          <div class="draft-stat bg-black/45 rounded p-1.5 border border-white/10 flex flex-col items-center gap-1">
+            <span title="${{str:"Strength: physical attack",dex:"Dexterity: critical hit and evasion",int:"Intelligence: magic, resistance and mana",vit:"Vitality: health and defense",spd:"Speed: turn order"}[k]}" class="draft-stat-label text-[10px] uppercase text-zinc-400 font-bold">${k}</span>
+            <span class="draft-stat-value text-sm font-bold tabular-nums ${d.bonus[k] > 0 ? 'text-amber-300' : rb > 0 ? 'text-emerald-300' : rb < 0 ? 'text-rose-300' : 'text-zinc-100'}">${actualVal}</span>
+            <div class="flex gap-1">
+              <button onclick="modDraftStat(${idx},'${k}',-1)" aria-label="Decrease ${k}" ${d.bonus[k]<=0?"disabled":""} class="draft-adjust w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">-</button>
+              <button onclick="modDraftStat(${idx},'${k}',1)" aria-label="Increase ${k}" ${d.pts<=0?"disabled":""} class="draft-adjust w-5 h-5 rounded bg-amber-800/80 hover:bg-amber-700 text-xs font-bold">+</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="draft-preview" aria-label="Starting combat stats">${[['HP',preview.maxHp],['MP',preview.maxMp],['ATK',preview.atk],['DEF',preview.def],['MAG',preview.mag],['RES',preview.res],['SPD',preview.spd],['CRIT',preview.crit+'%'],['EVA',preview.eva+'%']].map(([label,n])=>`<div><span>${label}</span><b>${n}</b></div>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function modDraftStat(idx, key, delta) {
+  const d = charDraft[idx];
+  if (delta > 0 && d.pts <= 0) return;
+  if (delta < 0 && d.bonus[key] <= 0) return;
+  d.bonus[key] += delta;
+  d.pts -= delta;
+  renderCharCreate();
+}
+
+function finishCharCreate() {
+  resetDungeonDoors();
+  state = normalizeExpedition(createInitialState());merchantHeroIndex=0;merchantCompareId=null;
+  state.party = charDraft.map(createDraftHero);
   state.party.forEach(h=>initializeProgression(h,true));normalizeExpedition(state);
   camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
   markExplored();
@@ -3545,6 +3645,29 @@ function descendFromTown() {
   saveGame(false);
 }
 
+let merchantHeroIndex=0,merchantCompareId=null;
+const GEAR_SLOTS=['weapon','armor','offhand','accessory'];
+function merchantGearDelta(hero,id){
+  const item=ITEMS[id];if(!item||!GEAR_SLOTS.includes(item.type))return [];
+  const before=getHeroStats(hero),after=getHeroStats({...hero,equip:{...hero.equip,[item.type]:id}});
+  return ['atk','def','mag','res','spd','crit','eva','maxHp','maxMp'].filter(k=>after[k]!==before[k]).map(k=>({label:k==='maxHp'?'HP':k==='maxMp'?'MP':k.toUpperCase(),value:after[k]-before[k]}));
+}
+function selectMerchantHero(i){if(!state.party[i])return;merchantHeroIndex=i;refreshMerchantGear();}
+function compareMerchantItem(id){if(id!==null&&(!ITEMS[id]||!GEAR_SLOTS.includes(ITEMS[id].type)))return;merchantCompareId=merchantCompareId===id?null:id;refreshMerchantGear(true);}
+function refreshMerchantGear(scroll=false){
+  const panel=document.getElementById(inQuestTown()?'town-merchant-gear-panel':'living-merchant-gear-panel');if(panel){panel.innerHTML=merchantGearHTML();if(scroll)panel.scrollIntoView?.({block:'nearest',behavior:'smooth'});}
+}
+function merchantInventory(){selectedInvHero=merchantHeroIndex;openModal('inventory');}
+function returnToMerchant(){if(inQuestTown()){openTownHub('merchant');return;}const e=livingHere();if(e?.kind==='merchant')renderLivingEncounter(e);}
+function merchantGearHTML(){
+  const h=state.party[merchantHeroIndex]||state.party[0],st=getHeroStats(h),item=ITEMS[merchantCompareId];
+  const tabs=state.party.map((hero,i)=>`<button onclick="selectMerchantHero(${i})" aria-pressed="${hero===h}" class="merchant-hero-tab nav-btn rounded-lg p-2 text-left ${hero===h?'border-amber-300 bg-amber-900/35':''}"><b class="block text-amber-100">${escapeSaveText(hero.name)}</b><span class="block text-xs text-zinc-400">${hero.promo||hero.role} · Lv${hero.lv}</span></button>`).join('');
+  return `<section class="merchant-equipment glass-panel rounded-xl border border-amber-500/25 p-3 flex flex-col gap-3"><div class="flex items-center justify-between gap-2"><h3 class="font-display text-amber-200 font-bold">Party equipment</h3><span class="text-xs text-zinc-400">${escapeSaveText(h.name)}</span></div><div class="grid grid-cols-2 gap-2">${tabs}</div><div class="grid grid-cols-4 gap-1 text-center text-xs">${[['ATK',st.atk],['DEF',st.def],['MAG',st.mag],['RES',st.res]].map(([k,v])=>`<div class="rounded bg-black/40 py-2"><span class="block text-zinc-400">${k}</span><b class="text-amber-100 text-sm">${v}</b></div>`).join('')}</div>
+    <div class="flex flex-col gap-2">${GEAR_SLOTS.map(slot=>{const it=ITEMS[h.equip[slot]];return `<div class="merchant-slot rounded-lg border ${item?.type===slot?'border-amber-400/60':'border-white/10'} bg-black/40 p-2"><span class="text-xs text-zinc-400 capitalize">${slot}</span><b class="block ${it?'rarity-'+it.rarity:'text-zinc-500'}">${it?.name||'Empty'}</b>${it?`<p class="text-xs text-zinc-300">${itemStatsText(it)||it.desc}</p>`:''}</div>`;}).join('')}</div>
+    ${item?`<div class="rounded-lg border border-sky-500/40 bg-sky-950/25 p-3"><div class="flex items-start justify-between gap-2"><b class="rarity-${item.rarity}">${item.name}</b><button class="nav-btn px-2 py-1 rounded text-xs" onclick="compareMerchantItem(null)" aria-label="Clear comparison">Clear</button></div><div class="text-xs text-zinc-400 mt-1">If equipped instead of ${ITEMS[h.equip[item.type]]?.name||'empty '+item.type}</div><div class="flex flex-wrap gap-2 mt-2">${merchantGearDelta(h,item.id).map(d=>`<span class="${d.value>0?'text-emerald-300':'text-rose-300'} text-sm font-bold">${d.label} ${d.value>0?'+':''}${d.value}</span>`).join('')||'<span class="text-xs text-zinc-300">No stat change</span>'}</div></div>`:'<p class="text-xs text-zinc-400">Choose Compare on an item to see the effect of replacing equipped gear.</p>'}
+    <button onclick="merchantInventory()" class="nav-btn py-2 rounded-lg text-sm">Manage gear & pack</button></section>`;
+}
+function merchantCompareButton(id){return GEAR_SLOTS.includes(ITEMS[id]?.type)?`<button onclick="compareMerchantItem('${id}')" class="nav-btn px-2 py-1.5 rounded text-xs shrink-0">Compare</button>`:'';}
 function renderTownBody() {
   const body = document.getElementById('town-body');
   if(townTab==='quests'){body.innerHTML=questJournalHTML();}
@@ -3585,13 +3708,13 @@ function renderTownBody() {
     const buyList = MERCHANT_STOCK.map(id => {
       const it = ITEMS[id];
       const price = getItemPrice(id);
-      const stats = ['atk','def','mag','res','spd','crit','hp','mp'].filter(k => it[k]).map(k => `${k.toUpperCase()}+${it[k]}`).join(' ');
+      const stats=itemStatsText(it);
       return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/45 border border-white/10 text-xs">
         <div class="min-w-0">
           <div class="font-semibold rarity-${it.rarity}">${it.name}</div>
-          <div class="text-[10px] text-zinc-400 truncate">${stats || it.desc}</div>
+          <div class="text-xs text-zinc-400">${stats || it.desc}</div>
         </div>
-        <button onclick="townBuy('${id}', ${price})" ${state.gold < price ? 'disabled' : ''} class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold shrink-0">${price}G</button>
+        <div class="flex flex-wrap justify-end gap-1">${merchantCompareButton(id)}<button onclick="townBuy('${id}', ${price})" ${state.gold < price ? 'disabled' : ''} class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold shrink-0">${price}G</button></div>
       </div>`;
     }).join('');
     const sellList = state.inventory.filter(e => ITEMS[e.id] && ITEMS[e.id].type !== 'key').map(e => {
@@ -3601,19 +3724,19 @@ function renderTownBody() {
         <div class="min-w-0">
           <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400">x${e.qty}</span></div>
         </div>
-        <button onclick="townSell('${e.id}', ${sellPrice})" class="nav-btn px-2.5 py-1 rounded text-[11px] font-bold text-amber-300 shrink-0">Sell ${sellPrice}G</button>
+        <div class="flex flex-wrap justify-end gap-1">${merchantCompareButton(e.id)}<button onclick="townSell('${e.id}', ${sellPrice})" class="nav-btn px-2.5 py-1 rounded text-[11px] font-bold text-amber-300 shrink-0">Sell ${sellPrice}G</button></div>
       </div>`;
     }).join('');
-    body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    body.innerHTML = `<div class="merchant-layout"><div class="merchant-lists">
       <div class="flex flex-col gap-1.5">
         <div class="font-display text-xs text-amber-300 uppercase tracking-wider mb-1">Buy Wares</div>
-        <div class="flex flex-col gap-1.5 max-h-96 overflow-y-auto pr-1">${buyList}</div>
+        <div class="flex flex-col gap-1.5">${buyList}</div>
       </div>
       <div class="flex flex-col gap-1.5">
         <div class="font-display text-xs text-amber-300 uppercase tracking-wider mb-1">Sell from Pack</div>
-        <div class="flex flex-col gap-1.5 max-h-96 overflow-y-auto pr-1">${sellList || `<div class="text-xs text-zinc-500 italic">Nothing to sell.</div>`}</div>
+        <div class="flex flex-col gap-1.5">${sellList || `<div class="text-xs text-zinc-500 italic">Nothing to sell.</div>`}</div>
       </div>
-    </div>`;
+    </div><aside id="town-merchant-gear-panel" class="merchant-gear-side">${merchantGearHTML()}</aside></div>`;
   } else if (townTab === 'guild') {
     body.innerHTML = renderPromotionOptions(false);
   }
@@ -3680,7 +3803,7 @@ function townRevive(heroId, cost) {
 }
 
 function townBuy(itemId, price) {
-  if (state.gold < price) return;
+  if (battle||!state||townTab!=='merchant'||!inQuestTown()||!MERCHANT_STOCK.includes(itemId)||price!==getItemPrice(itemId)||state.gold < price) return;
   state.gold -= price;
   addItemToInventory(itemId, 1);
   playSfx('chest');
@@ -3689,6 +3812,7 @@ function townBuy(itemId, price) {
 }
 
 function townSell(itemId, price) {
+  if(battle||!state||townTab!=='merchant'||!inQuestTown()||!ITEMS[itemId]||ITEMS[itemId].type==='key'||price!==Math.max(5,Math.floor(getItemPrice(itemId)*.5)))return;
   if (removeItemFromInventory(itemId, 1)) {
     state.gold += price;
     playSfx('chest');
@@ -3862,7 +3986,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.0.0</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.0.1</p>
   </div>`;
 }
 
@@ -3910,7 +4034,7 @@ function restoreSnapshot(snapshot, label) {
   document.getElementById('difficulty-picker').value=state.difficulty;
   state.openedChests ||= {};
   state.unlockedDoors ||= {};
-  resetDungeonDoors(state.unlockedDoors);applyQuestShortcut();
+  resetDungeonDoors(state.unlockedDoors);applyQuestShortcut();merchantHeroIndex=0;merchantCompareId=null;
   battle = null;
   partyEquipPicker = null;
   selectedInvHero = selectedTreeHero = 0;
@@ -3946,7 +4070,7 @@ function restoreNamedGame(id) {
 function startNewGame() {
   closeModal();
   resetDungeonDoors();
-  state = normalizeExpedition(createInitialState());
+  state = normalizeExpedition(createInitialState());merchantHeroIndex=0;merchantCompareId=null;
   camX = state.x + 0.5;
   camY = state.y + 0.5;
   camAngle = angleToTarget(state.dir);
