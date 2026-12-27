@@ -13,7 +13,7 @@ let confirmAnswer=true; const window={addEventListener(){},confirm(){return conf
 const math=Object.create(Math);math.random=()=>0.4;
 const sand={window,document:doc,localStorage,Math:math,console,requestAnimationFrame:()=>0,setTimeout:fn=>{scheduled.push(fn);return scheduled.length},clearTimeout(){}};
 vm.createContext(sand);
-vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,guardianPending,beginGuardian,validSnapshot,drawMinimap,skillDetails,xpRequired,gainExperience,combatXP,learnSpell,availableSpells,openSpellbook,castFieldSpell,spendSkillPoint,collectExplorationXP,enemyDamage,damageMultiplier,damageType,enemyStrike,cmdProtect,protectAlly,acceptSurrender,summonEnemy,periodicDamage,decayEffects,chooseEnemyTarget,cmdTactics,openSkillProgress,promoteHero,openHeroProgress,get floors(){return FLOORS}};',sand);
+vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,guardianPending,beginGuardian,validSnapshot,drawMinimap,skillDetails,xpRequired,gainExperience,combatXP,learnSpell,availableSpells,openSpellbook,castFieldSpell,spendSkillPoint,collectExplorationXP,enemyDamage,damageMultiplier,damageType,enemyStrike,cmdProtect,protectAlly,acceptSurrender,summonEnemy,periodicDamage,decayEffects,chooseEnemyTarget,cmdTactics,openSkillProgress,promoteHero,openHeroProgress,livingHere,livingAt,openLivingEncounter,chooseLivingAction,buyLivingItem,spawnLivingEncounter,advancePatrol,livingTile,escapeBattle,get fixedContacts(){return LIVING_FIXED},get floors(){return FLOORS}};',sand);
 const g=window.testGame;
 const legacy=g.createInitialState();
 legacy.party[0].lv=3;legacy.party[0].xp=47;legacy.gold=321;
@@ -225,3 +225,28 @@ assert(mirror.charging);assert(g.battle.enemies.some(e=>e.summoned&&e.id==='wrai
 g.startNewGame();g.startBattle(['vault_colossus'],true,null,3);const vault=g.battle.enemies[0];vault.hp=vault.maxHp*.5;enemyTurn(vault);g.runEnemyTurn(vault.uid);assert(vault.charging&&vault.guarding);
 g.startNewGame();g.startBattle(['eclipse_oracle'],true,null,4);const oracle=g.battle.enemies[0];oracle.hp=oracle.maxHp*.5;enemyTurn(oracle);g.runEnemyTurn(oracle.uid);assert(oracle.charging&&oracle.magicWard);
 console.log('PASS: distinct boss phase reinforcement, armored stance and magic ward.');
+
+// Living dungeon: authored positions, meaningful choices, limited stock, and no reward duplication.
+g.startNewGame();math.random=()=>.4;g.closeModal();
+for(const e of g.fixedContacts){
+  assert.equal(g.floors[e.floor].grid[e.y][e.x],0);
+  const floor=g.floors[e.floor],queue=[[floor.startX,floor.startY]],seen=new Set();
+  while(queue.length){const [x,y]=queue.shift(),key=x+','+y;if(seen.has(key)||floor.grid[y]?.[x]===undefined||[1,2].includes(floor.grid[y][x]))continue;seen.add(key);queue.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
+  assert(seen.has(e.x+','+e.y),'Unreachable contact '+e.id);
+}
+function visit(id){const e=g.fixedContacts.find(e=>e.id===id);g.closeModal();Object.assign(g.state,{floor:e.floor,x:e.x,y:e.y});g.openLivingEncounter();}
+visit('cartographer');assert.equal(g.livingHere().kind,'aid');g.addItemToInventory('hp_potion');const aidQty=qty(),aidGold=g.state.gold;
+assert(g.chooseLivingAction('help'));assert.equal(qty(),aidQty-1);assert.equal(g.state.gold,aidGold+15);assert.equal(g.state.living.reputation,2);assert(!g.livingHere());assert(!g.chooseLivingAction('help'));assert(g.state.living.clues.length);
+visit('merchant');g.state.gold=1000;const merchantKey=g.livingHere().key;
+assert(g.buyLivingItem('hp_potion'));assert.equal(g.state.living.stock[merchantKey].hp_potion.qty,2);
+assert(g.buyLivingItem('hp_potion'));assert(g.buyLivingItem('hp_potion'));assert(!g.buyLivingItem('hp_potion'));g.state.gold=0;assert(!g.buyLivingItem('mp_potion'));g.closeModal();
+assert(g.saveNamedGame('Living dungeon'));const livingSave=g.readNamedSaves().find(s=>s.name==='Living dungeon');g.startNewGame();assert(g.restoreNamedGame(livingSave.id));assert.equal(g.state.living.stock[merchantKey].hp_potion.qty,0);assert.equal(g.state.living.reputation,2);assert.equal(g.state.living.resolved['fixed:cartographer'],'Traveler aided');
+visit('prisoner');assert(g.chooseLivingAction('fight'));assert(g.battle.livingEncounter);g.escapeBattle('Escaped');assert(g.livingHere());assert(!g.state.living.resolved['fixed:prisoner']);g.openLivingEncounter();g.chooseLivingAction('fight');g.endBattle(true);assert.equal(g.state.living.resolved['fixed:prisoner'],'Keeper freed');assert(!g.livingHere());g.closeModal();
+console.log('PASS: six reachable authored contacts, healing supply cost, reputation, clues, finite merchant stock, persistent named snapshots and battle resolution only on victory.');
+g.startNewGame();g.closeModal();g.state.stats.steps=50;g.state.stats.wins=2;g.state.x=13;g.state.y=2;math.random=()=>.20;
+assert(g.spawnLivingEncounter());const discovery=g.livingHere();assert(discovery&&discovery.key.startsWith('dynamic:'));assert(!g.spawnLivingEncounter());g.openLivingEncounter();
+if(discovery.kind==='merchant')assert(g.chooseLivingAction('withdraw'));else assert(g.chooseLivingAction('withdraw')||g.chooseLivingAction('leave'));
+assert(!g.spawnLivingEncounter());g.closeModal();g.state.stats.steps=80;g.state.x=14;g.state.y=2;g.advancePatrol();const patrol=g.state.living.patrols[0];assert(patrol);assert(g.livingTile(0,patrol.x,patrol.y));
+g.state.stats.steps=82;g.advancePatrol();const moved=g.state.living.patrols[0];assert.equal(Math.abs(patrol.x-moved.x)+Math.abs(patrol.y-moved.y),1);Object.assign(g.state,{x:moved.x,y:moved.y});assert.equal(g.livingHere().kind,'patrol');g.openLivingEncounter();math.random=()=>0;assert(g.chooseLivingAction('hide'));assert(!g.livingHere());
+const oldSnapshot=JSON.parse(JSON.stringify(g.snapshotGame()));delete oldSnapshot.living;local.set('sanctum_mad_overlord_save_v1',JSON.stringify(oldSnapshot));assert(g.restoreFromSave());assert(g.state.living&&g.state.living.reputation===0);assert.equal(g.state.party[0].lv,oldSnapshot.party[0].lv);
+console.log('PASS: contextual dynamic discovery gating, safe patrol movement and evasion, pre-v1.9 save migration.');

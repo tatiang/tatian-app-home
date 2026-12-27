@@ -32,4 +32,6 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v1.8.0 (2026-12-26): tactical combat with weapon and elemental damage affinities, enemy roles and morale, status effects, tactical protection/counterattacks, contextual initiative, and unique guardian phases. The class progression and spellbook from v1.7 remain compatible. See roadmap for future work.
+v1.9.0 (2026-12-26): living dungeon with six authored contacts, weighted dynamic encounters, roaming patrols, finite traveling-merchant stock, noncombat decisions, persistent reputation and journal clues. Existing v1.7 progression and v1.8 tactical combat remain compatible; older saves initialize the new living-dungeon state automatically.
+
+Use SPACE or the contextual action to speak, trade or investigate a contact. Teal map dots mark contacts, amber dots merchants and rose dots threats. Patrols and dynamic discoveries may open an encounter automatically. Named saves preserve all expedition decisions and inventories.

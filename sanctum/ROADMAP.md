@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-26 • Current release: v1.8.0
+Last updated: 2026-12-26 • Current release: v1.9.0
 
 ## Design direction
 
@@ -12,8 +12,8 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | --- | --- | --- |
 | 1.7 | Implemented (balance playtest pending) | Class-specific XP, slower advancement, spell tiers and spellbook, field spells, expanded level-gated skill trees, exploration XP |
 | 1.8 | Implemented (balance playtest pending) | Tactical combat, distinct enemy behavior, elemental damage, status conditions, initiative, counterattacks, enemy morale, boss phases |
-| 1.9 | Next | Living dungeon, NPCs, traveling merchants, rival adventurers, ambushes, dynamic events and discoveries |
-| 2.0 | Planned | Story and quests, branching decisions, NPC reputation and lasting consequences |
+| 1.9 | Implemented (balance playtest pending) | Living dungeon, NPCs, traveling merchants, rival adventurers, ambushes, dynamic events and discoveries |
+| 2.0 | Next | Story and quests, branching decisions, NPC reputation and lasting consequences |
 | 2.1 | Planned | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
 | 2.2 | Planned | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
 | 2.3 | Planned | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
@@ -50,13 +50,23 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Follow-up: evaluate damage affinity balance, boss phase intensity, and tactics readability in a full browser campaign. Later releases will extend equipment-specific effects and environmental encounters.
 
 
-## 1.9 — living dungeon
+## 1.9 — living dungeon (implemented)
 
 - Combine authored, fixed-room discoveries with weighted dynamic encounters based on floor, threat, party history and context.
 - Friendly/neutral/hostile NPCs: lost adventurers, merchants, prisoners, rival parties, wandering spirits, suspicious strangers.
 - Non-combat choices (investigate, talk, help, trade, withdraw) alongside combat.
 - Monster patrols and camps, clues, abandoned supplies and magic anomalies.
 - Persist resolution states; don't repeat unique rewards or produce nonsensical encounters.
+
+### Shipped in v1.9.0
+
+- Six unique authored contacts, one per floor: a wounded cartographer, a traveling merchant, a captive lantern keeper, a rival expedition, a wandering spirit and a suspicious pilgrim.
+- Seven weighted dynamic encounter types, with floor eligibility, expedition history, encounter pressure and reputation; a minimum 18-step discovery cooldown and at most one unresolved roaming discovery per floor.
+- Offer aid, trade, negotiate, investigate, scout, take hostile action or withdraw. Positive and negative reputation affect encounter weighting and merchant discounts. Merchants have finite inventory. A dynamic merchant can be dismissed permanently.
+- Persistent patrols move through ordinary floor tiles every other step, avoiding special tiles. Encounter them directly, hide (Rogues improve success), distract with gold or fight. Patrols do not respawn after victory.
+- Contacts and threats have map markers and original first-person sprites. The journal stores contact clues separately from the recent activity log; save snapshots retain choices, stock, reputation, dynamic encounters and patrol positions. Pre-1.9 saves migrate non-destructively.
+- Verified all fixed contacts are reachable and regression-tested one-time rewards, finite stock, escape versus victory, patrol movement, dynamic gating and older-save migration. Full campaign pacing and economy require browser playtests.
+- v2.0 builds on these contact IDs and clue records for quest chains, faction reputation and branching outcomes.
 
 ## 2.0 — narrative and quests
 

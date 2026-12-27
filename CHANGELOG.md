@@ -1,5 +1,12 @@
 # Changelog
 
+Dec 26, 2026 — Sanctum of the Mad Overlord 1.9.0
+
+- Introduce six authored contacts and seven weighted dynamic encounter types, including adventurers, traveling merchants, prisoners, spirits, camps, abandoned supplies and suspicious strangers.
+- Add noncombat decisions, paid offerings, aid, trade, clues, reputation, finite stock and once-only rewards. Roaming patrols move through the dungeon and can be fought, hidden from or distracted.
+- Add contact sprites, minimap markers and persistent journal clues. Retain existing named saves and initialize new state on legacy restore.
+- Extend regression checks for reachability, merchant limits, persistence, unique rewards, patrol movement, encounter gating and migration. Advance roadmap and Claude Code handoff to v2.0.
+
 Dec 26, 2026 — Sanctum of the Mad Overlord 1.8.0
 
 - Implement weapon and elemental affinities, attack accuracy, enemy formation, visible weaknesses/resistances, temporary combat effects and frozen-target synergies.
