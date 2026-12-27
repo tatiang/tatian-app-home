@@ -1,0 +1,57 @@
+// Seeded, heuristic combat scenarios. This is not a full exploration playthrough.
+const {g,math,sand,elements,resetScheduled}=require('./sanctum-smoke.test.cjs');
+const vm=require('vm');
+const api=vm.runInContext('({skills:SKILLS,tiers:SPELL_TIERS,monster:MONSTERS,executeHeroAction})',sand);
+function simulate(floor,level,seed,mode='adventurer',boss=false){
+  let rng=seed; math.random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
+  resetScheduled();elements.get('target-fx-layer').children=[];
+  g.selectDifficulty(mode);g.startNewGame();g.state.floor=floor;
+  for(let i=0;i<4;i++){
+    const h=g.state.party[i];
+    while(h.lv<level){let gain=h.nextXp;g.gainExperience(x=>x===h?gain:0)}
+    if(level>=3){g.promoteHero(i,0,true);g.closeModal();}
+    for(const t of api.tiers)if(t.level<=level)for(const id of t[h.role]||[])if(h.spellPicks>0&&g.availableSpells(h).includes(id)){g.learnSpell(i,id);g.closeModal()}
+    if(floor>=1&&level>=4){if(i===0)h.equip.weapon='steel_claymore';if(i===1)h.equip.weapon='shadow_dirk';if(i===2)h.equip.weapon='sun_mace';}
+    if(floor>=2&&level>=6){if(i===0)h.equip.weapon='runeblade';if(i===3)h.equip.weapon='frost_staff';}
+    if(floor>=4&&level>=10){if(i===0){h.equip.weapon='duskblade';h.equip.armor='sentinel_plate'}if(i===3)h.equip.weapon='starfall_staff';if(i===2)h.equip.weapon='aurora_mace'}
+    // Select a few ordinary skill passives to represent the available advancement.
+    const tree=vm.runInContext('SKILL_TREES',sand)[h.role];for(const n of tree){if(n.type==='passive'&&h.sp>=1){const prev=h.sp;g.spendSkillPoint(i,n.id);g.closeModal();if(h.sp===prev)continue;}}
+    let st=g.getHeroStats(h);h.hp=st.maxHp;h.mp=st.maxMp;
+  }
+  g.closeModal();
+  const enemies=boss?[g.floors[floor].guardian]:g.chooseEncounter();
+  g.startBattle(enemies,boss,null,boss?floor:null,!boss);const totalEnemy=g.battle.enemies.reduce((a,e)=>a+e.hp,0);let turns=0,enemyActs=0,rounds=1;
+  const totalHP=g.state.party.reduce((a,h)=>a+h.hp,0),totalMP=g.state.party.reduce((a,h)=>a+h.mp,0);
+  function skill(h,id,target){if(!h.skills.includes(id)||h.mp<api.skills[id].mp||g.battle.heroEffects[h.id].silence>0)return false;g.cmdSkills();g.pickSkill(id);if(g.battle?.mode==='target_enemy')g.selectEnemyTarget(target);if(g.battle?.mode==='target_ally')api.executeHeroAction(target);if(g.battle?.mode==='resolving')return true;g.cancelBattleChoice();return false}
+  function item(id,idx){if(!g.state.inventory.some(i=>i.id===id&&i.qty))return false;g.cmdItems();g.useBattleItem(id);if(g.battle?.mode==='item_target')g.applyBattleItem(idx);if(g.battle?.mode==='resolving')return true;g.cancelBattleChoice();return false}
+  while(g.battle&&turns++<220){
+    rounds=Math.max(rounds,g.battle.round);
+    if(g.battle.mode==='enemy'){enemyActs++;g.runEnemyTurn(g.battle.turnQueue[0].id);g.advanceTurn();continue}
+    if(g.battle.mode==='resolving'){g.advanceTurn();continue}
+    const h=g.currentHero();if(!h)break;
+    const alive=g.battle.enemies.filter(e=>e.hp>0),target=alive.reduce((best,e,i)=>e.hp<alive[best].hp?i:best,0);
+    const health=g.state.party.map((a,i)=>({i,h:a,r:a.hp/g.getHeroStats(a).maxHp})).sort((a,b)=>a.r-b.r);
+    let acted=false;
+    if(health[0].r===0)acted=item('revive_elixir',health[0].i);
+    if(!acted&&h.role==='Cleric'&&health[0].r<.55){
+      if(health.filter(a=>a.r<.65).length>=2)acted=skill(h,'radiant_pulse',0)||skill(h,'sanctuary',0);
+      if(!acted)acted=skill(h,'mend',health[0].i);
+    }
+    const charging=alive.find(e=>e.charging);
+    if(!acted&&charging){acted=skill(h,'shield_bash',alive.indexOf(charging))||skill(h,'ice_prison',alive.indexOf(charging));if(!acted){g.cmdDefend();acted=true}}
+    if(!acted&&health[0].r<.32&&health[0].r>0)acted=item('hp_potion',health[0].i);
+    if(!acted&&h.role==='Mage'&&alive.length>=2)acted=skill(h,'firestorm',0)||skill(h,'fireball',0)||skill(h,'lightning_arc',0)||skill(h,'tempest',0);
+    if(!acted&&h.role==='Mage')acted=skill(h,'frostbolt',target)||skill(h,'arcane_dart',target);
+    if(!acted&&h.role==='Cleric'&&alive.length>=2)acted=skill(h,'turn_undead',0);
+    if(!acted&&h.role==='Cleric')acted=skill(h,'holy_spark',target);
+    if(!acted&&h.role==='Rogue')acted=skill(h,'execute',target)||skill(h,'twin_strike',target);
+    if(!acted&&h.role==='Fighter')acted=skill(h,'blood_frenzy',target)||skill(h,'shield_bash',target);
+    if(!acted&&h.mp<7&&(h.role==='Mage'||h.role==='Cleric'))acted=item('mp_potion',g.state.party.indexOf(h));
+    if(!acted){g.cmdAttack();if(g.battle.mode==='target_enemy')g.selectEnemyTarget(target)}
+    if(g.battle)g.advanceTurn();
+  }
+  return {win:!g.battle&&g.state.party.some(h=>h.hp>0),rounds,enemyActs,enemyHP:totalEnemy,hp:Math.round(100*g.state.party.reduce((a,h)=>a+h.hp,0)/totalHP),mp:Math.round(100*g.state.party.reduce((a,h)=>a+h.mp,0)/totalMP),turns}
+}
+for(const [f,lv,mode,boss] of [[0,1,'adventurer',false],[0,3,'adventurer',true],[1,5,'adventurer',false],[2,6,'adventurer',false],[2,9,'adventurer',false],[2,9,'adventurer',true],[2,9,'story',false],[2,9,'veteran',false],[3,10,'adventurer',false],[4,12,'adventurer',false],[5,14,'adventurer',false],[5,14,'adventurer',true]]){
+ const records=Array.from({length:12},(_,i)=>simulate(f,lv,12345+i*7919,mode,boss));const mean=k=>Math.round(records.reduce((s,r)=>s+r[k],0)/records.length*10)/10;console.log({floor:f+1,lv,mode,boss,win:records.filter(r=>r.win).length,rounds:mean('rounds'),enemyActs:mean('enemyActs'),enemyHP:mean('enemyHP'),hp:mean('hp'),mp:mean('mp')})
+}

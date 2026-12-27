@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.1.2
+
+- Rebalance all six dungeon floors with fixed strength bands, mixed tactical formations, bounded elite variants, front-line area cover, proactive protection of healers, and tougher guardians with earlier telegraphed phases.
+- Reduce excessive area attacks and mass healing, rebalance selected advanced spell costs and gear bonuses, and reduce XP, gold and loot farming. Preserve saved party progression, gear ownership, and all authored rewards.
+- Extend automated regression coverage and add a reproducible seeded combat simulation. Full expedition playtesting remains pending.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.1.1
 
 - Renumber living combat targets from 1 in on-screen order and make number keys and clicks resolve the correct stable enemy ID, including after deaths and summons.

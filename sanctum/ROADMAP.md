@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.1.1
+Last updated: 2026-12-27 • Current release: v2.1.2
 
 ## Design direction
 
@@ -19,6 +19,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.0.3 | Implemented | Item category labels in inventory, merchant stock, selling and comparisons |
 | 2.1 | Implemented (balance playtest pending) | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
 | 2.1.1 | Implemented | Consecutive living-enemy combat targeting; document B3F balance feedback |
+| 2.1.2 | Implemented (expedition playtest pending) | Fixed floor bands, mixed formations, elites, stronger guardians, XP/loot/spell/equipment rebalance |
 | 2.2 | Next | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
 | 2.3 | Planned | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
 
@@ -121,10 +122,15 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Exploration & Map Notes records inscriptions, discoveries and personal annotations; map symbols identify features only when explored/revealed. Reveal Secrets and Frostbolt have actual utility. Wrong puzzle choices may be retried; environmental hazards are difficulty-scaled, nonlethal single-use incidents.
 - All new state is saved per expedition; original routes are never closed. Automated tests cover site uniqueness, reachable guardian routes, quest/contact nonoverlap, hazards, resource costs, secret caches, both shifting routes, optional boss rewards, notes and migration. Full campaign balance and browser playtesting still pending.
 
-## Balance feedback — 2026-12-27
+## 2.1.2 — combat and progression balance (implemented)
 
-- A level 9 party on B3F in v2.0.3 reported trivial encounters. B3F has fixed level 3–6 enemies, low enemy counts, and no party-level stat adjustment. Gear, level growth and spell multipliers stack while enemy stats remain fixed.
-- Prioritize testing encounter and guardian tuning before adding more powerful loot. Consider bounded elite variants, diverse groups and floor-specific level bands instead of universal scaling. Review XP/reward progression, damage formulas and mitigation jointly. Do not retroactively remove earned levels or gear. This is a proposed balance pass, not a difficulty change shipped in v2.1.1.
+- Motivated by a level 9 B3F party reporting trivial encounters. Fixed floor strength, not automatic level matching; B1 remains easy for veterans.
+- B3 regular foes have 2.35× their original base HP on Adventurer, 42% higher attack/magic, +5 DEF/RES and +6 speed. Most encounters contain mixed groups of two to four; deeper floors continue the ramp. Story difficulty softens the ramp and group size.
+- Elites are distinctly labeled, stronger variants; chance rises slightly above the floor's level band (B3–B6 only) and is capped at 50%. Defenders cover rear ranks against area attacks and protect healers proactively.
+- Tougher guardians, earlier telegraphed phases at 72% HP for B3+ guardians and optional bosses. Preserve counters and interruption. Review high-damage spells, mass healing and outlier gear; preserve every earned level, item and learned spell.
+- Diminishing XP from trivial enemies, formation reward discounts, and reduced farming rewards; retain authored one-time rewards. XP thresholds and class curves are unchanged.
+- Seeded heuristic combat scenarios (12 per case) compare the previous and current balance: level 9 B3F ordinary fights averaged 1.0→1.7 rounds; Mirror Regent 1.0→4.1 rounds; level 14 Malakor 3.3→8.0 rounds. All tested fully rested parties won; actual expedition resource attrition and difficulty for under-equipped parties remain to be playtested.
+- New regression tests verify fixed bands, bounded elites, mixed formations, difficulty modes, actual cover damage, revised costs, guardian stats, XP reduction and save preservation.
 
 ## 2.2 — loot, town, companions
 

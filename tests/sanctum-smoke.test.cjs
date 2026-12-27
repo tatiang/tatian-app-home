@@ -419,3 +419,46 @@ console.log('PASS: separate discoverable inscriptions, once-only discovery credi
 g.startNewGame();solve('eclipse_brazier');solve('eclipse_shift','shift0');g.saveNamedGame('Shift north');const shiftingSave=g.readNamedSaves().find(s=>s.name==='Shift north');solve('eclipse_shift','shift1');assert.equal(g.floors[4].grid[4][6],0);assert(g.restoreNamedGame(shiftingSave.id));assert.equal(g.floors[4].grid[2][6],0);assert.equal(g.floors[4].grid[4][6],1);assert.equal(g.state.exploration.shift.eclipse_shift,0);
 g.startNewGame();assert.equal(g.floors[4].grid[2][6],1);for(let f=0;f<6;f++){Object.assign(g.state,{floor:f,x:g.floors[f].startX,y:g.floors[f].startY,dir:g.floors[f].startDir});ex.mark();g.renderDungeon(100);g.drawMinimap(elements.get('minimap-canvas'));}
 console.log('PASS: shifting walls use the selected named save, reset for new expeditions, and all six exploration overlays render through the canvas smoke harness.');
+
+// v2.1.2: floor bands, formations and elites do not continuously match party levels.
+const bal=vm.runInContext('({profiles:FLOOR_BALANCE,formations:FLOOR_FORMATIONS,monsters:MONSTERS,makeEnemy,eliteChance,formationCover,skills:SKILLS})',sand);
+g.selectDifficulty('adventurer');g.startNewGame();g.closeModal();
+const lowSkeleton=bal.makeEnemy('skeleton',0);g.state.party.forEach(h=>h.lv=9);
+assert.equal(bal.makeEnemy('skeleton',0).hp,lowSkeleton.hp);assert.equal(bal.eliteChance(),0);
+g.state.floor=2;
+const b3Enemy=bal.makeEnemy('skeleton',0);assert(b3Enemy.hp>2*lowSkeleton.hp);assert(b3Enemy.atk>lowSkeleton.atk);
+const veteranElite=bal.makeEnemy('skeleton',0,false,true);assert(veteranElite.hp>b3Enemy.hp&&veteranElite.atk>b3Enemy.atk);assert(veteranElite.name.startsWith('Elite '));
+const highChance=bal.eliteChance();g.state.party.forEach(h=>h.lv=6);assert.equal(bal.makeEnemy('skeleton',0).hp,b3Enemy.hp);assert(bal.eliteChance()<highChance);
+g.state.party.forEach(h=>h.lv=99);assert(bal.eliteChance()<=.50);assert.equal(bal.makeEnemy('skeleton',0).hp,b3Enemy.hp);
+let randSeed=20261227;math.random=()=>((randSeed=(Math.imul(randSeed,1664525)+1013904223)>>>0)/4294967296);
+const groups=Array.from({length:200},()=>g.chooseEncounter());assert(groups.every(a=>a.length>=2&&a.length<=4));assert(groups.some(a=>a.length===4));assert(groups.some(a=>a.includes('skeleton')&&a.includes('cultist')));
+for(const group of bal.formations.flat())assert(group.every(id=>bal.monsters[id]));
+g.state.difficulty='story';assert(bal.makeEnemy('skeleton',0).hp<b3Enemy.hp);assert(Array.from({length:50},()=>g.chooseEncounter()).every(a=>a.length<=2));
+g.state.difficulty='veteran';assert(bal.makeEnemy('skeleton',0).hp>b3Enemy.hp);
+g.state.difficulty='adventurer';math.random=()=>.1;g.startBattle(['skeleton','cultist','wraith'],false,null,null,true);
+assert.equal(g.battle.enemies.filter(e=>e.elite).length,1);
+assert(elements.get('enemy-stage').innerHTML.includes('ELITE'));
+assert(bal.formationCover(g.battle.enemies[1]));g.battle.enemies[0].hp=0;assert(!bal.formationCover(g.battle.enemies[1]));
+console.log('PASS: fixed floor scaling, bounded elite probability, valid varied formations, Story/Adventurer/Veteran differentiation and elite labeling.');
+
+function castAtCoveredWraith(covered){
+  g.startNewGame();g.state.floor=2;g.startBattle(['skeleton','wraith']);
+  if(!covered)g.battle.enemies[0].hp=0;
+  const mage=g.state.party[3];mage.skills.push('fireball');mage.mp=100;
+  heroTurn(mage);math.random=()=>.4;const foe=g.battle.enemies[1],before=foe.hp;
+  g.cmdSkills();g.pickSkill('fireball');return before-foe.hp;
+}
+const coveredDamage=castAtCoveredWraith(true),exposedDamage=castAtCoveredWraith(false);
+assert(coveredDamage<exposedDamage&&coveredDamage>=exposedDamage*.70);
+assert.equal(bal.skills.fireball.mp,16);assert.equal(bal.skills.firestorm.mp,26);assert.equal(bal.skills.radiant_pulse.heal,1.2);
+assert.equal(g.items.frost_staff.mag,18);
+g.startNewGame();g.state.floor=2;assert(bal.makeEnemy('mirror_regent',0).hp>=1000);g.state.floor=5;assert(bal.makeEnemy('malakor',0).hp>=2400);
+g.state.floor=2;const mob=bal.makeEnemy('wraith',0);assert(g.combatXP({lv:15},[mob])<g.combatXP({lv:6},[mob])*.2);
+assert(g.combatXP({lv:6},[mob,mob,mob,mob])<4*g.combatXP({lv:6},[mob]));
+assert.equal(g.combatXP({lv:50},[{...mob,summoned:true}]),0);
+console.log('PASS: actual area cover damage reduction, revised spells and equipment stats, stronger guardians, diminishing weak/group XP, no summon farming.');
+g.startNewGame();g.state.floor=2;g.state.party[0].lv=9;g.state.party[0].xp=123;g.state.party[0].equip.weapon='runeblade';g.addItemToInventory('frost_staff');
+g.saveNamedGame('Balance patch save');const balanceSave=g.readNamedSaves().find(s=>s.name==='Balance patch save');
+g.startNewGame();assert(g.restoreNamedGame(balanceSave.id));assert.equal(g.state.party[0].lv,9);assert.equal(g.state.party[0].xp,123);assert.equal(g.state.party[0].equip.weapon,'runeblade');assert(g.state.inventory.some(i=>i.id==='frost_staff'));assert.equal(g.state.floor,2);
+console.log('PASS: v2.1.2 preserves named save levels, earned XP, equipment ownership and dungeon location.');
+module.exports={g,math,sand,elements,resetScheduled(){scheduled=[];}};

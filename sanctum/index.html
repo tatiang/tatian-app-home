@@ -208,7 +208,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.1.1 • Built Dec 27, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.1.2 • Built Dec 27, 2026</span>
       </div>
     </div>
 
@@ -300,7 +300,7 @@
           <div class="w-full max-w-md mb-3 flex flex-col gap-1 text-left">
             <label for="difficulty-picker" class="text-[11px] font-semibold text-amber-300 uppercase tracking-wider">Difficulty</label>
             <select id="difficulty-picker" onchange="selectDifficulty(this.value)" class="nav-btn p-2 rounded-lg text-sm w-full"><option value="story">Story</option><option value="adventurer" selected>Adventurer</option><option value="veteran">Veteran</option></select>
-            <p id="difficulty-description" class="text-[11px] text-zinc-400">A balanced expedition with meaningful resource decisions.</p>
+            <p id="difficulty-description" class="text-[11px] text-zinc-400">Mixed enemy formations, elites, and escalating floor difficulty.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-md">
             <button onclick="startNewGame()" class="gold-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase">
@@ -574,13 +574,13 @@ const ITEMS = {
   // Weapons
   iron_broadsword: { id: 'iron_broadsword', name: 'Iron Broadsword', type: 'weapon', rarity: 'common', atk: 8, desc: 'Reliable forged blade.' },
   steel_claymore: { id: 'steel_claymore', name: 'Steel Claymore', type: 'weapon', rarity: 'uncommon', atk: 15, spd: -1, desc: 'Heavy two-handed cleaver.' },
-  runeblade: { id: 'runeblade', name: 'Runed Edge', type: 'weapon', rarity: 'rare', atk: 24, mag: 6, crit: 5, desc: 'Etched with glowing runes.' },
+  runeblade: { id: 'runeblade', name: 'Runed Edge', type: 'weapon', rarity: 'rare', atk: 21, mag: 5, crit: 5, desc: 'Etched with glowing runes.' },
   twin_daggers: { id: 'twin_daggers', name: 'Twin Daggers', type: 'weapon', rarity: 'common', atk: 6, spd: 3, crit: 6, desc: 'Quick, balanced blades.' },
   shadow_dirk: { id: 'shadow_dirk', name: 'Shadow Dirk', type: 'weapon', rarity: 'rare', atk: 18, spd: 5, crit: 12, desc: 'Strikes from the dark.' },
   oak_mace: { id: 'oak_mace', name: 'Iron-Bound Mace', type: 'weapon', rarity: 'common', atk: 5, mag: 4, desc: 'Sanctified blunt weapon.' },
-  sun_mace: { id: 'sun_mace', name: 'Mace of Dawn', type: 'weapon', rarity: 'rare', atk: 14, mag: 14, desc: 'Radiates holy warmth.' },
+  sun_mace: { id: 'sun_mace', name: 'Mace of Dawn', type: 'weapon', rarity: 'rare', atk: 14, mag: 12, desc: 'Radiates holy warmth.' },
   ash_staff: { id: 'ash_staff', name: 'Ashwood Staff', type: 'weapon', rarity: 'common', atk: 3, mag: 8, desc: 'Carved apprentice staff.' },
-  frost_staff: { id: 'frost_staff', name: 'Staff of Frost', type: 'weapon', rarity: 'epic', atk: 8, mag: 22, res: 6, desc: 'Crowned with eternal ice.' },
+  frost_staff: { id: 'frost_staff', name: 'Staff of Frost', type: 'weapon', rarity: 'epic', atk: 8, mag: 18, res: 6, desc: 'Crowned with eternal ice.' },
 
   // Armor
   chainmail: { id: 'chainmail', name: 'Chainmail Hauberk', type: 'armor', rarity: 'common', def: 7, desc: 'Linked steel rings.' },
@@ -598,14 +598,14 @@ const ITEMS = {
   // Accessories
   brass_ring: { id: 'brass_ring', name: 'Ring of Vigor', type: 'accessory', rarity: 'common', hp: 15, desc: 'Grants a modest resilience.' },
   lucky_coin: { id: 'lucky_coin', name: 'Weighted Coin', type: 'accessory', rarity: 'uncommon', crit: 7, eva: 5, desc: 'Fortune favors the bold.' },
-  archmage_sigil: { id: 'archmage_sigil', name: 'Archmage Sigil', type: 'accessory', rarity: 'epic', mag: 12, mp: 20, desc: 'Pulsing with ancient power.' },
+  archmage_sigil: { id: 'archmage_sigil', name: 'Archmage Sigil', type: 'accessory', rarity: 'epic', mag: 10, mp: 20, desc: 'Pulsing with ancient power.' },
 
   // Relics from the deep floors
-  duskblade: {id:'duskblade',name:'Duskblade',type:'weapon',rarity:'epic',atk:34,crit:8,desc:'Obsidian edge forged beneath the vault.',price:520},
-  starfall_staff: {id:'starfall_staff',name:'Starfall Staff',type:'weapon',rarity:'epic',mag:34,res:8,mp:15,desc:'Channels the light of fallen stars.',price:560},
-  aurora_mace: {id:'aurora_mace',name:'Aurora Mace',type:'weapon',rarity:'epic',atk:24,mag:26,desc:'A radiant relic of the sunless deep.',price:535},
+  duskblade: {id:'duskblade',name:'Duskblade',type:'weapon',rarity:'epic',atk:30,crit:8,desc:'Obsidian edge forged beneath the vault.',price:520},
+  starfall_staff: {id:'starfall_staff',name:'Starfall Staff',type:'weapon',rarity:'epic',mag:29,res:8,mp:15,desc:'Channels the light of fallen stars.',price:560},
+  aurora_mace: {id:'aurora_mace',name:'Aurora Mace',type:'weapon',rarity:'epic',atk:22,mag:22,desc:'A radiant relic of the sunless deep.',price:535},
   nightweave: {id:'nightweave',name:'Nightweave Mantle',type:'armor',rarity:'epic',def:16,res:19,mag:8,hp:18,desc:'Layers of spell-resistant midnight silk.',price:505},
-  sentinel_plate: {id:'sentinel_plate',name:'Sentinel Plate',type:'armor',rarity:'epic',def:27,hp:35,res:9,desc:'Armour hammered from ancient vault steel.',price:550},
+  sentinel_plate: {id:'sentinel_plate',name:'Sentinel Plate',type:'armor',rarity:'epic',def:24,hp:35,res:9,desc:'Armour hammered from ancient vault steel.',price:550},
   eclipse_charm: {id:'eclipse_charm',name:'Eclipse Charm',type:'accessory',rarity:'epic',hp:30,mp:20,res:12,desc:'A shield against deep curses.',price:480},
   greater_tonic: {id:'greater_tonic',name:'Greater Health Tonic',type:'consumable',rarity:'uncommon',healHp:110,price:80,desc:'Restores 110 HP to one ally.'},
   // Consumables
@@ -648,23 +648,23 @@ const SKILLS = {
   // Fighter
   shield_bash: { id: 'shield_bash', name: 'Shield Bash', mp: 6, target: 'enemy', power: 1.35, stat: 'atk', desc: 'Heavy bash. Stuns ordinary enemies 55% of the time and bosses 20%; interrupts charged attacks.' },
   cleave: { id: 'cleave', name: 'Cleave', mp: 10, target: 'all_enemies', power: 1.05, stat: 'atk', desc: 'Sweeps all foes.' },
-  holy_aegis: { id: 'holy_aegis', name: 'Holy Aegis', mp: 12, target: 'all_allies', heal: 1.1, stat: 'def', desc: 'Heals all living allies and guards them until their next turn.' },
+  holy_aegis: { id: 'holy_aegis', name: 'Holy Aegis', mp: 12, target: 'all_allies', heal: .9, stat: 'def', desc: 'Heals all living allies and guards them until their next turn.' },
   blood_frenzy: { id: 'blood_frenzy', name: 'Blood Frenzy', mp: 14, target: 'enemy', power: 1.95, lifesteal: 0.35, stat: 'atk', desc: 'Savage strike that drains HP.' },
   // Rogue
   twin_strike: { id: 'twin_strike', name: 'Twin Strike', mp: 8, target: 'enemy', power: 0.9, hits: 2, stat: 'atk', desc: 'Two rapid slashes.' },
   shadowstep: { id: 'shadowstep', name: 'Shadowstep', mp: 12, target: 'enemy', power: 1.7, critBonus: 35, stat: 'atk', desc: 'High-crit lethal lunge.' },
   execute: { id: 'execute', name: 'Assassinate', mp: 15, target: 'enemy', power: 2.25, critBonus: 40, stat: 'atk', desc: 'Lethal backstab against foes.' },
-  war_ballad: { id: 'war_ballad', name: 'War Ballad', mp: 12, target: 'all_allies', heal: 1.25, stat: 'mag', desc: 'Bardic melody heals the party.' },
+  war_ballad: { id: 'war_ballad', name: 'War Ballad', mp: 12, target: 'all_allies', heal: 1.05, stat: 'mag', desc: 'Bardic melody heals the party.' },
   // Cleric
   mend: { id: 'mend', name: 'Mending Light', mp: 7, target: 'ally', heal: 2.2, stat: 'mag', field:'heal', desc: 'Heals one ally.' },
-  radiant_pulse: { id: 'radiant_pulse', name: 'Radiant Pulse', mp: 14, target: 'all_allies', heal: 1.5, stat: 'mag', field:'heal', desc: 'Heals the whole party.' },
+  radiant_pulse: { id: 'radiant_pulse', name: 'Radiant Pulse', mp: 14, target: 'all_allies', heal: 1.2, stat: 'mag', field:'heal', desc: 'Heals the whole party.' },
   turn_undead: { id: 'turn_undead', name: 'Turn Undead', mp: 10, target: 'all_enemies', power: 1.35, stat: 'mag', desc: 'Holy blast against foes.' },
   divine_smite: { id: 'divine_smite', name: 'Divine Smite', mp: 12, target: 'enemy', power: 1.8, stat: 'atk', desc: 'Templar mace blow + minor heal.', selfHeal: 18 },
-  sanctuary: { id: 'sanctuary', name: 'Sanctuary', mp: 18, target: 'all_allies', heal: 2.3, reviveAll: true, stat: 'mag', field:'heal', desc: 'Oracle mass heal & revives fallen.' },
+  sanctuary: { id: 'sanctuary', name: 'Sanctuary', mp: 18, target: 'all_allies', heal: 1.85, reviveAll: true, stat: 'mag', field:'heal', desc: 'Oracle mass heal & revives fallen.' },
   // Mage
   frostbolt: { id: 'frostbolt', name: 'Frostbolt', mp: 7, target: 'enemy', power: 1.65, stat: 'mag', desc: 'Piercing shard of ice.' },
-  fireball: { id: 'fireball', name: 'Fireball', mp: 14, target: 'all_enemies', power: 1.45, stat: 'mag', desc: 'Scorches all enemies.' },
-  tempest: { id: 'tempest', name: 'Arcane Tempest', mp: 20, target: 'all_enemies', power: 2.05, stat: 'mag', desc: 'Archmage elemental cataclysm.' },
+  fireball: { id: 'fireball', name: 'Fireball', mp: 16, target: 'all_enemies', power: 1.45, stat: 'mag', desc: 'Scorches all enemies.' },
+  tempest: { id: 'tempest', name: 'Arcane Tempest', mp: 24, target: 'all_enemies', power: 2.05, stat: 'mag', desc: 'Archmage elemental cataclysm.' },
   soul_drain: { id: 'soul_drain', name: 'Soul Drain', mp: 13, target: 'enemy', power: 1.9, lifesteal: 0.45, stat: 'mag', desc: 'Warlock shadow bolt draining HP.' },
   arcane_dart:{id:'arcane_dart',name:'Arcane Dart',mp:3,target:'enemy',power:1.05,stat:'mag',desc:'A reliable low-cost projectile.'},
   drowse:{id:'drowse',name:'Drowse',mp:5,target:'enemy',power:.45,stat:'mag',stunChance:.75,bossStunChance:.12,desc:'Light damage; 75% chance to interrupt and stun ordinary enemies for one turn (12% against bosses).'},
@@ -672,9 +672,9 @@ const SKILLS = {
   reveal_secrets:{id:'reveal_secrets',name:'Reveal Secrets',mp:6,target:'field',stat:'mag',field:'reveal',desc:'In the dungeon, reveals nearby map squares, concealed traps and false walls, plus hints at unopened treasure and discoveries.'},
   mana_ward:{id:'mana_ward',name:'Mana Ward',mp:9,target:'ally',stat:'mag',ward:2,desc:'Halves magical damage received by one ally for their next two turns.'},
   ice_prison:{id:'ice_prison',name:'Ice Prison',mp:15,target:'enemy',power:.85,stat:'mag',stunChance:1,bossStunChance:.3,stunTurns:2,desc:'Freezes ordinary enemies for two turns; blunt damage shatters ice and fire thaws it for bonus damage. Interrupts charged attacks. Bosses have a 30% chance to lose one turn.'},
-  firestorm:{id:'firestorm',name:'Firestorm',mp:22,target:'all_enemies',power:2.1,stat:'mag',desc:'A devastating wave of flame.'},
+  firestorm:{id:'firestorm',name:'Firestorm',mp:26,target:'all_enemies',power:2.1,stat:'mag',desc:'A devastating wave of flame.'},
   time_distortion:{id:'time_distortion',name:'Time Distortion',mp:23,target:'all_enemies',power:.7,stat:'mag',delay:true,desc:'Deals light damage and moves each unacted enemy to the end of the current round.'},
-  meteor:{id:'meteor',name:'Meteor',mp:32,target:'all_enemies',power:2.65,stat:'mag',desc:'Calls down a catastrophic meteor shower.'},
+  meteor:{id:'meteor',name:'Meteor',mp:36,target:'all_enemies',power:2.65,stat:'mag',desc:'Calls down a catastrophic meteor shower.'},
   star_lance:{id:'star_lance',name:'Star Lance',mp:27,target:'enemy',power:3.15,stat:'mag',desc:'Concentrates immense arcane power on one foe.'},
   holy_spark:{id:'holy_spark',name:'Holy Spark',mp:4,target:'enemy',power:1.05,stat:'mag',desc:'A low-cost bolt of radiant light.'},
   purify:{id:'purify',name:'Purify',mp:5,target:'ally',heal:.45,stat:'mag',cure:true,field:'heal',desc:'Cures poison and combat ailments; restores a little health.'},
@@ -683,8 +683,8 @@ const SKILLS = {
   silencing_word:{id:'silencing_word',name:'Silencing Word',mp:11,target:'enemy',power:.65,stat:'mag',desc:'A radiant seal that disrupts magical abilities and charged spells.'},
   radiant_spear:{id:'radiant_spear',name:'Radiant Spear',mp:15,target:'enemy',power:2.2,stat:'mag',desc:'Pierces one enemy with radiant magic.'},
   resurrection:{id:'resurrection',name:'Resurrection',mp:22,target:'ally',heal:1.85,stat:'mag',reviveAll:true,field:'heal',desc:'Revives a fallen ally or heals a living ally.'},
-  divine_bulwark:{id:'divine_bulwark',name:'Divine Bulwark',mp:23,target:'all_allies',heal:1.3,stat:'mag',guard:true,ward:2,desc:'Heals and guards every living ally, halving magical damage for two turns.'},
-  dawn_miracle:{id:'dawn_miracle',name:'Dawn Miracle',mp:32,target:'all_allies',heal:3.0,stat:'mag',reviveAll:true,cure:true,field:'heal',desc:'Restores health, revives the fallen and cures poison and combat ailments.'},
+  divine_bulwark:{id:'divine_bulwark',name:'Divine Bulwark',mp:23,target:'all_allies',heal:1.05,stat:'mag',guard:true,ward:2,desc:'Heals and guards every living ally, halving magical damage for two turns.'},
+  dawn_miracle:{id:'dawn_miracle',name:'Dawn Miracle',mp:32,target:'all_allies',heal:2.4,stat:'mag',reviveAll:true,cure:true,field:'heal',desc:'Restores health, revives the fallen and cures poison and combat ailments.'},
   oathlight:{id:'oathlight',name:'Oathlight',mp:15,target:'all_enemies',power:1.45,stat:'mag',desc:'Radiant light strikes all enemies. Unlocked by restoring the forgotten names; requires Cleric level 5 and a spell pick.'},
   seal_ward:{id:'seal_ward',name:'Seal Ward',mp:18,target:'all_allies',stat:'mag',ward:3,desc:'Halves incoming magic damage for three turns. Unlocked by repairing the eclipse seal; requires Mage level 8 and a spell pick.'},
   radiant_judgment:{id:'radiant_judgment',name:'Radiant Judgment',mp:29,target:'all_enemies',power:2.5,stat:'mag',desc:'A brilliant wave of holy energy.'},
@@ -1056,8 +1056,8 @@ let keyLock = false;
 // Expedition rules are stored per run; older saves acquire the normal defaults.
 const DIFFICULTIES = {
   story: {label:'Story', detail:'Gentler enemies, fewer encounters, reusable shrines.', hp:0.78, attack:0.75, encounter:0.70, reward:1, flee:0.85, recall:0, shrine:Infinity},
-  adventurer: {label:'Adventurer', detail:'A balanced expedition with meaningful resource decisions.', hp:1, attack:1, encounter:1, reward:1, flee:0.72, recall:8, shrine:2},
-  veteran: {label:'Veteran', detail:'Stronger foes, more pressure and richer spoils.', hp:1.23, attack:1.20, encounter:1.2, reward:1.2, flee:0.55, recall:14, shrine:1}
+  adventurer: {label:'Adventurer', detail:'Mixed enemy formations, elites, and escalating floor difficulty.', hp:1, attack:1, encounter:1, reward:1, flee:0.72, recall:8, shrine:2},
+  veteran: {label:'Veteran', detail:'Stronger foes, more elites, greater pressure and richer spoils.', hp:1.23, attack:1.20, encounter:1.2, reward:1.2, flee:0.55, recall:14, shrine:1}
 };
 let newDifficulty = 'adventurer';
 let combatPacing = 'normal';
@@ -1720,10 +1720,14 @@ function collectExplorationXP(){
   logJourney(`Exploration milestone on ${FLOORS[f].code}: +${xp} XP.`);
   return xp;
 }
-function combatXP(h,enemies){return enemies.reduce((sum,e)=>{
-  const weakness=e.boss?0:Math.max(0,h.lv-(MONSTER_LEVEL[e.id]||1)-2);
+function combatXP(h,enemies){
+  const count=enemies.filter(e=>!e.boss&&!e.summoned&&e.resolution!=='fled').length;
+  const groupFactor=count>=4?.74:count===3?.85:1;
+  return enemies.reduce((sum,e)=>{
+  const weakness=e.boss?0:Math.max(0,h.lv-(e.threatLevel||MONSTER_LEVEL[e.id]||1)-1);
   if(e.summoned||e.resolution==='fled')return sum;
-  return sum+Math.max(0,Math.round(e.xp*Math.max(.20,1-weakness*.16)*(e.resolution==='surrendered' ? .8:1)));
+  const diminishing=Math.max(.05,Math.pow(.68,weakness));
+  return sum+Math.max(0,Math.round(e.xp*diminishing*(e.boss?1:groupFactor)*(e.resolution==='surrendered' ? .8:1)));
 },0);}
 function gainExperience(amount){
   const details=[];
@@ -1767,12 +1771,46 @@ function encounterPressure() {
   const {min,max}=encounterWindow();
   return Math.max(0,Math.min(1,(state.stepsSinceBattle-min+1)/(max-min+1)));
 }
+const FLOOR_BALANCE=[
+  // base level, upper band, health, attack, defense, speed, elite probability
+  {level:1,upper:3,hp:1,attack:1,def:0,spd:0,elite:0},
+  {level:3,upper:5,hp:1.28,attack:1.12,def:2,spd:1,elite:.10},
+  {level:6,upper:7,hp:2.35,attack:1.42,def:5,spd:6,elite:.28},
+  {level:8,upper:10,hp:2.40,attack:1.45,def:7,spd:6,elite:.25},
+  {level:10,upper:12,hp:2.55,attack:1.51,def:9,spd:7,elite:.28},
+  {level:12,upper:15,hp:2.70,attack:1.57,def:11,spd:8,elite:.30}
+];
+const BOSS_BALANCE={
+  crypt_warden:[1.42,1.06,1],ash_sentinel:[1.50,1.14,3],mirror_regent:[1.85,1.32,6],
+  vault_colossus:[1.60,1.28,7],eclipse_oracle:[1.60,1.27,8],malakor:[1.70,1.27,10],
+  silver_echo:[1.40,1.22,5],oath_custodian:[1.55,1.24,8]
+};
+// Formation slots are front-to-back; tactical enemy roles determine individual rows.
+const FLOOR_FORMATIONS=[
+  [],
+  [['skeleton','cultist'],['goblin','skeleton'],['troll','cultist'],['wraith','skeleton']],
+  [['skeleton','cultist'],['mimic','wraith'],['skeleton','assassin','cultist'],['skeleton','wraith','assassin'],['mimic','cultist','wraith'],['skeleton','skeleton','cultist','assassin'],['skeleton','mimic','wraith','cultist'],['skeleton','wraith','wraith','assassin']],
+  [['iron_revenant','gloom_stalker'],['iron_revenant','assassin','mimic'],['iron_revenant','mimic','gloom_stalker'],['iron_revenant','assassin','gloom_stalker','mimic']],
+  [['iron_revenant','necromancer'],['hollow_drake','gloom_stalker','assassin'],['iron_revenant','necromancer','hollow_drake'],['iron_revenant','gloom_stalker','necromancer','assassin']],
+  [['hollow_drake','necromancer'],['iron_revenant','hollow_drake','gloom_stalker'],['iron_revenant','necromancer','gloom_stalker'],['iron_revenant','hollow_drake','necromancer','gloom_stalker']]
+];
+function eliteChance(floor=state.floor){
+  const p=FLOOR_BALANCE[floor],average=state.party.reduce((n,h)=>n+h.lv,0)/state.party.length;
+  const excess=floor>=2?Math.min(.12,Math.max(0,average-p.upper)*.04):0;
+  return Math.min(.50,(p.elite+excess)*(state.difficulty==='story'?.45:state.difficulty==='veteran'?1.30:1));
+}
 function chooseEncounter() {
   const floor=state.floor;
   if (floor===0 && state.stats.wins===0) return [Math.random()<0.65?'slime':'goblin'];
   const weights = floor===0?['slime','slime','goblin','goblin','skeleton']:FLOORS[floor].encounters;
-  const roll=Math.random();
-  const count=roll<(floor===0?0.65:0.4)?1: roll<(floor>=2?0.82:0.90)?2:3;
+  const roll=Math.random(),story=state.difficulty==='story';
+  if(floor>0&&roll<(story?.35:.78)){
+    const formations=FLOOR_FORMATIONS[floor].filter(group=>!story||group.length<=2);
+    return [...formations[Math.floor(Math.random()*formations.length)]];
+  }
+  const count=floor===0?(roll<.65?1:roll<.9?2:3):
+    floor===1?(roll<.82?1:roll<.97?2:3):
+    story?(roll<.62?1:2):(roll<.82?2:roll<.90?3:4);
   return Array.from({length:count},()=>weights[Math.floor(Math.random()*weights.length)]);
 }
 function currentEvent() {
@@ -3063,9 +3101,18 @@ function periodicDamage(side,target,effects){
   return damage;
 }
 function heroSilenced(h,sk){return (battle?.heroEffects[h.id]?.silence||0)>0&&sk.stat==='mag';}
-function makeEnemy(id,uid,summoned=false){
-  const base=MONSTERS[id],d=difficulty(),hp=Math.round(base.hp*d.hp);
-  return {...base,uid,maxHp:hp,hp,atk:Math.round(base.atk*d.attack),mag:Math.round(base.mag*d.attack),xp:summoned?0:Math.round(base.xp*d.reward),gold:summoned?0:Math.round(base.gold*d.reward),stun:0,charging:false,turns:0,effects:{},summoned,guarding:false,counterUsed:false,regenBlocked:0,row:TACTICS[id]?.row||'front'};
+function makeEnemy(id,uid,summoned=false,elite=false,scaleFloor=state.floor){
+  const base=MONSTERS[id],d=difficulty(),p=FLOOR_BALANCE[scaleFloor]||FLOOR_BALANCE[0];
+  const boss=BOSS_BALANCE[id],gentle=state.difficulty==='story'?.60:1;
+  const hpScale=1+((boss?boss[0]:p.hp)-1)*gentle;
+  const attackScale=1+((boss?boss[1]:p.attack)-1)*gentle;
+  const defense=Math.round((boss?boss[2]:p.def)*gentle);
+  const hp=Math.round(base.hp*d.hp*hpScale*(elite?1.50:1)*(summoned?.68:1));
+  const attack=d.attack*attackScale*(elite?1.20:1)*(summoned?.85:1);
+  const threatLevel=Math.max(MONSTER_LEVEL[id]||1,p.level)+(elite?1:0);
+  // Larger formations and stronger enemies should not create a runaway reward economy.
+  const reward=base.boss||scaleFloor===0?1:p.level>=6?.80:.92;
+  return {...base,name:elite?'Elite '+base.name:base.name,uid,maxHp:hp,hp,atk:Math.round(base.atk*attack),mag:Math.round(base.mag*attack),def:base.def+defense+(elite?3:0),res:base.res+defense+(elite?3:0),spd:base.spd+(boss?Math.round(defense/2)+Math.min(5,scaleFloor+1):p.spd)+(elite?2:0),elite,threatLevel,xp:summoned?0:Math.round(base.xp*d.reward*reward*(elite?1.25:1)),gold:summoned?0:Math.round(base.gold*d.reward*(elite?1.3:1)),stun:0,charging:false,turns:0,effects:{},summoned,guarding:false,counterUsed:false,regenBlocked:0,row:TACTICS[id]?.row||'front'};
 }
 function summonEnemy(id,source){
   if(battle.enemies.length>=9||battle.enemies.filter(e=>e.hp>0).length>=4)return false;
@@ -3073,10 +3120,14 @@ function summonEnemy(id,source){
   // Reinforcements join the following round, so the player has a chance to react.
   battleMessage(source.name+' calls '+enemy.name+'! It joins next round.');return true;
 }
+// A front-line defender shields rear allies from sweeping attacks, until removed.
+function formationCover(e){
+  return state.floor>=2&&e.row==='back'&&battle.enemies.some(a=>a.hp>0&&a.row==='front'&&TACTICS[a.id]?.protector);
+}
 function enemyProfile(e){
   const p=TACTICS[e.id]||{};
   const weakness=(p.weak||[]).map(t=>DAMAGE_LABELS[t]).join(', '),resist=(p.resist||[]).map(t=>DAMAGE_LABELS[t]).join(', ');
-  return `<div class="text-[9px] text-zinc-300 leading-tight">${escapeSaveText(p.role||'')}</div>${weakness?`<div class="text-[9px] text-emerald-300">Weak: ${weakness}</div>`:''}${resist?`<div class="text-[9px] text-amber-300">Resists: ${resist}</div>`:''}`;
+  return `<div class="text-[9px] text-zinc-300 leading-tight">${e.elite?'ELITE · ':''}${escapeSaveText(p.role||'')}</div>${formationCover(e)?'<div class="text-[9px] text-sky-300">Covered · −25% area damage</div>':''}${weakness?`<div class="text-[9px] text-emerald-300">Weak: ${weakness}</div>`:''}${resist?`<div class="text-[9px] text-amber-300">Resists: ${resist}</div>`:''}`;
 }
 function partyCardClick(index){
   if(!battle){openHeroProgress(index);return;}
@@ -3104,9 +3155,10 @@ function buildTurnQueue() {
 function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roaming=false,livingEncounter=null,questTrial=null,explorationTrial=null) {
   if(battle||!state)return;
   const d=difficulty();
+  const eliteIndex=roaming&&!isBoss&&!eventId&&state.floor>0&&Math.random()<eliteChance()?Math.floor(Math.random()*enemyIds.length):-1;
   battle={
-    isBoss,eventId,guardianFloor,livingEncounter,questTrial,explorationTrial,round:1,turnPrepared:false,token:0,
-    enemies:enemyIds.map((id,i)=>makeEnemy(id,i)),
+    isBoss,eventId,guardianFloor,livingEncounter,questTrial,explorationTrial,roaming,round:1,turnPrepared:false,token:0,
+    enemies:enemyIds.map((id,i)=>makeEnemy(id,i,false,i===eliteIndex)),
     turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,mode:'main',history:[],opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
 
   };
@@ -3116,6 +3168,7 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
   if(battle.opener!=='normal')battle.turnQueue=battle.turnQueue.filter(u=>u.side===(battle.opener==='ambush'?'enemy':'hero'));
   document.getElementById('battle-overlay').classList.remove('hidden');
   battleMessage(isBoss?MONSTERS[enemyIds[0]].name+' challenges the party! Prepare for a prolonged battle.':livingEncounter?livingEncounter.title+' — combat begins!':eventId?'The challenge awakens its guardians!':battle.opener==='ambush'?'Ambush! Enemies act first.':battle.opener==='surprise'?'Surprise! The party acts first.':'Monsters approach the party!');
+  if(eliteIndex>=0)battleMessage(battle.enemies[eliteIndex].name+' leads the formation — greater health, strength and resistance.');
   if(assistance)battleMessage(assistance);
   playSfx('hit');processTurn();
 }
@@ -3341,13 +3394,14 @@ function executeHeroAction(index) {
       if(e.effects.frozen>0&&type==='blunt'){combo=1.35;comboLabel='ICE SHATTER';}
       else if(e.effects.frozen>0&&type==='fire'){combo=1.25;comboLabel='THAW';}
       const guardFactor=e.guarding ? .65:1,wardFactor=magical&&e.magicWard ? .60:1;
+      const coverFactor=sk?.target==='all_enemies'&&formationCover(e)?.75:1;
       for(let i=0;i<(sk?.hits||1);i++){
         const chance=Math.max(.45,Math.min(.99,(magical ? .99:.93)+(st.spd-e.spd)*.003-(heroEffects.blind>0 ? .25:0)));
         if(Math.random()>chance){misses++;continue;}
         hitCount++;
         const lucky=Math.random()*100<Math.min(75,st.crit+(sk?.critBonus||0));crit||=lucky;
-        const power=sk?sk.power*1.25:1.32;
-        total+=Math.max(2,Math.floor((base*power-defense*.55)*rowFactor*rearFactor*(lucky?1.55:1)*(.94+Math.random()*.12)*affinity*combo*guardFactor*wardFactor*(heroEffects.fear>0 ? .8:1)));
+        const power=sk?sk.power*1.12*(sk.target==='all_enemies'?.82:1):1.23;
+        total+=Math.max(2,Math.floor((base*power-defense*.55)*rowFactor*rearFactor*(lucky?1.55:1)*(.94+Math.random()*.12)*affinity*combo*guardFactor*wardFactor*coverFactor*(heroEffects.fear>0 ? .8:1)));
       }
       if(!hitCount){targetEffect('enemy',e,'MISS','mana');hitTexts.push(e.name+' dodges');return;}
       const actual=Math.min(e.hp,total);e.hp=Math.max(0,e.hp-total);dealt+=actual;
@@ -3394,7 +3448,7 @@ function executeHeroAction(index) {
 function cmdTactics(){
   if(!canHeroChoose('main'))return;
   battle.mode='tactics';
-  document.getElementById('battle-commands').innerHTML=`<div class="text-left text-xs text-zinc-200 w-full p-1"><b class="text-amber-200">Tactics</b><p>Weaknesses amplify damage by 35%; resistances reduce it by 30%. Rear enemies protected by front enemies resist frontal physical strikes; rogues bypass this. Defend or Protect to reduce damage and counter physical attacks.</p><p class="mt-1">${Object.values(STATUS_INFO).map(st=>'<b class="'+st.color+'">'+st.name+'</b>: '+escapeSaveText(st.desc)).join(' · ')}</p></div><button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>`;
+  document.getElementById('battle-commands').innerHTML=`<div class="text-left text-xs text-zinc-200 w-full p-1"><b class="text-amber-200">Tactics</b><p>Weaknesses amplify damage by 35%; resistances reduce it by 30%. Rear enemies protected by front enemies resist frontal physical strikes; rogues bypass this. On B3F and below, rear enemies also take 25% less area damage while a front-line defender lives. Defend or Protect to reduce damage and counter physical attacks.</p><p class="mt-1">${Object.values(STATUS_INFO).map(st=>'<b class="'+st.color+'">'+st.name+'</b>: '+escapeSaveText(st.desc)).join(' · ')}</p></div><button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>`;
 }
 function cmdProtect(){
   if(!canHeroChoose('main'))return;
@@ -3428,7 +3482,9 @@ function enemyDamage(enemy,target,magical,power=1) {
   const st=getHeroStats(target);
   const guard=battle.defending.has(target.id) ? .5 : 1;
   const ward=magical&&battle.wards[target.id]>0 ? .5 : 1;
-  const damage=Math.max(1,Math.floor(((magical?enemy.mag:enemy.atk)*1.06*power-(magical?st.res:st.def)*.60)*guard*ward));
+  const raw=(magical?enemy.mag:enemy.atk)*1.06*power;
+  const mitigationFloor=enemy.boss?.24:(state.floor>=2?.18:0);
+  const damage=Math.max(1,Math.floor(Math.max(raw*mitigationFloor,raw-(magical?st.res:st.def)*.60)*guard*ward));
   const actual=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
   targetEffect('hero',target,'−'+actual,'damage');
   return actual;
@@ -3493,7 +3549,7 @@ function runEnemyTurn(idx) {
   if(!enemy.charging){enemy.guarding=false;enemy.protecting=null;enemy.magicWard=false;enemy.counterUsed=false;}
   if(enemy.stun>0){enemy.stun--;enemy.charging=false;battleMessage(enemy.name+' is stunned and loses its turn!');}
   else if(enemy.charging){if(enemy.effects.silence>0&&enemy.novaMagic!==false){enemy.charging=false;battleMessage(enemy.name+' cannot cast its charged spell while silenced!');}else enemySpecial(enemy,living);}
-  else if(enemy.boss&&(!enemy.effects.silence||enemy.novaMagic===false)&&((enemy.hp<=enemy.maxHp*.55&&(enemy.turns%3===0||!enemy.phaseTwo))||(enemy.id==='malakor'&&enemy.turns>0&&enemy.turns%(enemy.hp<=enemy.maxHp*.25?2:4)===0))){
+  else if(enemy.boss&&(!enemy.effects.silence||enemy.novaMagic===false)&&((enemy.hp<=enemy.maxHp*(['crypt_warden','ash_sentinel'].includes(enemy.id)?.55:.72)&&(enemy.turns%3===0||!enemy.phaseTwo))||(enemy.id==='malakor'&&enemy.turns>0&&enemy.turns%(enemy.hp<=enemy.maxHp*.25?2:4)===0))){
     const entering=!enemy.phaseTwo;enemy.phaseTwo=true;enemy.charging=true;enemy.turns++;
     const notes=[];
     if(p.phase==='fortify'||p.phase==='counter'){enemy.guarding=true;enemy.counterUsed=false;notes.push('armored stance');}
@@ -3525,6 +3581,8 @@ function runEnemyTurn(idx) {
     } else if(enemy.id==='cultist'&&!silenced&&injured.length){
       const ally=injured[0],amount=Math.min(ally.maxHp-ally.hp,Math.floor(enemy.mag*.9));ally.hp+=amount;targetEffect('enemy',ally,'+'+amount+' HP','heal');battleMessage(enemy.name+' restores '+amount+' HP to '+ally.name+'!');
     } else if(p.protector&&injured.length&&Math.random()<.50){guardEnemy(enemy,injured[0]);}
+    else if(p.protector&&state.floor>=2&&battle.round===1&&allies.some(a=>['cultist','necromancer'].includes(a.id))&&Math.random()<.65){
+      guardEnemy(enemy,allies.find(a=>['cultist','necromancer'].includes(a.id)));}
     else {
       const magical=!silenced&&(enemy.mag>enemy.atk||['cultist','hollow_drake'].includes(enemy.id));
       enemyStrike(enemy,chooseEnemyTarget(enemy,living,magical),magical);
@@ -3663,7 +3721,10 @@ function endBattle(victory) {
   const wasBoss = battle.isBoss, eventId=battle.eventId, guardianFloor=battle.guardianFloor, defeatedName=battle.enemies[0].name;
   battleEndGuardUntil = Date.now() + 650;
   if (victory) {
-        const gold = battle.enemies.reduce((s,e)=>s+(e.summoned||e.resolution==='fled'?0:Math.floor(e.gold*(e.resolution==='surrendered' ? .5:1))),0);
+    const count=battle.enemies.filter(e=>!e.summoned&&e.resolution!=='fled').length;
+    const band=FLOOR_BALANCE[state.floor],overleveled=state.party.every(h=>h.lv>band.upper+2);
+    const roamingGold=battle.roaming&&!wasBoss?(count>=4?.75:count===3?.85:1)*(overleveled?.70:1):1;
+    const gold = battle.enemies.reduce((s,e)=>s+(e.summoned||e.resolution==='fled'?0:Math.floor(e.gold*roamingGold*(e.resolution==='surrendered' ? .5:1))),0);
     state.gold += gold;
     state.stats.wins++;state.stepsSinceBattle=0;
     let rewardText='';
@@ -3682,7 +3743,7 @@ function endBattle(victory) {
     if(event&&!state.events[event.id]) {
       state.events[event.id]='challenge';state.stats.discoveries++;addItemToInventory(event.reward);state.gold+=event.rewardGold;
       rewardText=' · '+ITEMS[event.reward].name+' +'+event.rewardGold+'G';logJourney(event.title+' — Challenge completed. Found '+ITEMS[event.reward].name+'.');
-    } else if(!trial&&!contact&&!wasBoss&&battle.enemies.some(e=>!e.summoned&&!e.resolution)&&Math.random()<.28) {
+    } else if(!trial&&!contact&&!wasBoss&&battle.enemies.some(e=>!e.summoned&&!e.resolution)&&Math.random()<(state.party.every(h=>h.lv>FLOOR_BALANCE[state.floor].upper+2)?.10:.22)) {
       const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:state.floor>=3?['greater_tonic','mp_potion','revive_elixir','smoke_bomb']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
       const drop=pool[Math.floor(Math.random()*pool.length)];addItemToInventory(drop);rewardText=' · Loot: '+ITEMS[drop].name;
     }
@@ -4269,7 +4330,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.1.1</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.1.2</p>
   </div>`;
 }
 

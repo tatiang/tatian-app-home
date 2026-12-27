@@ -32,7 +32,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.1.1 (2026-12-27): consecutive combat target numbering, following v2.1 exploration, unique floor mechanics, optional bosses and map notes. The original six 20×20 layouts and the previous quest, treasure and interface systems are preserved. Earlier saved games migrate automatically.
+v2.1.2 (2026-12-27): difficulty and progression balance, mixed formations, elite encounters and tougher guardians. v2.1.1 consecutive combat targeting and v2.1 exploration are retained. The original six 20×20 layouts and the previous quest, treasure and interface systems are preserved. Earlier saved games migrate automatically.
 
 ### v2.0 story and quests
 
@@ -71,3 +71,13 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 ### v2.1.1 combat target numbering
 
 - Surviving enemies are always numbered from 1 in their current left-to-right order. Clicks and number keys select the same enemy; turn order and combat effects retain stable internal enemy IDs. Single-survivor attacks still auto-target.
+
+
+### v2.1.2 difficulty and progression
+
+- Floor-local strength bands: B1 stays approachable; B2 increases modestly; B3–B6 feature substantially stronger enemies and mixed groups of two to four on Adventurer/Veteran. Story retains smaller, weaker groups. Ordinary enemy stats never track the party's level.
+- Some roaming formations contain one visibly labeled Elite with extra health, damage, resistance and initiative. Overleveled parties increase the chance slightly on B3+, with a hard 50% cap. Front-line defenders cover rear allies against area attacks (25% reduction), and protect healers proactively.
+- Guardians are tougher, with earlier telegraphed phase transitions deeper in the dungeon. Adventurer Mirror Regent: 1,036 HP; Malakor: 2,414 HP. Guarding, stunning, interrupting, weaknesses and defensive spells remain important.
+- Area damage and large party heals reduced; Fireball, Firestorm, Arcane Tempest and Meteor cost more MP. A few exceptionally strong gear bonuses adjusted globally. All earned character levels, spells, skills, current XP, items and map progress remain intact; gear statistics are updated automatically.
+- Trivial battles award sharply diminishing XP, larger groups have modest XP/gold discounts, and overleveled roaming fights drop fewer supplies. Authored quest, puzzle and guardian rewards remain available.
+- Run `node tests/sanctum-balance-sim.cjs` for reproducible seeded, fully rested combat scenarios using the real command handlers. It is not a full expedition or human playtest; further tuning should respond to actual floor progression and resource management.
