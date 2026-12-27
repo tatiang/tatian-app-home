@@ -319,3 +319,15 @@ g.openSpellbook(3);assert(modalBody.innerHTML.includes('list-pinned'));assert(mo
 g.openQuestJournal();assert(modalBody.innerHTML.includes('list-pinned'));
 assert.match(source,/#modal-body \.list-pinned\{position:sticky;top:0/);
 console.log('PASS: pinned inventory context, preserved scroll on equip and hero switch, reset on reopen, and pinned progression and journal navigation.');
+
+// v2.0.3: label real item categories consistently across inventory and merchants.
+g.startNewGame();g.closeModal();
+for(const id of ['frost_staff','chainmail','silver_tome','brass_ring','hp_potion','iron_key'])g.addItemToInventory(id);
+const checkCategory=(html,name,label)=>assert.match(html,new RegExp(name+'[^<]*(?:</b>| <span[^>]*>x[0-9]+</span>)?<span class="item-category">'+label+'</span>'));
+g.openModal('inventory');for(const [name,label] of [['Staff of Frost','Weapon'],['Chainmail Hauberk','Armor'],['Silver Grimoire','Offhand'],['Ring of Vigor','Accessory'],['Health Potion','Consumable'],['Crypt Key','Key']])checkCategory(modalBody.innerHTML,name,label);
+g.openTownHub('merchant');const townHTML=elements.get('town-body').innerHTML;
+checkCategory(townHTML,'Steel Claymore','Weapon');checkCategory(townHTML,'Staff of Frost','Weapon');checkCategory(townHTML,'Oak Shield','Offhand');checkCategory(townHTML,'Mana Potion','Consumable');
+g.compareMerchantItem('frost_staff');checkCategory(g.merchantGearHTML(),'Staff of Frost','Weapon');g.descendFromTown();
+const labelMerchant=g.fixedContacts.find(e=>e.id==='merchant');Object.assign(g.state,{floor:labelMerchant.floor,x:labelMerchant.x,y:labelMerchant.y});g.openLivingEncounter();checkCategory(modalBody.innerHTML,'Health Potion','Consumable');
+g.state.living.stock['fixed:merchant'].frost_staff={qty:1,price:320};g.openLivingEncounter();checkCategory(modalBody.innerHTML,'Staff of Frost','Weapon');g.closeModal();
+console.log('PASS: actual category labels in pack, town purchases and sales, traveling merchants, and gear comparisons.');

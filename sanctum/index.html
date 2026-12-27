@@ -152,6 +152,7 @@
     .merchant-lists{display:grid;gap:16px;min-width:0}
     .merchant-gear-side{min-width:0;order:-1}
     .merchant-equipment{font-size:14px}
+    .item-category{display:inline-block;margin-inline-start:.45em;padding:1px 5px;border:1px solid rgba(200,162,86,.28);border-radius:4px;color:#d1c6ae;font-size:max(11px,.83em);font-weight:400;line-height:1.2;white-space:nowrap;vertical-align:baseline}
     .merchant-slot b,.merchant-hero-tab b{overflow-wrap:anywhere}
     .merchant-lists .min-w-0{overflow-wrap:anywhere}
     .merchant-layout .merchant-lists .gold-btn,.merchant-layout .merchant-lists .nav-btn{min-height:32px}
@@ -207,7 +208,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.0.2 • Built Dec 27, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.0.3 • Built Dec 27, 2026</span>
       </div>
     </div>
 
@@ -632,6 +633,12 @@ const ITEM_PRICES = {
   brass_ring: 75, lucky_coin: 120, archmage_sigil: 340,
   hp_potion: 25, mp_potion: 30, antidote: 18, revive_elixir: 65, smoke_bomb: 22,
 };
+
+// Display the real equipment slot or inventory type, never guess from the item name.
+function itemCategoryHTML(item) {
+  const label={weapon:'Weapon',armor:'Armor',offhand:'Offhand',accessory:'Accessory',consumable:'Consumable',key:'Key'}[item?.type];
+  return label ? `<span class="item-category">${label}</span>` : '';
+}
 
 function getItemPrice(itemId) {
   return (ITEMS[itemId] && ITEMS[itemId].price) || ITEM_PRICES[itemId] || 40;
@@ -1180,7 +1187,7 @@ function renderLivingEncounter(e){
   const merchantFate=e.key==='fixed:merchant'?questEntry('merchant_secret')?.outcome:null;
   const greeting=merchantFate==='return'?'“You kept your word. The reserve is yours to browse.”':merchantFate==='expose'?'“The guild has my ledger now. I still trade in ordinary supplies.”':e.intro;
   const merchant=e.kind==='merchant'?Object.entries(merchantStock(e)).map(([id,item])=>{
-    const price=merchantPrice(item);return `<div class="flex gap-2"><button onclick="buyLivingItem('${id}')" ${item.qty<=0||state.gold<price?'disabled':''} class="nav-btn flex-1 rounded-lg p-3 text-left disabled:opacity-40"><b class="rarity-${ITEMS[id].rarity}">${ITEMS[id].name}</b><span class="block text-xs text-zinc-400">${itemStatsText(ITEMS[id])||ITEMS[id].desc} · ${price}G · ${item.qty} remaining</span></button>${merchantCompareButton(id)}</div>`;
+    const price=merchantPrice(item);return `<div class="flex gap-2"><button onclick="buyLivingItem('${id}')" ${item.qty<=0||state.gold<price?'disabled':''} class="nav-btn flex-1 rounded-lg p-3 text-left disabled:opacity-40"><b class="rarity-${ITEMS[id].rarity}">${ITEMS[id].name}</b>${itemCategoryHTML(ITEMS[id])}<span class="block text-xs text-zinc-400">${itemStatsText(ITEMS[id])||ITEMS[id].desc} · ${price}G · ${item.qty} remaining</span></button>${merchantCompareButton(id)}</div>`;
   }).join(''):'';
   document.getElementById('modal-body').innerHTML=`<div class="${e.kind==='merchant'?'merchant-layout':'max-w-lg mx-auto'}"><div class="flex flex-col gap-3"><div class="glass-panel border border-teal-500/30 p-4 rounded-xl"><div class="text-xs uppercase tracking-wider text-teal-300 mb-2">${e.kind==='patrol'?'Hostile':e.kind==='merchant'?'Traveling merchant':'Dungeon encounter'}</div><p class="text-sm text-zinc-200 leading-relaxed">${greeting}</p></div>${e.kind==='merchant'?'<p class="text-xs text-amber-200">Party gold: '+state.gold+'G · Stock is limited</p>':''}${quest?`<button onclick="openQuestDetail('${quest.id}')" class="nav-btn p-3 rounded-lg text-left border-indigo-400/40"><b class="text-indigo-200">Quest: ${quest.title}</b></button>`:''}${merchant}${livingChoices(e).map(([id,label,detail,disabled])=>`<button onclick="chooseLivingAction('${id}')" ${disabled?'disabled':''} class="${id==='fight'?'gold-btn':'nav-btn'} p-3 rounded-lg text-left disabled:opacity-40"><b>${label}</b><span class="block text-xs opacity-75">${detail}</span></button>`).join('')}</div>${e.kind==='merchant'?`<aside id="living-merchant-gear-panel" class="merchant-gear-side">${merchantGearHTML()}</aside>`:''}</div>`;
 }
@@ -2619,7 +2626,7 @@ function openModal(type) {
           });
           return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/40 border border-white/10 text-xs">
             <div class="min-w-0">
-              <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400 font-normal">x${entry.qty}</span></div>
+              <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400 font-normal">x${entry.qty}</span>${itemCategoryHTML(it)}</div>
               <div class="text-[10px] text-zinc-400">${it.desc} ${statBadges.join(' • ')}</div>
             </div>
             <div class="shrink-0">
@@ -3695,7 +3702,7 @@ function merchantGearHTML(){
   const tabs=state.party.map((hero,i)=>`<button onclick="selectMerchantHero(${i})" aria-pressed="${hero===h}" class="merchant-hero-tab nav-btn rounded-lg p-2 text-left ${hero===h?'border-amber-300 bg-amber-900/35':''}"><b class="block text-amber-100">${escapeSaveText(hero.name)}</b><span class="block text-xs text-zinc-400">${hero.promo||hero.role} · Lv${hero.lv}</span></button>`).join('');
   return `<section class="merchant-equipment glass-panel rounded-xl border border-amber-500/25 p-3 flex flex-col gap-3"><div class="flex items-center justify-between gap-2"><h3 class="font-display text-amber-200 font-bold">Party equipment</h3><span class="text-xs text-zinc-400">${escapeSaveText(h.name)}</span></div><div class="grid grid-cols-2 gap-2">${tabs}</div><div class="grid grid-cols-4 gap-1 text-center text-xs">${[['ATK',st.atk],['DEF',st.def],['MAG',st.mag],['RES',st.res]].map(([k,v])=>`<div class="rounded bg-black/40 py-2"><span class="block text-zinc-400">${k}</span><b class="text-amber-100 text-sm">${v}</b></div>`).join('')}</div>
     <div class="flex flex-col gap-2">${GEAR_SLOTS.map(slot=>{const it=ITEMS[h.equip[slot]];return `<div class="merchant-slot rounded-lg border ${item?.type===slot?'border-amber-400/60':'border-white/10'} bg-black/40 p-2"><span class="text-xs text-zinc-400 capitalize">${slot}</span><b class="block ${it?'rarity-'+it.rarity:'text-zinc-500'}">${it?.name||'Empty'}</b>${it?`<p class="text-xs text-zinc-300">${itemStatsText(it)||it.desc}</p>`:''}</div>`;}).join('')}</div>
-    ${item?`<div class="rounded-lg border border-sky-500/40 bg-sky-950/25 p-3"><div class="flex items-start justify-between gap-2"><b class="rarity-${item.rarity}">${item.name}</b><button class="nav-btn px-2 py-1 rounded text-xs" onclick="compareMerchantItem(null)" aria-label="Clear comparison">Clear</button></div><div class="text-xs text-zinc-400 mt-1">If equipped instead of ${ITEMS[h.equip[item.type]]?.name||'empty '+item.type}</div><div class="flex flex-wrap gap-2 mt-2">${merchantGearDelta(h,item.id).map(d=>`<span class="${d.value>0?'text-emerald-300':'text-rose-300'} text-sm font-bold">${d.label} ${d.value>0?'+':''}${d.value}</span>`).join('')||'<span class="text-xs text-zinc-300">No stat change</span>'}</div></div>`:'<p class="text-xs text-zinc-400">Choose Compare on an item to see the effect of replacing equipped gear.</p>'}
+    ${item?`<div class="rounded-lg border border-sky-500/40 bg-sky-950/25 p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><b class="rarity-${item.rarity}">${item.name}</b>${itemCategoryHTML(item)}</div><button class="nav-btn px-2 py-1 rounded text-xs" onclick="compareMerchantItem(null)" aria-label="Clear comparison">Clear</button></div><div class="text-xs text-zinc-400 mt-1">If equipped instead of ${ITEMS[h.equip[item.type]]?.name||'empty '+item.type}</div><div class="flex flex-wrap gap-2 mt-2">${merchantGearDelta(h,item.id).map(d=>`<span class="${d.value>0?'text-emerald-300':'text-rose-300'} text-sm font-bold">${d.label} ${d.value>0?'+':''}${d.value}</span>`).join('')||'<span class="text-xs text-zinc-300">No stat change</span>'}</div></div>`:'<p class="text-xs text-zinc-400">Choose Compare on an item to see the effect of replacing equipped gear.</p>'}
     <button onclick="merchantInventory()" class="nav-btn py-2 rounded-lg text-sm">Manage gear & pack</button></section>`;
 }
 function merchantCompareButton(id){return GEAR_SLOTS.includes(ITEMS[id]?.type)?`<button onclick="compareMerchantItem('${id}')" class="nav-btn px-2 py-1.5 rounded text-xs shrink-0">Compare</button>`:'';}
@@ -3742,7 +3749,7 @@ function renderTownBody() {
       const stats=itemStatsText(it);
       return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/45 border border-white/10 text-xs">
         <div class="min-w-0">
-          <div class="font-semibold rarity-${it.rarity}">${it.name}</div>
+          <div class="font-semibold rarity-${it.rarity}">${it.name}${itemCategoryHTML(it)}</div>
           <div class="text-xs text-zinc-400">${stats || it.desc}</div>
         </div>
         <div class="flex flex-wrap justify-end gap-1">${merchantCompareButton(id)}<button onclick="townBuy('${id}', ${price})" ${state.gold < price ? 'disabled' : ''} class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold shrink-0">${price}G</button></div>
@@ -3753,7 +3760,7 @@ function renderTownBody() {
       const sellPrice = Math.max(5, Math.floor(getItemPrice(e.id) * 0.5));
       return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/45 border border-white/10 text-xs">
         <div class="min-w-0">
-          <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400">x${e.qty}</span></div>
+          <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400">x${e.qty}</span>${itemCategoryHTML(it)}</div>
         </div>
         <div class="flex flex-wrap justify-end gap-1">${merchantCompareButton(e.id)}<button onclick="townSell('${e.id}', ${sellPrice})" class="nav-btn px-2.5 py-1 rounded text-[11px] font-bold text-amber-300 shrink-0">Sell ${sellPrice}G</button></div>
       </div>`;
@@ -4017,7 +4024,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.0.2</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.0.3</p>
   </div>`;
 }
 

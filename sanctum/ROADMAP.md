@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.0.2
+Last updated: 2026-12-27 • Current release: v2.0.3
 
 ## Design direction
 
@@ -16,6 +16,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.0 | Implemented (balance playtest pending) | Story and quests, branching decisions, NPC reputation and lasting consequences |
 | 2.0.1 | Implemented | Seeded bonus chest loot, shop equipment comparisons and responsive character creation/readability |
 | 2.0.2 | Implemented | Pinned inventory, progression and journal context; preserve pack scroll position |
+| 2.0.3 | Implemented | Item category labels in inventory, merchant stock, selling and comparisons |
 | 2.1 | Next | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
 | 2.2 | Planned | Rare gear, item identity, enchantments, companions and a more dynamic Oakhaven |
 | 2.3 | Planned | Original artwork, spell animations, distinct dungeon ambience, performance and comprehensive difficulty balancing |
@@ -102,6 +103,10 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 
 - Freeze hero tabs, equipped items and Shared Pack heading in inventory; preserve scroll during gear changes or hero switching. Bound the equipment panel on short screens to leave room for the pack.
 - Pin progression tabs and hero-specific point/spell context, plus journal navigation. Add regression coverage.
+
+### v2.0.3 — item categories
+
+- Display actual equipment slots or inventory categories in the Shared Pack, both merchant interfaces, town selling and comparison panel. Retain rarity colors and all existing item details.
 
 ## 2.1 — exploration and unique floor identities
 

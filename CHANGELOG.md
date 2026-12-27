@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.0.3
+
+- Label item categories beside names in shared inventory, Oakhaven buy/sell lists, traveling merchants and comparison cards using the item database's actual equipment slot or inventory type.
+- Add regression coverage for all six categories and both shop interfaces.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.0.2
 
 - Pin character tabs, current equipment and the Shared Pack heading while scrolling inventory. Preserve scroll position when switching heroes, equipping, unequipping or using items.

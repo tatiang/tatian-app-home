@@ -32,7 +32,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.0.2 (2026-12-27): story, quests and treasure/interface refinement. Six optional interconnected questlines turn the living dungeon into a mystery about the fall of the city and Malakor’s oath. New content includes physical relic discoveries, optional trials, a quest journal and Oakhaven quest board, permanent branching outcomes, three factions, quest gear and spells, an unlockable passage, final-boss assistance and different epilogues. Earlier saved games migrate automatically.
+v2.0.3 (2026-12-27): story, quests and treasure/interface refinement. Six optional interconnected questlines turn the living dungeon into a mystery about the fall of the city and Malakor’s oath. New content includes physical relic discoveries, optional trials, a quest journal and Oakhaven quest board, permanent branching outcomes, three factions, quest gear and spells, an unlockable passage, final-boss assistance and different epilogues. Earlier saved games migrate automatically.
 
 - Press **J** or use Quests to open the journal; the Expedition log remains available there.
 - Get leads from dungeon contacts or Oakhaven’s Quests tab. Explore the hinted area, stand on the relic and interact with SPACE. For early quests, return the evidence to the contact or town board; for deeper quests, decide at the site or contact.
@@ -50,3 +50,7 @@ v2.0.2 (2026-12-27): story, quests and treasure/interface refinement. Six option
 
 - Inventory pins character tabs, equipped gear and the Shared Pack heading while the pack scrolls underneath; switching heroes, equipping or using items preserves the pack scroll position. On very short screens, the equipment grid can scroll separately to preserve space for the pack.
 - Party progression tabs, selected hero and available points or spell choices remain visible in long progression views. Quest and expedition journal navigation also stays pinned.
+
+### v2.0.3 item categories
+
+- Shared Pack, town buy/sell lists, traveling merchants and merchant comparisons display each item’s actual equipment slot or inventory category beside its name: Weapon, Armor, Offhand, Accessory, Consumable or Key.
