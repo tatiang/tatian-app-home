@@ -242,7 +242,8 @@
     .item-rarity.rarity-epic{color:#d8b4fe;border-color:#8954b5;background:#251637}
     .equipped-rarity-line{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:0}
     .equipped-rarity-line .item-rarity{margin-inline-start:0}
-    </style>
+      #viewport-wrap:has(#battle-overlay:not(.hidden)) #context-prompt { display: none !important; }
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -252,7 +253,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.7.0 • Built Dec 27, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.7.1 • Built Dec 27, 2026</span>
       </div>
     </div>
 
@@ -2773,6 +2774,23 @@ function shortestAngleDiff(current, target) {
 
 let zBuffer = [];
 
+// Recess a door only in a straight two-sided passage. A junction door must
+// block all its accessible faces, matching the movement rules.
+function doorPlaneAxis(grid,x,y){
+  const open=(a,b)=>{const t=grid[b]?.[a];return t!==undefined&&t!==1&&t!==2;};
+  const n=open(x,y-1),s=open(x,y+1),w=open(x-1,y),e=open(x+1,y);
+  return w&&e&&!n&&!s?0:n&&s&&!w&&!e?1:null;
+}
+function doorRayHit(grid,x,y,ox,oy,rx,ry,entry,exit,entrySide){
+  const axis=doorPlaneAxis(grid,x,y);
+  if(axis===null)return {dist:entry,side:entrySide};
+  const depth=axis===0?(x+.5-ox)/rx:(y+.5-oy)/ry;
+  // A ray missing the actual panel must continue to the next occupied tile;
+  // never substitute a stone face at the door cell boundary.
+  return Number.isFinite(depth)&&depth>=entry-1e-9&&depth<=exit+1e-9
+    ?{dist:depth,side:axis}:null;
+}
+
 function renderDungeon(time,targetCanvas=canvas,preview=false) {
   if (!state) return;
   const ctx=targetCanvas.getContext('2d');
@@ -2839,7 +2857,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
     if (rayDirY < 0) { stepY = -1; sideDistY = (camY - mapY) * deltaDistY; }
     else { stepY = 1; sideDistY = (mapY + 1.0 - camY) * deltaDistY; }
 
-    let hit = 0, side = 0, tile = 1;
+    let hit = 0, side = 0, tile = 1, doorDist = null;
     let steps = 0;
     while (hit === 0 && steps < MAP_SIZE*2+4) {
       steps++;
@@ -2848,17 +2866,14 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
 
       if (mapY < 0 || mapY >= grid.length || mapX < 0 || mapX >= grid[mapY].length) { hit = 1; tile = 1; break; }
       const t = grid[mapY][mapX];
-      if (t === 1 || t === 2 || t === 3 || t === 4) { hit = 1; tile = t; }
+      if(t===3||t===4){
+        const entry=side===0?sideDistX-deltaDistX:sideDistY-deltaDistY;
+        const panel=doorRayHit(grid,mapX,mapY,camX,camY,rayDirX,rayDirY,entry,Math.min(sideDistX,sideDistY),side);
+        if(panel){hit=1;tile=t;doorDist=panel.dist;side=panel.side;}
+      }else if(t===1||t===2){hit=1;tile=t;}
     }
 
-    let perpWallDist = side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY);
-    if(tile===3||tile===4){
-      const middle=side===0?(mapX+.5-camX)/rayDirX:(mapY+.5-camY)/rayDirY;
-      const cross=side===0?camY+middle*rayDirY:camX+middle*rayDirX;
-      const crossCell=side===0?mapY:mapX;
-      if(Number.isFinite(middle)&&middle>=perpWallDist&&cross>=crossCell&&cross<crossCell+1)perpWallDist=middle;
-      else tile=1;
-    }
+    const perpWallDist=doorDist??(side===0?sideDistX-deltaDistX:sideDistY-deltaDistY);
     const safeDist = Math.max(0.1, perpWallDist);
     zBuffer[x] = safeDist;
 
@@ -3122,6 +3137,17 @@ function drawMinimap(targetCanvas, fullMode = false) {
   const py = (state.y + 0.5) * cell;
   mctx.save();
   mctx.translate(px, py);
+  // Bright, outlined halo remains legible against dark cells and map icons.
+  mctx.beginPath();
+  mctx.arc(0,0,cell*.49,0,Math.PI*2);
+  mctx.fillStyle='rgba(250,204,21,.19)';
+  mctx.fill();
+  mctx.strokeStyle='#fff1a3';
+  mctx.lineWidth=Math.max(1.4,cell*.105);
+  mctx.shadowColor='#facc15';
+  mctx.shadowBlur=Math.max(4,cell*.45);
+  mctx.stroke();
+  mctx.shadowBlur=0;
   mctx.rotate(angleToTarget(state.dir) + Math.PI / 2);
   mctx.fillStyle = '#f0d080';
   mctx.beginPath();
@@ -3757,14 +3783,16 @@ function statusBadges(effects){
 function addStatus(effects,id,turns){effects[id]=Math.max(effects[id]||0,turns);}
 function decayEffects(effects){for(const k in effects)if(effects[k]>0)effects[k]--;}
 function periodicDamage(side,target,effects){
-  let damage=0;const labels=[];
+  let damage=0,displayDamage=0;const labels=[];
   for(const key of ['burn','bleed']){
-    if(!effects[key])continue;
+    if(!effects[key]||target.hp<=0)continue;
     const max=side==='hero'?getHeroStats(target).maxHp:target.maxHp;
-    const hit=Math.min(target.hp,Math.max(1,Math.floor(max*(side==='enemy'&&target.boss ? .022:key==='burn' ? .06:.045))));
-    target.hp-=hit;damage+=hit;if(hit)labels.push(STATUS_INFO[key].short);
+    const rolled=Math.max(1,Math.floor(max*(side==='enemy'&&target.boss ? .022:key==='burn' ? .06:.045)));
+    const hit=Math.min(target.hp,rolled);
+    target.hp-=hit;damage+=hit;displayDamage+=side==='enemy'?rolled:hit;
+    if(hit)labels.push(STATUS_INFO[key].short);
   }
-  if(damage){targetEffect(side,target,'−'+damage+' '+labels.join('+'),'damage');battleMessage(target.name+' suffers '+damage+' '+labels.join(' and ')+' damage.');if(side==='hero')phoenixRescue(target);}
+  if(damage){targetEffect(side,target,'−'+displayDamage+' '+labels.join('+'),'damage');battleMessage(target.name+' suffers '+displayDamage+' '+labels.join(' and ')+' damage.');if(side==='hero')phoenixRescue(target);}
   return damage;
 }
 function heroSilenced(h,sk){return (battle?.heroEffects[h.id]?.silence||0)>0&&sk.stat==='mag';}
@@ -3837,6 +3865,7 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
   battle.turnQueue=buildTurnQueue();
   if(battle.opener!=='normal')battle.turnQueue=battle.turnQueue.filter(u=>u.side===(battle.opener==='ambush'?'enemy':'hero'));
   document.getElementById('battle-overlay').classList.remove('hidden');
+  updateContextPrompt(); // Remove exploration prompts before displaying combat controls.
   battleMessage(isBoss?MONSTERS[enemyIds[0]].name+' challenges the party! Prepare for a prolonged battle.':livingEncounter?livingEncounter.title+' — combat begins!':eventId?'The challenge awakens its guardians!':battle.opener==='ambush'?'Ambush! Enemies act first.':battle.opener==='surprise'?'Surprise! The party acts first.':'Monsters approach the party!');
   if(eliteIndex>=0)battleMessage(battle.enemies[eliteIndex].name+' leads the formation — greater health, strength and resistance.');
   if(assistance)battleMessage(assistance);
@@ -4090,8 +4119,8 @@ function executeHeroAction(index) {
       if(e.hp>0&&status&&Math.random()<status[1]*(e.boss ? .45:1)){addStatus(e.effects,status[0],status[2]);if(status[0]==='silence'&&e.novaMagic!==false)e.charging=false;}
       if(e.hp>0&&sk?.delay){const pos=battle.turnQueue.findIndex(u=>u.side==='enemy'&&u.id===e.uid);if(pos>0)battle.turnQueue.push(...battle.turnQueue.splice(pos,1));}
       const affinityLabel=affinity>1?'WEAK':affinity<1?'RESIST':'';
-      targetEffect('enemy',e,[crit?'CRIT':'',affinityLabel,comboLabel,'−'+actual].filter(Boolean).join(' '),crit||affinity>1?'critical':'damage',type);
-      hitTexts.push(e.name+' −'+actual+(affinityLabel?' ('+affinityLabel+')':'')+(comboLabel?' · '+comboLabel:'')+(e.stun?' · stun':'')+(misses?' · '+misses+' miss':''));
+      targetEffect('enemy',e,[crit?'CRIT':'',affinityLabel,comboLabel,'−'+total].filter(Boolean).join(' '),crit||affinity>1?'critical':'damage',type);
+      hitTexts.push(e.name+' −'+total+(affinityLabel?' ('+affinityLabel+')':'')+(comboLabel?' · '+comboLabel:'')+(e.stun?' · stun':'')+(misses?' · '+misses+' miss':''));
       if(e.hp>0&&!magical&&e.guarding&&!e.counterUsed&&(e.id==='iron_revenant'||e.id==='vault_colossus')){
         e.counterUsed=true;const ret=enemyDamage(e,hero,false,.55);hitTexts.push(e.name+' counters −'+ret);
       }
@@ -4164,7 +4193,7 @@ function enemyDamage(enemy,target,magical,power=1) {
   const actual=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
   targetEffect('hero',target,'−'+actual,'damage',magical?(TACTICS[enemy.id]?.damage||'arcane'):null);
   phoenixRescue(target);
-  if(actual>0&&enemy.hp>0&&target.hp>0&&useRelicTrait(target,'reflect')){const reflected=Math.min(enemy.hp,20,Math.max(1,Math.floor(actual*.25)));enemy.hp-=reflected;targetEffect('enemy',enemy,'ECHO −'+reflected,'critical');battleMessage(target.name+' reflects '+reflected+' damage with Shield of Echoes.');}
+  if(actual>0&&enemy.hp>0&&target.hp>0&&useRelicTrait(target,'reflect')){const reflected=Math.min(20,Math.max(1,Math.floor(actual*.25)));enemy.hp=Math.max(0,enemy.hp-reflected);targetEffect('enemy',enemy,'ECHO −'+reflected,'critical');battleMessage(target.name+' reflects '+reflected+' damage with Shield of Echoes.');}
   return actual;
 }
 function chooseEnemyTarget(enemy,living,magical){
@@ -4197,8 +4226,8 @@ function enemyStrike(enemy,intended,magical,power=1){
   // Defending martial heroes can counter one physical strike per own turn.
   if(!magical&&target.hp>0&&['Fighter','Rogue'].includes(target.role)&&battle.defending.has(target.id)&&!battle.heroCounters[target.id]){
     battle.heroCounters[target.id]=true;
-    const counter=Math.min(enemy.hp,Math.max(2,Math.floor((st.atk*.65-enemy.def*.3)*damageMultiplier(enemy,damageType(target,null)))));
-    enemy.hp-=counter;targetEffect('enemy',enemy,'COUNTER −'+counter,'critical');notes.push(target.name+' counters for '+counter);
+    const counter=Math.max(2,Math.floor((st.atk*.65-enemy.def*.3)*damageMultiplier(enemy,damageType(target,null))));
+    enemy.hp=Math.max(0,enemy.hp-counter);targetEffect('enemy',enemy,'COUNTER −'+counter,'critical');notes.push(target.name+' counters for '+counter);
   }
   playSfx('hit');triggerShake();
   battleMessage(redirect+enemy.name+' hits '+target.name+' for '+damage+(notes.length?' · '+notes.join(' · '):'')+'!');
@@ -5080,7 +5109,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.7.0</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.7.1</p>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
 }

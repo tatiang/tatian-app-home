@@ -624,3 +624,46 @@ assert.equal(advanced27.contracts.length,8);g.state.floor=6;g.state.living.resol
 g.state.party[2].tree.c_camp=1;assert.equal(advanced27.campFraction(),.30);
 g.state.replay.cycle=1;g.state.replay.seed=1234;const seedIdx=g.state.replay.encounterIndex,firstF=JSON.stringify(advanced27.chooseRoamingFormation());g.state.replay.encounterIndex=seedIdx;assert.equal(JSON.stringify(advanced27.chooseRoamingFormation()),firstF);
 g.startNewGame();console.log('PASS: elite telegraph, legendary lifesteal and set bonus, deep contracts, recurring NPC pricing, camp utility and seeded roaming variations.');
+
+// v2.7.1: overkill shows the rolled damage, not remaining enemy HP.
+const v271=vm.runInContext('({doorPlaneAxis,doorRayHit,updateContextPrompt,TEX_DOOR,TEX_LOCKED_DOOR})',sand);
+function sampleAttack(hp){
+  g.startNewGame();g.startBattle(['slime']);const fighter=g.state.party[0],enemy=g.battle.enemies[0];
+  heroTurn(fighter);enemy.hp=hp;math.random=()=>0;
+  const fxLayer=elements.get('target-fx-layer');fxLayer.children.length=0;
+  g.cmdAttack();if(g.battle.mode==='target_enemy')g.selectEnemyTarget(0);
+  const label=fxLayer.children.find(f=>f.children[0].textContent.includes('−')).children[0].textContent;
+  const text=elements.get('battle-log').textContent;
+  return {hp:enemy.hp,label,text};
+}
+const normalHit=sampleAttack(10000),killingHit=sampleAttack(1);
+assert(normalHit.hp<9999);assert.equal(killingHit.hp,0);assert.equal(killingHit.label,normalHit.label);assert.equal(killingHit.text,normalHit.text);
+g.startNewGame();g.startBattle(['slime']);const dot=g.battle.enemies[0];dot.hp=1;dot.maxHp=100;
+assert.equal(g.periodicDamage('enemy',dot,{burn:2}),1);assert.equal(dot.hp,0);assert(elements.get('battle-log').textContent.includes('6'));
+math.random=()=>.4;g.startNewGame();
+console.log('PASS: full killing-blow and burn labels, with HP reduction capped at remaining health.');
+
+// The reported B1F door is north of (8,9); west from (9,9) and
+// (10,9) is a different passage, ending at a solid wall at (7,9).
+const gd=g.floors[0].grid;
+assert.equal(gd[8][8],4);assert.equal(v271.doorPlaneAxis(gd,8,8),1);
+assert.equal(v271.doorRayHit(gd,8,8,8.5,9.5,0,-1,.5,1.5,1).dist,1);
+assert.equal(v271.doorRayHit(gd,8,8,8.95,9.5,.4,-1,.5,.6,1),null);
+assert.equal(gd[9][7],1);assert.equal(gd[9][8],0);assert.equal(gd[9][9],0);
+const junction=[[1,0,1],[0,3,0],[1,0,1]];
+assert.equal(v271.doorPlaneAxis(junction,1,1),null);
+assert.equal(v271.doorRayHit(junction,1,1,0.5,1.5,1,0,.5,1.5,0).dist,.5);
+Object.assign(g.state,{x:8,y:9,dir:0});
+const draws=[];const oldDraw=ctx.drawImage;ctx.drawImage=(texture,...rest)=>{draws.push(texture);};
+const renderCanvas=element();g.renderDungeon(100,renderCanvas,true);assert(draws.includes(v271.TEX_LOCKED_DOOR));
+Object.assign(g.state,{x:9,y:9,dir:3});draws.length=0;g.renderDungeon(100,renderCanvas,true);assert(!draws.includes(v271.TEX_LOCKED_DOOR));
+Object.assign(g.state,{x:10,y:9,dir:3});draws.length=0;g.renderDungeon(100,renderCanvas,true);assert(!draws.includes(v271.TEX_LOCKED_DOOR));
+Object.assign(g.state,{x:8,y:9,dir:0});g.resetDungeonDoors({'0:8,8':true});draws.length=0;g.renderDungeon(100,renderCanvas,true);assert(!draws.includes(v271.TEX_LOCKED_DOOR));ctx.drawImage=oldDraw;
+console.log('PASS: fixed door-plane intersections, genuine occlusion at both reported west-facing positions, junction doors and unlocked doors.');
+
+const oldArc=ctx.arc,oldStroke=ctx.stroke,halo=[];ctx.arc=(...args)=>halo.push(args);ctx.stroke=()=>halo.push(['stroke',ctx.strokeStyle,ctx.shadowBlur]);
+g.drawMinimap(renderCanvas);assert(halo.some(a=>a[0]===0&&a[1]===0&&a[2]>0));assert(halo.some(a=>a[0]==='stroke'&&a[1]==='#fff1a3'&&a[2]>0));ctx.arc=oldArc;ctx.stroke=oldStroke;
+Object.assign(g.state,{x:17,y:17});v271.updateContextPrompt();assert(!elements.get('context-prompt').classList.contains('hidden'));
+g.startBattle(['crypt_warden'],true);assert(elements.get('context-prompt').classList.contains('hidden'));g.cmdSkills();assert(elements.get('context-prompt').classList.contains('hidden'));
+g.startNewGame();
+console.log('PASS: glowing minimap ring and synchronous exploration-prompt suppression in combat.');

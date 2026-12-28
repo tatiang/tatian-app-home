@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 27, 2026 — Sanctum of the Mad Overlord 2.7.1
+
+- Show full calculated enemy damage even when lethal; HP loss and lifesteal remain capped.
+- Fix recessed-door ray intersections, preserving true wall occlusion and opened doors.
+- Add a glowing party marker on the minimap and full map.
+- Hide exploration action prompts immediately during combat.
+- 55 regression groups pass; save format unchanged.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.7.0 (includes 2.4, 2.5 and 2.6)
 
 - v2.4: expedition reports, finite partial camps, depth-scaled inn prices, rare coordinated formations, negotiated passage, elite warning and guardian counterplay.
