@@ -667,3 +667,29 @@ Object.assign(g.state,{x:17,y:17});v271.updateContextPrompt();assert(!elements.g
 g.startBattle(['crypt_warden'],true);assert(elements.get('context-prompt').classList.contains('hidden'));g.cmdSkills();assert(elements.get('context-prompt').classList.contains('hidden'));
 g.startNewGame();
 console.log('PASS: glowing minimap ring and synchronous exploration-prompt suppression in combat.');
+
+// v2.7.2: intentional spell exchanges, readable info, and a visible roster.
+const v272=vm.runInContext('({academyHTML,academySpellInfo,selectAcademyHero,selectAcademyOld,companionStatusHTML,requestTown,townReturnPoint,atTownReturnPoint,awardLoot,showRareFind,flushAutoGear,presentation:()=>presentation,door: TEX_DOOR})',sand);
+g.startNewGame();g.state.gold=1000;g.openTownHub('academy');const mage272=g.state.party.findIndex(h=>h.role==='Mage'),m272=g.state.party[mage272];m272.lv=5;m272.skills.push('drowse');m272.spellPicks=2;
+v272.selectAcademyHero(mage272);assert(elements.get('town-body').innerHTML.includes('Gold does not buy an extra spell slot'));assert(elements.get('town-body').innerHTML.includes('Protected'));assert(elements.get('town-body').innerHTML.includes('ⓘ Info'));assert(elements.get('town-body').innerHTML.includes('disabled'));
+v272.academySpellInfo('fireball');assert.equal(elements.get('modal-title').textContent,'Fireball');assert(elements.get('modal-body').innerHTML.includes('MP'));assert(elements.get('modal-body').innerHTML.includes('All enemies'));g.closeModal();
+v272.selectAcademyOld('drowse');assert(elements.get('town-body').innerHTML.includes('Replacing Drowse'));const oldGold272=g.state.gold,oldSkills272=m272.skills.length;
+assert(v22.retrainSpell(mage272,'drowse','fireball'));assert.equal(g.state.gold,oldGold272-70);assert.equal(m272.skills.length,oldSkills272);assert.equal(m272.spellPicks,2);assert(m272.skills.includes('fireball'));assert(!m272.skills.includes('drowse'));
+g.openTownHub('roster');assert(v22.recruitHero('recruit_bren'));assert.equal(elements.get('modal-title').textContent,'Companion recruited');assert(elements.get('modal-body').innerHTML.includes('Keep in reserve'));assert(v272.companionStatusHTML().includes('Bren Ashford'));assert(v272.companionStatusHTML().includes('Reserve · In town'));assert(v22.swapCompanion(0,0));assert(v272.companionStatusHTML().includes('Active · Player controlled'));assert.equal(g.state.party.length,4);
+console.log('PASS: explicit Academy exchange, full spell info, protected spells and visible recruit/reserve activation.');
+
+// Eight reusable gates at the authored up-stair locations. Off-gate travel never
+// changes the character's location, gold, or recall counter; stair travel stays intact.
+g.startNewGame();
+for(let f=0;f<g.floors.length;f++){
+ const p=v272.townReturnPoint(f);assert.equal(g.floors[f].grid[p.y][p.x],8);assert(reachable(f).has(p.x+','+p.y));assert.equal(g.floors[f].grid.flat().filter(t=>t===8).length,1);
+ Object.assign(g.state,{floor:f,x:p.x,y:p.y});const gold=g.state.gold,recalls=g.state.expedition.recalls;
+ assert(v272.requestTown());assert.equal(g.state.gold,gold);g.descendFromTown();assert.equal(g.state.x,p.x);assert.equal(g.state.y,p.y);assert(v272.requestTown());g.descendFromTown();assert.equal(g.state.expedition.recalls,recalls+2);
+ const nonGate=g.floors[f].grid.flatMap((row,y)=>row.map((t,x)=>({t,x,y}))).find(q=>q.t===0);Object.assign(g.state,{x:nonGate.x,y:nonGate.y});assert(!v272.requestTown());assert.equal(g.state.gold,gold);assert.equal(g.state.expedition.recalls,recalls+2);
+}
+console.log('PASS: one reachable, free, repeatable town gate per floor; travel denied on ordinary squares.');
+
+g.startNewGame();g.state.gold=1000;g.openTownHub('forge');v23.setPresentation('autoEquip',true);g.addItemToInventory('sealed_ash');const revealed272=v22.relicIdentity('sealed_ash');const gearBefore272=JSON.stringify(g.state.party.map(h=>h.equip));
+assert(v22.identifyRelic('sealed_ash'));assert.equal(elements.get('modal-title').textContent,'Relic identified');assert(elements.get('modal-body').innerHTML.includes(v22.items[revealed272].name));assert(elements.get('modal-body').innerHTML.includes('Auto-equip will consider it only after'));assert.equal(JSON.stringify(g.state.party.map(h=>h.equip)),gearBefore272);assert.equal(itemQty(revealed272),1);assert.equal(v272.flushAutoGear().length,0);g.closeModal();assert.equal(itemQty(revealed272)+g.state.party.filter(h=>Object.values(h.equip).includes(revealed272)).length,1);
+v23.setPresentation('autoEquip',false);elements.get('rare-find').classList.add('hidden');g.addItemToInventory('frost_staff');assert(elements.get('rare-find').classList.contains('hidden'));v272.awardLoot('frost_staff');assert(!elements.get('rare-find').classList.contains('hidden'));assert(elements.get('rare-find').innerHTML.includes('Epic discovery'));assert(elements.get('rare-find').innerHTML.includes('rare-burst'));v23.setPresentation('motion','reduced');v272.awardLoot('frost_staff');assert(elements.get('rare-find').innerHTML.includes('still'));v23.setPresentation('motion','system');assert.equal(v272.door.width,512);
+console.log('PASS: reveal before auto-equip, preserved item ownership, Epic reward flare only on discovery, reduced-motion alternative and high-resolution door texture.');

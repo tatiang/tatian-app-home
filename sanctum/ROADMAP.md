@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-27 • Current release: v2.7.1
+Last updated: 2026-12-28 • Current release: v2.7.2
 
 ## Design direction
 
@@ -29,6 +29,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.6 | Implemented (campaign playtest pending) | Two optional 20×20 dungeon floors, new factions, NPC quests and guardians |
 | 2.7 | Implemented (campaign playtest pending) | Post-victory expeditions, New Game+, challenges, statistics and replayability |
 | 2.7.1 | Implemented | Full overkill numbers, door intersection correction, minimap halo and combat prompt suppression |
+| 2.7.2 | Implemented | Detailed door art, Academy explanations and descriptions, companion roster, relic reveal and Epic/Legendary flair, reusable town gates |
 
 ## 1.7 — progression and spellcasting (implemented)
 
@@ -93,7 +94,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Six interconnected, original optional questlines: The Missing Cartographer (B1), The Merchant’s Secret (B2), A Debt to the Dead (B3), The Forgotten Heir (B4), The Broken Seal (B5) and The Lich’s Betrayal (B6). Each has a lead, a reachable physical discovery, an immutable outcome, lore and distinct rewards. The first four require returning to the relevant contact or Oakhaven’s quest board after recovering evidence.
 - Learn leads from existing NPCs or Oakhaven’s new Quests tab. The J key opens the quest journal, featuring active, decision-ready and completed states, tracking, discovered clues, alternate outcomes and faction standings. Quest relics are rendered in the first-person dungeon and shown on explored maps; tracked objectives glow gold.
 - Optional echo trials on B3 and B5 are resolved only on victory; fleeing leaves the evidence available. Reveal Secrets identifies nearby quest evidence.
-- Branching outcomes alter general reputation and three derived factions. Guild standing reduces recall fees, Lantern Trader standing discounts traveling merchants, and keeper-related choices grant magic assistance or other rewards. Returning Nim’s ledger adds finite reserve stock and changes the merchant’s dialogue; exposing it does not.
+- Branching outcomes alter general reputation and three derived factions. Guild standing reduces inn fees (pre-v2.7.2: recall fees), Lantern Trader standing discounts traveling merchants, and keeper-related choices grant magic assistance or other rewards. Returning Nim’s ledger adds finite reserve stock and changes the merchant’s dialogue; exposing it does not.
 - Three quest-specific accessories, plus Oathlight (Cleric level 5) and Seal Ward (Mage level 8). Quest spells require the appropriate decision, level and a normal spell pick; no progression bypass.
 - Sharing the heir’s evidence opens a save-specific northern Iron Vault shortcut. Mending the seal and speaking the city’s true history reduce Malakor’s opening HP by up to 14%; remembering the dead grants limited opening magic wards. The final truth branch requires two truth-bearing earlier outcomes. Three optional testament outcomes change the victory epilogue; ignoring the questline preserves the original campaign ending.
 - All new choices, recovered evidence and tracking persist in named saves. Derived effects reapply on restore without repeated rewards. Earlier saves initialize known leads from prior NPC meetings but never fabricate artifacts or completed quests.

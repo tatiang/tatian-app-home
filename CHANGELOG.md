@@ -1,5 +1,14 @@
 # Changelog
 
+Dec 28, 2026 — Sanctum of the Mad Overlord 2.7.2
+
+- Detailed 512px oak-and-iron door art with stone arch and worn hardware.
+- Academy full spell descriptions, explicit selection and explanation of permanent one-for-one retraining.
+- Party Companions tab and immediate recruit activation or reserve choice.
+- Relic identification popup before auto-equip; reduced-motion-aware Epic and Legendary discovery flare.
+- Free, repeatable town gate at the upward stairs on each floor; town visits no longer allowed from arbitrary squares. Guild standing discounts inn stays instead.
+- 58 regression groups pass; existing save format unchanged.
+
 Dec 27, 2026 — Sanctum of the Mad Overlord 2.7.1
 
 - Show full calculated enemy damage even when lethal; HP loss and lifesteal remain capped.

@@ -32,6 +32,8 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
+v2.7.2 (2026-12-28): high-resolution oak/iron doors, Academy spell info and explicit retraining, companion roster in Party with immediate activation choice, pre-auto-equip relic reveal, Epic/Legendary discovery flare, free repeatable town gate at each floor’s upward stairs (T). Guild standing discounts inn stays rather than recall fees. Existing saves remain compatible.
+
 v2.7.1 (2026-12-27): full calculated damage on killing blows, consistent recessed-door raycasting, glowing party marker on maps and no exploration prompts during combat. Save compatibility unchanged.
 
 v2.7.0 (2026-12-27): eight original 20×20 floors (six main + two optional post-finale), finite camps, expedition reports, deeper training, Legendary loot, gear pins and filters, challenge rooms, New Game+, and campaign review. Existing named saves and original B6F ending remain compatible.
