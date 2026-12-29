@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.1.2
+
+- Prominent upper-right compass rose with fixed N/E/S/W positions, rotating needle, and current direction written in full. Hidden during combat and full-screen menus to preserve readability.
+- Larger gold arrow and softer cyan halo on both map views; no waypoint guidance.
+- Add production-quality roadmap through v4.0; 83 automated regression groups pass.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.1.1
 
 - Increase spacing between enemies and constrain painted portraits and fallback art to individual cards, with responsive wrapping on narrow screens.

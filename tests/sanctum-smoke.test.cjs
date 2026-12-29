@@ -662,7 +662,7 @@ Object.assign(g.state,{x:8,y:9,dir:0});g.resetDungeonDoors({'0:8,8':true});draws
 console.log('PASS: fixed door-plane intersections, genuine occlusion at both reported west-facing positions, junction doors and unlocked doors.');
 
 const oldArc=ctx.arc,oldStroke=ctx.stroke,halo=[];ctx.arc=(...args)=>halo.push(args);ctx.stroke=()=>halo.push(['stroke',ctx.strokeStyle,ctx.shadowBlur]);
-g.drawMinimap(renderCanvas);assert(halo.some(a=>a[0]===0&&a[1]===0&&a[2]>0));assert(halo.some(a=>a[0]==='stroke'&&a[1]==='#7de8ff'&&a[2]>0));ctx.arc=oldArc;ctx.stroke=oldStroke;
+g.drawMinimap(renderCanvas);assert(halo.some(a=>a[0]===0&&a[1]===0&&a[2]>0));assert(halo.some(a=>a[0]==='stroke'&&a[1]==='#59b9ca'&&a[2]>0));ctx.arc=oldArc;ctx.stroke=oldStroke;
 Object.assign(g.state,{x:17,y:17});v271.updateContextPrompt();assert(!elements.get('context-prompt').classList.contains('hidden'));
 g.startBattle(['crypt_warden'],true);assert(elements.get('context-prompt').classList.contains('hidden'));g.cmdSkills();assert(elements.get('context-prompt').classList.contains('hidden'));
 g.startNewGame();
@@ -867,3 +867,21 @@ g.closeModal();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party
 console.log('PASS: keys 1–4 target field and combat items, including invalid, repeated, modified, typed and cancelled choices.');
 assert(source.includes('column-gap:clamp(12px,2.2vw,32px)'));assert(source.includes('#enemy-stage[data-crowded="true"]>button>.creature-art{width:min(100%,148px)'));assert(!source.includes('#enemy-stage[data-crowded="true"] button svg'));
 console.log('PASS: enemy spacing and outer portrait containment apply equally to painted artwork and SVG fallback.');
+
+// v3.1.2: compass stays in sync with manual turning, current facing and the map marker.
+g.startNewGame();g.closeModal();
+const compass312=elements.get('dungeon-compass'),labels312=elements.get('compass-facing'),attrs312={};
+compass312.setAttribute=(k,v)=>attrs312[k]=v;
+const v312=vm.runInContext('({updateHUD})',sand);
+g.state.dir=0;v312.updateHUD();
+for(const [i,name] of ['North','East','South','West'].entries()){
+ assert.equal(labels312.textContent,name.toUpperCase());assert.equal(attrs312['aria-label'],'Party facing '+name);assert.equal(attrs312['data-facing'],name[0]);assert.equal(compass312.style['--heading-angle'],i*90+'deg');g.turnPlayer(1);
+}
+assert.equal(labels312.textContent,'NORTH');
+const path312=[],origMove312=ctx.moveTo,origLine312=ctx.lineTo,origArc312=ctx.arc;
+ctx.moveTo=(...args)=>path312.push(['move',...args]);ctx.lineTo=(...args)=>path312.push(['line',...args]);ctx.arc=(...args)=>path312.push(['arc',...args]);
+g.drawMinimap(renderCanvas);const cell312=renderCanvas.width/20;
+assert(path312.some(p=>p[0]==='arc'&&p[1]===0&&p[2]===0&&Math.abs(p[3]-cell312*.63)<.00001));assert(path312.some(p=>p[0]==='move'&&p[1]===0&&Math.abs(p[2]+cell312*.46)<.00001));
+ctx.moveTo=origMove312;ctx.lineTo=origLine312;ctx.arc=origArc312;
+assert(source.includes('rgba(93,220,255,.26)'));
+console.log('PASS: compass cardinal label and needle update through all four facings; larger gold player arrow and subdued halo render on both maps.');

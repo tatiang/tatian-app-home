@@ -95,6 +95,18 @@
     @keyframes combatImpact {0%,100%{box-shadow:inset 0 0 0 transparent}35%{box-shadow:inset 0 0 22px rgba(180,95,62,.25)}}
     .combat-impact{animation:combatImpact .22s ease-out}
 
+    /* Fixed compass rose: north stays at the top, the needle follows the party. */
+    #dungeon-compass{position:absolute;top:14px;right:14px;z-index:19;width:112px;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:5px 6px 7px;border:1px solid #8c7348;background:rgba(9,12,18,.80);border-radius:12px;box-shadow:0 2px 12px #0007;color:#bbb3a4;--heading-angle:0deg;}
+    .compass-rose{position:relative;width:86px;height:86px;display:grid;place-items:center;font-family:'Cinzel',serif;font-size:15px;font-weight:700;}
+    .compass-rose::before{content:"";position:absolute;width:56px;height:56px;border-radius:50%;border:1px solid #8c7348;background:radial-gradient(circle,#2c251a 5%,#111722 75%);}
+    .compass-cardinal{position:absolute;line-height:1;text-shadow:0 1px 3px #000;}
+    .compass-n{top:0;left:50%;transform:translateX(-50%)}.compass-s{bottom:0;left:50%;transform:translateX(-50%)}.compass-w{left:0;top:50%;transform:translateY(-50%)}.compass-e{right:0;top:50%;transform:translateY(-50%)}
+    #dungeon-compass[data-facing="N"] .compass-n,#dungeon-compass[data-facing="E"] .compass-e,#dungeon-compass[data-facing="S"] .compass-s,#dungeon-compass[data-facing="W"] .compass-w{color:#ffdf8b;font-size:19px;text-shadow:0 0 7px #f5c96e55;}
+    .compass-needle{position:absolute;width:30px;height:46px;transform:rotate(var(--heading-angle));display:grid;place-items:center;}
+    .compass-needle::before{content:"";width:23px;height:40px;background:linear-gradient(#fce2a1 0 49%,#876a38 50% 100%);clip-path:polygon(50% 0,100% 52%,50% 36%,0 52%,50% 100%,50% 58%);}
+    #compass-facing{color:#ffe0a2;font-size:12px;font-weight:800;letter-spacing:.05em;text-align:center;margin-top:3px;}
+    #viewport-wrap:has(#battle-overlay:not(.hidden),#title-screen:not(.hidden),#char-create-screen:not(.hidden),#town-screen:not(.hidden),#end-screen:not(.hidden)) #dungeon-compass{display:none;}
+    @media(max-width:600px){#dungeon-compass{top:8px;right:8px;width:90px;padding:4px 4px 5px}.compass-rose{width:70px;height:70px;font-size:13px}.compass-rose::before{width:44px;height:44px}.compass-needle{scale:.8}#compass-facing{font-size:10px}}
     /* Effects live outside the rerendered cards so each target keeps its animation. */
     #target-fx-layer { position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden; }
     /* Keep artwork inside its own card, with extra space between encounter members.
@@ -293,7 +305,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v3.1.1 • Built Dec 29, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v3.1.2 • Built Dec 29, 2026</span>
       </div>
     </div>
 
@@ -328,6 +340,15 @@
     <!-- 3D VIEWPORT CONTAINER -->
     <main id="viewport-wrap" class="relative flex-1 bg-black min-h-0 overflow-hidden flex items-center justify-center">
       <canvas id="dungeon-canvas" role="img" aria-label="First-person dungeon view; use navigation and map controls to explore" class="w-full h-full block"></canvas>
+
+      <div id="dungeon-compass" data-facing="N" role="img" aria-label="Party facing North">
+        <div class="compass-rose" aria-hidden="true">
+          <span class="compass-cardinal compass-n">N</span><span class="compass-cardinal compass-e">E</span>
+          <span class="compass-cardinal compass-s">S</span><span class="compass-cardinal compass-w">W</span>
+          <span class="compass-needle"></span>
+        </div>
+        <span id="compass-facing" aria-hidden="true">NORTH</span>
+      </div>
 
       <!-- Floating Toast / Exploration Message -->
       <div id="message-banner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-medium text-amber-100 border border-amber-400/50 opacity-0 transition-opacity duration-300 whitespace-nowrap max-w-[92%] truncate">
@@ -531,7 +552,7 @@
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-indigo-300 inline-block"></span> Quest</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-yellow-200 inline-block"></span> Tracked</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-teal-300 bg-yellow-200 inline-block"></span> Town gate [T]</div>
-        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-cyan-300 rounded-full inline-block" style="box-shadow:0 0 3px #7de8ff"></span> Party</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-cyan-600 rounded-full inline-block" style="box-shadow:0 0 2px #59b9ca"></span> Party</div>
       </div>
     </aside>
   </div>
@@ -3644,24 +3665,24 @@ function drawMinimap(targetCanvas, fullMode = false) {
   const py = (state.y + 0.5) * cell;
   mctx.save();
   mctx.translate(px, py);
-  // Bright, outlined halo remains legible against dark cells and map icons.
+  // Subtle cyan halo and larger high-contrast gold arrow remain distinct from map icons.
   mctx.beginPath();
-  mctx.arc(0,0,cell*.57,0,Math.PI*2);
+  mctx.arc(0,0,cell*.63,0,Math.PI*2);
   mctx.fillStyle='rgba(8,19,29,.94)';
   mctx.fill();
   mctx.strokeStyle='#10141b';mctx.lineWidth=Math.max(2.5,cell*.20);mctx.stroke();
-  mctx.strokeStyle='#7de8ff';
-  mctx.lineWidth=Math.max(1.5,cell*.115);
-  mctx.shadowColor='rgba(93,220,255,.58)';
-  mctx.shadowBlur=Math.max(2,cell*.18);
+  mctx.strokeStyle='#59b9ca';
+  mctx.lineWidth=Math.max(1.15,cell*.09);
+  mctx.shadowColor='rgba(93,220,255,.26)';
+  mctx.shadowBlur=Math.max(1,cell*.12);
   mctx.stroke();
   mctx.shadowBlur=0;
   mctx.rotate(angleToTarget(state.dir) + Math.PI / 2);
   mctx.fillStyle = '#f0d080';
   mctx.beginPath();
-  mctx.moveTo(0, -cell * 0.36);
-  mctx.lineTo(-cell * 0.26, cell * 0.26);
-  mctx.lineTo(cell * 0.26, cell * 0.26);
+  mctx.moveTo(0, -cell * 0.46);
+  mctx.lineTo(-cell * 0.34, cell * 0.32);
+  mctx.lineTo(cell * 0.34, cell * 0.32);
   mctx.closePath();
   mctx.fill();
   mctx.restore();
@@ -3673,6 +3694,11 @@ function updateHUD() {
   document.getElementById('minimap-floor').textContent = floor.code;
   document.getElementById('hud-gold').textContent = state.gold;
   document.getElementById('hud-compass').textContent = DIR_VEC[state.dir].label;
+  const compass=document.getElementById('dungeon-compass'),heading=['North','East','South','West'][state.dir];
+  compass.setAttribute('data-facing',DIR_VEC[state.dir].label);
+  compass.setAttribute('aria-label','Party facing '+heading);
+  compass.style.setProperty('--heading-angle',(state.dir*90)+'deg');
+  document.getElementById('compass-facing').textContent=heading.toUpperCase();
   document.getElementById('hud-coords').textContent = `(${state.x}, ${state.y})`;
   const pressure=encounterPressure();
   document.getElementById('threat-meter').style.width=(pressure*100)+'%';
@@ -5804,7 +5830,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v3.1.1</p>
+    <p class="text-right text-[10px] text-zinc-500">v3.1.2</p>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;

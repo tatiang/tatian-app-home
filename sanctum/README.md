@@ -32,7 +32,9 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v3.1.1 (2026-12-29): wider combat enemy spacing, portrait containment, and numbered keyboard shortcuts for item recipients in and out of combat.
+v3.1.2 (2026-12-29): prominent compass rose in exploration, larger map party arrow and dimmer ring.
+
+Previous: v3.1.1 (2026-12-29): wider combat enemy spacing, portrait containment, and numbered keyboard shortcuts for item recipients in and out of combat.
 
 Previous: v3.1.0 (2026-12-29): casting and learning scrolls, same-floor Sanctuary return, learnable Rogue Shadow Recall, Arcane scrolls in the Academy, deterministic chest and cache discoveries, and no waypoints. Existing map notes and saves remain intact.
 

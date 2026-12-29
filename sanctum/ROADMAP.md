@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.1.1
+Last updated: 2026-12-29 • Current release: v3.1.2
 
 ## Design direction
 
@@ -34,9 +34,19 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.7.4 | Implemented | Cyan party halo, taller dungeon ceiling, unified Party & Gear navigation, pinned character stats and explicit upgrade bonuses |
 | 2.8 | Implemented (visual campaign playtest pending) | Eight unique dungeon materials, architectural detail, grounded fixtures, original painted creature portraits and guardian appearances |
 | 2.9 | Implemented (campaign playtest pending) | Cancellable basic/tactical auto-fight, turn-safe interruptions, current/last combat log, explored-only route guidance, per-floor waypoints and remote map notes (removed in 3.1) |
-
 | 3.0 | Implemented (campaign playtest pending) | New title, consistent dungeon levels, four-chapter optional Fallen Crown storyline with two legendary outcomes |
 | 3.1 | Implemented (campaign playtest pending) | Remove waypoints; casting and learning scrolls, Academy shop, exploration caches, teleport to upward stairs and Rogue recall |
+| 3.1.1 | Implemented | Enemy spacing and keyboard item targets |
+| 3.1.2 | Implemented | Compass rose and refined minimap party marker |
+| 3.2 | Planned | Engineering foundation, save reliability, performance and playtest instrumentation |
+| 3.3 | Planned | One polished vertical slice: first-level spaces, lighting, animation and sound |
+| 3.4 | Planned | Tactical encounter design, readable AI, boss phases and skill synergies |
+| 3.5 | Planned | Character identity, build depth, spell progression and equipment choices |
+| 3.6 | Planned | Reactive story, NPCs, faction consequences, companion quests |
+| 3.7 | Planned | Exploration depth, environmental storytelling, meaningful secrets and town services |
+| 3.8 | Planned | Campaign-wide visual/audio rollout, original assets and content more varied by floor |
+| 3.9 | Planned | Full-campaign balance, accessibility, UX, QA and performance optimization |
+| 4.0 | Planned | Polished complete campaign release, contingent on quality gates |
 
 ## 1.7 — progression and spellcasting (implemented)
 
@@ -247,3 +257,51 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Spread enemy cards apart, constrain outer creature art to the card, wrap on narrow screens.
 - Field item target buttons show keys 1–4; keyboard selection follows active party order and normal eligibility/consumption guards. Combat uses the same numbered slots.
 - 82 automated regression groups pass.
+
+## 3.1.2 — orientation and map readability
+
+- Prominent upper-right compass rose using fixed cardinal labels, highlighted current direction, rotating needle, and full direction name. Visible in exploration; full-screen menus and combat hide it.
+- Larger gold party arrow, slightly larger circle and subdued cyan border/glow on both maps. No navigation guidance or waypoints.
+- 83 regression groups pass.
+
+## Production-quality direction: v3.2–4.0 (proposed)
+
+Aim for a premium, original indie or AA-quality party-based dungeon RPG with selected AAA-level polish. True AAA scope normally needs a substantial team, art/audio/QA budget and time; do not equate a version number with AAA quality. Keep manual exploration and no waypoints. Avoid expanding maps merely to add hours. Use one complete vertical slice as a quality benchmark, then expand only when it meets the gates below.
+
+### 3.2 — foundations and full-campaign audit (next)
+- Incrementally separate the monolithic HTML/JS into data, game-state, combat, exploration, presentation and persistence modules. Preserve current URL and legacy save keys; use explicit versioned migrations and regression fixtures.
+- Automated browser tests for keyboard/mouse/touch, save/load, items, progression and full encounter flows; stable seeded encounter simulations, performance profiles, and a reproducible playtest checklist.
+- Run campaign progression and economy audits across representative parties and difficulties; document XP, encounter frequency, gear scaling, MP attrition and permanent quest choices. Establish desktop/mobile performance targets measured on representative hardware before increasing visual complexity.
+
+### 3.3 — a premium vertical slice
+- Polish Level 1 from character creation and town to its guardian: distinct room silhouettes, structural lighting, believable stone/wood/metal, atmospheric depth, animated doors and treasure, original creature animation, readable impact and spell effects. Use existing renderer if feasible; evaluate WebGL only against measured limitations and save compatibility.
+- Original adaptive ambient audio, footsteps, door and encounter cues, enemy attacks, spell impacts and cinematic guardian introduction. Preserve reduced motion and audio control.
+- Design authored room-scale surprises, interactive environmental details, two or three memorable encounters and a consequential NPC choice; playtest the complete loop before asset rollout.
+
+### 3.4 — tactical combat and encounter design
+- Enemy roles and telegraphed counterplay; front/back interactions, meaningful positioning, status and elemental combinations, group formations and escalation. Multi-phase guardians with tells, vulnerabilities and mechanics rather than inflated HP.
+- Varied encounters with fair retreat, negotiation or other noncombat resolution where appropriate. Combat animations should clarify outcomes, not slow repeat battles. Keep safe auto-fight for routine encounters.
+
+### 3.5 — character depth and progression
+- Distinct class identities, viable alternate builds, meaningful promotions and hybrid skills, spell specialization and higher-tier discovery. Rebalance gear around strategic tradeoffs instead of linear upgrades.
+- Individual character portraits and backgrounds, persistent personality and companion story opportunities; meaningful party composition and reserve management.
+
+### 3.6 — narrative and living world
+- Branching quests with consequences that persist across floors, faction allegiances, reactive contacts, multi-stage companion stories, contextual lore, and alternative resolutions. Design an original narrative bible and quest-state validation before major authoring.
+- Build a readable journal and optional clues without quest arrows or automatic routes.
+
+### 3.7 — exploration, secrets and town economy
+- Purposeful dungeon areas with distinct architecture, puzzle mechanisms, optional secret rooms, unique landmarks, hidden lore, changing events and dangerous expeditions. Avoid dead-end soft locks; preserve discoverable gates and recall costs.
+- More meaningful crafting, merchants with depth-sensitive inventories, rare loot identity, limited but useful resources, richer Oakhaven services.
+
+### 3.8 — campaign-wide audiovisual rollout
+- Apply the vertical-slice quality bar to all existing dungeon floors, town and combat. Original cohesive enemy and NPC assets, distinctive spaces and boss presentations, appropriate animation, ambience and sound effects. Optimize asset size, loading, and fallback states.
+- Consider additional floors only if current eight feel distinctive and complete rather than repetitive.
+
+### 3.9 — polish, testing and accessibility
+- Multiple start-to-finish campaign playtests, including different parties, difficulty modes, legacy saves and late-game branches. Tune XP and combat pace, reward rarity and economy based on measured data; check for trivial builds and unfair spikes.
+- Responsive layouts, remappable controls, readable contrast, keyboard/focus navigation, tooltips, scalable text, reduced motion, audio levels and screen-reader improvements. Fix clipping, performance regressions and save failures before content additions.
+
+### 4.0 — complete polished campaign
+- Release only when the eight-floor campaign has been played through, saves round trip, core controls work across target devices, no known progression-blocking bugs remain, and the vertical-slice quality bar is applied consistently. Stabilize and document engine, world and asset pipeline for subsequent content expansions.
+- Treat artistic consistency, encounter variety, narrative coherence, responsiveness, difficulty curves and player clarity as release criteria. Avoid declaring AAA scope or quality without evidence.
