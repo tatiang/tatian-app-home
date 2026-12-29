@@ -97,8 +97,14 @@
 
     /* Effects live outside the rerendered cards so each target keeps its animation. */
     #target-fx-layer { position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden; }
-    #enemy-stage[data-crowded="true"] button svg {width:clamp(42px,9vw,88px);height:clamp(42px,9vw,88px);}
-    #enemy-stage[data-crowded="true"] button {max-width:160px;flex:0 1 145px;}
+    /* Keep artwork inside its own card, with extra space between encounter members.
+       Target only the outer artwork: the painted atlas and SVG fallback share the same box. */
+    #enemy-stage{column-gap:clamp(12px,2.2vw,32px);row-gap:clamp(12px,1.7vw,24px);}
+    #enemy-stage>button{box-sizing:border-box;max-width:100%;}
+    #enemy-stage>button>.creature-art{max-width:100%;height:auto;aspect-ratio:1;}
+    #enemy-stage[data-crowded="true"]>button{flex:0 1 clamp(112px,17vw,160px);max-width:160px;}
+    #enemy-stage[data-crowded="true"]>button>.creature-art{width:min(100%,148px);height:auto;aspect-ratio:1;}
+    @media(max-width:480px){#enemy-stage[data-crowded="true"]>button{flex-basis:clamp(104px,36vw,140px);}#enemy-stage{column-gap:12px;row-gap:14px;}}
     .target-fx { position:absolute; pointer-events:none; color:var(--fx-color); }
     .target-fx::before { content:""; position:absolute; inset:0; border-radius:10px;
       border:2px solid currentColor; box-shadow:inset 0 0 24px currentColor,0 0 12px currentColor;
@@ -287,7 +293,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v3.1.0 • Built Dec 29, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v3.1.1 • Built Dec 29, 2026</span>
       </div>
     </div>
 
@@ -4176,7 +4182,7 @@ function chooseFieldItem(id){
  const body=document.getElementById('modal-body');
  fieldItemChoice={state,id,scroll:body.scrollTop||0};
  document.getElementById('modal-title').textContent='Use '+item.name;
- body.innerHTML='<div class="max-w-2xl mx-auto flex flex-col gap-3"><p class="text-base text-zinc-200">'+escapeSaveText(item.desc)+'</p><h3 class="font-display text-amber-200">'+(item.learn?'Choose who learns the spell':item.returnGate?'Choose who reads the scroll':'Choose a character')+'</h3>'+state.party.map((h,i)=>'<button onclick="applyFieldItem('+i+')" '+(usableItemOn(item,h)?'':'disabled')+' class="nav-btn p-3 rounded-lg text-left flex flex-wrap justify-between items-center gap-2"><b>'+escapeSaveText(h.name)+'</b><span class="text-sm text-zinc-300">'+itemTargetStatus(h)+(usableItemOn(item,h)?'':item.learn?' · Ineligible or already known':item.returnGate?' · Must be conscious and away from town gate':' · Not available')+'</span></button>').join('')+'<button class="gold-btn rounded px-4 py-2 self-start" onclick="cancelFieldItem()">Cancel · Back to pack</button></div>';
+ body.innerHTML='<div class="max-w-2xl mx-auto flex flex-col gap-3"><p class="text-base text-zinc-200">'+escapeSaveText(item.desc)+'</p><h3 class="font-display text-amber-200">'+(item.learn?'Choose who learns the spell':item.returnGate?'Choose who reads the scroll':'Choose a character')+'</h3>'+state.party.map((h,i)=>'<button onclick="applyFieldItem('+i+')" '+(usableItemOn(item,h)?'':'disabled')+' class="nav-btn p-3 rounded-lg text-left flex flex-wrap justify-between items-center gap-2" aria-keyshortcuts="'+(i+1)+'"><b><span class="text-amber-300 mr-2">['+(i+1)+']</span>'+escapeSaveText(h.name)+'</b><span class="text-sm text-zinc-300">'+itemTargetStatus(h)+(usableItemOn(item,h)?'':item.learn?' · Ineligible or already known':item.returnGate?' · Must be conscious and away from town gate':' · Not available')+'</span></button>').join('')+'<button class="gold-btn rounded px-4 py-2 self-start" onclick="cancelFieldItem()">Cancel · Back to pack</button></div>';
  body.scrollTop=0;return true;
 }
 function cancelFieldItem(){
@@ -5798,7 +5804,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v3.1.0</p>
+    <p class="text-right text-[10px] text-zinc-500">v3.1.1</p>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;
@@ -5942,7 +5948,17 @@ function continueGame() {
 // Keyboard controls
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (!isModalClosed()) { if (k === 'escape') closeModal(); return; }
+  if (!isModalClosed()) {
+    if (k === 'escape') { closeModal(); return; }
+    // Only the explicit field-item target chooser owns digits 1–4. Do not
+    // intercept typing, repeated or modified shortcuts, or unrelated modals.
+    if(fieldItemChoice && fieldItemChoice.state===state && !battle && /^[1-4]$/.test(k)
+       && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey
+       && !e.target?.matches?.('input,textarea,select,[contenteditable]')){
+      e.preventDefault?.();applyFieldItem(Number(k)-1);
+    }
+    return;
+  }
   if (!state || !document.getElementById('title-screen').classList.contains('hidden')) return;
   if (!document.getElementById('char-create-screen').classList.contains('hidden')) return;
   if (e.target?.matches?.('input,textarea,select,[contenteditable]')) return;

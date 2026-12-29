@@ -850,3 +850,20 @@ g.startNewGame();const crown31=v31.QUESTS.filter(q=>q.crown);assert.equal(crown3
 for(let j=0;j<4;j++){const q=crown31[j];g.closeModal();Object.assign(g.state,{floor:q.floor,x:q.x,y:q.y});g.state.quests.deepest=q.floor;assert(g.openQuestSite(q));if(q.trialRequired){assert(!g.recoverQuestRelic(q.id));assert(g.beginQuestTrial(q.id));g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);g.closeModal();assert(g.openQuestDetail(q.id));}else assert(g.recoverQuestRelic(q.id));assert(g.chooseQuestOutcome(q.id,j===3?'restore':'preserve'));}
 assert.equal(v31.crownTruth(),3);assert.equal(v31.qtyItem('crown_remembrance'),1);assert(!g.chooseQuestOutcome('crown_reckoning','reforge'));
 console.log('PASS: consistent title and dungeon levels; four-chapter Fallen Crown storyline requires prior chapters and mandatory trials, rewards only once.');
+
+// v3.1.1: keyboard numbers select the actual party slot, never an equipment tab.
+g.startNewGame();
+const press311=(key,opts={})=>keyListeners.keydown({key,preventDefault(){},...opts});
+for(let i=0;i<4;i++){
+ const heroes=g.state.party;heroes.forEach(h=>h.mp=g.getHeroStats(h).maxMp);heroes[i].mp=0;
+ g.addItemToInventory('mp_potion');g.openModal('inventory');assert(v31.chooseFieldItem('mp_potion'));
+ const html=elements.get('modal-body').innerHTML;assert(html.includes('['+(i+1)+']'));assert(html.includes('aria-keyshortcuts="'+(i+1)+'"'));
+ const before=v31.qtyItem('mp_potion');press311(String((i+1)%4+1));assert.equal(v31.qtyItem('mp_potion'),before);
+ press311(String(i+1),{repeat:true});press311(String(i+1),{ctrlKey:true});press311(String(i+1),{target:{matches:()=>true}});assert.equal(v31.qtyItem('mp_potion'),before);
+ press311(String(i+1));assert.equal(v31.qtyItem('mp_potion'),before-1);assert(heroes[i].mp>0);press311(String(i+1));assert.equal(v31.qtyItem('mp_potion'),before-1);
+}
+g.state.party[3].mp=0;g.addItemToInventory('mp_potion');g.openModal('inventory');assert(v31.chooseFieldItem('mp_potion'));press311('Escape');const cancelQty311=v31.qtyItem('mp_potion');press311('4');assert.equal(v31.qtyItem('mp_potion'),cancelQty311);
+g.closeModal();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party[3].mp=0;g.cmdItems();g.useBattleItem('mp_potion');assert(elements.get('battle-commands').innerHTML.includes('[4]'));press311('4');assert.equal(v31.qtyItem('mp_potion'),cancelQty311-1);assert(g.state.party[3].mp>0);
+console.log('PASS: keys 1–4 target field and combat items, including invalid, repeated, modified, typed and cancelled choices.');
+assert(source.includes('column-gap:clamp(12px,2.2vw,32px)'));assert(source.includes('#enemy-stage[data-crowded="true"]>button>.creature-art{width:min(100%,148px)'));assert(!source.includes('#enemy-stage[data-crowded="true"] button svg'));
+console.log('PASS: enemy spacing and outer portrait containment apply equally to painted artwork and SVG fallback.');

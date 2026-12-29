@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.1.1
+
+- Increase spacing between enemies and constrain painted portraits and fallback art to individual cards, with responsive wrapping on narrow screens.
+- Use keys 1–4 to choose the appropriate party member when applying items outside combat; retain combat shortcuts. Visible key labels, no repeated/invalid/modified-key consumption.
+- 82 automated regression groups pass.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.1.0
 
 - Remove waypoint navigation and route drawing; retain ordinary map notes and discovered features.

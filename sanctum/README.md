@@ -32,7 +32,9 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v3.1.0 (2026-12-29): casting and learning scrolls, same-floor Sanctuary return, learnable Rogue Shadow Recall, Arcane scrolls in the Academy, deterministic chest and cache discoveries, and no waypoints. Existing map notes and saves remain intact.
+v3.1.1 (2026-12-29): wider combat enemy spacing, portrait containment, and numbered keyboard shortcuts for item recipients in and out of combat.
+
+Previous: v3.1.0 (2026-12-29): casting and learning scrolls, same-floor Sanctuary return, learnable Rogue Shadow Recall, Arcane scrolls in the Academy, deterministic chest and cache discoveries, and no waypoints. Existing map notes and saves remain intact.
 
 Previous: v3.0.0: renamed game, standardized dungeon headings and four-chapter optional Fallen Crown arc on Levels 5–8.
 

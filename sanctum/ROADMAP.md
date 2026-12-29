@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.1.0
+Last updated: 2026-12-29 • Current release: v3.1.1
 
 ## Design direction
 
@@ -241,3 +241,9 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Scroll of Sanctuary (120G, all classes, exploration only) transports party to the current floor's upward stairs. Shadow Recall (12 MP), learned by Level 4+ Rogues using a Tome of Shadow Recall, performs the same return. No direct town entry, floor change, healing, step, combat escape, or resource cost if unavailable.
 - Academy scroll market opens with basic stock, deeper items unlock by reached floor; sealed scrolls have deterministic identities at the forge. Additional 18% seeded chest scroll opportunity and guaranteed scrolls at four existing optional caches. Learning tomes add spells rather than swapping or spending picks.
 - 80 automated regression groups pass. Live campaign and drop economy playtest pending.
+
+## 3.1.1 — combat readability and item shortcuts
+
+- Spread enemy cards apart, constrain outer creature art to the card, wrap on narrow screens.
+- Field item target buttons show keys 1–4; keyboard selection follows active party order and normal eligibility/consumption guards. Combat uses the same numbered slots.
+- 82 automated regression groups pass.
