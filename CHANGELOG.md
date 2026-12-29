@@ -1,5 +1,12 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Mad Overlord 2.8.0
+
+- Give all eight floors separate materials, wall reliefs, floor patterns and atmospheric lighting.
+- Ground exploration objects in the scene and retain masonry arches at opened corridor doors; improve chest detail and NPC cloth shading.
+- Add original painted creature atlas and final-boss art for 26 creatures in combat and the bestiary, with painted dungeon guardians and SVG fallback.
+- 69 automated regression groups pass; no map, balance or save schema changes.
+
 Dec 29, 2026 — Sanctum of the Mad Overlord 2.7.4
 
 - Contrasting cyan ring around the gold party arrow, subtle glow and map legend.

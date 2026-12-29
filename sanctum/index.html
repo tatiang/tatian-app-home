@@ -220,6 +220,13 @@
     ::-webkit-scrollbar-thumb:hover { background: #c8a256; }
       .creature-art{width:clamp(92px,15vw,178px);height:clamp(92px,15vw,178px);filter:drop-shadow(0 6px 11px #0009)}
     .guardian-art{width:clamp(120px,21vw,225px);height:clamp(120px,21vw,225px)}
+    .art-cell{display:block;position:relative;aspect-ratio:1;flex-shrink:0}
+    .art-cell .creature-fallback,.art-cell .creature-raster{position:absolute;inset:0;display:block}
+    .art-cell .creature-fallback .creature-art{width:100%;height:100%;filter:none}
+    .art-cell .creature-raster{display:none;background-repeat:no-repeat}
+    .atlas-ready .atlas-cell .creature-raster{display:block;background-image:url(assets/creatures-v28.webp);background-size:500% 500%}
+    .malakor-ready .malakor-cell .creature-raster{display:block;background-image:url(assets/malakor-v28.webp);background-size:contain}
+    .atlas-ready .atlas-cell .creature-fallback,.malakor-ready .malakor-cell .creature-fallback{display:none}
     .bestiary-art .creature-art{width:clamp(76px,16vw,116px);height:auto}
     .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#101018;border:1px solid #59462a;border-radius:8px;color:#f1e5ce}
     button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f4cb72;outline-offset:3px}
@@ -280,7 +287,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.7.4 • Built Dec 29, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.8.0 • Built Dec 29, 2026</span>
       </div>
     </div>
 
@@ -1244,7 +1251,7 @@ function openBestiary(filter=bestiaryFilter){
  const ids=Object.keys(MONSTERS).filter(id=>state.bestiary[id]&&(bestiaryFilter==='all'||!!MONSTERS[id].boss===(bestiaryFilter==='guardian')));
  const count=Object.keys(state.bestiary).length;
  document.getElementById('modal-body').innerHTML='<div class="list-pinned flex flex-wrap gap-2 items-center mb-3"><button onclick="openQuestJournal()" class="nav-btn px-3 py-2 rounded">Quests</button><button onclick="showJournal()" class="nav-btn px-3 py-2 rounded">Expedition log</button>'+['all','ordinary','guardian'].map(f=>'<button class="nav-btn px-3 py-2 rounded '+(f===bestiaryFilter?'border-amber-300 text-amber-200':'')+'" aria-pressed="'+(f===bestiaryFilter)+'" onclick="openBestiary(\''+f+'\')">'+({all:'All',ordinary:'Creatures',guardian:'Guardians'})[f]+'</button>').join('')+'<span class="text-amber-200 ml-auto">'+count+'/'+Object.keys(MONSTERS).length+' discovered</span></div>'+
- (ids.length?'<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">'+ids.map(id=>{const m=MONSTERS[id],t=TACTICS[id],e=state.bestiary[id];return '<article class="glass-panel p-3 rounded-xl flex items-start gap-3"><div class="bestiary-art shrink-0">'+getMonsterSVG(id,m.color)+'</div><div class="min-w-0"><h4 class="font-display text-amber-200 font-bold text-base">'+m.name+'</h4><p class="text-xs text-zinc-300 mt-1">'+CREATURE_LORE[id]+'</p><p class="text-xs text-zinc-400 mt-1">'+e.floors.map(f=>FLOORS[f].code).join(', ')+' · '+e.encounters+' recorded encounter'+(e.encounters===1?'':'s')+' · '+e.defeated+' defeated'+(e.legacy?' · prior guardian victory':'')+'</p><p class="text-sm text-emerald-300 mt-2">Weak: '+(t.weak.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-rose-300">Resists: '+(t.resist.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-zinc-200 mt-2">'+t.role+'</p><p class="text-xs text-amber-200 mt-1">'+(COUNTERPLAY[id]||'Exploit weaknesses and protect wounded allies.')+'</p></div></article>';}).join('')+'</div>':'<p class="text-zinc-300 py-8 text-center">No creatures recorded in this category. Explore the dungeon to discover them.</p>');
+ (ids.length?'<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">'+ids.map(id=>{const m=MONSTERS[id],t=TACTICS[id],e=state.bestiary[id];return '<article class="glass-panel p-3 rounded-xl flex items-start gap-3"><div class="bestiary-art shrink-0">'+getMonsterArtwork(id,m.color)+'</div><div class="min-w-0"><h4 class="font-display text-amber-200 font-bold text-base">'+m.name+'</h4><p class="text-xs text-zinc-300 mt-1">'+CREATURE_LORE[id]+'</p><p class="text-xs text-zinc-400 mt-1">'+e.floors.map(f=>FLOORS[f].code).join(', ')+' · '+e.encounters+' recorded encounter'+(e.encounters===1?'':'s')+' · '+e.defeated+' defeated'+(e.legacy?' · prior guardian victory':'')+'</p><p class="text-sm text-emerald-300 mt-2">Weak: '+(t.weak.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-rose-300">Resists: '+(t.resist.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-zinc-200 mt-2">'+t.role+'</p><p class="text-xs text-amber-200 mt-1">'+(COUNTERPLAY[id]||'Exploit weaknesses and protect wounded allies.')+'</p></div></article>';}).join('')+'</div>':'<p class="text-zinc-300 py-8 text-center">No creatures recorded in this category. Explore the dungeon to discover them.</p>');
 }
 const PRESENTATION_KEY='sanctum_presentation_v23';
 let presentation={motion:'system',ambience:true,volume:60,quality:'auto',muted:false,autoEquip:false};
@@ -2816,6 +2823,117 @@ function makeDoorTexture(locked){
 const TEX_DOOR=makeDoorTexture(false);
 const TEX_LOCKED_DOOR=makeDoorTexture(true);
 
+// v2.8 — deterministic, floor-specific materials. The artwork never reads or
+// modifies expedition state, map collision, or the gameplay random stream.
+const FLOOR_VISUALS=Object.freeze([
+ {name:'Weathered limestone',material:'limestone',base:'#777970',mortar:'#343a36',edge:'#b7b29a',floor:'#484c47',inlay:'#8f967d',light:'245,203,138',motif:'crypt',stoneRows:4,slab:'staggered'},
+ {name:'Cinder brick',material:'brick',base:'#86513d',mortar:'#36231d',edge:'#cb9971',floor:'#604137',inlay:'#a96c43',light:'255,156,83',motif:'forge',stoneRows:6,slab:'brick'},
+ {name:'Veined moonstone',material:'marble',base:'#899099',mortar:'#444a62',edge:'#d2d2cf',floor:'#5b6272',inlay:'#adbad2',light:'180,213,255',motif:'mirror',stoneRows:3,slab:'diamond'},
+ {name:'Riveted iron',material:'iron',base:'#657682',mortar:'#283239',edge:'#a5b1b5',floor:'#495762',inlay:'#b49b64',light:'237,195,119',motif:'vault',stoneRows:2,slab:'plate'},
+ {name:'Twilight basalt',material:'basalt',base:'#63516d',mortar:'#2b2336',edge:'#a79ab8',floor:'#493e5c',inlay:'#9582b5',light:'185,150,249',motif:'eclipse',stoneRows:4,slab:'diamond'},
+ {name:'Crimson sanctum',material:'gothic',base:'#70515e',mortar:'#2d2029',edge:'#c49b78',floor:'#543e4a',inlay:'#b08c53',light:'255,167,199',motif:'sanctum',stoneRows:3,slab:'inlay'},
+ {name:'Waterworn slate',material:'slate',base:'#567d79',mortar:'#263c3d',edge:'#9bb9a9',floor:'#3b6667',inlay:'#8cb6ab',light:'126,230,219',motif:'archive',stoneRows:5,slab:'water'},
+ {name:'Prismatic crystal',material:'crystal',base:'#77658d',mortar:'#352a49',edge:'#d7c2ee',floor:'#5f5376',inlay:'#c4a7ef',light:'205,179,255',motif:'firmament',stoneRows:3,slab:'crystal'}
+]);
+function visualHash(f,x,y,side=0){return (Math.imul(x+13,73856093)^Math.imul(y+19,19349663)^Math.imul(f+1,83492791)^Math.imul(side+1,2654435761))>>>0;}
+function textureShade(hex,n){
+ const v=parseInt(hex.slice(1),16);return 'rgb('+[v>>16&255,v>>8&255,v&255].map(c=>Math.max(0,Math.min(255,c+n))).join(',')+')';
+}
+function makeDungeonMaterial(theme,index,kind){
+ return makeTexture(t=>{
+ const rand=textureRandom(17031+index*3251+kind*1193);
+ const rect=(x,y,w,h,c)=>{t.fillStyle=c;t.fillRect(x,y,w,h);};
+ const line=(x,y,xx,yy,c,width=.24)=>{t.strokeStyle=c;t.lineWidth=width;t.beginPath();t.moveTo(x,y);t.lineTo(xx,yy);t.stroke();};
+ const oval=(x,y,rx,ry,c)=>{t.fillStyle=c;t.beginPath();t.ellipse(x,y,rx,ry,0,0,Math.PI*2);t.fill();};
+ const poly=(pts,c,stroke=null,sw=.25)=>{t.beginPath();t.moveTo(...pts[0]);pts.slice(1).forEach(p=>t.lineTo(...p));t.closePath();t.fillStyle=c;t.fill();if(stroke){t.strokeStyle=stroke;t.lineWidth=sw;t.stroke();}};
+ const grad=(x,y,xx,yy,stops)=>{const g=t.createLinearGradient(x,y,xx,yy);stops.forEach(([at,c])=>g.addColorStop(at,c));return g;};
+ rect(0,0,64,64,theme.mortar);
+ // Staggered masonry and material-specific surface tooling.
+ const rows=theme.stoneRows,bh=64/rows,bw=theme.material==='brick'?21.333:32,iron=theme.material==='iron';
+ for(let row=0;row<rows;row++){
+  const y=row*bh,off=iron?0:(row%2)*bw/2;
+  for(let col=-1;col<Math.ceil(64/bw)+1;col++){
+   const x=col*bw+off,k=Math.floor(rand()*22)-11;
+   const gap=iron?.5:.8;
+   poly([[x+gap,y+1.4],[x+1.5,y+gap],[x+bw-1.5,y+gap],[x+bw-gap,y+1.4],[x+bw-gap,y+bh-1.4],[x+bw-1.5,y+bh-gap],[x+1.5,y+bh-gap],[x+gap,y+bh-1.4]],grad(x,y,x+bw*.42,y+bh,[[0,textureShade(theme.base,k+23)],[.15,textureShade(theme.base,k+9)],[.66,textureShade(theme.base,k)],[1,textureShade(theme.base,k-26)]]));
+   t.save();t.beginPath();t.rect(x+1.4,y+1.4,bw-2.8,bh-2.8);t.clip();
+   for(let j=0;j<(iron?120:220);j++){const xx=x+rand()*bw,yy=y+rand()*bh;rect(xx,yy,.12+rand()*.85,.09+rand()*.4,rand()<.58?'#0d10151f':'#fcf5d31b');}
+   if(['marble','crystal','slate','basalt'].includes(theme.material)){
+    for(let j=0;j<3;j++){let xx=x+rand()*bw,yy=y+rand()*bh;t.beginPath();t.moveTo(xx,yy);t.bezierCurveTo(xx+3,yy-3,xx+7,yy+6,xx+13,yy+2);t.strokeStyle=theme.material==='crystal'?'#d9c9ff55':'#b7c9d133';t.lineWidth=.18+rand()*.35;t.stroke();}
+   }
+   if(theme.material==='crystal'){
+    for(let j=0;j<3;j++){let xx=x+rand()*bw,yy=y+rand()*bh;poly([[xx,yy],[xx+2+rand()*7,yy-3],[xx+4,yy+6]],rand()<.5?'#a899cd40':'#251c4144');}
+   }
+   if(theme.material==='brick'||theme.material==='gothic'){
+    for(let j=0;j<9;j++){const xx=x+rand()*bw,yy=y+rand()*bh;line(xx,yy,xx+2+rand()*4,yy+(rand()-.4)*2,'#2618204d',.22);}
+   }
+   if(iron){
+    for(let j=0;j<11;j++){let xx=x+rand()*bw,yy=y+rand()*bh;line(xx,yy,xx+.6+rand(),yy+3,'#d3d9d42b',.12);}
+   }
+   t.restore();
+   if(iron)for(const xx of [x+2.4,x+bw-2.4])for(const yy of [y+2.5,y+bh-2.5]){oval(xx,yy,.92,.92,'#242e34');oval(xx-.1,yy-.12,.64,.64,'#a5a7a0');oval(xx-.27,yy-.27,.22,.22,'#e4dfcd');}
+   if(!iron&&rand()<.52){let xx=x+6+rand()*(bw-12);line(xx,y+1,xx-1,y+bh*.22,'#24272b66');line(xx-1,y+bh*.22,xx+1,y+bh*.5,'#24272b66');}
+  }
+ }
+ // Wet tide marks and moss/soot strata near the base.
+ if(['limestone','slate','brick'].includes(theme.material)){
+  for(let i=0;i<310;i++){const x=rand()*64,y=36+rand()*28;if(rand()>(y/64)**2)continue;oval(x,y,.12+rand()*.85,.12+rand()*.46,theme.material==='brick'?'#30211d65':theme.material==='slate'?'#31534b66':'#45624866');}
+ }
+ if(kind===2){
+  // Structural pilasters on existing solid pillar tiles (no collision changes).
+  rect(0,0,64,64,grad(0,0,64,0,[[0,theme.mortar],[.10,textureShade(theme.base,-24)],[.20,theme.edge],[.38,theme.base],[.72,textureShade(theme.base,-12)],[.91,textureShade(theme.base,-30)],[1,theme.mortar]]));
+  for(const x of [9,19,43,53]){rect(x,5,.9,54,'#171a2450');rect(x+1,5,.5,54,'#f0e9ca36');}
+  for(const y of [0,5,57,61]){rect(0,y,64,3,grad(0,y,0,y+3,[[0,theme.edge],[.35,theme.base],[1,theme.mortar]]));}
+  if(iron){for(const y of [7,55])for(const x of [12,32,52]){oval(x,y,1.25,1.25,'#242b32');oval(x-.2,y-.2,.86,.86,theme.edge);}}
+  else for(let i=0;i<190;i++){const xx=rand()*64,yy=rand()*64;rect(xx,yy,.25,.35,rand()<.5?'#0002':'#fff2');}
+ }
+ if(kind===1){
+  // Recessed wall bay, carved architecture rather than unattached UI icons.
+  const path=(inset)=>{t.beginPath();t.moveTo(6+inset,60);t.lineTo(6+inset,25);t.bezierCurveTo(6+inset,9+inset,20,3+inset,32,3+inset);t.bezierCurveTo(44,3+inset,58-inset,9+inset,58-inset,25);t.lineTo(58-inset,60);t.closePath();};
+  path(0);t.fillStyle=grad(6,0,58,64,[[0,theme.edge],[.32,theme.base],[1,theme.mortar]]);t.fill();path(4);t.fillStyle='#141821';t.fill();t.save();path(5);t.clip();
+  rect(10,6,44,54,grad(10,5,54,60,[[0,textureShade(theme.base,-46)],[.44,textureShade(theme.base,-22)],[1,textureShade(theme.base,-42)]]));
+  if(theme.motif==='archive'){
+   // Stacks of aged and water-stained leather volumes with fixed shelves.
+   for(let row=0;row<3;row++){const y=23+row*12;for(let x=12;x<51;){const w=2.5+rand()*3.6,hh=7+rand()*3.4;rect(x,y-hh,w-.4,hh,['#6d5140','#47736f','#8b7754','#4b4a57'][Math.floor(rand()*4)]);rect(x+.4,y-hh+.8,w-1.1,.55,'#c2ad7877');rect(x+.4,y-2,w-1.2,.5,'#d3bc843d');x+=w;}rect(10,y,44,1.9,'#31291f');rect(10,y,44,.5,'#9a8a68');}
+  }else if(theme.motif==='mirror'||theme.motif==='eclipse'||theme.motif==='firmament'){
+   const g=grad(18,13,46,49,[[0,'#c4d5e5'],[.2,theme.edge],[.48,theme.mortar],[.63,theme.base],[1,'#252839']]);
+   poly([[32,11],[46,28],[40,48],[24,48],[18,28]],g,theme.edge,.6);line(32,11,32,48,'#ffffff44',.25);line(18,28,46,28,'#eef2ff44',.25);
+   if(theme.motif==='eclipse'){oval(32,29,11,11,theme.edge);oval(35,26,10,10,'#24212f');}
+  }else if(theme.motif==='vault'){
+   rect(15,16,34,37,'#323a42');for(let x=19;x<48;x+=7){rect(x,17,3,37,grad(x,0,x+3,0,[[0,'#c0c4c5'],[.4,'#66727c'],[1,'#272e34']]));}
+   rect(15,31,34,4,'#837455');for(const x of [18,46])oval(x,33,.9,.9,'#c1b18a');
+  }else{
+   // Carved funerary or ceremonial relief on a stone pedestal.
+   rect(20,49,24,6,theme.mortar);rect(21,49,22,1,theme.edge);
+   const rg=grad(23,14,44,50,[[0,theme.edge],[.28,theme.base],[1,theme.mortar]]);
+   oval(32,21,6,7,rg);poly([[27,27],[37,27],[42,46],[22,46]],rg,theme.mortar,.4);line(32,28,32,45,theme.edge,.9);line(26,34,38,34,theme.edge,.6);
+   if(theme.motif==='forge'){for(let i=0;i<8;i++)oval(24+rand()*16,49-rand()*4,.45,.75,'#e9944eaa');}
+  }
+  t.restore();
+  for(let n=0;n<7;n++){const angle=Math.PI+n*Math.PI/6;line(32+22*Math.cos(angle),25+19*Math.sin(angle),32+27*Math.cos(angle),25+24*Math.sin(angle),theme.mortar,.5);}
+  for(const y of [33,42,51]){line(6,y,10,y,theme.mortar,.45);line(54,y,58,y,theme.mortar,.45);}
+  rect(5,58,54,3,theme.mortar);rect(5,58,54,.7,theme.edge);
+ }
+ if(kind===3){
+  // Wall sconce: shaded iron mounting plate, bracket, flame and a subdued
+  // baked light pool. No glowing marker or floating label.
+  const halo=t.createRadialGradient(32,19,1,32,19,28);halo.addColorStop(0,'rgba('+theme.light+',.31)');halo.addColorStop(.5,'rgba('+theme.light+',.1)');halo.addColorStop(1,'rgba('+theme.light+',0)');rect(0,0,64,56,halo);
+  poly([[26,23],[38,23],[39,41],[32,46],[25,41]],'#292b2f',theme.edge,.3);
+  poly([[28,30],[36,30],[35,39],[32,42],[29,39]],grad(28,30,36,38,[[0,'#b3a38b'],[.4,'#726552'],[1,'#27231f']]));
+  rect(30.7,19,2.6,15,'#62462d');oval(32,23,4,1.8,'#a1825a');
+  t.beginPath();t.moveTo(32,9);t.bezierCurveTo(29,15,23,18,29,23);t.bezierCurveTo(35,27,39,18,32,9);t.fillStyle='rgba('+theme.light+',.95)';t.fill();t.beginPath();t.moveTo(32,15);t.quadraticCurveTo(26,24,32,24);t.quadraticCurveTo(37,23,32,15);t.fillStyle='#fff0cb';t.fill();
+ }
+ });
+}
+const FLOOR_MATERIALS=FLOOR_VISUALS.map((theme,i)=>Array.from({length:4},(_,kind)=>i===0&&kind===0?TEX_STONE:makeDungeonMaterial(theme,i,kind)));
+function dungeonWallArt(f,x,y,side,tile){
+ if(tile===3)return TEX_DOOR;
+ if(tile===4)return TEX_LOCKED_DOOR;
+ if(tile===2)return f===0?TEX_MOSS:FLOOR_MATERIALS[f][2];
+ const h=visualHash(f,x,y,side)%12;
+ return FLOOR_MATERIALS[f][h===0?3:h<=2?1:h===3?2:0];
+}
+
 // Initialize floating dust motes
 for (let i = 0; i < 36; i++) {
   dustMotes.push({
@@ -2931,13 +3049,31 @@ function drawFlagstones(ctx,view,floor,low){
    const d=(x+.5-view.ox)*view.dx+(y+.5-view.oy)*view.dy;
    if(d<-1.5||d>7.8)continue;
    const t=floor.grid[y][x];if(t===1||t===2)continue;
-   const variance=((x*73+y*157+x*y*17)&15)-7;
+   const theme=FLOOR_VISUALS[FLOORS.indexOf(floor)],variance=(visualHash(state.floor,x,y)%15)-7,depth=Math.max(0,d);
+   // Tile cap stays at floor height. Long slabs, inlays, crystal facets and
+   // damp slate are distinct but do not indicate new interactive squares.
    for(const z of [0]){
-    const base=z?floor.ceilColor:floor.floorColor;
-    const split=low||z?1:2;
+    const base=theme.floor,split=low||['diamond','inlay','crystal','plate','water'].includes(theme.slab)?1:2;
+    const gap=.012;
     for(let j=0;j<split;j++){
-     const l=x+j/split+.018,r=x+(j+1)/split-.018,top=y+.018,bottom=y+.982;
-     fillSurface(ctx,[[l,top,z],[r,top,z],[r,bottom,z],[l,bottom,z]],view,stoneShade(base,(z?17:29)+variance+(j?3:-1),Math.max(0,d),!!z),stoneShade(base,z?4:7,Math.max(0,d),!!z));
+     const l=x+j/split+gap,r=x+(j+1)/split-gap,top=y+gap,bottom=y+1-gap;
+     fillSurface(ctx,[[l,top,z],[r,top,z],[r,bottom,z],[l,bottom,z]],view,stoneShade(base,variance+(j?4:0),depth),stoneShade(base,-11,depth));
+     if(low||depth>5.5)continue;
+     const cx=(l+r)/2,cy=(top+bottom)/2;
+     const detail=stoneShade(theme.inlay,depth>2?-27:-19,depth);
+     if(theme.slab==='diamond'||theme.slab==='inlay'){
+      fillSurface(ctx,[[cx,top+.10,z],[r-.10,cy,z],[cx,bottom-.10,z],[l+.10,cy,z]],view,stoneShade(base,variance+8,depth),detail);
+      if(theme.slab==='inlay')fillSurface(ctx,[[cx,cy-.12,z],[cx+.12,cy,z],[cx,cy+.12,z],[cx-.12,cy,z]],view,detail);
+     }else if(theme.slab==='crystal'){
+      fillSurface(ctx,[[l,top,z],[r,top,z],[cx,cy,z]],view,stoneShade(base,variance+13,depth));
+      fillSurface(ctx,[[l,bottom,z],[r,bottom,z],[cx,cy,z]],view,stoneShade(base,variance-11,depth),detail);
+     }else if(theme.slab==='plate'){
+      for(const xx of [l+.08,r-.10])for(const yy of [top+.09,bottom-.09])fillSurface(ctx,[[xx-.025,yy-.025,z],[xx+.025,yy-.025,z],[xx+.025,yy+.025,z],[xx-.025,yy+.025,z]],view,detail);
+     }else if(theme.slab==='water'&&(visualHash(state.floor,x,y)%3===0)){
+      fillSurface(ctx,[[l+.12,cy-.06,z],[cx+.03,cy-.12,z],[r-.12,cy-.03,z],[r-.19,cy+.04,z],[cx-.06,cy+.01,z],[l+.18,cy+.06,z]],view,stoneShade(theme.inlay,-30,depth));
+     }else if(theme.slab==='brick'){
+      fillSurface(ctx,[[l+.04,cy-.009,z],[r-.04,cy-.009,z],[r-.04,cy+.009,z],[l+.04,cy+.009,z]],view,stoneShade(base,-14,depth));
+     }
     }
    }
   }
@@ -2999,6 +3135,56 @@ function drawStairCoping(ctx,view,grid,x,y,wallDepth){
   fillSurface(ctx,[p(l,near,z),p(r,near,z),p(r,far,z),p(l,far,z)],view,shade(29),shade(-10),wallDepth);
  }
 }
+// Open doorways retain their stone jambs and voussoirs. No collision or map changes.
+function drawOpenArch(ctx,view,grid,x,y,theme,wallDepth){
+ const axis=doorPlaneAxis(grid,x,y);if(axis===null)return;
+ const depth=(x+.5-view.ox)*view.dx+(y+.5-view.oy)*view.dy;
+ if(depth<.12||depth>9)return;
+ const p=(u,z)=>axis===0?[x+.5,y+.5+u,z]:[x+.5+u,y+.5,z];
+ const face=(coords,offset)=>fillSurface(ctx,coords.map(v=>p(...v)),view,stoneShade(theme.base,offset,depth),stoneShade(theme.mortar,-8,depth),wallDepth);
+ for(const sign of [-1,1])for(let z=0;z<.96;z+=.24) face([[sign*.40,z],[sign*.50,z],[sign*.50,z+.24],[sign*.40,z+.24]],12+Math.floor(z*9));
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/12,b=(i+1)*Math.PI/12;
+  const pt=(r,t)=>[Math.cos(t)*r,.96+Math.sin(t)*r];
+  face([pt(.40,a),pt(.50,a),pt(.50,b),pt(.40,b)],i===5||i===6?32:12+(i%3)*5);
+ }
+}
+// Physical, grounded fixtures communicate the kind of discovery without floating letters.
+function drawWorldFeature(ctx,s,x,mid,size,theme,time,calm){
+ ctx.save();ctx.translate(x,mid+size*.48);ctx.scale(size,size);
+ const rock=ctx.createLinearGradient(-.35,0,.35,0);rock.addColorStop(0,theme.mortar);rock.addColorStop(.38,theme.edge);rock.addColorStop(.65,theme.base);rock.addColorStop(1,theme.mortar);
+ const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+ const oval=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();};
+ const poly=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(...p[0]);p.slice(1).forEach(v=>ctx.lineTo(...v));ctx.closePath();ctx.fill();};
+ const line=(a,b,c,w=.008)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();};
+ const base=()=>{rect(-.25,-.07,.5,.07,rock);poly([[-.25,-.07],[-.18,-.12],[.18,-.12],[.25,-.07]],theme.edge);};
+ const kind=s.kind||'quest';
+ oval(0,0,.35,.055,'#09070b99');
+ if(kind==='portal'){
+  const glow=ctx.createRadialGradient(0,-.38,.01,0,-.38,.42);glow.addColorStop(0,'#6bb7b8aa');glow.addColorStop(.75,'#344968aa');glow.addColorStop(1,'#141c28');
+  ctx.beginPath();ctx.moveTo(-.22,0);ctx.lineTo(-.22,-.49);ctx.quadraticCurveTo(0,-.86,.22,-.49);ctx.lineTo(.22,0);ctx.closePath();ctx.fillStyle=glow;ctx.fill();ctx.strokeStyle=rock;ctx.lineWidth=.09;ctx.stroke();
+  for(let i=0;i<7;i++){const a=i*Math.PI/6;line([Math.cos(a)*.222,-.49-Math.sin(a)*.19],[Math.cos(a)*.26,-.49-Math.sin(a)*.24],theme.mortar,.013);}
+  base();
+ }else if(kind==='hazard'){
+  poly([[-.31,-.02],[-.20,-.14],[.20,-.14],[.31,-.02]],rock);
+  if(s.element==='trap'){for(let i=-2;i<=2;i++){poly([[i*.095-.035,-.045],[i*.095,-.18],[i*.095+.035,-.045]],theme.edge);line([i*.095,-.06],[i*.095,-.14],theme.mortar);}}
+  else if(s.element==='fire'){for(let i=-2;i<=2;i++){const a=i*.08;poly([[a-.05,-.05],[a-.03,-.14],[a,-.20-(calm?0:Math.sin(time*.005+i)*.035)],[a+.045,-.07]],'#c45f2e');poly([[a-.025,-.05],[a,-.13],[a+.02,-.05]],'#f2c478');}}
+  else{oval(0,-.065,.23,.035,'#367d84');for(let i=-1;i<=1;i++)line([-.14,-.065+i*.014],[.15,-.065+i*.014],'#9ad8d2',.005);}
+ }else if(kind==='cache'){
+  rect(-.25,-.22,.50,.22,'#624127');poly([[-.25,-.22],[-.19,-.29],[.19,-.29],[.25,-.22]],'#ac8455');for(const a of [-.18,.13])rect(a,-.24,.05,.24,theme.edge);rect(-.035,-.22,.07,.075,'#c9a65f');
+ }else if(kind==='clue'||kind==='quest'){
+  base();rect(-.10,-.45,.20,.34,rock);poly([[-.22,-.45],[-.15,-.55],[.15,-.55],[.22,-.45]],theme.edge);
+  poly([[-.16,-.455],[-.11,-.53],[-.005,-.515],[-.005,-.44]],'#ccc0a1');poly([[.005,-.44],[.005,-.515],[.11,-.53],[.16,-.455]],'#e0d2b2');
+  for(let i=0;i<3;i++){line([-.12,-.49+i*.012],[-.025,-.474+i*.012],'#67573e',.004);line([.025,-.474+i*.012],[.12,-.49+i*.012],'#67573e',.004);}
+ }else{
+  base();rect(-.14,-.46,.28,.35,rock);rect(-.18,-.49,.36,.06,theme.edge);
+  if(kind==='shift'){rect(-.045,-.65,.09,.19,theme.mortar);oval(0,-.65,.05,.06,theme.inlay);}
+  else if(kind==='trial'){poly([[-.16,-.49],[-.12,-.69],[0,-.77],[.12,-.69],[.16,-.49]],rock);oval(0,-.77,.065,.075,theme.edge);}
+  else{oval(0,-.48,.14,.05,theme.mortar);oval(0,-.49,.10,.037,theme.inlay);for(let i=0;i<8;i++){const a=i*Math.PI/4;line([Math.cos(a)*.06,-.49+Math.sin(a)*.021],[Math.cos(a)*.12,-.49+Math.sin(a)*.04],theme.edge,.005);}}
+ }
+ ctx.restore();
+}
+
 function renderDungeon(time,targetCanvas=canvas,preview=false) {
   if (!state) return;
   const ctx=targetCanvas.getContext('2d');
@@ -3099,16 +3285,13 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
 
     let wallX = side === 0 ? camY + safeDist * rayDirY : camX + safeDist * rayDirX;
     wallX -= Math.floor(wallX);
-    let tex=TEX_STONE;
-    if(tile===2)tex=TEX_MOSS;
-    else if(tile===3)tex=TEX_DOOR;
-    else if(tile===4)tex=TEX_LOCKED_DOOR;
+    const tex=dungeonWallArt(state.floor,mapX,mapY,side,tile);
     const width=tex.width;
     let texX=Math.max(0,Math.min(width-1,Math.floor(wallX*width)));
     if((side===0&&rayDirX>0)||(side===1&&rayDirY<0))texX=width-texX-1;
     // Extend masonry upward, not the door: the same eye height, ground plane,
     // and door opening are retained beneath a tall overhead wall.
-    const upperTex=tile===2?TEX_MOSS:TEX_STONE,upperX=Math.min(upperTex.width-1,Math.floor(texX/width*upperTex.width));
+    const upperTex=FLOOR_MATERIALS[state.floor][tile===2&&state.floor!==0?2:0],upperX=Math.min(upperTex.width-1,Math.floor(texX/width*upperTex.width));
     ctx.drawImage(upperTex,upperX,Math.floor(upperTex.height*(2-DUNGEON_CEILING_Z)),1,Math.ceil(upperTex.height*(DUNGEON_CEILING_Z-1)),x,ceilingStart,1,upperHeight);
     ctx.drawImage(tex,texX,0,1,tex.height,x,drawStart,1,lineHeight);
 
@@ -3119,8 +3302,8 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
     }
 
     // Distance fog + torchlight warmth
-    let shade = Math.min(0.92, safeDist / ((eclipseDark()?3.4:6.8) * flicker));
-    if (side === 1) shade = Math.min(0.95, shade + 0.14);
+    let shade = Math.min(0.92, safeDist / ((eclipseDark()?3.4:8.7) * flicker));
+    if (side === 1) shade = Math.min(0.95, shade + 0.095);
     ctx.fillStyle = `rgba(10, 8, 12, ${shade})`;
     ctx.fillRect(x, ceilingStart, 1, lineHeight+upperHeight);
   }
@@ -3129,6 +3312,11 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
   for(let y=0;y<grid.length;y++)for(let x=0;x<grid[y].length;x++){
    if(grid[y][x]===8)drawStoneStair(ctx,view,grid,x,y,true,zBuffer);
    else if(grid[y][x]===7&&!guardianPending())drawStairCoping(ctx,view,grid,x,y,zBuffer);
+  }
+
+  // Preserve visible masonry frames at opened doors.
+  for(let y=0;y<grid.length;y++)for(let x=0;x<grid[y].length;x++){
+   if(grid[y][x]===0&&[3,4].includes(BASE_DUNGEON_GRIDS[state.floor][y][x]))drawOpenArch(ctx,view,grid,x,y,FLOOR_VISUALS[state.floor],zBuffer);
   }
 
   // Collect billboard sprites (Chests, Shrines, Boss)
@@ -3180,27 +3368,18 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
     const alpha = Math.max(0.22, Math.min(1, 1 - transformY / 9));
     ctx.globalAlpha = alpha;
 
-    if(s.type==='feature'){
-      const color=s.element==='water'?'#38bdf8':s.element==='trap'?'#fbbf24':EXPLORATION_COLORS[s.kind],cy=midY+size*.27,r=size*.17;
-      ctx.save();ctx.globalAlpha=alpha*.7;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(screenX,cy+r*.35,r,r*.32,0,0,Math.PI*2);ctx.fill();ctx.restore();
-      if(s.kind==='portal'){ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,size*.014);ctx.beginPath();ctx.ellipse(screenX,midY,r*.65,size*.32,0,0,Math.PI*2);ctx.stroke();ctx.save();ctx.globalAlpha=alpha*.65;ctx.beginPath();ctx.ellipse(screenX,midY,r*.50,size*.29,0,calm?0:time*.0015,(calm?0:time*.0015)+Math.PI*1.4);ctx.stroke();ctx.restore();}
-      else if(s.kind==='hazard'){ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,size*.012);if(s.element==='trap'){ctx.strokeRect(screenX-r,cy-r*.25,r*2,r*.5);ctx.beginPath();ctx.moveTo(screenX-r,cy-r*.25);ctx.lineTo(screenX+r,cy+r*.25);ctx.stroke();}else for(let i=-1;i<=1;i++){ctx.beginPath();if(s.element==='fire'){ctx.moveTo(screenX+i*r*.42,cy+r*.2);ctx.quadraticCurveTo(screenX+i*r*.42-r*.24,cy-r*.6,screenX+i*r*.42,cy-r);}else{ctx.moveTo(screenX-r,cy+i*r*.22);ctx.quadraticCurveTo(screenX,cy+i*r*.22-r*.25,screenX+r,cy+i*r*.22);}ctx.stroke();}}
-      else{ctx.fillStyle='#20222d';ctx.fillRect(screenX-r*.65,cy-r,r*1.3,r*1.3);ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,size*.008);ctx.strokeRect(screenX-r*.65,cy-r,r*1.3,r*1.3);}
-      ctx.font='bold '+Math.max(9,Math.min(32,size*.075))+'px sans-serif';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(({clue:'i',hazard:'!',puzzle:'?',portal:'↔',secret:'S',cache:'◆',trial:'X',shift:'↕'})[s.kind],screenX,cy-r*.4);
-    }else if(s.type==='quest'){
-      const radius=size*.20,cy=midY+size*.15;
-      const glow=ctx.createRadialGradient(screenX,cy,0,screenX,cy,radius*1.6);glow.addColorStop(0,'rgba(165,180,252,.72)');glow.addColorStop(1,'rgba(129,140,248,0)');ctx.fillStyle=glow;ctx.fillRect(screenX-radius*1.6,cy-radius*1.6,radius*3.2,radius*3.2);
-      ctx.fillStyle='#343550';ctx.fillRect(screenX-radius*.7,cy+radius*.1,radius*1.4,radius*.85);
-      ctx.fillStyle='#b9a7d8';ctx.beginPath();ctx.moveTo(screenX,cy-radius*.9);ctx.lineTo(screenX+radius*.55,cy);ctx.lineTo(screenX,cy+radius*.55);ctx.lineTo(screenX-radius*.55,cy);ctx.closePath();ctx.fill();ctx.strokeStyle='#f1dbff';ctx.lineWidth=Math.max(1,size*.008);ctx.stroke();
+    if(s.type==='feature'||s.type==='quest'){
+      drawWorldFeature(ctx,s,screenX,midY,size,FLOOR_VISUALS[state.floor],time,calm);
     }else if(s.type==='living'){
-      if(s.kind==='cache'){ctx.fillStyle='#875e39';ctx.fillRect(screenX-size*.14,midY+size*.25,size*.28,size*.18);ctx.fillStyle='#d6af68';ctx.fillRect(screenX-size*.025,midY+size*.25,size*.05,size*.18);ctx.restore();continue;}
+      if(s.kind==='cache'){drawWorldFeature(ctx,s,screenX,midY,size,FLOOR_VISUALS[state.floor],time,calm);ctx.restore();continue;}
       const color=['patrol','camp','stranger'].includes(s.kind)?'#93404b':s.kind==='merchant'?'#94723b':'#356c70';
       ctx.translate(screenX,midY+size*.04);ctx.scale(size*.30,size*.43);
       ctx.fillStyle='rgba(0,0,0,.65)';ctx.beginPath();ctx.ellipse(0,.88,.63,.13,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-.25,-.38);ctx.quadraticCurveTo(-.5,-.1,-.6,.8);ctx.lineTo(.6,.8);ctx.quadraticCurveTo(.4,-.1,.25,-.38);ctx.closePath();ctx.fill();
+      const cloak=ctx.createLinearGradient(-.6,0,.6,0);cloak.addColorStop(0,'#19171c');cloak.addColorStop(.4,color);cloak.addColorStop(.7,color);cloak.addColorStop(1,'#292127');ctx.fillStyle=cloak;ctx.beginPath();ctx.moveTo(-.25,-.38);ctx.quadraticCurveTo(-.5,-.1,-.6,.8);ctx.lineTo(.6,.8);ctx.quadraticCurveTo(.4,-.1,.25,-.38);ctx.closePath();ctx.fill();
       ctx.fillStyle='#272129';ctx.beginPath();ctx.ellipse(0,-.36,.29,.33,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#d2ab83';ctx.beginPath();ctx.ellipse(0,-.33,.16,.18,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#e5c57d';ctx.fillRect(-.19,.13,.38,.06);ctx.fillRect(-.035,.11,.07,.12);
+      ctx.strokeStyle='#17141aaa';ctx.lineWidth=.028;for(const a of [-.35,-.17,.17,.35]){ctx.beginPath();ctx.moveTo(a*.45,-.15);ctx.quadraticCurveTo(a,.23,a*1.3,.77);ctx.stroke();}
+      ctx.fillStyle='#252020';ctx.fillRect(-.10,-.38,.055,.025);ctx.fillRect(.045,-.38,.055,.025);ctx.fillStyle='#e5c57d';ctx.fillRect(-.19,.13,.38,.06);ctx.fillRect(-.035,.11,.07,.12);
       if(s.kind==='merchant'){ctx.fillStyle='#d8a854';ctx.fillRect(.28,.1,.28,.4);}
       if(s.kind==='spirit'){ctx.strokeStyle='#8ce1e5';ctx.lineWidth=.04;ctx.beginPath();ctx.ellipse(0,-.33,.34,.40,0,0,Math.PI*2);ctx.stroke();}
     } else if (s.type === 'chest') {
@@ -3220,7 +3399,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
       poly([[.83,.04],[1.01,-.17],[1.07,.15],[.88,.37]],'#805022');
       // Wood grain and curved iron/brass binding.
       ctx.strokeStyle='rgba(45,25,12,.65)';ctx.lineWidth=.009;
-      for(const yy of [.52,.70,.86]){ctx.beginPath();ctx.moveTo(.04,yy);ctx.bezierCurveTo(.30,yy-.05,.63,yy+.04,.86,yy);ctx.stroke();}
+      for(const yy of [.45,.49,.52,.61,.70,.77,.86,.92]){ctx.beginPath();ctx.moveTo(.04,yy);ctx.bezierCurveTo(.30,yy-.05,.63,yy+.04,.86,yy);ctx.stroke();}
       for(const bx of [.09,.73]){
         ctx.fillStyle='#4a351b';ctx.fillRect(bx,.04,.11,.96);
         ctx.fillStyle='#d9b15c';ctx.fillRect(bx+.012,.04,.08,.96);
@@ -3246,6 +3425,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
       ctx.strokeStyle='#b4e3d8';ctx.lineWidth=.012;ctx.beginPath();ctx.ellipse(-.02,-.46,.20,.035,0,.2,Math.PI*1.35);ctx.stroke();
       ctx.restore();
     } else if (s.type === 'boss') {
+      if(drawGuardianPortrait(ctx,floor.guardian,screenX,midY+size*.48,size*.95)){ctx.restore();continue;}
       const glow = ctx.createRadialGradient(screenX, midY - size * 0.05, 4, screenX, midY - size * 0.05, size * 0.52);
       const guardianTint=MONSTERS[floor.guardian].color;const pulse=calm?.72:.68+.14*Math.sin(time*.003);
       glow.addColorStop(0, guardianTint+Math.round(pulse*255).toString(16).padStart(2,'0'));
@@ -3267,10 +3447,10 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
 
   // Warm torchlight radial vignette
   const vignette = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.12, w * 0.5, h * 0.5, w * 0.72);
-  const torchTints=['255,190,90','255,105,44','156,189,255','239,195,100','175,128,255','211,150,255','85,206,185','210,155,255'];
+  const torchTints=FLOOR_VISUALS.map(f=>f.light);
   vignette.addColorStop(0, 'rgba('+torchTints[state.floor]+','+(.06+flicker*.035)+')');
-  vignette.addColorStop(0.6, 'rgba(0,0,0,0.18)');
-  vignette.addColorStop(1, eclipseDark()?'rgba(0,0,0,0.87)':'rgba(0,0,0,0.68)');
+  vignette.addColorStop(0.6, 'rgba(0,0,0,0.10)');
+  vignette.addColorStop(1, eclipseDark()?'rgba(0,0,0,0.87)':'rgba(0,0,0,0.49)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, w, h);
 
@@ -3923,6 +4103,33 @@ function applyFieldItem(index){
    8. SVG MONSTER ILLUSTRATIONS & CTB TURN-BASED COMBAT
    ============================================================================ */
 // Each species has an original silhouette and ornament; shared gradients keep the art cohesive.
+// Original painted creature atlas: order matches the five-by-five artwork grid.
+// The SVG illustrations remain available if either optional WebP cannot load.
+const CREATURE_ATLAS_IDS=['slime','goblin','skeleton','wraith','mimic','troll','cultist','assassin','necromancer','iron_revenant','gloom_stalker','hollow_drake','salt_husk','tide_witch','crystal_hound','rift_scribe','tide_archon','glass_heart','crypt_warden','ash_sentinel','mirror_regent','vault_colossus','eclipse_oracle','silver_echo','oath_custodian'];
+const CREATURE_IMAGES={atlas:null,malakor:null};
+function loadCreatureImage(key,path){
+ if(typeof Image!=='function')return;
+ const img=new Image();
+ img.onload=()=>{CREATURE_IMAGES[key]=img;document.documentElement?.classList.add(key+'-ready');};
+ img.src=path;
+}
+loadCreatureImage('atlas','assets/creatures-v28.webp');
+loadCreatureImage('malakor','assets/malakor-v28.webp');
+function getMonsterArtwork(id,color){
+ const index=CREATURE_ATLAS_IDS.indexOf(id),single=id==='malakor';
+ if(index<0&&!single)return getMonsterSVG(id,color);
+ const pos=single?'50% 50%':(index%5*25)+'% '+(Math.floor(index/5)*25)+'%';
+ return '<span class="creature-art art-cell '+(single?'malakor-cell':'atlas-cell')+(MONSTERS[id]?.boss?' guardian-art':'')+'" aria-hidden="true"><span class="creature-fallback">'+getMonsterSVG(id,color)+'</span><span class="creature-raster" style="background-position:'+pos+'"></span></span>';
+}
+function drawGuardianPortrait(ctx,id,x,foot,size){
+ const single=id==='malakor',img=CREATURE_IMAGES[single?'malakor':'atlas'],index=CREATURE_ATLAS_IDS.indexOf(id);
+ if(!img||(!single&&index<0))return false;
+ const sw=img.naturalWidth/(single?1:5),sh=img.naturalHeight/(single?1:5);
+ ctx.fillStyle='#08080b99';ctx.beginPath();ctx.ellipse(x,foot-size*.025,size*.28,size*.05,0,0,Math.PI*2);ctx.fill();
+ ctx.drawImage(img,single?0:index%5*sw,single?0:Math.floor(index/5)*sh,sw,sh,x-size*.5,foot-size,size,size);
+ return true;
+}
+
 function getMonsterSVG(id,color){
  const m=MONSTERS[id]||MONSTERS.malakor,c=m.color||color, boss=!!m.boss;
  const P=(d,f='url(#metal)',s='#191921',w=1.5)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
@@ -4141,7 +4348,7 @@ function renderBattle() {
   document.getElementById('enemy-stage').innerHTML=visible.map((e,i)=>{
     const pct=Math.max(0,Math.round(e.hp/e.maxHp*100)), targetable=battle.mode==='target_enemy';
     return `<button type="button" id="enemy-${e.uid}" ${targetable?`onclick="selectEnemyTarget(${i})"`:'disabled'} class="flex flex-col items-center gap-1 min-w-0 rounded-lg p-1 transition ${targetable?'cursor-pointer ring-1 ring-amber-300 hover:bg-amber-900/30':'opacity-100'}" aria-label="${targetable?'Target '+(i+1)+': ':''}${e.name}, ${Math.max(0,e.hp)} of ${e.maxHp} health">
-      ${getMonsterSVG(e.id,e.color)}
+      ${getMonsterArtwork(e.id,e.color)}
       <div class="glass-panel rounded px-2 py-1 text-center w-full">
         <div class="font-display text-[11px] font-bold text-amber-100 leading-tight">${targetable?'['+(i+1)+'] ':''}${e.name}</div>
         <div class="text-[10px] text-zinc-300 tabular-nums">${Math.max(0,e.hp)}/${e.maxHp} HP</div>
@@ -5349,7 +5556,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.7.4</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.8.0</p>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;

@@ -32,7 +32,9 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.7.4 (2026-12-29): unified Party & Gear window (C for overview, I for equipment), shared hero selection and pinned current stats during progression, cyan party ring with faint glow, higher ceiling with no overhead flagstone grid. Existing saves remain compatible.
+v2.8.0 (2026-12-29): eight floor-specific dungeon materials and architecture, grounded environmental fixtures and open-door arches, 26 original painted creature portraits in battle and bestiary, and painted guardians in exploration. Existing saves and gameplay remain compatible.
+
+Previous: v2.7.4 (2026-12-29): unified Party & Gear window (C for overview, I for equipment), shared hero selection and pinned current stats during progression, cyan party ring with faint glow, higher ceiling with no overhead flagstone grid. Existing saves remain compatible.
 
 v2.7.1 (2026-12-27): full calculated damage on killing blows, consistent recessed-door raycasting, glowing party marker on maps and no exploration prompts during combat. Save compatibility unchanged.
 

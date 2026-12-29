@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-29 • Current release: v2.7.4
+Last updated: 2026-12-29 • Current release: v2.8.0
 
 ## Design direction
 
@@ -32,6 +32,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.7.2 | Implemented | Detailed door art, Academy explanations and descriptions, companion roster, relic reveal and Epic/Legendary flair, reusable town gates |
 | 2.7.3 | Implemented | Explicit consumable targeting, save list opening at top, stable battle camera, 3D stairs, masonry and flagstones, wall occlusion |
 | 2.7.4 | Implemented | Cyan party halo, taller dungeon ceiling, unified Party & Gear navigation, pinned character stats and explicit upgrade bonuses |
+| 2.8 | Implemented (visual campaign playtest pending) | Eight unique dungeon materials, architectural detail, grounded fixtures, original painted creature portraits and guardian appearances |
 
 ## 1.7 — progression and spellcasting (implemented)
 
@@ -206,3 +207,11 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - New mechanics are fully implemented and described; never show a decorative control or spell that does nothing.
 - Regression tests cover new state, costs, gating, consequences, and recovery from edge cases.
 - Playtest the live build after every release; record balance issues and keep scope manageable.
+
+## 2.8 — visual immersion (implemented)
+
+- Eight floor-specific material palettes, tile patterns, reliefs, sconces and architectural motifs; distance-lit stone, iron, slate and crystal surfaces. Preserve taller ceilings, door projection, map geometry and existing save schema.
+- Open passages have masonry arches where the original door was in a straight corridor. Discoveries are represented by physical objects: lecterns, caches, traps, portal arches, mechanisms and statues rather than floating letters.
+- 26 original painted creatures and guardians appear in combat and the bestiary, including dungeon guardian portraits. SVG fallback if artwork cannot load.
+- Art generation brief: original dark-fantasy full-body creature illustrations in a five-by-five transparent square atlas, each individually readable and distinct, and a separate full-body Arch-Lich Malakor portrait. Optimized to WebP.
+- 69 automated regression groups pass; manual visual review and extended expedition playtesting remain appropriate.

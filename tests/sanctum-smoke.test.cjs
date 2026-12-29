@@ -743,3 +743,35 @@ g.startNewGame();Object.assign(g.state,{x:8,y:9,dir:0});const wallDraws274=[];co
 assert(wallDraws274.some((v,i)=>i>0&&v.tex===v271.TEX_LOCKED_DOOR&&wallDraws274[i-1].tex===v273.stone&&wallDraws274[i-1].args[5]<v.args[5]&&wallDraws274[i-1].args[7]>0));
 assert.match(source,/for\(const z of \[0\]\)/);
 console.log('PASS: raised ceiling projects masonry above normal-height doors while retaining the floor geometry.');
+
+// v2.8: graphics are deterministic and independent of saved state.
+const v28=vm.runInContext('({FLOOR_VISUALS,FLOOR_MATERIALS,dungeonWallArt,visualHash,drawOpenArch,drawWorldFeature,getMonsterArtwork,CREATURE_ATLAS_IDS,MONSTERS,BASE_DUNGEON_GRIDS})',sand);
+assert.equal(v28.FLOOR_VISUALS.length,8);
+assert.equal(new Set(v28.FLOOR_VISUALS.map(f=>f.material)).size,8);
+assert.equal(new Set(v28.FLOOR_MATERIALS.flat()).size,32);
+g.startNewGame();const originalMaps=JSON.stringify(g.floors.map(f=>f.grid));
+for(let f=0;f<8;f++){
+ const grid=g.floors[f].grid;let p;
+ for(let y=1;y<grid.length-1&&!p;y++)for(let x=1;x<grid[y].length-1&&!p;x++)if(grid[y][x]===0)p={x,y};
+ Object.assign(g.state,{floor:f,...p,dir:1});const saved=JSON.stringify(g.state);
+ g.renderDungeon(100,renderCanvas,true);assert.equal(JSON.stringify(g.state),saved);
+}
+assert.equal(JSON.stringify(g.floors.map(f=>f.grid)),originalMaps);
+console.log('PASS: eight distinct floor materials and all-floor rendering without modifying gameplay state or maps.');
+const all28=Object.keys(v28.MONSTERS);
+assert.equal(all28.length,26);assert.equal(new Set(v28.CREATURE_ATLAS_IDS).size,25);
+for(const id of all28){
+ const art=v28.getMonsterArtwork(id,v28.MONSTERS[id].color);
+ assert(art.includes(id==='malakor'?'malakor-cell':'atlas-cell'));assert(art.includes('creature-fallback'));assert(art.includes('<svg'));
+}
+for(const name of ['creatures-v28.webp','malakor-v28.webp']){
+ const bytes=fs.readFileSync(require('path').join(__dirname,'../sanctum/assets/',name));
+ assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+}
+console.log('PASS: 26 original creature portraits, same-origin assets and SVG fallback for missing artwork.');
+for(const kind of ['portal','hazard','clue','puzzle','cache','trial','shift','secret','quest']){
+ for(const element of ['trap','fire','water'])v28.drawWorldFeature(ctx,{kind,element},160,120,100,v28.FLOOR_VISUALS[0],100,true);
+}
+const grid28=v28.BASE_DUNGEON_GRIDS[0].map(row=>[...row]);grid28[8][8]=0;
+v28.drawOpenArch(ctx,{ox:8.5,oy:9.5,dx:0,dy:-1,w:320,h:240,horizon:120},grid28,8,8,v28.FLOOR_VISUALS[0],new Array(320).fill(10));
+console.log('PASS: grounded exploration fixtures and projected opened-door arch geometry.');
