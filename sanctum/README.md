@@ -32,7 +32,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.7.3 (2026-12-28): explicit character selection for consumables, save manager opens at the top, settled dungeon camera through combat, original world-space stairs and floor/ceiling stonework, detailed masonry and stone shrine. Existing saves remain compatible.
+v2.7.4 (2026-12-29): unified Party & Gear window (C for overview, I for equipment), shared hero selection and pinned current stats during progression, cyan party ring with faint glow, higher ceiling with no overhead flagstone grid. Existing saves remain compatible.
 
 v2.7.1 (2026-12-27): full calculated damage on killing blows, consistent recessed-door raycasting, glowing party marker on maps and no exploration prompts during combat. Save compatibility unchanged.
 

@@ -662,7 +662,7 @@ Object.assign(g.state,{x:8,y:9,dir:0});g.resetDungeonDoors({'0:8,8':true});draws
 console.log('PASS: fixed door-plane intersections, genuine occlusion at both reported west-facing positions, junction doors and unlocked doors.');
 
 const oldArc=ctx.arc,oldStroke=ctx.stroke,halo=[];ctx.arc=(...args)=>halo.push(args);ctx.stroke=()=>halo.push(['stroke',ctx.strokeStyle,ctx.shadowBlur]);
-g.drawMinimap(renderCanvas);assert(halo.some(a=>a[0]===0&&a[1]===0&&a[2]>0));assert(halo.some(a=>a[0]==='stroke'&&a[1]==='#fff1a3'&&a[2]>0));ctx.arc=oldArc;ctx.stroke=oldStroke;
+g.drawMinimap(renderCanvas);assert(halo.some(a=>a[0]===0&&a[1]===0&&a[2]>0));assert(halo.some(a=>a[0]==='stroke'&&a[1]==='#7de8ff'&&a[2]>0));ctx.arc=oldArc;ctx.stroke=oldStroke;
 Object.assign(g.state,{x:17,y:17});v271.updateContextPrompt();assert(!elements.get('context-prompt').classList.contains('hidden'));
 g.startBattle(['crypt_warden'],true);assert(elements.get('context-prompt').classList.contains('hidden'));g.cmdSkills();assert(elements.get('context-prompt').classList.contains('hidden'));
 g.startNewGame();
@@ -721,3 +721,25 @@ const stairView273={ox:2.5,oy:1.5,dx:-1,dy:0,w:320,h:240,horizon:120};assert.equ
 assert(v273.drawStoneStair(ctx,{...stairView273,ox:17.5,oy:16.5,dx:0,dy:1},g.floors[0].grid,17,17,false));
 const clipped273=v273.projectSurface([[2,1,0],[3,1,0],[3,2,0],[2,2,0]],stairView273);assert(clipped273===null||clipped273.flat().every(Number.isFinite));
 console.log('PASS: original high-resolution stone, both world-space stair types and finite near-plane projection.');
+
+// v2.7.4: a single party hub preserves the active character across mode changes.
+const v274=vm.runInContext('({openPartySection,openHeroGear,heroStatSummary,selected:()=>[selectedInvHero,selectedTreeHero,selectedSpellHero],tab:()=>partyModalTab,ceiling:DUNGEON_CEILING_Z,showLevelUpModal,renderPromotionOptions,academyHTML})',sand);
+g.startNewGame();const mage274=g.state.party.findIndex(h=>h.role==='Mage'),h274=g.state.party[mage274];h274.lv=4;h274.hp=8;h274.mp=9;h274.sp=3;h274.spellPicks=2;
+const assertStats274=html=>{assert(html.includes('hero-stat-summary'));assert(html.includes('Lv 4 · Mage'));assert(html.includes('8/'+g.getHeroStats(h274).maxHp));assert(html.includes('9/'+g.getHeroStats(h274).maxMp));assert(html.includes('3 SP'));assert(html.includes('2 spell choices'));assert(html.includes('ATK'));};
+v274.openPartySection('stats',mage274);assert.equal(elements.get('modal-title').textContent,'Party & Gear');assertStats274(pack273.innerHTML);
+v274.openHeroGear(mage274,'weapon');assert.equal(v274.tab(),'gear');assert(pack273.innerHTML.includes('Ashwood Staff'));assertStats274(pack273.innerHTML);
+assert(pack273.innerHTML.includes('party-section-tabs'));assert(pack273.innerHTML.includes('Shared Pack'));assert(pack273.innerHTML.includes('EVA'));
+pack273.scrollTop=240;v274.openPartySection('tree');assert.equal(pack273.scrollTop,0);assert.equal(v274.tab(),'tree');assertStats274(pack273.innerHTML);
+v274.openPartySection('spells');assert.equal(v274.tab(),'spells');assertStats274(pack273.innerHTML);
+v274.openPartySection('promotion');assertStats274(pack273.innerHTML);assert(pack273.innerHTML.includes('Archmage'));assert(!pack273.innerHTML.includes('promoteHero(0,'));
+assert.deepEqual(Array.from(v274.selected()),[mage274,mage274,mage274]);v274.openPartySection('gear');assertStats274(pack273.innerHTML);
+console.log('PASS: integrated Party & Gear sections, shared hero selection, slot-filter shortcut, current stats and individual class upgrade options.');
+g.openTownHub('academy');v272.selectAcademyHero(mage274);assertStats274(elements.get('town-body').innerHTML);
+g.openTownHub('guild');assertStats274(elements.get('town-body').innerHTML);
+v274.showLevelUpModal([{id:h274.id,name:h274.name,oldLv:3,newLv:4,hp:4,mp:5,atk:2,def:1,mag:2,res:1,spd:1,sp:1,spells:1}]);assertStats274(pack273.innerHTML);
+console.log('PASS: actual current stats on level-up, Academy and Guild class upgrades.');
+assert(v274.ceiling>1.5);
+g.startNewGame();Object.assign(g.state,{x:8,y:9,dir:0});const wallDraws274=[];const draw274=ctx.drawImage;ctx.drawImage=(tex,...args)=>wallDraws274.push({tex,args});g.renderDungeon(100,renderCanvas,true);ctx.drawImage=draw274;
+assert(wallDraws274.some((v,i)=>i>0&&v.tex===v271.TEX_LOCKED_DOOR&&wallDraws274[i-1].tex===v273.stone&&wallDraws274[i-1].args[5]<v.args[5]&&wallDraws274[i-1].args[7]>0));
+assert.match(source,/for\(const z of \[0\]\)/);
+console.log('PASS: raised ceiling projects masonry above normal-height doors while retaining the floor geometry.');

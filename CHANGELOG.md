@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Mad Overlord 2.7.4
+
+- Contrasting cyan ring around the gold party arrow, subtle glow and map legend.
+- Raise apparent ceiling height by 65%, remove overhead flagstone grid, retain normal door and floor projection.
+- Merge Party and Gear into one tabbed interface with shared character selection, pinned current stats, equipment/pack, skills, spells, upgrades and companions. C opens overview; I opens gear.
+- Show level, current/max HP and MP, XP, effective stats, SP and spell choices during upgrades, including the Academy and Guild; class options list exact bonuses.
+- 66 regression groups pass; existing save schema unchanged.
+
 Dec 28, 2026 — Sanctum of the Mad Overlord 2.7.3
 
 - Require explicit character selection for field and combat consumables; show HP, MP and status. Smoke Bomb confirms whole-party escape.
