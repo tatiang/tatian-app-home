@@ -1,6 +1,9 @@
 const fs=require('fs'),assert=require('assert/strict'),vm=require('vm');
-const source=fs.readFileSync(require('path').join(__dirname,'../sanctum/index.html'),'utf8');
-const script=[...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.trim());
+const root=require('path').join(__dirname,'../sanctum');
+const html=fs.readFileSync(require('path').join(root,'index.html'),'utf8');
+const scripts=[...html.matchAll(/<script src="(js\/[^"?]+)(?:\?[^"]*)?"><\/script>/g)].map(m=>fs.readFileSync(require('path').join(root,m[1]),'utf8'));
+assert(scripts.length>=9,'All runtime scripts must be loaded in HTML order');
+const script=scripts.join('\n'),source=html+'\n'+script;
 const gradient={addColorStop(){}};
 const ctx=new Proxy({}, {get(t,k){if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>gradient;if(k==='measureText')return ()=>({width:50});if(k==='getImageData'||k==='createImageData')return ()=>({data:new Uint8ClampedArray(64*64*4)});return t[k]||(t[k]=()=>{});},set(t,k,v){t[k]=v;return true;}});
 function element(id='',classes=''){
@@ -13,7 +16,8 @@ let confirmAnswer=true; const keyListeners={}; const window={addEventListener(ty
 const math=Object.create(Math);math.random=()=>0.4;
 const sand={window,document:doc,localStorage,Math:math,console,requestAnimationFrame:()=>0,setTimeout:fn=>{scheduled.push(fn);return scheduled.length},clearTimeout(){}};
 vm.createContext(sand);
-vm.runInContext(script+'\nwindow.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,guardianPending,beginGuardian,validSnapshot,drawMinimap,skillDetails,xpRequired,gainExperience,combatXP,learnSpell,availableSpells,openSpellbook,castFieldSpell,spendSkillPoint,collectExplorationXP,enemyDamage,damageMultiplier,damageType,enemyStrike,cmdProtect,protectAlly,acceptSurrender,summonEnemy,periodicDamage,decayEffects,chooseEnemyTarget,cmdTactics,openSkillProgress,promoteHero,openHeroProgress,livingHere,livingAt,openLivingEncounter,chooseLivingAction,buyLivingItem,spawnLivingEncounter,advancePatrol,livingTile,escapeBattle,get fixedContacts(){return LIVING_FIXED},treasureContents,openTreasureChest,merchantGearHTML,merchantGearDelta,selectMerchantHero,compareMerchantItem,merchantInventory,returnToMerchant,townBuy,townSell,equipItem,createDraftHero,modDraftStat,get draft(){return charDraft},get items(){return ITEMS},get quests(){return QUESTS},questEntry,questOutcome,questTruth,questStanding,questAt,questAccessible,questSpellUnlocked,activateQuest,openQuestDetail,openQuestSite,recoverQuestRelic,beginQuestTrial,chooseQuestOutcome,openQuestJournal,trackQuest,questEpilogue,merchantPrice,get floors(){return FLOORS}};',sand);
+for(const block of scripts)vm.runInContext(block,sand);
+vm.runInContext('window.testGame={ get state(){return state},get battle(){return battle},startNewGame,openCharCreate,finishCharCreate,descendFromTown,startBattle,processTurn,cmdAttack,cmdDefend,cmdFlee,runEnemyTurn,renderDungeon,selectEnemyTarget,createInitialState,saveGame,saveNamedGame,readNamedSaves,readAutosave,restoreNamedGame,deleteNamedGame,restoreFromSave,snapshotGame,interact,getFrontTile,turnPlayer,moveStep,openTownHub,resetDungeonDoors,openModal,closeModal,advanceTurn,currentHero,cmdSkills,pickSkill,cancelBattleChoice,cmdItems,useBattleItem,applyBattleItem,selectDifficulty,chooseEncounter,currentEvent,resolveExpeditionEvent,endBattle,addItemToInventory,getHeroStats,encounterWindow,guardianPending,beginGuardian,validSnapshot,drawMinimap,skillDetails,xpRequired,gainExperience,combatXP,learnSpell,availableSpells,openSpellbook,castFieldSpell,spendSkillPoint,collectExplorationXP,enemyDamage,damageMultiplier,damageType,enemyStrike,cmdProtect,protectAlly,acceptSurrender,summonEnemy,periodicDamage,decayEffects,chooseEnemyTarget,cmdTactics,openSkillProgress,promoteHero,openHeroProgress,livingHere,livingAt,openLivingEncounter,chooseLivingAction,buyLivingItem,spawnLivingEncounter,advancePatrol,livingTile,escapeBattle,get fixedContacts(){return LIVING_FIXED},treasureContents,openTreasureChest,merchantGearHTML,merchantGearDelta,selectMerchantHero,compareMerchantItem,merchantInventory,returnToMerchant,townBuy,townSell,equipItem,createDraftHero,modDraftStat,get draft(){return charDraft},get items(){return ITEMS},get quests(){return QUESTS},questEntry,questOutcome,questTruth,questStanding,questAt,questAccessible,questSpellUnlocked,activateQuest,openQuestDetail,openQuestSite,recoverQuestRelic,beginQuestTrial,chooseQuestOutcome,openQuestJournal,trackQuest,questEpilogue,merchantPrice,get floors(){return FLOORS}};',sand);
 const g=window.testGame;
 const legacy=g.createInitialState();
 legacy.party[0].lv=3;legacy.party[0].xp=47;legacy.gold=321;
@@ -918,3 +922,44 @@ g.closeModal();Object.assign(g.state,{floor:7,x:1,y:1});g.startBattle(['glass_he
 console.log('PASS: sequel-only quest chain, independent deeper victory, persistent Iron Oath unlock and Veteran-only manual replay.');
 g.startNewGame();const completed313=g.readNamedSaves().find(s=>s.snapshot.bossDefeated&&s.snapshot.campaign==='sanctum');assert(g.restoreNamedGame(completed313.id));g.closeModal();v27.resumeVictory();g.closeModal();Object.assign(g.state,{floor:5,x:1,y:1});assert(v31.requestTown());assert(v313.enterArchiveFromTown());assert.equal(g.state.floor,6);assert(v313.campaignUnlocked('iron'));
 console.log('PASS: completed original expeditions can enter the archive directly from town and campaign unlocks survive changing saves.');
+
+// v3.2: runtime is tested in separate browser-equivalent scripts; schema and recovery preserve old slots.
+const v32=vm.runInContext('({readRecoverySave,restoreRecoverySave,validSnapshot,recordRenderTime,renderTimingSummary,performancePanelHTML,SAVE_SCHEMA,SAVE_KEY,AUTOSAVE_BACKUP_KEY})',sand);
+g.startNewGame();g.state.gold=321;assert(g.saveGame());g.state.gold=456;assert(g.saveGame());
+assert.equal(v32.readRecoverySave().gold,321);assert.equal(g.readAutosave().gold,456);assert.equal(g.readAutosave().saveSchema,1);
+const old32=JSON.parse(JSON.stringify(g.readAutosave()));delete old32.saveSchema;assert(v32.validSnapshot(old32));assert(!v32.validSnapshot({...old32,saveSchema:999}));
+local.set(v32.SAVE_KEY,'invalid JSON');assert.throws(()=>g.readAutosave());assert.equal(v32.readRecoverySave().gold,321);
+confirmAnswer=false;assert(!v32.restoreRecoverySave());confirmAnswer=true;assert(v32.restoreRecoverySave());assert.equal(g.state.gold,321);assert.equal(g.readAutosave().gold,321);
+assert(g.readNamedSaves().length>0);
+console.log('PASS: schema-versioned snapshots accept legacy files, reject unknown future formats, and recover an explicit previous verified autosave even after primary corruption.');
+for(let i=0;i<125;i++)v32.recordRenderTime(i);const timing32=v32.renderTimingSummary();assert.equal(timing32.frames,125);assert.equal(timing32.p95,118);assert(v32.performancePanelHTML().includes('p95'));
+assert(source.includes('clip-path:polygon(50% 0,100% 46%,68% 46%,68% 94%,32% 94%,32% 46%,0 46%)'));
+console.log('PASS: bounded session-only renderer diagnostics and unambiguous one-headed compass.');
+
+// v3.3: authored showcase uses existing geometry and quest persistence.
+const v33=vm.runInContext('({cryptRoom,cryptSconce,CRYPT_MATERIALS,EXPEDITION_EVENTS,BASE_DUNGEON_GRIDS,chooseLivingAction,readRecoverySave,renderTimingSummary,makeEnemy,combatXP,encounterWindow,chooseEncounter,innCost,questBossAssistance,TOWN_TABS})',sand);
+g.startNewGame();const names33=new Set();for(const [x,y] of [[1,1],[1,6],[3,14],[13,3],[13,10],[17,17]]){g.state.x=x;g.state.y=y;v312.updateHUD();names33.add(elements.get('crypt-room-title').textContent);g.renderDungeon(10);}assert.equal(names33.size,6);
+for(const e of v33.EXPEDITION_EVENTS.filter(e=>['watch_bell','ossuary_seal'].includes(e.id))){
+ assert.equal(v33.BASE_DUNGEON_GRIDS[0][e.y][e.x],0);assert(g.items[e.reward]&&g.items[e.safeLoot]);assert(e.foes.every(id=>vm.runInContext('MONSTERS',sand)[id]));
+ g.closeModal();g.state.x=e.x;g.state.y=e.y;const before=g.state.gold;g.interact();assert.equal(elements.get('modal-title').textContent,e.title);
+ if(e.id==='watch_bell'){g.resolveExpeditionEvent('safe');assert.equal(g.state.gold,before+e.safeGold);assert.equal(g.state.events[e.id],'safe');g.closeModal();g.resolveExpeditionEvent('safe');assert.equal(g.state.gold,before+e.safeGold);}
+ else{g.resolveExpeditionEvent('challenge');assert.equal(g.battle.eventId,e.id);assert(!v313.autoFightAllowed());g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);assert.equal(g.state.events[e.id],'challenge');}
+}
+g.closeModal();g.state.x=13;g.state.y=3;g.addItemToInventory('hp_potion');g.interact();assert(v33.chooseLivingAction('help'));g.closeModal();assert.equal(g.state.living.resolved['fixed:cartographer'],'Traveler aided');
+g.startBattle(['crypt_warden'],true,null,0);assert(g.state.party.filter(h=>h.hp>0).every(h=>g.battle.ilyraGuard.has(h.id)));const protectedHero33=g.state.party.find(h=>h.hp>0);protectedHero33.hp=1000;const damage33=vm.runInContext('enemyDamage',sand);const reduced33=damage33(g.battle.enemies[0],protectedHero33,false);protectedHero33.hp=1000;const normal33=damage33(g.battle.enemies[0],protectedHero33,false);assert(reduced33<normal33);assert(elements.get('guardian-intro').textContent.includes('THE CRYPT WARDEN'));g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);
+g.closeModal();g.openTownHub('merchant');assert.equal(elements.get('town-service-name').textContent,'Oakhaven Exchange');g.closeModal();g.descendFromTown();g.saveNamedGame('Showcase choices');const showcase33=g.readNamedSaves().find(s=>s.name==='Showcase choices');g.startNewGame();assert(g.restoreNamedGame(showcase33.id));assert.equal(g.state.events.watch_bell,'safe');assert.equal(g.state.events.ossuary_seal,'challenge');
+console.log('PASS: six named Level 1 regions, reachable authored choices, manual challenge, saved outcomes, Ilyra guardian assistance, cinematic introduction and town service headings.');
+// Deterministic cross-floor audit: actual formation, enemy scaling, experience and inn cost.
+const audit32=[];let rng32=192837;math.random=()=>((rng32=(Math.imul(rng32,1664525)+1013904223)>>>0)/4294967296);
+for(const difficulty32 of ['story','adventurer','veteran']){
+ g.selectDifficulty(difficulty32);g.startNewGame();g.state.stats.wins=1;
+ for(let f=0;f<8;f++){g.state.floor=f;const lv=[1,4,6,9,11,13,15,17][f];for(const h of g.state.party)h.lv=lv;
+  let hp=0,gold=0,xp=0,count=0;const n=32;
+  for(let i=0;i<n;i++){const foes=v33.chooseEncounter().map((id,k)=>v33.makeEnemy(id,k,false,false,f));assert(foes.length>=1&&foes.length<=4);hp+=foes.reduce((a,e)=>a+e.maxHp,0);gold+=foes.reduce((a,e)=>a+e.gold,0);xp+=v33.combatXP(g.state.party[0],foes);count+=foes.length;}
+  const boss=v33.makeEnemy(g.floors[f].guardian,0,false,false,f),window32=v33.encounterWindow();
+  assert(boss.hp>0&&window32.min<window32.max&&v33.innCost()>0);
+  audit32.push({difficulty:difficulty32,level:f+1,partyLevel:lv,meanFoes:+(count/n).toFixed(2),meanEnemyHP:Math.round(hp/n),meanGold:Math.round(gold/n),meanXP:Math.round(xp/n),bossHP:boss.hp,encounterMin:window32.min,encounterMax:window32.max,innGold:v33.innCost()});
+ }
+}
+math.random=()=>.4;assert.equal(audit32.length,24);if(process.env.SANCTUM_AUDIT)console.log('AUDIT '+JSON.stringify(audit32));
+console.log('PASS: 768 seeded formation draws across eight floors and three difficulties; finite enemy/XP/recovery economy and encounter windows.');

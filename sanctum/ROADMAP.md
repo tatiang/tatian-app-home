@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.1.3
+Last updated: 2026-12-29 • Current release: v3.3.0
 
 ## Design direction
 
@@ -39,8 +39,8 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.1.1 | Implemented | Enemy spacing and keyboard item targets |
 | 3.1.2 | Implemented | Compass rose and refined minimap party marker |
 | 3.1.3 | Implemented (campaign playtest pending) | Manual special fights, greater mana potions, campaign bests, independent unlockable campaigns and archive town access |
-| 3.2 | Planned | Engineering foundation, save reliability, performance and playtest instrumentation |
-| 3.3 | Planned | One polished vertical slice: first-level spaces, lighting, animation and sound |
+| 3.2 | Implemented foundation (device and full-campaign audit pending) | Engineering foundation, save reliability, performance and playtest instrumentation |
+| 3.3 | Implemented vertical slice (full playthrough pending) | One polished vertical slice: first-level spaces, lighting, animation and sound |
 | 3.4 | Planned | Tactical encounter design, readable AI, boss phases and skill synergies |
 | 3.5 | Planned | Character identity, build depth, spell progression and equipment choices |
 | 3.6 | Planned | Reactive story, NPCs, faction consequences, companion quests |
@@ -274,21 +274,27 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Archive of Lost Names replaces Drowned Archive, with direct unlocked town entry and free town travel on every Level 7 square.
 - 89 automated regression groups pass. Full campaign difficulty and pacing still require manual playtesting.
 
+## 3.2 and 3.3 — delivery notes
+
+- v3.2: nine ordered runtime files, versioned snapshots, separate last-known-good autosave recovery, local renderer timing diagnostics, one-headed compass. Seeded audit of 768 formation draws (all levels/difficulties), actual-runtime regression and local browser checks; [PLAYTEST.md](PLAYTEST.md) records remaining full-campaign and multiplatform work.
+- v3.3: six visual regions within the existing Level 1 layout; high-resolution masonry, sconces, architectural niches, wet flooring, moving doors, opened chest props, treasure glint, creature entrance and Crypt Warden intro. New Watch Bell and Sealed Ossuary choices, Ilyra’s protective assistance, town service headings, pressure-responsive environmental audio and Level 1 foley.
+- 93 automated regression groups pass. No expansion of other floor layouts. Further full-playthrough, touch/device performance, and presentation tuning remain.
+
 ## Production-quality direction: v3.2–4.0 (proposed)
 
 Aim for a premium, original indie or AA-quality party-based dungeon RPG with selected AAA-level polish. True AAA scope normally needs a substantial team, art/audio/QA budget and time; do not equate a version number with AAA quality. Keep manual exploration and no waypoints. Avoid expanding maps merely to add hours. Use one complete vertical slice as a quality benchmark, then expand only when it meets the gates below.
 
-### 3.2 — foundations and full-campaign audit (next)
+### 3.2 — foundations and full-campaign audit (foundation implemented)
 - Incrementally separate the monolithic HTML/JS into data, game-state, combat, exploration, presentation and persistence modules. Preserve current URL and legacy save keys; use explicit versioned migrations and regression fixtures.
 - Automated browser tests for keyboard/mouse/touch, save/load, items, progression and full encounter flows; stable seeded encounter simulations, performance profiles, and a reproducible playtest checklist.
 - Run campaign progression and economy audits across representative parties and difficulties; document XP, encounter frequency, gear scaling, MP attrition and permanent quest choices. Establish desktop/mobile performance targets measured on representative hardware before increasing visual complexity.
 
-### 3.3 — a premium vertical slice
+### 3.3 — a premium vertical slice (first iteration implemented)
 - Polish Level 1 from character creation and town to its guardian: distinct room silhouettes, structural lighting, believable stone/wood/metal, atmospheric depth, animated doors and treasure, original creature animation, readable impact and spell effects. Use existing renderer if feasible; evaluate WebGL only against measured limitations and save compatibility.
 - Original adaptive ambient audio, footsteps, door and encounter cues, enemy attacks, spell impacts and cinematic guardian introduction. Preserve reduced motion and audio control.
 - Design authored room-scale surprises, interactive environmental details, two or three memorable encounters and a consequential NPC choice; playtest the complete loop before asset rollout.
 
-### 3.4 — tactical combat and encounter design
+### 3.4 — tactical combat and encounter design (next)
 - Enemy roles and telegraphed counterplay; front/back interactions, meaningful positioning, status and elemental combinations, group formations and escalation. Multi-phase guardians with tells, vulnerabilities and mechanics rather than inflated HP.
 - Varied encounters with fair retreat, negotiation or other noncombat resolution where appropriate. Combat animations should clarify outcomes, not slow repeat battles. Keep safe auto-fight for routine encounters.
 

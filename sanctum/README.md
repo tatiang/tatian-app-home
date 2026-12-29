@@ -6,7 +6,8 @@ Original browser-based party dungeon RPG hosted at [tatian.app/sanctum/](https:/
 
 This directory in the `tatiang/tatian-app-home` repository is the canonical game source. The root site also contains unrelated projects; modify only the files needed for Sanctum.
 
-- `index.html` — complete game (HTML, CSS, JavaScript, game data, canvas dungeon renderer, combat, save manager). External resources: Tailwind CDN and Google Fonts.
+- `index.html` — HTML, CSS and ordered script entry points. External resources: Tailwind CDN and Google Fonts.
+- `js/` — nine ordered, cache-versioned classic scripts: audio, data, state, renderer, exploration, party-ui, combat, town, persistence. Do not change their order without testing the global runtime dependencies.
 - [ROADMAP.md](ROADMAP.md) — prioritized release plan and design goals.
 - [CLAUDE.md](CLAUDE.md) — maintenance and handoff guidance.
 - `../tests/sanctum-smoke.test.cjs` — dependency-free Node regression test.
@@ -32,7 +33,9 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v3.1.3 (2026-12-29): multiple campaigns, manual special encounters, Greater Mana Potion, campaign bests, and the renamed Archive of Lost Names with free town travel.
+v3.3.0 (2026-12-29): a Level 1 vertical slice, new authored choices, room-scale art and local sound, readable single-headed compass. Includes v3.2.0 runtime separation, save recovery and diagnostic audit.
+
+Previous: v3.1.3 (2026-12-29): multiple campaigns, manual special encounters, Greater Mana Potion, campaign bests, and the renamed Archive of Lost Names with free town travel.
 
 Previous: v3.1.2 (2026-12-29): prominent compass rose in exploration, larger map party arrow and dimmer ring.
 
@@ -150,3 +153,18 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 - **Greater Mana Potion**: restores up to 80 MP to one chosen living ally; 70G in town, also available by brewing (2 Rune Dust + 30G), certain traveling merchants and loot.
 - **Campaign review → Campaign bests**: highest-ranked found item (rarity then base price), learned spell (unlock level then MP), strongest full hit, largest effective HP/MP recovery to one target. These records are per-save and begin in v3.1.3; old unrecorded achievements are not fabricated.
 - The alternate campaign difficulty and equipment economy still require full end-to-end playtesting.
+
+
+### v3.2 — engineering foundation
+
+- Saved Games shows a separately stored **Previous autosave · recovery** when one exists. Restore explicitly; no silent rollback. Named saves remain independent. Unversioned and schema 0 snapshots are accepted, current schema 1 is recorded, and unsupported future formats are rejected. Storage limits may prevent a new recovery copy.
+- Settings → Renderer diagnostics reports rolling draw-time mean and p95 for up to 120 frames. Timings stay in the current session. Dialogs pause exploration rendering.
+- Run `SANCTUM_AUDIT=1 node tests/sanctum-smoke.test.cjs` to print the 24-category seeded economy audit. See [PLAYTEST.md](PLAYTEST.md) for scope, findings and remaining checks.
+
+### v3.3 — Sunken Crypt showcase
+
+- Existing Level 1 geography is unchanged, but six named visual regions have distinct structural masonry, wall niches, pilasters, ceremonial fabric, sconces, subdued lighting, wet floor detail and a readable one-headed compass.
+- Opened doors animate briefly; recovered chests remain physically open. Normal exploration, equipment, map and save behavior is retained. New treasure glint, elemental combat feedback and guardian entrance honor reduced motion.
+- The Watch Bell and Sealed Ossuary are optional authored encounters; safe and combat branches are one-time, and challenge battles are manual. Helping Ilyra gives each living hero 25% mitigation on the first incoming hit in the Crypt Warden encounter.
+- Oakhaven services have distinct service headers and descriptions; procedural Level 1 footsteps, creaks and impacts use filtered noise, while ambience responds to encounter pressure. No new soundtrack.
+- Full manual start-to-finish expedition playtests, cross-device performance, and asset rollout to Levels 2–8 remain future work.

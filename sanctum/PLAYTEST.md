@@ -1,0 +1,49 @@
+# Sanctum v3.2–3.3 — verification and balance audit
+
+Date: 2026-12-29. Use `node tests/sanctum-smoke.test.cjs` for regression checks. Set `SANCTUM_AUDIT=1` to emit the seeded formation audit below. The deterministic sample uses 32 draws per floor/difficulty, after the first victory and at a representative character level. Enemy HP and gold are gross pre-combat values without elite bonuses, no rare formation roll, surrender, consumables, or actual victory/defeat. XP is computed using actual combat XP formulas for the fighter. No full combat outcome is implied.
+
+| Difficulty | Dungeon level | Character level | Mean foes | Total enemy HP | Gross gold | Fighter XP | Guardian HP | Encounter step window | Inn cost |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| Story | 1 | 1 | 1.47 | 54 | 37 | 43 | 234 | 19–33 | 28 |
+| Story | 2 | 4 | 1.50 | 113 | 81 | 85 | 395 | 17–31 | 28 |
+| Story | 3 | 6 | 1.78 | 206 | 117 | 99 | 660 | 16–30 | 34 |
+| Story | 4 | 9 | 1.75 | 289 | 169 | 153 | 806 | 14–28 | 39 |
+| Story | 5 | 11 | 1.78 | 364 | 196 | 186 | 1018 | 13–27 | 45 |
+| Story | 6 | 13 | 1.69 | 379 | 201 | 187 | 1573 | 13–27 | 50 |
+| Story | 7 | 15 | 1.69 | 493 | 245 | 256 | 1843 | 13–27 | 56 |
+| Story | 8 | 17 | 1.69 | 554 | 280 | 310 | 2545 | 13–27 | 62 |
+| Adventurer | 1 | 1 | 1.53 | 75 | 40 | 47 | 341 | 13–23 | 35 |
+| Adventurer | 2 | 4 | 2.00 | 220 | 114 | 118 | 585 | 12–22 | 35 |
+| Adventurer | 3 | 6 | 3.47 | 659 | 210 | 154 | 1036 | 11–21 | 42 |
+| Adventurer | 4 | 9 | 3.28 | 913 | 319 | 229 | 1216 | 10–20 | 49 |
+| Adventurer | 5 | 11 | 3.09 | 1022 | 323 | 259 | 1536 | 9–19 | 56 |
+| Adventurer | 6 | 13 | 3.13 | 1193 | 360 | 277 | 2414 | 9–19 | 63 |
+| Adventurer | 7 | 15 | 2.75 | 1383 | 409 | 372 | 2805 | 9–19 | 70 |
+| Adventurer | 8 | 17 | 3.19 | 1781 | 513 | 460 | 3938 | 9–19 | 77 |
+| Veteran | 1 | 1 | 1.34 | 81 | 42 | 50 | 419 | 11–19 | 40 |
+| Veteran | 2 | 4 | 2.06 | 261 | 133 | 136 | 720 | 10–18 | 40 |
+| Veteran | 3 | 6 | 3.25 | 771 | 247 | 180 | 1274 | 9–17 | 48 |
+| Veteran | 4 | 9 | 3.06 | 1038 | 362 | 262 | 1496 | 8–16 | 56 |
+| Veteran | 5 | 11 | 3.09 | 1273 | 395 | 315 | 1889 | 8–16 | 64 |
+| Veteran | 6 | 13 | 3.06 | 1394 | 411 | 323 | 2969 | 8–16 | 72 |
+| Veteran | 7 | 15 | 3.03 | 1880 | 548 | 478 | 3450 | 8–16 | 81 |
+| Veteran | 8 | 17 | 2.91 | 1986 | 568 | 529 | 4843 | 8–16 | 89 |
+
+## Findings and decisions
+
+- Story has materially lighter foes and longer breathing room. Veteran guardians have approximately 23% more HP than Adventurer and shorter step windows.
+- Adventurer sees a marked formation pressure jump from Level 2 to Level 3 (mean total HP 220 → 659), consistent with intentionally tougher mixed formations. Inspect this breakpoint during complete playthroughs.
+- Gross gold rises faster than inn prices at deeper levels; this is not proof of runaway economy because damage, mana usage, gear, costly supplies and time to reach gates are excluded. Track net gold/MP during full expeditions before making more global balance changes.
+- No universal difficulty or XP changes were made merely because the static formula audit revealed these trends. The archive starter party and Veteran campaign require separate testing. Existing combat simulation remains available through `node tests/sanctum-balance-sim.cjs --all` (isolated fights) and `--all --expedition` (four-fight series).
+
+## Manual playtest checklist
+
+Use an isolated browser profile or localhost and export a save before trying a migration. Do not test using a player's only copy of progress.
+
+- Title: choose campaign/difficulty, Quick Start and Create Party; check unlocks and checkpoint behavior. Complete a fresh standard party and a nonstandard party.
+- Keyboard, mouse and touch: turn all four directions; verify compass and map agree; advance, strafe, doors, item targets 1–4, Escape, and mobile button layout. Save then restore at a door, town, combat victory and later campaign. Test previous-autosave recovery using an intentionally damaged primary in an isolated profile.
+- Level 1: visit all six named regions, observe wall art, doors, opened chests, both new authored events, Ilyra aid/refusal, both cartographer quest outcomes, drain the sluice, collect key, defeat Warden.
+- Combat: use single and group spells; inspect damage and heal effects; disable auto-fight for special encounters, enable for an ordinary fight; test missing art fallback. Test reduced motion, mute and ambience toggles.
+- Full campaign: play eight levels on Story, Adventurer and Veteran with representative gear, standard and alternate compositions. Record XP at guardians, encounters per 100 steps, deaths, potions used, net gold, MP remaining, gear and spell unlocks. Confirm gate and Archive travel, quests and alternate campaigns. Compare median and worst-case attrition.
+- Performance: Settings → Renderer diagnostics after 30 seconds of exploration. Target p95 ≤ 30 ms at Auto/Low and ≤ 15 ms at High; these are draw-time targets, not claims of measured FPS across devices. Test desktop Chrome/Safari, one recent iPhone, one tablet, and a lower-end device. Inspect responsive clipping at 390×844, 768×1024 and 1280×720.
+- Actual checks: local desktop browser title, launch, compass East/South, Oakhaven and recovery list were inspected; 93 automated regression groups, including save corruption/recovery, authored outcomes and the 768 formation draws, pass. Full manual campaign completion, mobile testing, subjective sound checking and representative hardware profiling are outstanding.

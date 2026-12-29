@@ -1,5 +1,17 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.3.0
+
+- Level 1 vertical slice: six named areas with distinctive architectural textures, torch sconces, floor weathering, door motion, opened chests, guardian introduction and treasure effects.
+- Two optional Watch Bell / Sealed Ossuary encounters; Ilyra's aid grants one incoming-hit mitigation per hero at the Warden. Oakhaven service presentation and Level 1 environmental sound polish.
+- 93 regression groups pass; browser launch, compass, town and save recovery verified on local desktop. Full campaign/device playtesting remains.
+
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.2.0
+
+- Move runtime to nine ordered source files, preserve legacy save keys, add schema version and separate recovery autosave, session renderer timing diagnostics.
+- Single-headed compass, no opposing needle. Seeded encounter and reward audit across all levels and difficulties; reproducible test checklist.
+
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.1.3
 
 - Require manual combat for bosses and authored special encounters; add Greater Mana Potion (80 MP, 70G).
