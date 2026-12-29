@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.1.3
+
+- Require manual combat for bosses and authored special encounters; add Greater Mana Potion (80 MP, 70G).
+- Campaign review records best found item, learned spell, damage, healing and mana recovery from this release forward.
+- Introduce independent unlockable Archive of Lost Names sequel and Iron Oath Veteran replay; preserve previous autosave and named saves.
+- Rename Drowned Archive to Archive of Lost Names, with direct entry from town after unlocking and free return from any Level 7 square.
+- 89 automated regression groups pass; full expedition balance playtest pending.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.1.2
 
 - Prominent upper-right compass rose with fixed N/E/S/W positions, rotating needle, and current direction written in full. Hidden during combat and full-screen menus to preserve readability.

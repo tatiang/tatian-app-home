@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.1.2
+Last updated: 2026-12-29 • Current release: v3.1.3
 
 ## Design direction
 
@@ -38,6 +38,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.1 | Implemented (campaign playtest pending) | Remove waypoints; casting and learning scrolls, Academy shop, exploration caches, teleport to upward stairs and Rogue recall |
 | 3.1.1 | Implemented | Enemy spacing and keyboard item targets |
 | 3.1.2 | Implemented | Compass rose and refined minimap party marker |
+| 3.1.3 | Implemented (campaign playtest pending) | Manual special fights, greater mana potions, campaign bests, independent unlockable campaigns and archive town access |
 | 3.2 | Planned | Engineering foundation, save reliability, performance and playtest instrumentation |
 | 3.3 | Planned | One polished vertical slice: first-level spaces, lighting, animation and sound |
 | 3.4 | Planned | Tactical encounter design, readable AI, boss phases and skill synergies |
@@ -202,7 +203,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 
 ## 2.6 — deeper dungeon and evolving world (implemented)
 
-- New Level 7 Drowned Archive and Level 8 Shattered Firmament, each a distinct original connected 20×20 layout. Malakor remains the Level 6 campaign finale. Continue from that victory to the archive, or use the throne again; legacy six-floor saves append two unexplored maps without rewriting the old ones.
+- New Level 7 Archive of Lost Names and Level 8 Shattered Firmament, each a distinct original connected 20×20 layout. Malakor remains the Level 6 campaign finale. Continue from that victory to the archive, or use the throne again; legacy six-floor saves append two unexplored maps without rewriting the old ones.
 - Six original enemy designs (Salt Husk, Tide Witch, Crystal Hound, Rift Scribe, Tide Archon, Heart of Glass) with affinities, tactical roles, bestiary art/lore, new boss charges, ward and reinforcement behavior. New floor colors and ambient noise profiles.
 - Tide gate controls the flooded passage and activates a Level 8 prism puzzle; prism controls an arcane fracture and hidden shortcut. Correctly align the prism to unlock Dawnkeeper. Neither puzzle is required to reach the guardians. Both floors have treasure, shrines, stairs, living encounters and one-time expedition contracts.
 - Copper Company returns on Level 7. Its earlier treatment changes supply prices; assistance in the archive grants a ward against the Heart of Glass and changes the epilogue. Level 8 Last Archivist offers a clue and assistance. Deep victory has an independent guardian flag and additional ending text based on recovered memories and the Copper Company.
@@ -263,6 +264,15 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Prominent upper-right compass rose using fixed cardinal labels, highlighted current direction, rotating needle, and full direction name. Visible in exploration; full-screen menus and combat hide it.
 - Larger gold party arrow, slightly larger circle and subdued cyan border/glow on both maps. No navigation guidance or waypoints.
 - 83 regression groups pass.
+
+## 3.1.3 — campaign variety and quality of life
+
+- Manual control for all special encounters; ordinary auto-fight remains unchanged.
+- Greater Mana Potion, 80 MP per selected ally, available from town, brewing and loot.
+- Campaign bests persist with each expedition and start recording from this release.
+- Original campaign, standalone Archive of Lost Names sequel with two story trials, and unlockable Iron Oath Veteran replay. Existing maps reused; campaign profiles retain earned unlocks, named checkpoints preserve independent progress.
+- Archive of Lost Names replaces Drowned Archive, with direct unlocked town entry and free town travel on every Level 7 square.
+- 89 automated regression groups pass. Full campaign difficulty and pacing still require manual playtesting.
 
 ## Production-quality direction: v3.2–4.0 (proposed)
 

@@ -96,6 +96,7 @@
     .combat-impact{animation:combatImpact .22s ease-out}
 
     /* Fixed compass rose: north stays at the top, the needle follows the party. */
+    #title-screen{justify-content:safe center;padding-block:12px;}
     #dungeon-compass{position:absolute;top:14px;right:14px;z-index:19;width:112px;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:5px 6px 7px;border:1px solid #8c7348;background:rgba(9,12,18,.80);border-radius:12px;box-shadow:0 2px 12px #0007;color:#bbb3a4;--heading-angle:0deg;}
     .compass-rose{position:relative;width:86px;height:86px;display:grid;place-items:center;font-family:'Cinzel',serif;font-size:15px;font-weight:700;}
     .compass-rose::before{content:"";position:absolute;width:56px;height:56px;border-radius:50%;border:1px solid #8c7348;background:radial-gradient(circle,#2c251a 5%,#111722 75%);}
@@ -305,7 +306,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v3.1.2 • Built Dec 29, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v3.1.3 • Built Dec 29, 2026</span>
       </div>
     </div>
 
@@ -324,7 +325,7 @@
       <button onclick="openModal('map')" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide" title="Full Map (M)">
         <span class="hidden sm:inline">Map</span> <span class="text-amber-300/80">[M]</span>
       </button>
-      <button onclick="requestTown()" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide border-amber-400/45 text-amber-200" title="Travel to Oakhaven only at the upward stairs (T)">
+      <button onclick="requestTown()" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide border-amber-400/45 text-amber-200" title="Travel to Oakhaven at upward stairs, or anywhere in the Archive of Lost Names (T)">
         <span class="hidden sm:inline">Town</span> <span class="text-amber-300/80">[T]</span>
       </button>
       <button onclick="openModal('journal')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Quests, Expedition Journal (J) & Bestiary (B)" aria-label="Quests and Expedition Journal">Quests</button>
@@ -400,7 +401,7 @@
       </div>
 
       <!-- TITLE SCREEN OVERLAY -->
-      <div id="title-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-black/80 via-[#0a0c12]/90 to-black/95 px-6 text-center">
+      <div id="title-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-gradient-to-b from-black/80 via-[#0a0c12]/90 to-black/95 px-6 text-center">
         <div class="max-w-lg w-full flex flex-col items-center">
           <div class="text-amber-400/80 text-xs tracking-[0.35em] uppercase mb-2 font-semibold">Party-Based Dungeon RPG</div>
           <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-amber-600 drop-shadow-[0_4px_24px_rgba(200,162,86,0.45)] mb-3">
@@ -411,15 +412,20 @@
             Explore six 20 × 20 levels beneath the ruined keep, then unlock two optional deeper levels. Map the dark corridors, outfit your four-hero party, master tactical CTB combat, and banish the Arch-Lich Malakor.
           </p>
           <div class="w-full max-w-md mb-3 flex flex-col gap-1 text-left">
+            <label for="campaign-picker" class="text-[11px] font-semibold text-amber-300 uppercase tracking-wider">Campaign</label>
+            <select id="campaign-picker" onchange="selectCampaign(this.value)" class="nav-btn p-2 rounded-lg text-sm w-full"><option value="sanctum">The Fallen Crown</option><option value="archive" disabled>Archive of Lost Names · Locked</option><option value="iron" disabled>The Iron Oath · Locked</option></select>
+            <p id="campaign-description" class="text-[11px] text-zinc-300">Original campaign · Levels 1–6 and optional deeper expedition.</p>
+          </div>
+          <div class="w-full max-w-md mb-3 flex flex-col gap-1 text-left">
             <label for="difficulty-picker" class="text-[11px] font-semibold text-amber-300 uppercase tracking-wider">Difficulty</label>
             <select id="difficulty-picker" onchange="selectDifficulty(this.value)" class="nav-btn p-2 rounded-lg text-sm w-full"><option value="story">Story</option><option value="adventurer" selected>Adventurer</option><option value="veteran">Veteran</option></select>
             <p id="difficulty-description" class="text-[11px] text-zinc-400">Mixed enemy formations, elites, and escalating floor difficulty.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-md">
-            <button onclick="startNewGame()" class="gold-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase">
+            <button onclick="startSelectedCampaign()" class="gold-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase">
               Quick Start
             </button>
-            <button onclick="openCharCreate()" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-amber-400/70 text-amber-200">
+            <button onclick="openCharCreate(true)" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-amber-400/70 text-amber-200">
               Create Party
             </button>
             <button id="continue-btn" onclick="continueGame()" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-emerald-400/50 text-emerald-200">
@@ -473,7 +479,8 @@
               ◈ <span id="town-gold">120</span> <span class="text-amber-400/70">G</span>
             </div>
             <span id="town-bless-badge" class="hidden px-2.5 py-1 rounded bg-cyan-950/70 border border-cyan-400/50 text-[11px] text-cyan-200 font-semibold">✦ Blessed (+10% ATK/DEF)</span>
-            <button onclick="descendFromTown()" class="gold-btn px-4 py-2 rounded-lg font-display font-bold text-xs sm:text-sm tracking-wider uppercase">
+            <button id="town-archive-entry" onclick="enterArchiveFromTown()" class="hidden nav-btn px-3 py-2 rounded-lg text-xs font-bold">Visit Archive of Lost Names</button>
+            <button id="town-descend" onclick="descendFromTown()" class="gold-btn px-4 py-2 rounded-lg font-display font-bold text-xs sm:text-sm tracking-wider uppercase">
               Descend to Dungeon (Level 1) ▼
             </button>
           </div>
@@ -498,9 +505,9 @@
       <div id="end-screen" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/88 px-6 text-center backdrop-blur-sm">
         <h2 id="end-title" class="font-display text-4xl sm:text-5xl font-black text-amber-300 mb-3 tracking-wider">Victory</h2>
         <p id="end-desc" class="text-sm text-zinc-300 max-w-md mb-6"></p>
-        <div id="victory-actions" class="hidden flex flex-wrap gap-2 justify-center mb-3"><button id="victory-continue" onclick="resumeVictory()" class="gold-btn rounded-lg px-4 py-2">Continue expedition</button><button onclick="openCampaignReview()" class="nav-btn rounded-lg px-4 py-2">Campaign review</button><button onclick="newGamePlus()" class="nav-btn rounded-lg px-4 py-2">New Game+</button></div>
-        <button onclick="if(window.confirm('Start a fresh game? Named saves will be kept, but autosave will be replaced.'))startNewGame()" class="nav-btn py-2.5 px-8 rounded-lg font-display font-bold tracking-widest text-sm uppercase">
-          Start a fresh game
+        <div id="victory-actions" class="hidden flex flex-wrap gap-2 justify-center mb-3"><button id="victory-continue" onclick="resumeVictory()" class="gold-btn rounded-lg px-4 py-2">Continue expedition</button><button onclick="openCampaignReview()" class="nav-btn rounded-lg px-4 py-2">Campaign review</button><button id="victory-ngplus" onclick="newGamePlus()" class="nav-btn rounded-lg px-4 py-2">New Game+</button></div>
+        <button onclick="showCampaignMenu()" class="nav-btn py-2.5 px-8 rounded-lg font-display font-bold tracking-widest text-sm uppercase">
+          Choose campaign
         </button>
         <button onclick="continueGame()" class="nav-btn mt-3 px-5 py-2 rounded-lg font-display text-xs font-bold">Saved Games</button>
       </div>
@@ -748,6 +755,7 @@ const ITEMS = {
   greater_tonic: {id:'greater_tonic',name:'Greater Health Tonic',type:'consumable',rarity:'uncommon',healHp:110,price:80,desc:'Restores 110 HP to one ally.'},
   // Consumables
   hp_potion: { id: 'hp_potion', name: 'Health Potion', type: 'consumable', rarity: 'common', desc: 'Restores 55 HP to one ally.', healHp: 55, price: 25 },
+  greater_mana: {id:'greater_mana',name:'Greater Mana Potion',type:'consumable',rarity:'uncommon',healMp:80,price:70,desc:'Restores 80 MP to one living ally.'},
   mp_potion: { id: 'mp_potion', name: 'Mana Potion', type: 'consumable', rarity: 'common', desc: 'Restores 35 MP to one ally.', healMp: 35, price: 30 },
   antidote: { id: 'antidote', name: 'Antidote', type: 'consumable', rarity: 'common', desc: 'Cures poison. Poison damages a hero for up to three turns.', cure: true, price: 18 },
   revive_elixir: { id: 'revive_elixir', name: 'Revive Elixir', type: 'consumable', rarity: 'uncommon', desc: 'Revives a fallen ally with 50% HP.', revive: true, price: 65 },
@@ -756,7 +764,7 @@ const ITEMS = {
 };
 
 const MERCHANT_STOCK = [
-  'hp_potion', 'greater_tonic', 'mp_potion', 'antidote', 'revive_elixir', 'smoke_bomb',
+  'hp_potion', 'greater_tonic', 'mp_potion', 'greater_mana', 'antidote', 'revive_elixir', 'smoke_bomb',
   'steel_claymore', 'twin_daggers', 'oak_mace', 'ash_staff',
   'chainmail', 'leather_vest', 'mage_robe', 'wood_shield',
   'silver_tome', 'brass_ring', 'lucky_coin'
@@ -836,7 +844,7 @@ const CONTRACTS=[
  {floor:5,title:'The Last Watch',goal:5,gold:240,reward:'phoenix_ring',clue:'The Sanctum’s seals conceal a separate trial.'}
 ];
 CONTRACTS.push(
- {floor:6,title:'Chart the Drowned Archive',goal:4,gold:280,reward:'tempered_guard',clue:'Defeat four wandering enemy groups in the Drowned Archive.'},
+ {floor:6,title:'Chart the Archive of Lost Names',goal:4,gold:280,reward:'tempered_guard',clue:'Defeat four wandering enemy groups in the Archive of Lost Names.'},
  {floor:7,title:'Restore the Firmament',goal:4,gold:350,reward:'greater_tonic',clue:'Defeat four wandering enemy groups in the Shattered Firmament.'}
 );
 const RECRUITS=[
@@ -866,7 +874,7 @@ function qtyItem(id){return state.inventory.find(e=>e.id===id)?.qty||0;}
 function completeTownAction(tab,msg){logJourney(msg);playSfx('chest');saveGame(false);openTownHub(tab);showMessage(msg,3200);}
 function contractProgress(f=state.floor){return state.town.contracts[f]||null;}
 function acceptContract(f){
- const c=CONTRACTS[f];if(!townAction('inn')||!c||f>townProgress()||contractProgress(f))return false;
+ const c=CONTRACTS[f];if(campaignId()==='archive'&&f<6)return false;if(!townAction('inn')||!c||f>townProgress()||contractProgress(f))return false;
  state.town.contracts[f]={progress:0,claimed:false};completeTownAction('inn','Contract accepted: '+c.title);return true;
 }
 function creditContract(){
@@ -884,7 +892,7 @@ function rumorHTML(){
  return '<section class="glass-panel rounded-xl p-4"><h3 class="font-display text-lg text-amber-200 font-bold">Tavern rumors</h3><p class="text-sm text-zinc-300 mt-2">'+CONTRACTS[deepest].clue+'</p>'+(rescued?'<p class="text-sm text-emerald-300 mt-2">The freed keeper has returned to Oakhaven. Vesna may join the party in the roster hall.</p>':'')+'<p class="text-xs text-zinc-400 mt-2">The innkeeper posts contracts for every reached floor.</p></section>';
 }
 function contractsHTML(){
- return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-lg text-amber-200 font-bold">Expedition contracts</h3>'+CONTRACTS.filter(c=>c.floor<=townProgress()).map(c=>{
+ return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-lg text-amber-200 font-bold">Expedition contracts</h3>'+CONTRACTS.filter(c=>c.floor<=townProgress()&&(campaignId()!=='archive'||c.floor>=6)).map(c=>{
  const p=contractProgress(c.floor),ready=p&&p.progress>=c.goal&&!p.claimed;
  return '<div class="bg-black/40 border border-white/10 rounded-lg p-3 flex flex-wrap justify-between items-center gap-2"><div><b class="text-amber-100">'+c.title+' · '+FLOORS[c.floor].code+'</b><p class="text-xs text-zinc-300">Win '+c.goal+' ordinary encounters after accepting · '+c.gold+'G, '+itemNameWithRarity(ITEMS[c.reward])+(c.extra?', '+itemNameWithRarity(ITEMS[c.extra]):'')+', materials</p><p class="text-sm text-amber-200">'+(p?p.claimed?'Completed':p.progress+'/'+c.goal:'Not accepted')+'</p></div>'+(p?.claimed?'':ready?'<button class="gold-btn px-3 py-2 rounded" onclick="claimContract('+c.floor+')">Claim reward</button>':!p?'<button class="gold-btn px-3 py-2 rounded" onclick="acceptContract('+c.floor+')">Accept</button>':'')+'</div>';
  }).join('')+'</section>';
@@ -893,7 +901,7 @@ function relicIdentity(id){const pool=RELIC_POOLS[id];if(!pool)return null;retur
 function identifyRelic(id){
  const reveal=relicIdentity(id);if(!townAction('forge')||!reveal||qtyItem(id)<1||state.gold<25)return false;
  // Save the revealed item to the pack before offering any automatic gear change.
- flushAutoGear();removeItemFromInventory(id);state.gold-=25;addItemToInventory(reveal,1,false);
+ flushAutoGear();removeItemFromInventory(id);state.gold-=25;addItemToInventory(reveal,1,false);trackFoundItem(reveal);
  completeTownAction('forge','Identified: '+ITEMS[reveal].name+'. '+ITEMS[reveal].desc);
  showIdentifiedItem(reveal);return true;
 }
@@ -931,7 +939,7 @@ function forgeHTML(){
  const eligible=allOwnedGear().filter(e=>Object.keys(RUNES).some(r=>ITEMS[e.id+'__'+r]));
  return '<div class="grid md:grid-cols-2 gap-3"><section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-amber-200 text-lg font-bold">Identify relics</h3><p class="text-sm text-zinc-300">Sealed relics reveal a fixed identity for this expedition. No rerolling. Identification costs 25G.</p>'+(relics.map(id=>'<div class="bg-black/40 border border-white/10 p-3 rounded-lg flex justify-between items-center gap-2"><b>'+ITEMS[id].name+' ×'+qtyItem(id)+itemLabelsHTML(ITEMS[id])+'</b><button class="gold-btn px-3 py-2 rounded" onclick="identifyRelic(\''+id+'\')" '+(state.gold<25?'disabled':'')+'>25G</button></div>').join('')||'<p class="text-zinc-400 text-sm">No sealed relics in your pack.</p>')+'</section><section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-amber-200 text-lg font-bold">Rune enchantments</h3><p class="text-sm text-zinc-300">One permanent rune per item · 65G + 1 Rune Dust. Rune Dust: '+qtyItem('rune_dust')+'</p>'+eligible.map(e=>'<div class="bg-black/40 p-3 rounded border border-white/10"><div><b class="rarity-'+ITEMS[e.id].rarity+'">'+ITEMS[e.id].name+'</b> <span class="text-xs text-zinc-400">'+escapeSaveText(e.label)+'</span>'+itemLabelsHTML(ITEMS[e.id])+'</div><p class="text-xs text-zinc-300">'+itemStatsText(ITEMS[e.id])+'</p><div class="flex flex-wrap gap-2 mt-2">'+Object.entries(RUNES).filter(([r])=>ITEMS[e.id+'__'+r]).map(([r,v])=>'<button class="nav-btn rounded px-3 py-2 text-xs" onclick="enchantGear(\''+e.owner+'\',\''+e.id+'\',\''+r+'\')" '+(state.gold<v.cost||!qtyItem('rune_dust')?'disabled':'')+'>'+v.name+' · '+Object.entries(v.bonus).map(([k,n])=>k.toUpperCase()+'+'+n).join(' ')+'</button>').join('')+'</div></div>').join('')+'</section></div>';
 }
-const BREWS={hp_potion:{material:'cinder_herb',qty:1,gold:10},greater_tonic:{material:'cinder_herb',qty:2,gold:28},mp_potion:{material:'rune_dust',qty:1,gold:12},revive_elixir:{material:'cinder_herb',qty:2,gold:30}};
+const BREWS={hp_potion:{material:'cinder_herb',qty:1,gold:10},greater_tonic:{material:'cinder_herb',qty:2,gold:28},mp_potion:{material:'rune_dust',qty:1,gold:12},greater_mana:{material:'rune_dust',qty:2,gold:30},revive_elixir:{material:'cinder_herb',qty:2,gold:30}};
 function brewItem(id){
  const r=BREWS[id];if(!townAction('alchemy')||!r||state.gold<r.gold||qtyItem(r.material)<r.qty)return false;
  state.gold-=r.gold;removeItemFromInventory(r.material,r.qty);addItemToInventory(id);completeTownAction('alchemy','Brewed '+ITEMS[id].name+'.');return true;
@@ -941,7 +949,7 @@ function academyChoices(h){return h?.skills.filter(id=>SPELL_TIERS.some(t=>(t[h.
 function retrainSpell(i,oldId,newId){
  const h=state.party[i];if(!townAction('academy')||!spellcaster(h)||!academyChoices(h).includes(oldId)||!availableSpells(h).includes(newId)||state.gold<70)return false;
  if(!window.confirm('Spend 70G to permanently replace '+SKILLS[oldId].name+' with '+SKILLS[newId].name+' for '+h.name+'? The old spell is removed from combat and exploration. Swap again later for 70G. No additional spell or free spell choice is granted.'))return false;
- state.gold-=70;h.skills=h.skills.map(id=>id===oldId?newId:id);academyOld='';completeTownAction('academy',h.name+' replaced '+SKILLS[oldId].name+' with '+SKILLS[newId].name+'.');return true;
+ state.gold-=70;h.skills=h.skills.map(id=>id===oldId?newId:id);trackLearnedSpell(h,newId);academyOld='';completeTownAction('academy',h.name+' replaced '+SKILLS[oldId].name+' with '+SKILLS[newId].name+'.');return true;
 }
 let academyHero=0,academyOld='';
 function selectAcademyHero(i){if(!spellcaster(state.party[i]))return;academyHero=i;academyOld='';renderTownBody();}
@@ -956,7 +964,7 @@ function academyInfoButton(id){return '<button type="button" class="nav-btn roun
 const ACADEMY_SCROLL_STOCK={scroll_mend:0,scroll_flame:0,scroll_purify:0,scroll_return:0,scroll_shadowstep:1,scroll_frost:2,scroll_rebirth:3,scroll_storm:5,scroll_lifeward:5};
 function buyAcademyScroll(id){
  const it=ITEMS[id];if(!townAction('academy')||!Object.hasOwn(ACADEMY_SCROLL_STOCK,id)||ACADEMY_SCROLL_STOCK[id]>townProgress()||state.gold<it.price)return false;
- state.gold-=it.price;awardLoot(id);completeTownAction('academy','Purchased '+it.name+'.');return true;
+ state.gold-=it.price;addItemToInventory(id,1);completeTownAction('academy','Purchased '+it.name+'.');return true;
 }
 function academyScrollHTML(){
  return '<section class="glass-panel rounded-xl p-4 space-y-2"><h4 class="font-display text-amber-200 text-lg">Arcane scrolls & tomes</h4><p class="text-sm text-zinc-300">Casting scrolls are single-use magic with no mana cost. Tomes permanently add a spell to an eligible character without using a spell choice. Read or learn from Gear & Pack; combat scrolls appear in Items.</p>'+Object.entries(ACADEMY_SCROLL_STOCK).filter(([id,f])=>f<=townProgress()).map(([id])=>{const it=ITEMS[id];return '<div class="bg-black/40 border border-white/10 rounded p-3 flex flex-wrap justify-between items-center gap-2"><div class="flex-1"><b>'+it.name+itemLabelsHTML(it)+' '+targetBadge(it)+'</b><p class="text-sm text-zinc-300">'+it.desc+'</p></div><button class="gold-btn rounded px-3 py-2" onclick="buyAcademyScroll(\''+id+'\')" '+(state.gold<it.price?'disabled':'')+'>Buy · '+it.price+'G</button></div>';}).join('')+'</section>';
@@ -1534,7 +1542,7 @@ function abyssFloor(code,name,tints,boss,foes,rooms,links,chests,shrine){
  return f;
 }
 FLOORS.push(
- abyssFloor('Level 7','Dungeon Level 7 — The Drowned Archive',['#071b20','#386a70','#8bd6ba','#142c30'],'tide_archon',['salt_husk','tide_witch','hollow_drake','rift_scribe'],
+ abyssFloor('Level 7','Dungeon Level 7 — Archive of Lost Names',['#071b20','#386a70','#8bd6ba','#142c30'],'tide_archon',['salt_husk','tide_witch','hollow_drake','rift_scribe'],
  [[1,1,5,5],[8,1,12,5],[15,1,18,7],[1,8,5,12],[8,8,12,12],[15,10,18,13],[1,15,7,18],[9,15,12,18],[15,15,18,18]],
  [[5,3,8,3],[12,3,15,3],[3,5,3,8],[10,5,10,8],[16,7,16,10],[5,10,8,10],[12,11,15,11],[3,12,3,15],[10,12,10,15],[7,17,9,17],[12,17,15,17],[16,13,16,15]],
  [[11,2,'greater_tonic',180],[2,16,'revive_elixir',200],[17,2,'tempered_guard',240]], [9,11]),
@@ -1548,9 +1556,10 @@ function guardianPending(f=state.floor){return !!FLOORS[f].guardian&&!state.defe
 function beginGuardian(){if(guardianPending())startBattle([FLOORS[state.floor].guardian],true,null,state.floor);}
 function floorObjective(){
   const f=FLOORS[state.floor];
-  if(state.floor===5&&state.bossDefeated)return 'Malakor has fallen. The deeper archive is open at his throne.';
+  if(state.floor===5&&state.bossDefeated)return 'Malakor has fallen. The Archive of Lost Names is open at his throne or from Oakhaven.';
   if(state.floor===7&&state.defeatedGuardians[7])return 'The Heart of Glass is quiet. Return to Oakhaven or explore.';
   if(state.floor===0&&!state.inventory.some(i=>i.id==='iron_key')&&!state.unlockedDoors['0:8,8'])return 'Find the Crypt Key, explore the eastern wing, and defeat the Crypt Warden.';
+  if(state.floor===6&&archiveAnywhere())return guardianPending()?'Explore the Archive of Lost Names and defeat the Tide Archon. Town is accessible anywhere with T.':'The Tide Archon has fallen. Descend to the Shattered Firmament or return to town with T.';
   if(guardianPending())return `Find the ${MONSTERS[f.guardian].name} and defeat it ${state.floor===5?'to cleanse the Sanctum':state.floor===7?'to free the buried memories':'to unlock the descent'}.`;
   return 'Guardian defeated. Find the stairs and descend.';
 }
@@ -1595,6 +1604,62 @@ const DIFFICULTIES = {
   veteran: {label:'Veteran', detail:'Stronger foes, more elites, greater pressure and richer spoils.', hp:1.23, attack:1.20, encounter:1.2, reward:1.2, flee:0.55, shrine:1}
 };
 let newDifficulty = 'adventurer';
+const CAMPAIGNS={
+ sanctum:{name:'The Fallen Crown',description:'Original campaign · Start at Level 1. Defeat Malakor on Level 6, with two optional deeper levels.',unlock:null},
+ archive:{name:'Archive of Lost Names',description:'Standalone sequel · Begin with an equipped Level 12 party. Explore Levels 7–8, recover the forgotten records and confront the Heart of Glass.',unlock:'sanctum'},
+ iron:{name:'The Iron Oath',description:'Veteran replay challenge · Begin at Level 1 on Veteran difficulty. Every encounter is manual, including ordinary battles. Reuses the original dungeon maps.',unlock:'deep'}
+};
+const CAMPAIGN_UNLOCK_KEY='sanctum_campaign_unlocks_v1';
+let selectedCampaign='sanctum',draftCampaign='sanctum',draftPreserve=false;
+function campaignId(s=state){return Object.hasOwn(CAMPAIGNS,s?.campaign)?s.campaign:'sanctum';}
+function campaignProfile(){
+ const out={sanctum:false,deep:false,archive:false,iron:false};
+ try{const raw=JSON.parse(localStorage.getItem(CAMPAIGN_UNLOCK_KEY)||'{}');for(const k of Object.keys(out))out[k]=raw[k]===true;}catch(e){}
+ const inspect=s=>{if(!s)return;const id=campaignId(s);
+  if(s.dungeonVersion===DUNGEON_VERSION&&s.bossDefeated&&id!=='archive'){out.sanctum=true;if(id==='iron')out.iron=true;}
+  if(s.dungeonVersion===DUNGEON_VERSION&&s.defeatedGuardians?.[7]){out.deep=true;if(id==='archive')out.archive=true;}
+ };
+ inspect(state);try{inspect(readAutosave());}catch(e){}try{readNamedSaves().forEach(slot=>inspect(slot.snapshot));}catch(e){}
+ return out;
+}
+function rememberCampaignUnlocks(){try{localStorage.setItem(CAMPAIGN_UNLOCK_KEY,JSON.stringify(campaignProfile()));}catch(e){}}
+function campaignUnlocked(id,p=campaignProfile()){return Object.hasOwn(CAMPAIGNS,id)&&(!CAMPAIGNS[id].unlock||p[CAMPAIGNS[id].unlock]);}
+function refreshCampaignSelector(){
+ const p=campaignProfile(),el=document.getElementById('campaign-picker');if(!el)return;
+ if(!campaignUnlocked(selectedCampaign,p))selectedCampaign='sanctum';
+ el.innerHTML=Object.entries(CAMPAIGNS).map(([id,c])=>'<option value="'+id+'" '+(campaignUnlocked(id,p)?'':'disabled')+'>'+c.name+(campaignUnlocked(id,p)?'':' · Locked — '+(id==='archive'?'defeat Malakor':'finish the deeper story'))+'</option>').join('');
+ el.value=selectedCampaign;document.getElementById('campaign-description').textContent=CAMPAIGNS[selectedCampaign].description;
+ const diff=document.getElementById('difficulty-picker');diff.disabled=selectedCampaign==='iron';if(selectedCampaign==='iron'){diff.value='veteran';selectDifficulty('veteran');}
+}
+function selectCampaign(id){if(!campaignUnlocked(id))return false;selectedCampaign=id;refreshCampaignSelector();return true;}
+function preservePreviousCampaign(){
+ try{rememberCampaignUnlocks();const previous=readAutosave();if(!previous)return true;const slots=readNamedSaves();
+  // Do not duplicate an already archived exact checkpoint.
+  if(slots.some(slot=>JSON.stringify(slot.snapshot)===JSON.stringify(previous)))return true;
+  const name=uniqueReplayName(slots,'Checkpoint · '+CAMPAIGNS[campaignId(previous)].name);
+  slots.push({id:'save-'+Date.now().toString(36)+'-'+(++saveSequence).toString(36),name,snapshot:previous});writeNamedSaves(slots);return true;
+ }catch(e){showMessage('Could not archive the previous autosave. New campaign not started.',4000);return false;}
+}
+function startSelectedCampaign(){if(!campaignUnlocked(selectedCampaign)||!preservePreviousCampaign())return false;return startNewGame(selectedCampaign);}
+function showCampaignMenu(){
+ if(battle)return false;if(state&&document.getElementById('title-screen').classList.contains('hidden')&&!saveGame(false))return false;rememberCampaignUnlocks();closeModal();
+ for(const id of ['end-screen','char-create-screen','town-screen','battle-overlay'])document.getElementById(id).classList.add('hidden');
+ document.getElementById('title-screen').classList.remove('hidden');refreshCampaignSelector();return true;
+}
+function prepareCampaign(s,id){
+ s.campaign=id;s.highlights={};if(id==='iron')s.difficulty='veteran';
+ if(id!=='archive')return s;
+ s.floor=6;const p=townReturnPoint(6);s.x=p.x;s.y=p.y;s.dir=FLOORS[6].startDir;s.quests.deepest=6;s.gold=1100;
+ s.inventory=[{id:'greater_tonic',qty:6},{id:'greater_mana',qty:5},{id:'revive_elixir',qty:3},{id:'antidote',qty:3},{id:'scroll_return',qty:2}];
+ const kits={Fighter:{weapon:'duskblade',armor:'sentinel_plate',offhand:'moonstone_buckler',accessory:'eclipse_charm'},Rogue:{weapon:'shadow_dirk',armor:'nightweave',offhand:null,accessory:'astral_locket'},Cleric:{weapon:'aurora_mace',armor:'nightweave',offhand:'moonstone_buckler',accessory:'lanternkeeper_seal'},Mage:{weapon:'starfall_staff',armor:'cloak_embers',offhand:'silver_tome',accessory:'astral_locket'}};
+ const known={Mage:['lightning_arc','fireball','ice_prison','firestorm','meteor','reveal_secrets'],Cleric:['purify','radiant_pulse','cleansing_wave','resurrection','divine_bulwark','radiant_spear'],Rogue:['shadowstep','assassinate','shadow_recall'],Fighter:['cleave']};
+ for(const h of s.party){
+  for(let l=1;l<12;l++){h.maxHp+={Fighter:7,Rogue:5,Cleric:5,Mage:4}[h.role];h.maxMp+={Fighter:2,Rogue:2,Cleric:4,Mage:5}[h.role];h.base.atk+=2;h.base.mag+=2;h.base.def++;h.base.res++;h.base.spd++;}
+  h.lv=12;h.xp=0;h.nextXp=xpRequired(h.role,12);h.sp=12;h.equip={...kits[h.role]};
+  const learned=(known[h.role]||[]).filter(id=>SKILLS[id]&&!h.skills.includes(id));h.skills.push(...learned);h.spellPicks=spellcaster(h)?Math.max(0,11-learned.length):0;h.hp=getHeroStats(h,false).maxHp;h.mp=getHeroStats(h,false).maxMp;
+ }
+ s.journal=['A new expedition into the Archive of Lost Names begins. Earlier campaign progress is not copied.'];return s;
+}
 let combatPacing = 'normal';
 const EXPEDITION_EVENTS = [
   {id:'lantern', floor:0, x:3, y:3, title:'The Drowned Lantern', clue:'A pale light leaks from a bronze lantern. Something taps against its glass, waiting to be freed.', safe:'Study the lantern', safeText:'The light traces a hidden inscription. A small cache contains a Mana Potion and 20 gold.', safeLoot:'mp_potion', safeGold:20, challenge:'Break the seal', foes:['slime','goblin'], reward:'lucky_coin', rewardGold:45},
@@ -1702,7 +1767,7 @@ function spawnLivingEncounter(){
 function merchantStock(e){
   return state.living.stock[e.key]||=(e.floor<2?
     {hp_potion:{qty:3,price:27},mp_potion:{qty:2,price:38},antidote:{qty:2,price:20},revive_elixir:{qty:1,price:105}}:
-    {greater_tonic:{qty:2,price:80},mp_potion:{qty:3,price:45},smoke_bomb:{qty:2,price:45},revive_elixir:{qty:1,price:125}});
+    {greater_tonic:{qty:2,price:80},mp_potion:{qty:3,price:45},greater_mana:{qty:2,price:85},smoke_bomb:{qty:2,price:45},revive_elixir:{qty:1,price:125}});
 }
 function merchantPrice(item){const lantern=Math.max(0,questStanding().lantern);return Math.max(1,Math.round(item.price*(1-Math.max(0,state.living.reputation)*.025-Math.min(.10,lantern*.05))));}
 function livingShareCost(e){
@@ -1852,7 +1917,7 @@ QUESTS.push(
    {id:'preserve',label:'Honor the heir’s command',desc:'Preserve the circlet as proof. Receive a Revive Elixir and 130 gold.',story:'The circlet is wrapped in linen; its promise to the survivors is preserved.',gold:130,loot:'revive_elixir',crownTruth:true},
    {id:'trade',label:'Break the circlet’s seal for power',desc:'Take an Astral Locket and 220 gold. The heir’s command will be lost.',story:'The circlet’s power passes into a locket. The final inscription fades.',gold:220,loot:'astral_locket'}]},
  {id:'crown_archive',crown:true,requires:['crown_reliquary'],floor:6,x:4,y:4,title:'The Unwritten Names',artifact:'The drowned evacuation register',
-  hint:'Search the southeast corner of the Drowned Archive entrance chamber (4, 4).',
+  hint:'Search the southeast corner of the Archive of Lost Names entrance chamber (4, 4).',
   lead:'The circlet points to the drowned city’s evacuation register. The archive may reveal who survived, and who was deliberately forgotten.',
   lore:'A register names the ferrymen who carried children through the floodgate. It records a second route and a message: “Let the crown be a promise, never a chain.”',
   trial:['salt_husk','tide_witch','rift_scribe'],
@@ -1868,13 +1933,23 @@ QUESTS.push(
    {id:'restore',label:'Restore the Crown of Remembrance',desc:'Requires two preserved records. Earn the defensive legendary Crown of Remembrance; the living party begins its Heart of Glass battle with a two-turn magic ward.',story:'The crown is restored as a memorial, not a throne. The names of the kingdom return to the public record.',gold:180,loot:'crown_remembrance',requiresCrownTruth:2},
    {id:'reforge',label:'Reforge the Crown of Embers',desc:'No preserved records required. Earn the offensive legendary Crown of Embers and 300 gold. No additional guardian ward.',story:'The crown is melted and reforged into a relic of the party’s choosing. The kingdom’s last royal emblem is gone.',gold:300,loot:'crown_embers'}]}
 );
-function questUnlocked(q,s=state){return (q.requires||[]).every(id=>!!questOutcome(id,s));}
+QUESTS.push(
+ {id:'archive_names',campaignOnly:'archive',floor:6,x:4,y:4,title:'The Lost Names',artifact:'Water-stained register',hint:'Investigate the entrance chamber at (4, 4).',lead:'The Keepers sent this new expedition to recover the names of families displaced by the fall of the kingdom.',lore:'The damaged register holds hundreds of names. A fragile ward binds the remaining ink.',trial:['salt_husk','tide_witch','rift_scribe'],trialRequired:true,choices:[
+  {id:'preserve',label:'Copy the names',desc:'Preserve the record for the Keepers. Gain 220G and a Greater Health Tonic.',story:'The names survive in a new ledger.',gold:220,loot:'greater_tonic',archiveTruth:true},
+  {id:'trade',label:'Recover the ward crystal',desc:'Take the arcane crystal for its value instead. Gain 360G and a Greater Mana Potion.',story:'The ward crystal is recovered, but the remaining ink fades.',gold:360,loot:'greater_mana'}]},
+ {id:'archive_last_vow',campaignOnly:'archive',requires:['archive_names'],floor:7,x:5,y:3,title:'The Last Testament',artifact:'The Keeper’s sealed testament',hint:'Find the testament at (5, 3) in the Shattered Firmament.',lead:'The register points to the Keeper’s testament, a final plea to release the forgotten.',lore:'The last Keeper asked that no one lay claim to the memory of the dead.',trial:['crystal_hound','rift_scribe','tide_witch','salt_husk'],trialRequired:true,choices:[
+  {id:'restore',label:'Honor the Keeper’s vow',desc:'Receive the Crown of Remembrance and a protective ward against the Heart of Glass.',story:'The recovered testament restores the Keeper’s promise.',gold:180,loot:'crown_remembrance',requiresArchiveTruth:true},
+  {id:'reforge',label:'Make a new vow',desc:'Receive the Crown of Embers, favoring power over protection.',story:'The expedition forges its own future from the recovered fragments.',gold:300,loot:'crown_embers'}]}
+);
+function questInCampaign(q,s=state){return q.campaignOnly?campaignId(s)===q.campaignOnly:campaignId(s)!=='archive';}
+function questUnlocked(q,s=state){return questInCampaign(q,s)&&(q.requires||[]).every(id=>!!questOutcome(id,s));}
 function crownTruth(s=state){return QUESTS.filter(q=>q.crown).reduce((n,q)=>n+(questOutcome(q.id,s)?.crownTruth?1:0),0);}
 function crownEpilogue(){
  const ending=questOutcome('crown_reckoning');
  return ending?' '+ending.story:'';
 }
 function crownArcHTML(){
+ if(campaignId()==='archive')return '';
  const stages=QUESTS.filter(q=>q.crown),complete=stages.filter(q=>questOutcome(q.id)).length;
  return '<section class="glass-panel rounded-xl border border-amber-400/45 p-3"><div class="flex justify-between gap-2"><b class="font-display text-amber-200">The Fallen Crown · Story Arc</b><span class="text-xs text-zinc-300">'+complete+'/4 chapters</span></div><p class="text-xs text-zinc-300 mt-1">Discover the fate of the lost royal line, beginning in Dungeon Level 5. Preserve at least two records to unlock the Crown of Remembrance. '+crownTruth()+'/3 records preserved.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">'+stages.map(q=>{const available=questAccessible(q),e=questEntry(q.id),completed=!!questOutcome(q.id);return '<div class="rounded bg-black/30 p-2 flex items-center justify-between gap-2"><div><b class="text-sm '+(completed?'text-emerald-200':available?'text-amber-100':'text-zinc-400')+'">'+FLOORS[q.floor].code+' · '+(available||e?q.title:'Undiscovered chapter')+'</b><p class="text-xs text-zinc-400">'+(completed?'Completed':e?.stage==='ready'?'Decision ready':e?.stage==='active'?'In progress':available?'Available':'Locked')+'</p></div>'+(available?'<button class="nav-btn px-2 py-1 rounded text-xs shrink-0" onclick="openQuestDetail(\''+q.id+'\')">View</button>':'')+'</div>';}).join('')+'</div></section>';
 }
@@ -1926,9 +2001,9 @@ function markQuestLead(e){
 }
 function questChoicesHTML(q){
   return q.choices.map(c=>{
-    const locked=!!((c.requiresTruth&&questTruth()<c.requiresTruth)||(c.requiresCrownTruth&&crownTruth()<c.requiresCrownTruth));
+    const locked=!!((c.requiresTruth&&questTruth()<c.requiresTruth)||(c.requiresCrownTruth&&crownTruth()<c.requiresCrownTruth)||(c.requiresArchiveTruth&&!questOutcome('archive_names')?.archiveTruth));
     const reward=[c.gold?c.gold+'G':null,c.loot?itemNameWithRarity(ITEMS[c.loot]):null,c.spell?SKILLS[c.spell].name+' unlocked':null].filter(Boolean).join(' · ');
-    return `<button onclick="chooseQuestOutcome('${q.id}','${c.id}')" ${locked?'disabled':''} class="nav-btn p-3 rounded-lg text-left disabled:opacity-40"><b class="text-amber-100">${c.label}</b><span class="block text-xs text-zinc-300 mt-1">${c.desc}</span><span class="block text-[10px] text-emerald-300 mt-1">${reward}${locked?' · '+(c.requiresCrownTruth?crownTruth()+'/'+c.requiresCrownTruth+' crown records':questTruth()+'/'+c.requiresTruth+' truth records'):''}</span></button>`;
+    return `<button onclick="chooseQuestOutcome('${q.id}','${c.id}')" ${locked?'disabled':''} class="nav-btn p-3 rounded-lg text-left disabled:opacity-40"><b class="text-amber-100">${c.label}</b><span class="block text-xs text-zinc-300 mt-1">${c.desc}</span><span class="block text-[10px] text-emerald-300 mt-1">${reward}${locked?' · '+(c.requiresArchiveTruth?'Preserve the register first':c.requiresCrownTruth?crownTruth()+'/'+c.requiresCrownTruth+' crown records':questTruth()+'/'+c.requiresTruth+' truth records'):''}</span></button>`;
   }).join('');
 }
 function openQuestDetail(id){
@@ -1945,7 +2020,7 @@ function openQuestDetail(id){
     ${stage==='active'?`<p class="text-xs text-zinc-300"><b class="text-indigo-200">Objective:</b> ${q.hint}</p>`:''}
     ${stage==='active'&&site?`<div class="glass-panel p-4 rounded-xl border border-indigo-400/20"><h4 class="font-display font-bold text-indigo-200 mb-2">${q.artifact}</h4><p class="text-sm text-zinc-200">${q.lore}</p></div>${q.trialRequired?'':`<button onclick="recoverQuestRelic('${id}')" class="gold-btn p-3 rounded-lg">Recover the evidence</button>`}${q.trial?`<button onclick="beginQuestTrial('${id}')" class="nav-btn p-3 rounded-lg text-left"><b>Challenge the guarding echoes</b><span class="block text-xs text-zinc-400">${q.trialRequired?'Required trial · evidence recovered on victory. You may retreat and return.':'Optional battle · additional XP on quest completion. Evidence remains available if you flee.'}</span></button>`:''}`:''}
     ${stage==='ready'||stage==='completed'?`<div class="glass-panel p-4 rounded-xl border border-indigo-400/20"><b class="text-indigo-200">${q.artifact}</b><p class="text-sm text-zinc-200 mt-2">${q.lore}</p>${e.proof==='trial'?'<p class="text-xs text-emerald-300 mt-2">Echo trial completed.</p>':''}</div>`:''}
-    ${claim?`<p class="text-xs text-zinc-400">Choose one permanent outcome. All other options remain closed for this expedition.</p>${questChoicesHTML(q)}`:stage==='ready'?'<p class="text-xs text-zinc-300">Return to '+(q.floor<4?LIVING_FIXED.find(e=>e.id===q.contact).title+' or the Oakhaven quest board':'the discovery site or its contact')+' to make your decision.</p>':''}
+    ${claim?`<p class="text-xs text-zinc-400">Choose one permanent outcome. All other options remain closed for this expedition.</p>${questChoicesHTML(q)}`:stage==='ready'?'<p class="text-xs text-zinc-300">Return to '+(q.floor<4?LIVING_FIXED.find(e=>e.id===q.contact)?.title+' or the Oakhaven quest board':'the discovery site or its contact')+' to make your decision.</p>':''}
     ${completed?`<div class="rounded-lg p-3 border border-emerald-500/35 bg-emerald-950/20"><b class="text-emerald-200">${completed.label}</b><p class="text-sm text-zinc-200 mt-1">${completed.story}</p></div>`:''}
     <div class="flex gap-2 flex-wrap"><button onclick="openQuestJournal()" class="nav-btn px-3 py-2 rounded text-xs">Quest journal</button><button onclick="closeModal()" class="nav-btn px-3 py-2 rounded text-xs">Close</button></div></div>`;
   return true;
@@ -1969,7 +2044,7 @@ function chooseQuestOutcome(id,choiceId){
   const q=questDefinition(id),e=questEntry(id),c=q?.choices.find(c=>c.id===choiceId);
   if(!q||!c||!questCanAct()||isModalClosed()||e?.stage!=='ready')return false;
   if(!(inQuestTown()?q.floor<4:questContactLocation(q)||(q.floor>=4&&questLocation(q))))return false;
-  if(!questAccessible(q)||c.requiresTruth&&questTruth()<c.requiresTruth||c.requiresCrownTruth&&crownTruth()<c.requiresCrownTruth)return false;
+  if(!questAccessible(q)||c.requiresTruth&&questTruth()<c.requiresTruth||c.requiresCrownTruth&&crownTruth()<c.requiresCrownTruth||c.requiresArchiveTruth&&!questOutcome('archive_names')?.archiveTruth)return false;
   // Commit the immutable outcome BEFORE issuing rewards or changing the world.
   e.stage='completed';e.outcome=c.id;
   if(state.quests.tracked===id)state.quests.tracked=null;
@@ -1989,11 +2064,11 @@ function trackQuest(id){
   state.quests.tracked=state.quests.tracked===id?null:id;saveGame(false);if(inQuestTown()&&isModalClosed())renderTownBody();else openQuestJournal();return true;
 }
 function questJournalHTML(){
-  const standing=questStanding(),known=QUESTS.filter(q=>!q.crown&&(questAccessible(q)||questEntry(q.id))),completed=QUESTS.filter(q=>questOutcome(q.id)).length;
+  const standing=questStanding(),known=QUESTS.filter(q=>questInCampaign(q)&&!q.crown&&(questAccessible(q)||questEntry(q.id))),completed=QUESTS.filter(q=>questInCampaign(q)&&questOutcome(q.id)).length;
   const cards=known.map(q=>{const e=questEntry(q.id),c=questOutcome(q.id),stage=e?.stage||'unstarted',active=stage==='active'||stage==='ready',tracked=state.quests.tracked===q.id;
-    return `<section class="rounded-lg p-3 border ${tracked?'border-indigo-400/70 bg-indigo-950/30':'border-white/10 bg-black/30'}"><div class="flex justify-between gap-2 items-start"><b class="text-amber-100 text-sm">${q.title}</b><span class="text-[10px] shrink-0 ${c?'text-emerald-300':stage==='ready'?'text-amber-300':'text-indigo-300'}">${c?'Completed':stage==='ready'?'Decision ready':stage==='active'?'Active':'Available'}</span></div><p class="text-xs text-zinc-400 mt-1">${FLOORS[q.floor].code} · ${c?c.label:stage==='ready'?(q.floor<4?'Return to '+LIVING_FIXED.find(e=>e.id===q.contact).title+' or the Oakhaven board.':'Evidence found; choose its fate at the site or contact.'):q.hint}</p><div class="flex flex-wrap gap-2 mt-2"><button onclick="openQuestDetail('${q.id}')" class="nav-btn px-3 py-1.5 rounded text-xs">${c?'Read outcome':stage==='unstarted'?'Read lead':'View quest'}</button>${active?`<button onclick="trackQuest('${q.id}')" class="nav-btn px-3 py-1.5 rounded text-xs">${tracked?'Untrack':'Track'}</button>`:''}</div></section>`;
+    return `<section class="rounded-lg p-3 border ${tracked?'border-indigo-400/70 bg-indigo-950/30':'border-white/10 bg-black/30'}"><div class="flex justify-between gap-2 items-start"><b class="text-amber-100 text-sm">${q.title}</b><span class="text-[10px] shrink-0 ${c?'text-emerald-300':stage==='ready'?'text-amber-300':'text-indigo-300'}">${c?'Completed':stage==='ready'?'Decision ready':stage==='active'?'Active':'Available'}</span></div><p class="text-xs text-zinc-400 mt-1">${FLOORS[q.floor].code} · ${c?c.label:stage==='ready'?(q.floor<4?'Return to '+LIVING_FIXED.find(e=>e.id===q.contact)?.title+' or the Oakhaven board.':'Evidence found; choose its fate at the site or contact.'):q.hint}</p><div class="flex flex-wrap gap-2 mt-2"><button onclick="openQuestDetail('${q.id}')" class="nav-btn px-3 py-1.5 rounded text-xs">${c?'Read outcome':stage==='unstarted'?'Read lead':'View quest'}</button>${active?`<button onclick="trackQuest('${q.id}')" class="nav-btn px-3 py-1.5 rounded text-xs">${tracked?'Untrack':'Track'}</button>`:''}</div></section>`;
   }).join('');
-  return `<div class="flex flex-col gap-3"><div class="glass-panel p-3 rounded-lg border border-indigo-400/30"><div class="flex justify-between text-sm"><b class="font-display text-indigo-200">Quest journal</b><span class="text-zinc-300">${completed}/${QUESTS.length} completed</span></div><p class="text-xs text-zinc-300 mt-1">Optional discoveries · ${questTruth()} truth records</p><div class="grid grid-cols-3 gap-2 mt-3 text-center">${Object.entries(standing).map(([k,v])=>`<div><b class="text-sm ${v<0?'text-rose-300':'text-emerald-300'}">${v>=0?'+':''}${v}</b><p class="text-[10px] text-zinc-400">${QUEST_FACTIONS[k]}</p></div>`).join('')}</div></div>${crownArcHTML()}${cards}<p class="text-xs text-zinc-500">Guild standing discounts inn stays; Lantern Trader standing discounts dungeon merchants. Tracked objectives glow pale gold on explored maps. More leads emerge as you descend.</p></div>`;
+  return `<div class="flex flex-col gap-3"><div class="glass-panel p-3 rounded-lg border border-indigo-400/30"><div class="flex justify-between text-sm"><b class="font-display text-indigo-200">Quest journal</b><span class="text-zinc-300">${completed}/${QUESTS.filter(q=>questInCampaign(q)).length} completed</span></div><p class="text-xs text-zinc-300 mt-1">Optional discoveries · ${questTruth()} truth records</p><div class="grid grid-cols-3 gap-2 mt-3 text-center">${Object.entries(standing).map(([k,v])=>`<div><b class="text-sm ${v<0?'text-rose-300':'text-emerald-300'}">${v>=0?'+':''}${v}</b><p class="text-[10px] text-zinc-400">${QUEST_FACTIONS[k]}</p></div>`).join('')}</div></div>${crownArcHTML()}${cards}<p class="text-xs text-zinc-500">Guild standing discounts inn stays; Lantern Trader standing discounts dungeon merchants. Tracked objectives glow pale gold on explored maps. More leads emerge as you descend.</p></div>`;
 }
 function openQuestJournal(){
   if(!questCanAct())return;
@@ -2001,7 +2076,7 @@ function openQuestJournal(){
   document.getElementById('modal-body').innerHTML='<div class="list-pinned flex flex-wrap gap-2 mb-3"><button onclick="showJournal()" class="nav-btn px-3 py-2 rounded text-xs">Expedition log</button><button onclick="openBestiary()" class="nav-btn px-3 py-2 rounded text-xs">Bestiary</button><button onclick="openExplorationJournal()" class="nav-btn px-3 py-2 rounded text-xs">Exploration & Map Notes</button><button onclick="closeModal()" class="nav-btn px-3 py-2 rounded text-xs">Close</button></div>'+questJournalHTML();
 }
 function questBossAssistance(){
-  if(battle?.isBoss&&battle.guardianFloor===7){const company=state.living.resolved['fixed:copper_return']==='Supplies shared',crown=questOutcome('crown_reckoning')?.id==='restore';if(company||crown){for(const h of state.party)if(h.hp>0)battle.wards[h.id]=3;return [company?'The Copper Company lends a protective ward.':'',crown?'The Crown of Remembrance shelters the living party.':''].filter(Boolean).join(' ');}return '';}
+  if(battle?.isBoss&&battle.guardianFloor===7){const company=state.living.resolved['fixed:copper_return']==='Supplies shared',crown=questOutcome('crown_reckoning')?.id==='restore'||questOutcome('archive_last_vow')?.id==='restore';if(company||crown){for(const h of state.party)if(h.hp>0)battle.wards[h.id]=3;return [company?'The Copper Company lends a protective ward.':'',crown?'The Crown of Remembrance shelters the living party.':''].filter(Boolean).join(' ');}return '';}
   if(!battle?.isBoss||battle.guardianFloor!==5)return '';
   const opts=QUESTS.map(q=>questOutcome(q.id)).filter(Boolean),weakness=Math.min(.14,opts.reduce((n,c)=>n+(c.weakness||0),0));
   const ward=opts.some(c=>c.ward),notes=[];
@@ -2039,7 +2114,7 @@ function treasureContents(s,f,x,y){
     const pool=TREASURE_GEAR[f].filter(id=>id!==authored.loot);
     items.push({id:pool[Math.floor(treasureRoll(s,f,x,y,'kind')*pool.length)],qty:1,bonus:true});
   }else if(treasureRoll(s,f,x,y,'supplies')<.20){
-    const pool=f<2?['hp_potion','mp_potion','antidote','smoke_bomb']:['greater_tonic','mp_potion','revive_elixir','smoke_bomb'];
+    const pool=f<2?['hp_potion','mp_potion','antidote','smoke_bomb']:['greater_tonic','mp_potion','greater_mana','revive_elixir','smoke_bomb'];
     items.push({id:pool[Math.floor(treasureRoll(s,f,x,y,'supply-kind')*pool.length)],qty:1,bonus:true});
   }
   if(treasureRoll(s,f,x,y,'scroll')<.18){
@@ -2126,7 +2201,7 @@ EXPLORATION_SITES.push(
  {id:'archive_clue',f:6,x:4,y:2,kind:'clue',title:'Archive tide chart',detail:'The inscription reads: “Let the archive drink, let the sea sleep.”'},
  {id:'tide_channel',f:6,x:3,y:9,kind:'hazard',title:'Rising current',detail:'Cold water drains vitality until the tide gate is turned.',element:'water',control:'tide_gate'},
  {id:'tide_gate',f:6,x:10,y:2,kind:'puzzle',title:'Archive tide gate',detail:'The tide gate controls the flooded channel and opens the east shortcut.',choices:['Turn toward sea','Turn toward archive','Leave both open'],answer:1,success:'The current recedes; an archive passage opens.',opens:[[13,10],[14,10]],reward:['mp_potion',100]},
- {id:'prism_clue',f:7,x:4,y:2,kind:'clue',title:'Prism inscription',detail:'Blue light precedes violet. The tide must first be turned in the Drowned Archive.'},
+ {id:'prism_clue',f:7,x:4,y:2,kind:'clue',title:'Prism inscription',detail:'Blue light precedes violet. The tide must first be turned in the Archive of Lost Names.'},
  {id:'rift_hazard',f:7,x:10,y:8,kind:'hazard',title:'Arcane fracture',detail:'A prismatic fracture drains mana until the prism is aligned.',element:'fire',control:'deep_choice'},
  {id:'deep_choice',f:7,x:9,y:10,kind:'puzzle',title:'The Memory Prism',require:['tide_gate'],detail:'The restored tide gate activates the prism. Align its shards according to the inscription.',choices:['Violet then blue','Blue then violet','Shatter both shards'],answer:1,success:'The hidden memory is released; Dawnkeeper may be claimed at the Blacksmith.',opens:[[13,10],[14,10]],reward:['rune_dust',150]}
 );
@@ -2381,9 +2456,33 @@ function campaignAchievements(){
  ['Veteran Campaign',state.bossDefeated&&state.difficulty==='veteran'],['Second Expedition',state.replay.cycle>0],['The Fallen Crown',!!questOutcome('crown_reckoning')]
  ];
 }
+function normalizeHighlights(s){
+ const raw=s.highlights||{},out={};
+ for(const k of ['item','spell','hit','heal','mana']){const r=raw[k];if(!r||!Number.isFinite(r.score)||r.score<0||typeof r.label!=='string')continue;
+  if(k==='item'&&!ITEMS[r.id]||k==='spell'&&!SKILLS[r.id])continue;
+  out[k]={score:r.score,label:r.label.slice(0,180),id:typeof r.id==='string'?r.id:'',detail:typeof r.detail==='string'?r.detail.slice(0,180):''};
+ }s.highlights=out;
+}
+function trackHighlight(k,score,label,id='',detail=''){
+ if(!state||!Number.isFinite(score)||score<=0)return;state.highlights ||= {};
+ if(!state.highlights[k]||score>state.highlights[k].score)state.highlights[k]={score,label,id,detail};
+}
+function trackFoundItem(id){
+ const it=ITEMS[id];if(!it||it.type==='key'||id==='sealed_scroll'||id.startsWith('sealed_'))return;
+ const rarity=Object.keys(RARITY_LABELS).indexOf(it.rarity)+1;trackHighlight('item',rarity*100000+getItemPrice(id),it.name,id,RARITY_LABELS[it.rarity]+' · '+getItemPrice(id)+'G base value');
+}
+function trackLearnedSpell(h,id){
+ const sk=SKILLS[id];if(!sk||!(sk.stat==='mag'||sk.field||spellcaster(h)))return;
+ const tier=SPELL_TIERS.find(t=>(t[h.role]||[]).includes(id))?.level||Object.values(ITEMS).find(it=>it.learn===id)?.minLevel||3;
+ trackHighlight('spell',tier*100+sk.mp,sk.name,id,h.name+' · Level '+tier+' requirement · '+sk.mp+' MP');
+}
+function trackRecovery(h,oldHp,oldMp,source){if(h.hp>oldHp)trackHighlight('heal',h.hp-oldHp,(h.hp-oldHp)+' HP restored','',''+source+' · '+h.name);if(h.mp>oldMp)trackHighlight('mana',h.mp-oldMp,(h.mp-oldMp)+' MP restored','',source+' · '+h.name);}
+function campaignHighlightsHTML(){
+ return '<section class="rounded-lg border border-amber-500/35 p-3 bg-black/30"><h4 class="font-display text-amber-200">Campaign bests</h4><p class="text-xs text-zinc-400 mt-1">Loot ranks by rarity then base value; spells by required level then MP. Hit is full calculated damage to one target. Recovery is effective HP/MP restored to one ally by spells or items, not wasted healing. Records start with this update.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">'+[['item','Best item found'],['spell','Best spell learned'],['hit','Best hit'],['heal','Best healing'],['mana','Best mana recovery']].map(([key,label])=>{const r=state.highlights?.[key];return '<div class="rounded p-2 bg-black/50"><div class="text-xs text-zinc-400">'+label+'</div><b class="text-amber-100">'+(r?escapeSaveText(r.label):'Not recorded yet')+'</b>'+(r?'<p class="text-xs text-zinc-300">'+escapeSaveText(r.detail)+'</p>':'')+'</div>';}).join('')+'</div></section>';
+}
 function campaignReviewHTML(){
  const records=Object.values(state.expedition.floors),rounds=records.reduce((n,r)=>n+r.rounds,0);
- return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-3"><div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">'+[['Difficulty',difficulty().label],['Steps',state.stats.steps],['Victories',state.stats.wins],['Retreats',state.stats.escapes],['Discoveries',state.stats.discoveries],['Guardians',Object.values(state.defeatedGuardians).filter(Boolean).length+'/8'],['Rounds since v2.4',rounds],['Cycle',state.replay.cycle?'New Game+ '+state.replay.cycle:'Original'],['Quest outcomes',QUESTS.filter(q=>questOutcome(q.id)).length+'/'+QUESTS.length]].map(([k,v])=>'<div class="bg-black/40 rounded p-2"><span class="text-zinc-400 text-xs block">'+k+'</span><b class="text-amber-100">'+v+'</b></div>').join('')+'</div><h4 class="font-display text-amber-200">Party builds</h4>'+state.party.map(h=>'<div class="rounded bg-black/40 p-2 text-sm"><b>'+escapeSaveText(h.name)+'</b> · '+(h.promo||h.role)+' · Level '+h.lv+' · '+Object.values(h.tree||{}).reduce((a,b)=>a+b,0)+' training ranks</div>').join('')+'<h4 class="font-display text-amber-200">Decisions</h4>'+QUESTS.filter(q=>questOutcome(q.id)).map(q=>'<p class="text-sm">'+q.title+' — '+questOutcome(q.id).label+'</p>').join('')+'<p class="text-sm">'+(state.living.resolved['fixed:copper_return']||'Copper Company: not met in archive')+'</p><h4 class="font-display text-amber-200">Achievements</h4><div class="grid grid-cols-2 gap-2">'+campaignAchievements().map(([name,earned])=>'<div class="rounded p-2 border border-white/10 '+(earned?'text-emerald-300':'text-zinc-500')+'">'+(earned?'✓ ':'○ ')+name+'</div>').join('')+'</div></section>';
+ return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-3"><div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">'+[['Campaign',CAMPAIGNS[campaignId()].name],['Difficulty',difficulty().label],['Steps',state.stats.steps],['Victories',state.stats.wins],['Retreats',state.stats.escapes],['Discoveries',state.stats.discoveries],['Guardians',Object.values(state.defeatedGuardians).filter(Boolean).length+'/'+(campaignId()==='archive'?2:8)],['Rounds since v2.4',rounds],['Cycle',state.replay.cycle?'New Game+ '+state.replay.cycle:'Original'],['Quest outcomes',QUESTS.filter(q=>questInCampaign(q)&&questOutcome(q.id)).length+'/'+QUESTS.filter(q=>questInCampaign(q)).length]].map(([k,v])=>'<div class="bg-black/40 rounded p-2"><span class="text-zinc-400 text-xs block">'+k+'</span><b class="text-amber-100">'+v+'</b></div>').join('')+'</div>'+campaignHighlightsHTML()+'<h4 class="font-display text-amber-200">Party builds</h4>'+state.party.map(h=>'<div class="rounded bg-black/40 p-2 text-sm"><b>'+escapeSaveText(h.name)+'</b> · '+(h.promo||h.role)+' · Level '+h.lv+' · '+Object.values(h.tree||{}).reduce((a,b)=>a+b,0)+' training ranks</div>').join('')+'<h4 class="font-display text-amber-200">Decisions</h4>'+QUESTS.filter(q=>questOutcome(q.id)).map(q=>'<p class="text-sm">'+q.title+' — '+questOutcome(q.id).label+'</p>').join('')+'<p class="text-sm">'+(state.living.resolved['fixed:copper_return']||'Copper Company: not met in archive')+'</p><h4 class="font-display text-amber-200">Achievements</h4><div class="grid grid-cols-2 gap-2">'+campaignAchievements().map(([name,earned])=>'<div class="rounded p-2 border border-white/10 '+(earned?'text-emerald-300':'text-zinc-500')+'">'+(earned?'✓ ':'○ ')+name+'</div>').join('')+'</div></section>';
 }
 function openCampaignReview(){
  if(!state||battle)return;
@@ -2392,10 +2491,10 @@ function openCampaignReview(){
 }
 function uniqueReplayName(slots,base){let name=base,n=2;while(slots.some(s=>s.name.toLowerCase()===name.toLowerCase()))name=base+' ('+(n++)+')';return name;}
 function newGamePlus(){
- if(!state||battle||!state.bossDefeated||!endVictory||document.getElementById('end-screen').classList.contains('hidden'))return false;
+ if(!state||battle||campaignId()==='archive'||!state.bossDefeated||!endVictory||document.getElementById('end-screen').classList.contains('hidden'))return false;
  if(!window.confirm('Start New Game+? A separate completed-campaign save and a new named checkpoint will be created. Keep hero names, base classes and rows; reset levels, skill points, promotion, gear, quests and maps. Start with 180G and one additional Health Potion.'))return false;
  const original=snapshotGame(),next=normalizeExpedition(createInitialState()),cycle=state.replay.cycle+1;
- next.difficulty=state.difficulty;next.gold=180;next.inventory.find(e=>e.id==='hp_potion').qty++;
+ next.campaign=campaignId();next.difficulty=state.difficulty;next.gold=180;next.inventory.find(e=>e.id==='hp_potion').qty++;
  next.party=state.party.map((h,i)=>createDraftHero({name:h.name,role:h.role,row:h.row,bonus:{str:0,dex:0,int:0,vit:0,spd:0}},i));
  next.party.forEach(h=>initializeProgression(h,true));normalizeBuilds(next);next.treasureSeed=treasureHash(state.treasureSeed+":"+next.treasureSeed+":"+cycle);next.replay={cycle,seed:next.treasureSeed,encounterIndex:0,challenges:{}};
  next._save={screen:'dungeon',savedAt:new Date().toISOString(),townTab:'inn'};
@@ -2464,6 +2563,7 @@ function normalizeExpedition(s) {
   s.events = s.events && typeof s.events === 'object' ? s.events : {};
   s.shrines = s.shrines && typeof s.shrines === 'object' ? s.shrines : {};
   s.stats = {...{steps:0,wins:0,escapes:0,discoveries:0},...(s.stats || {})};
+  s.campaign=campaignId(s);normalizeHighlights(s);
   normalizeExpeditionRun(s);
   normalizeLiving(s);
   normalizeQuests(s);
@@ -2471,7 +2571,8 @@ function normalizeExpedition(s) {
   normalizeTown(s);normalizeBuilds(s);
   normalizeBestiary(s);normalizeReplay(s);
   if(!Number.isInteger(s.treasureSeed))s.treasureSeed=treasureHash((s.party||[]).map(h=>h.name+":"+h.role).join("|"));
-  s.journal = Array.isArray(s.journal) ? s.journal.filter(v=>typeof v==='string').slice(0,30).map(v=>v.replace(/\bB([1-8])F\b/g,'Level $1').replaceAll('Sanctum of the Mad Overlord','Sanctum of the Fallen Crown')) : [];
+  if(Array.isArray(s.living?.clues))s.living.clues=s.living.clues.map(v=>typeof v==='string'?v.replaceAll('Drowned Archive','Archive of Lost Names'):v);
+  s.journal = Array.isArray(s.journal) ? s.journal.filter(v=>typeof v==='string').slice(0,30).map(v=>v.replace(/\bB([1-8])F\b/g,'Level $1').replaceAll('Sanctum of the Mad Overlord','Sanctum of the Fallen Crown').replaceAll('Drowned Archive','Archive of Lost Names')) : [];
   if(!s.explorationMilestones)s.explorationMilestones=FLOORS.map((f,i)=>Math.floor(countMapped(s,i)/25));
   while(s.explorationMilestones.length<FLOORS.length)s.explorationMilestones.push(0);
   s.party.forEach(h => { h.poison = Math.max(0,Math.min(3,Number(h.poison)||0)); initializeProgression(h); });
@@ -2636,11 +2737,18 @@ const TOWN_RETURN_POINTS=BASE_DUNGEON_GRIDS.map(grid=>{
 });
 function townReturnPoint(f){return TOWN_RETURN_POINTS[f];}
 function atTownReturnPoint(f=state.floor,x=state.x,y=state.y){const p=townReturnPoint(f);return p.x===x&&p.y===y;}
+function archiveUnlocked(s=state){return !!s&&(campaignId(s)==='archive'||s.bossDefeated||s.floor>=6);}
+function archiveAnywhere(s=state){return s?.floor===6&&archiveUnlocked(s);}
+function enterArchiveFromTown(){
+ if(!inQuestTown()||battle||!archiveUnlocked())return false;
+ if(state.floor!==6){const p=townReturnPoint(6);state.floor=6;state.x=p.x;state.y=p.y;state.dir=FLOORS[6].startDir;state.stepsSinceBattle=0;settleDungeonCamera();markExplored();}
+ descendFromTown();return true;
+}
 function requestTown(tab) {
   if (!state || battle || !document.getElementById('end-screen').classList.contains('hidden')) return false;
   if (inQuestTown()) {openTownHub(tab);return true;}
   if(!canExplore())return false;
-  if(!atTownReturnPoint()){
+  if(!atTownReturnPoint()&&!archiveAnywhere()){
     showMessage('Town travel requires the gold-and-teal return gate at the upward stairs on this floor. Find it on the explored map.',3800);return false;
   }
   state.expedition.recalls++;openTownHub(tab);return true;
@@ -2652,7 +2760,7 @@ function canExplore() {
 
 function createInitialState() {
   const initial={
-    bestiary:{}, treasureSeed:Math.floor(Math.random()*4294967296)>>>0, town:newTownState(), exploration:newExplorationState(), quests:newQuestState(), living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
+    campaign:'sanctum',highlights:{},bestiary:{}, treasureSeed:Math.floor(Math.random()*4294967296)>>>0, town:newTownState(), exploration:newExplorationState(), quests:newQuestState(), living:newLivingState(), explorationMilestones:FLOORS.map(()=>0), difficulty:newDifficulty, events:{}, shrines:{}, journal:[], stats:{steps:0,wins:0,escapes:0,discoveries:0},
     floor: 0,
     x: 1, y: 1, dir: 1,
     gold: 120,
@@ -2825,7 +2933,7 @@ function showRareFind(id){
  el.classList.remove('hidden');
  rareFindTimer=setTimeout(()=>el.classList.add('hidden'),2400);
 }
-function awardLoot(id,qty=1){addItemToInventory(id,qty);showRareFind(id);}
+function awardLoot(id,qty=1){addItemToInventory(id,qty);trackFoundItem(id);showRareFind(id);}
 function addItemToInventory(itemId, qty = 1, trackGear=true) {
   const existing = state.inventory.find(i => i.id === itemId);
   if (existing) existing.qty += qty;
@@ -3797,9 +3905,9 @@ function updateContextPrompt() {
   else if(explorationTarget()){txt.textContent=explorationTarget().kind==='secret'?'Inspect Wall':explorationTarget().title;wrap.classList.remove('hidden');}
   else if (here === 5 && !state.openedChests[`${state.floor}:${state.x},${state.y}`]) { txt.textContent = 'Open Chest'; wrap.classList.remove('hidden'); }
   else if (here === 6) { txt.textContent = (state.shrines[state.floor]||0)>=difficulty().shrine?'Shrine Exhausted':'Drink from Shrine'; wrap.classList.remove('hidden'); }
-  else if (here===9&&(guardianPending()||state.floor===5&&state.bossDefeated)) {txt.textContent=guardianPending()?'Challenge '+MONSTERS[FLOORS[state.floor].guardian].name:'Enter Drowned Archive';wrap.classList.remove('hidden');}
+  else if (here===9&&(guardianPending()||state.floor===5&&state.bossDefeated)) {txt.textContent=guardianPending()?'Challenge '+MONSTERS[FLOORS[state.floor].guardian].name:'Enter Archive of Lost Names';wrap.classList.remove('hidden');}
   else if (here === 7) { txt.textContent = guardianPending()?'Challenge '+MONSTERS[FLOORS[state.floor].guardian].name:'Descend Stairs'; wrap.classList.remove('hidden'); }
-  else if (here === 8) { txt.textContent = state.floor===0?'Return to Oakhaven':'Ascend Stairs · Town [T]'; wrap.classList.remove('hidden'); }
+  else if (here === 8) { txt.textContent = state.floor===0||state.floor===6&&campaignId()==='archive'?'Return to Oakhaven':'Ascend Stairs · Town [T]'; wrap.classList.remove('hidden'); }
   else if (front.tile === 3) { txt.textContent = 'Open Door'; wrap.classList.remove('hidden'); }
   else if (front.tile === 4) { txt.textContent = 'Unlock Door'; wrap.classList.remove('hidden'); }
   else { wrap.classList.add('hidden'); }
@@ -3836,7 +3944,7 @@ function interact() {
     updateHUD();
     return;
   }
-  if (here === 8 && state.floor === 0) {
+  if (here === 8 && (state.floor === 0||state.floor===6&&campaignId()==='archive')) {
     requestTown();
     return;
   }
@@ -4150,7 +4258,7 @@ function spendSkillPoint(heroIdx, nodeId) {
   hero.tree[nodeId] = rank + 1;
   hero.sp--;
   if (node.type === 'skill' && node.skillId && !hero.skills.includes(node.skillId)) {
-    hero.skills.push(node.skillId);hero.trainedSkills ||= {};hero.trainedSkills[node.skillId]=true;
+    hero.skills.push(node.skillId);trackLearnedSpell(hero,node.skillId);hero.trainedSkills ||= {};hero.trainedSkills[node.skillId]=true;
   }
   playSfx('heal');
   saveGame(false);
@@ -4218,10 +4326,10 @@ function applyFieldItem(index){
  const choice=fieldItemChoice,hero=state?.party[index],item=ITEMS[choice?.id];
  if(!choice||choice.state!==state||battle||isModalClosed()||document.getElementById('modal-title').textContent!=='Use '+item?.name||!usableItemOn(item,hero)||!removeItemFromInventory(choice.id))return false;
  fieldItemChoice=null;
- if(item.learn){hero.skills.push(item.learn);logJourney(hero.name+' learned '+SKILLS[item.learn].name+' from '+item.name+'.');saveGame(false);openModal('inventory');showMessage(hero.name+' learned '+SKILLS[item.learn].name+' permanently.',3500);return true;}
+ if(item.learn){hero.skills.push(item.learn);trackLearnedSpell(hero,item.learn);logJourney(hero.name+' learned '+SKILLS[item.learn].name+' from '+item.name+'.');saveGame(false);openModal('inventory');showMessage(hero.name+' learned '+SKILLS[item.learn].name+' permanently.',3500);return true;}
  if(item.returnGate){return transportToGate(item.name);}
  const oldHp=hero.hp,oldMp=hero.mp,wasPoisoned=!!hero.poison;
- applyConsumable(item,hero);heroRecoveryEffect(hero,oldHp,oldMp,wasPoisoned);playSfx('heal');saveGame(false);openModal('inventory');document.getElementById('modal-body').scrollTop=choice.scroll;renderPartyStrip();
+ applyConsumable(item,hero);trackRecovery(hero,oldHp,oldMp,item.name);heroRecoveryEffect(hero,oldHp,oldMp,wasPoisoned);playSfx('heal');saveGame(false);openModal('inventory');document.getElementById('modal-body').scrollTop=choice.scroll;renderPartyStrip();
  showMessage('Used '+item.name+' on '+hero.name+'.',2200);return true;
 }
 
@@ -4463,16 +4571,17 @@ function scheduleBattle(fn,ms=360) {
 function autoFightSnapshot(){
  return {round:battle.round,hp:Object.fromEntries(state.party.map(h=>[h.id,h.hp/getHeroStats(h).maxHp])),charging:new Set(visibleEnemies().filter(e=>e.charging).map(e=>e.uid)),yielding:new Set(visibleEnemies().filter(e=>e.yielding).map(e=>e.uid))};
 }
+function autoFightAllowed(b=battle){return !!b&&campaignId(state)!=='iron'&&!b.isBoss&&b.guardianFloor==null&&!b.eventId&&!b.livingEncounter&&!b.questTrial&&!b.explorationTrial&&!b.challenge&&!b.enemies.some(e=>e.boss);}
 function renderAutoFight(){
  const el=document.getElementById('auto-fight-toggle'),select=document.getElementById('auto-fight-style'),status=document.getElementById('auto-fight-status');
  if(!battle||!el)return;
- const active=!!battle.autoFight;
- el.textContent=active?'Stop Auto [F]':'Auto-Fight [F]';el.setAttribute('aria-pressed',String(active));el.classList.toggle('gold-btn',active);el.classList.toggle('nav-btn',!active);
- if(select){select.value=battle.autoStyle||'tactical';select.disabled=active;}
- if(status)status.textContent=active?(battle.autoStyle==='basic'?'Basic attacks · no MP or items':'Tactical · skills and MP, no items'):(battle.autoPause||'No items used automatically');
+ const available=autoFightAllowed(),active=available&&!!battle.autoFight;
+ el.disabled=!available;el.textContent=!available?'Manual encounter':active?'Stop Auto [F]':'Auto-Fight [F]';el.setAttribute('aria-pressed',String(active));el.classList.toggle('gold-btn',active);el.classList.toggle('nav-btn',!active);
+ if(select){select.value=battle.autoStyle||'tactical';select.disabled=active||!available;}
+ if(status)status.textContent=!available?'Auto-fight unavailable for this encounter':active?(battle.autoStyle==='basic'?'Basic attacks · no MP or items':'Tactical · skills and MP, no items'):(battle.autoPause||'No items used automatically');
 }
 function setAutoFightStyle(value){
- if(battle&&!battle.autoFight&&['basic','tactical'].includes(value))battle.autoStyle=value;
+ if(autoFightAllowed()&&!battle.autoFight&&['basic','tactical'].includes(value))battle.autoStyle=value;
 }
 function stopAutoFight(reason=''){
  if(!battle)return false;
@@ -4483,7 +4592,7 @@ function stopAutoFight(reason=''){
  return true;
 }
 function toggleAutoFight(){
- if(!battle)return false;
+ if(!autoFightAllowed())return false;
  if(battle.autoFight)return stopAutoFight();
  if(currentHero()&&!['main','enemy','resolving'].includes(battle.mode))cancelBattleChoice();
  battle.autoFight=true;battle.autoStyle=battle.autoStyle||'tactical';battle.autoGeneration=(battle.autoGeneration||0)+1;battle.autoPause='';battle.autoBaseline=autoFightSnapshot();
@@ -4553,11 +4662,12 @@ function chooseAutoAction(hero,style){
  return best;
 }
 function queueAutoFight(){
+ if(!autoFightAllowed())return;
  const ref=battle,generation=ref.autoGeneration,token=ref.token;
  if(ref.autoPending===token)return;
  ref.autoPending=token;
  scheduleBattle(()=>{
-  if(battle!==ref||!ref.autoFight||ref.autoGeneration!==generation||ref.token!==token)return;
+  if(battle!==ref||!autoFightAllowed(ref)||!ref.autoFight||ref.autoGeneration!==generation||ref.token!==token)return;
   ref.autoPending=null;
   if(!canHeroChoose('main'))return;
   const danger=autoFightDanger();if(danger){stopAutoFight(danger);return;}
@@ -4733,14 +4843,14 @@ function applyBattleItem(index) {
     if(!targets.length||!removeItemFromInventory(id))return;
     const hits=[];for(const e of targets){
       const total=Math.max(2,Math.floor(Math.max(2,item.scrollDamage-e.res*.55)*damageMultiplier(e,item.element)*(e.magicWard?.6:1)*(e.guarding?.65:1)*(item.target==='all_enemies'&&formationCover(e)?.75:1)));
-      e.hp=Math.max(0,e.hp-total);if(item.element==='fire')e.regenBlocked=2;targetEffect('enemy',e,'−'+total,'damage',item.element);hits.push(e.name+' −'+total);
+      e.hp=Math.max(0,e.hp-total);trackHighlight('hit',total,total+' damage','',currentHero().name+' · '+item.name+' → '+e.name);if(item.element==='fire')e.regenBlocked=2;targetEffect('enemy',e,'−'+total,'damage',item.element);hits.push(e.name+' −'+total);
     }
     playSfx(item.element);battleMessage(currentHero().name+' reads '+item.name+': '+hits.join(' · '));finishHeroTurn();return;
   }
   if(item?.flee){if(battle.isBoss||index!==0||!removeItemFromInventory(id))return;escapeBattle('You vanish in a cloud of smoke!');return;}
   if(!usableItemOn(item,hero)||!removeItemFromInventory(id))return;
   const oldHp=hero.hp,oldMp=hero.mp,wasPoisoned=!!hero.poison;
-  applyConsumable(item,hero);if(item.revive)battle.heroEffects[hero.id]={};heroRecoveryEffect(hero,oldHp,oldMp,wasPoisoned);playSfx('heal');battleMessage(`Used ${item.name} on ${hero.name}!`);finishHeroTurn();
+  applyConsumable(item,hero);trackRecovery(hero,oldHp,oldMp,item.name);if(item.revive)battle.heroEffects[hero.id]={};heroRecoveryEffect(hero,oldHp,oldMp,wasPoisoned);playSfx('heal');battleMessage(`Used ${item.name} on ${hero.name}!`);finishHeroTurn();
 }
 function cmdAttack() {
   if(!canHeroChoose('main'))return;
@@ -4827,7 +4937,7 @@ function executeHeroAction(index) {
         total+=Math.max(2,Math.floor((base*power-defense*.55)*rowFactor*rearFactor*(lucky?1.55:1)*(.94+Math.random()*.12)*affinity*combo*guardFactor*wardFactor*coverFactor*(heroEffects.fear>0 ? .8:1)));
       }
       if(!hitCount){targetEffect('enemy',e,'MISS','mana');hitTexts.push(e.name+' dodges');return;}
-      const actual=Math.min(e.hp,total);e.hp=Math.max(0,e.hp-total);dealt+=actual;
+      const actual=Math.min(e.hp,total);e.hp=Math.max(0,e.hp-total);dealt+=actual;trackHighlight('hit',total,total+' damage','',hero.name+' · '+(sk?.name||'Attack')+' → '+e.name);
       if(combo>1){e.effects.frozen=0;e.stun=0;}
       if(type==='fire')e.regenBlocked=2;
       if(!magical&&targets.length===1&&e.hp>0&&useRelicTrait(hero,'ignite')){addStatus(e.effects,'burn',2);e.regenBlocked=2;hitTexts.push('Emberfang ignites '+e.name);}
@@ -4860,7 +4970,7 @@ function executeHeroAction(index) {
     let total=0;const amount=Math.floor((st[sk.stat]||st.mag)*(sk.heal||0));
     targets.forEach(h=>{
       if(h.hp<=0&&!sk.reviveAll)return;
-      const old=h.hp,wasPoisoned=!!h.poison;h.hp=Math.min(getHeroStats(h).maxHp,h.hp+amount);total+=h.hp-old;
+      const old=h.hp,wasPoisoned=!!h.poison;h.hp=Math.min(getHeroStats(h).maxHp,h.hp+amount);total+=h.hp-old;trackRecovery(h,old,h.mp,sk.name+' by '+hero.name);
       if(sk.reviveAll||sk.cure){h.poison=0;for(const key of Object.keys(battle.heroEffects[h.id]))battle.heroEffects[h.id][key]=0;}
       if(sk.id==='holy_aegis'||sk.guard)battle.defending.add(h.id);
       if(sk.ward)battle.wards[h.id]=sk.ward+1;
@@ -4874,7 +4984,7 @@ function executeHeroAction(index) {
 function cmdTactics(){
   if(!canHeroChoose('main'))return;
   battle.mode='tactics';
-  document.getElementById('battle-commands').innerHTML=`<div class="text-left text-xs text-zinc-200 w-full p-1"><b class="text-amber-200">Tactics</b><p>Weaknesses amplify damage by 35%; resistances reduce it by 30%. Rear enemies protected by front enemies resist frontal physical strikes; rogues bypass this. On Level 3 and below, rear enemies also take 25% less area damage while a front-line defender lives. Defend or Protect to reduce damage and counter physical attacks.</p><p class="mt-1"><b>Auto-fight [F]:</b> Basic uses normal attacks; Tactical chooses affordable attacks, healing and cures. Neither uses consumables. Stops at the next hero turn for newly critical HP (30% or below), fallen heroes, charged attacks, surrender offers or after 12 rounds. Stop any time with F or Escape; an action already underway resolves normally.</p><p class="mt-1">${Object.values(STATUS_INFO).map(st=>'<b class="'+st.color+'">'+st.name+'</b>: '+escapeSaveText(st.desc)).join(' · ')}</p></div><button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>`;
+  document.getElementById('battle-commands').innerHTML=`<div class="text-left text-xs text-zinc-200 w-full p-1"><b class="text-amber-200">Tactics</b><p>Weaknesses amplify damage by 35%; resistances reduce it by 30%. Rear enemies protected by front enemies resist frontal physical strikes; rogues bypass this. On Level 3 and below, rear enemies also take 25% less area damage while a front-line defender lives. Defend or Protect to reduce damage and counter physical attacks.</p><p class="mt-1"><b>Auto-fight [F]:</b> Ordinary encounters only. Guardians, bosses and authored special encounters require manual commands. Basic uses normal attacks; Tactical chooses affordable attacks, healing and cures. Neither uses consumables. Stops at the next hero turn for newly critical HP (30% or below), fallen heroes, charged attacks, surrender offers or after 12 rounds. Stop any time with F or Escape; an action already underway resolves normally.</p><p class="mt-1">${Object.values(STATUS_INFO).map(st=>'<b class="'+st.color+'">'+st.name+'</b>: '+escapeSaveText(st.desc)).join(' · ')}</p></div><button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>`;
 }
 function cmdProtect(){
   if(!canHeroChoose('main'))return;
@@ -5062,7 +5172,7 @@ function renderSpellbook(tabBar=''){
 function learnSpell(index,id){
   const h=state.party[index];
   if(battle||!h||!spellcaster(h)||h.spellPicks<1||!availableSpells(h).includes(id))return false;
-  h.spellPicks--;h.skills.push(id);logJourney(h.name+' learned '+SKILLS[id].name+'.');
+  h.spellPicks--;h.skills.push(id);trackLearnedSpell(h,id);logJourney(h.name+' learned '+SKILLS[id].name+'.');
   playSfx('heal');updateHUD();saveGame(false);openSpellbook(index);return true;
 }
 function chooseFieldSpell(index,id){
@@ -5097,7 +5207,7 @@ function castFieldSpell(index,id,targetIndex){
   const eligible=targets.filter(a=>(a.hp>0||sk.reviveAll)&&(a.hp<getHeroStats(a).maxHp||(sk.cure&&a.poison)));
   if(!eligible.length){openSpellbook(index);document.getElementById('modal-body').insertAdjacentHTML('afterbegin','<p class="text-xs text-amber-300 mb-2">No ally needs this spell; mana was not spent.</p>');return false;}
   h.mp-=sk.mp;const amount=Math.floor(getHeroStats(h)[sk.stat]*sk.heal);
-  let restored=0;eligible.forEach(a=>{const before=a.hp;a.hp=Math.min(getHeroStats(a).maxHp,a.hp+amount);restored+=a.hp-before;if(sk.cure||sk.reviveAll)a.poison=0;});
+  let restored=0;eligible.forEach(a=>{const before=a.hp;a.hp=Math.min(getHeroStats(a).maxHp,a.hp+amount);restored+=a.hp-before;trackRecovery(a,before,a.mp,sk.name+' by '+h.name);if(sk.cure||sk.reviveAll)a.poison=0;});
   playSfx('heal');updateHUD();saveGame(false);openSpellbook(index);document.getElementById('modal-body').insertAdjacentHTML('afterbegin',`<p class="text-sm text-emerald-300 mb-2">${sk.name}: ${restored} HP restored.</p>`);return true;
 }
 function openSkillProgress(index) {
@@ -5182,7 +5292,7 @@ function endBattle(victory) {
       state.events[event.id]='challenge';state.stats.discoveries++;awardLoot(event.reward);state.gold+=event.rewardGold;
       rewardText=' · '+itemNameWithRarity(ITEMS[event.reward])+' +'+event.rewardGold+'G';logJourney(event.title+' — Challenge completed. Found '+ITEMS[event.reward].name+'.');
     } else if(!trial&&!contact&&!wasBoss&&battle.enemies.some(e=>!e.summoned&&!e.resolution)&&Math.random()<(state.party.every(h=>h.lv>FLOOR_BALANCE[state.floor].upper+2)?.10:.22)) {
-      const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:state.floor>=3?['greater_tonic','mp_potion','revive_elixir','smoke_bomb']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
+      const pool=state.floor===0?['hp_potion','mp_potion','antidote']:state.floor===1?['hp_potion','mp_potion','revive_elixir','lucky_coin']:state.floor>=3?['greater_tonic','mp_potion','greater_mana','revive_elixir','smoke_bomb']:['mp_potion','revive_elixir','smoke_bomb','runed_buckler'];
       const drop=pool[Math.floor(Math.random()*pool.length)];awardLoot(drop);rewardText=' · Loot: '+itemNameWithRarity(ITEMS[drop]);
     }
     if(battle.roaming&&!wasBoss&&!overleveled&&battle.enemies.some(e=>!e.summoned&&!e.resolution)&&Math.random()<.22){const mat=state.floor>0&&Math.random()<.45?'rune_dust':'cinder_herb';addItemToInventory(mat);rewardText+=' · '+itemNameWithRarity(ITEMS[mat]);}
@@ -5231,13 +5341,15 @@ function resumeVictory(){
 }
 function showEndScreen(win) {
   endVictory=win;
+  if(win)rememberCampaignUnlocks();
   const deep=win&&state.defeatedGuardians[7];
   const actions=document.getElementById('victory-actions');actions.classList.toggle('hidden',!win);
-  document.getElementById('victory-continue').textContent=deep?'Continue exploring':'Continue to the Drowned Archive';
+  document.getElementById('victory-ngplus').classList.toggle('hidden',campaignId()==='archive');
+  document.getElementById('victory-continue').textContent=deep?'Continue exploring':'Continue to the Archive of Lost Names';
   const el = document.getElementById('end-screen');
   document.getElementById('end-title').textContent = win ? (deep?'The Buried Memories Freed!':'Sanctum Cleansed!') : 'Party Fallen';
   document.getElementById('end-desc').textContent = win
-    ? (deep?questEpilogue()+(explorationDone('deep_choice')?' The Memory Prism records the forgotten citizens.': ' The glass fragments scatter, their memories free but unrecorded.')+(state.living.resolved['fixed:copper_return']==='Supplies shared'?' The Copper Company carries the surviving records home.':' The party returns alone, bearing the archive’s secrets.')+crownEpilogue():questEpilogue())
+    ? (deep?(campaignId()==='archive'?'The Archive of Lost Names finally reveals the forgotten citizens. '+(questOutcome('archive_last_vow')?.story||'The expedition has ended.'):questEpilogue())+(explorationDone('deep_choice')?' The Memory Prism records the forgotten citizens.': ' The glass fragments scatter, their memories free but unrecorded.')+(state.living.resolved['fixed:copper_return']==='Supplies shared'?' The Copper Company carries the surviving records home.':' The party returns alone, bearing the archive’s secrets.')+crownEpilogue():questEpilogue())
     : 'Your party perished in the dark corridors beneath the keep. Gather your courage and descend once more.';
   el.classList.remove('hidden');
 }
@@ -5249,7 +5361,8 @@ let charDraft = [];
 let townTab = 'inn';
 const RANDOM_NAMES = ['Alaric','Brynna','Caelum','Daria','Eldon','Freya','Garrick','Helena','Isolde','Jareth','Kaelen','Lysa','Marek','Nadia','Orin','Petra','Rowan','Sable','Theron','Vesper'];
 
-function openCharCreate() {
+function openCharCreate(fromPicker=false) {
+  draftCampaign=fromPicker?selectedCampaign:'sanctum';draftPreserve=fromPicker;if(!campaignUnlocked(draftCampaign))return false;
   charDraft = [
     { name: 'Vaelen', role: 'Fighter', row: 'front', pts: 4, rolledMax: 4, bonus: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 }, randBase: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 } },
     { name: 'Lyra', role: 'Rogue', row: 'front', pts: 4, rolledMax: 4, bonus: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 }, randBase: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 } },
@@ -5398,10 +5511,11 @@ function modDraftStat(idx, key, delta) {
 }
 
 function finishCharCreate() {
+  if(!campaignUnlocked(draftCampaign)||draftPreserve&&!preservePreviousCampaign())return false;
   resetDungeonDoors();
   state = normalizeExpedition(createInitialState());merchantHeroIndex=0;merchantCompareId=null;
   state.party = charDraft.map(createDraftHero);
-  state.party.forEach(h=>initializeProgression(h,true));normalizeExpedition(state);
+  state.party.forEach(h=>initializeProgression(h,true));prepareCampaign(state,draftCampaign);normalizeExpedition(state);
   camX = state.x + 0.5; camY = state.y + 0.5; camAngle = angleToTarget(state.dir);
   markExplored();
   document.getElementById('char-create-screen').classList.add('hidden');
@@ -5417,6 +5531,7 @@ function openTownHub(tab) {
   closeModal();
   document.getElementById('town-screen').classList.remove('hidden');
   document.getElementById('town-gold').textContent = state.gold;
+  document.getElementById('town-descend').textContent='Return to '+(state.floor===6?'Archive of Lost Names':FLOORS[state.floor].code);document.getElementById('town-archive-entry').classList.toggle('hidden',!archiveUnlocked()||state.floor===6);
   document.getElementById('town-bless-badge').classList.toggle('hidden', !state.blessed);
   TOWN_TABS.forEach(t => {
     const btn = document.getElementById(`town-tab-${t}`);
@@ -5634,7 +5749,7 @@ function promoteHero(heroIdx, optionIdx, inModal=false) {
     else if (k === 'mp') { hero.maxMp += opt.bonus.mp; if(hero.hp>0)hero.mp = Math.min(getHeroStats(hero).maxMp,hero.mp+opt.bonus.mp); }
     else hero.base[k] = (hero.base[k] || 0) + opt.bonus[k];
   });
-  if (opt.skill && !hero.skills.includes(opt.skill)) hero.skills.push(opt.skill);
+  if (opt.skill && !hero.skills.includes(opt.skill)){hero.skills.push(opt.skill);trackLearnedSpell(hero,opt.skill);}
   playSfx('victory');
   saveGame(false);
   if(inModal){renderPartyStrip();openPartySection('promotion',heroIdx);}
@@ -5777,7 +5892,7 @@ function saveInfo(snapshot) {
   const at = snapshot._save?.savedAt;
   const date = at && !Number.isNaN(new Date(at).getTime()) ? new Date(at).toLocaleString([], {year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : 'Date unavailable (legacy save)';
   const location = snapshot._save?.screen === 'town' ? 'Oakhaven • Town' : snapshot._save?.screen === 'victory' ? 'Sanctum Cleansed' : snapshot._save?.screen === 'defeat' ? 'Party Fallen' : `${FLOORS[snapshot.floor].code} • (${snapshot.x}, ${snapshot.y})`;
-  return `<div class="text-[11px] text-zinc-400">${escapeSaveText(date)} · ${escapeSaveText(location)} · ${snapshot.gold}G · ${snapshot.replay?.cycle?'NG+ '+snapshot.replay.cycle+' · ':''}${(DIFFICULTIES[snapshot.difficulty]||DIFFICULTIES.adventurer).label}</div>
+  return `<div class="text-[11px] text-zinc-400">${escapeSaveText(date)} · ${escapeSaveText(location)} · ${snapshot.gold}G · ${escapeSaveText(CAMPAIGNS[campaignId(snapshot)].name)} · ${snapshot.replay?.cycle?'NG+ '+snapshot.replay.cycle+' · ':''}${(DIFFICULTIES[snapshot.difficulty]||DIFFICULTIES.adventurer).label}</div>
     <div class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-amber-100">${snapshot.party.map(h => `<span>${escapeSaveText(h.name)} <b class="text-amber-300">Lv.${h.lv}</b></span>`).join('')}</div>`;
 }
 
@@ -5830,7 +5945,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v3.1.2</p>
+    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.1.3</p></div>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;
@@ -5913,10 +6028,11 @@ function restoreNamedGame(id) {
   } catch (e) { saveManagerMessage('Unable to restore that saved game.', true); return false; }
 }
 
-function startNewGame() {
+function startNewGame(id='sanctum') {
+  if(!campaignUnlocked(id))return false;
   closeModal();
   resetDungeonDoors();
-  state = normalizeExpedition(createInitialState());merchantHeroIndex=0;merchantCompareId=null;
+  state = normalizeExpedition(prepareCampaign(createInitialState(),id));merchantHeroIndex=0;merchantCompareId=null;
   camX = state.x + 0.5;
   camY = state.y + 0.5;
   camAngle = angleToTarget(state.dir);
@@ -5928,7 +6044,7 @@ function startNewGame() {
   resizeCanvas();
   saveGame(false);
   updateHUD();
-  showMessage('Descend into the Sanctum of the Fallen Crown.');
+  showMessage('Expedition begins: '+CAMPAIGNS[campaignId()].name+'.');return true;
 }
 
 function restoreFromSave() {
@@ -6048,6 +6164,7 @@ window.onload = function () {
   window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',applyPresentation);
   document.addEventListener('visibilitychange',syncAmbience);
   try { migrateLegacySave();setCombatPacing(localStorage.getItem('sanctum_combat_pacing')); } catch (e) { /* The save manager will show the error. */ }
+  refreshCampaignSelector();rememberCampaignUnlocks();
   requestAnimationFrame(gameLoop);
 };
 </script>

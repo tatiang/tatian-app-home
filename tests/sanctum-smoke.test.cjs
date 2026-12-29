@@ -685,9 +685,9 @@ for(let f=0;f<g.floors.length;f++){
  const p=v272.townReturnPoint(f);assert.equal(g.floors[f].grid[p.y][p.x],8);assert(reachable(f).has(p.x+','+p.y));assert.equal(g.floors[f].grid.flat().filter(t=>t===8).length,1);
  Object.assign(g.state,{floor:f,x:p.x,y:p.y});const gold=g.state.gold,recalls=g.state.expedition.recalls;
  assert(v272.requestTown());assert.equal(g.state.gold,gold);g.descendFromTown();assert.equal(g.state.x,p.x);assert.equal(g.state.y,p.y);assert(v272.requestTown());g.descendFromTown();assert.equal(g.state.expedition.recalls,recalls+2);
- const nonGate=g.floors[f].grid.flatMap((row,y)=>row.map((t,x)=>({t,x,y}))).find(q=>q.t===0);Object.assign(g.state,{x:nonGate.x,y:nonGate.y});assert(!v272.requestTown());assert.equal(g.state.gold,gold);assert.equal(g.state.expedition.recalls,recalls+2);
+ const nonGate=g.floors[f].grid.flatMap((row,y)=>row.map((t,x)=>({t,x,y}))).find(q=>q.t===0);Object.assign(g.state,{x:nonGate.x,y:nonGate.y});if(f===6){assert(v272.requestTown());g.descendFromTown();assert.equal(g.state.x,nonGate.x);assert.equal(g.state.y,nonGate.y);assert.equal(g.state.expedition.recalls,recalls+3);}else{assert(!v272.requestTown());assert.equal(g.state.expedition.recalls,recalls+2);}assert.equal(g.state.gold,gold);
 }
-console.log('PASS: one reachable, free, repeatable town gate per floor; travel denied on ordinary squares.');
+console.log('PASS: one reachable, free, repeatable town gate per floor; Archive exception permits repeatable return anywhere.');
 
 g.startNewGame();g.state.gold=1000;g.openTownHub('forge');v23.setPresentation('autoEquip',true);g.addItemToInventory('sealed_ash');const revealed272=v22.relicIdentity('sealed_ash');const gearBefore272=JSON.stringify(g.state.party.map(h=>h.equip));
 assert(v22.identifyRelic('sealed_ash'));assert.equal(elements.get('modal-title').textContent,'Relic identified');assert(elements.get('modal-body').innerHTML.includes(v22.items[revealed272].name));assert(elements.get('modal-body').innerHTML.includes('Auto-equip will consider it only after'));assert.equal(JSON.stringify(g.state.party.map(h=>h.equip)),gearBefore272);assert.equal(itemQty(revealed272),1);assert.equal(v272.flushAutoGear().length,0);g.closeModal();assert.equal(itemQty(revealed272)+g.state.party.filter(h=>Object.values(h.equip).includes(revealed272)).length,1);
@@ -885,3 +885,36 @@ assert(path312.some(p=>p[0]==='arc'&&p[1]===0&&p[2]===0&&Math.abs(p[3]-cell312*.
 ctx.moveTo=origMove312;ctx.lineTo=origLine312;ctx.arc=origArc312;
 assert(source.includes('rgba(93,220,255,.26)'));
 console.log('PASS: compass cardinal label and needle update through all four facings; larger gold player arrow and subdued halo render on both maps.');
+
+// v3.1.3: special fights, campaign bests, independent adventures and the archive's town access.
+const v313=vm.runInContext('({autoFightAllowed,toggleAutoFight,renderAutoFight,campaignId,campaignProfile,campaignUnlocked,selectCampaign,startSelectedCampaign,showCampaignMenu,awardLoot,trackFoundItem,trackLearnedSpell,campaignReviewHTML,enterArchiveFromTown,questInCampaign,learnSpell,questOutcome})',sand);
+g.startNewGame();g.startBattle(['slime']);heroTurn(g.state.party[0]);assert(v313.autoFightAllowed());assert(v313.toggleAutoFight());assert(g.battle.autoFight);
+for(const args of [
+ [['malakor'],true,null,5], [['malakor']], [['slime'],false,'lantern'], [['slime'],false,null,null,false,{title:'Trial of the envoy'}],
+ [['slime'],false,null,null,false,null,'archive_names'], [['slime'],false,null,null,false,null,null,'a'], [['slime'],false,null,null,false,null,null,null,{name:'Trial',detail:'A test',modifier:'warded'}]
+]){
+ g.startNewGame();g.startBattle(...args);heroTurn(g.state.party[0]);assert(!v313.autoFightAllowed());assert(!v313.toggleAutoFight());press311('f');assert(!g.battle.autoFight);v313.renderAutoFight();assert(elements.get('auto-fight-toggle').disabled);assert(elements.get('auto-fight-status').textContent.includes('unavailable'));
+}
+console.log('PASS: ordinary auto-fight works; bosses, guardians, events, NPC fights, quest and exploration trials and challenge fights require manual input.');
+g.startNewGame();g.state.party[3].maxMp=150;g.state.party[3].mp=0;g.addItemToInventory('greater_mana',2);g.openModal('inventory');assert(v31.chooseFieldItem('greater_mana'));const manaStart313=v31.qtyItem('greater_mana');press311('4');assert.equal(g.state.party[3].mp,80);assert.equal(v31.qtyItem('greater_mana'),manaStart313-1);assert.equal(g.state.highlights.mana.score,80);
+g.closeModal();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party[3].mp=0;g.cmdItems();g.useBattleItem('greater_mana');assert.equal(g.battle.mode,'item_target');press311('4');assert.equal(g.state.party[3].mp,80);assert.equal(v31.qtyItem('greater_mana'),manaStart313-2);
+g.startNewGame();g.openTownHub('merchant');g.state.gold=200;g.townBuy('greater_mana',70);assert.equal(g.state.gold,130);assert.equal(v31.qtyItem('greater_mana'),1);assert(!g.state.highlights.item);
+console.log('PASS: Greater Mana Potion restores up to 80 MP with explicit field/combat targeting, is purchasable, and purchases do not count as found loot.');
+g.startNewGame();v313.awardLoot('crown_remembrance');v313.awardLoot('hp_potion');assert.equal(g.state.highlights.item.id,'crown_remembrance');const magic313=g.state.party[3];magic313.lv=20;magic313.spellPicks=2;assert(v313.learnSpell(3,'meteor'));assert.equal(g.state.highlights.spell.id,'meteor');g.closeModal();
+g.startBattle(['slime','goblin']);heroTurn(g.state.party[0]);g.state.party[0].base.atk=500;g.battle.enemies[0].hp=1;g.cmdAttack();g.selectEnemyTarget(0);assert(g.state.highlights.hit.score>1);g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);g.closeModal();
+assert(v313.campaignReviewHTML().includes('Best item found'));assert(v313.campaignReviewHTML().includes('Best spell learned'));assert(g.saveNamedGame('Bests v313'));const best313=g.readNamedSaves().find(s=>s.name==='Bests v313');g.startNewGame();assert(!g.state.highlights.hit);assert(g.restoreNamedGame(best313.id));assert.equal(g.state.highlights.item.id,'crown_remembrance');assert.equal(g.state.highlights.spell.id,'meteor');assert(g.state.highlights.hit.score>1);
+console.log('PASS: best found loot, learned spell and full overkill damage are displayed and retained in named saves, never carried to a fresh expedition.');
+local.delete('sanctum_campaign_unlocks_v1');local.delete('sanctum_mad_overlord_named_saves_v1');local.delete('sanctum_mad_overlord_save_v1');
+g.startNewGame();assert.equal(v313.campaignId(),'sanctum');assert(!v313.campaignUnlocked('archive'));assert(!v313.campaignUnlocked('iron'));assert(!g.startNewGame('archive'));assert(!v313.selectCampaign('iron'));
+Object.assign(g.state,{floor:5,x:1,y:1});g.startBattle(['malakor'],true,null,5);g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);g.closeModal();assert(v313.campaignUnlocked('archive'));assert(!v313.campaignUnlocked('iron'));assert(v313.showCampaignMenu());assert(v313.selectCampaign('archive'));assert(v313.startSelectedCampaign());
+assert.equal(v313.campaignId(),'archive');assert.equal(g.state.floor,6);assert(!g.state.bossDefeated);assert(g.state.party.every(h=>h.lv===12&&Object.values(h.equip).every(id=>!id||g.items[id])));assert(g.readNamedSaves().some(s=>s.snapshot.bossDefeated&&s.snapshot.campaign==='sanctum'));
+const archiveQuests313=v31.QUESTS.filter(q=>q.campaignOnly==='archive');assert.equal(archiveQuests313.length,2);assert(!v313.questInCampaign(v31.QUESTS.find(q=>q.crown)));assert(v31.questUnlocked(archiveQuests313[0]));assert(!v31.questUnlocked(archiveQuests313[1]));
+Object.assign(g.state,{x:4,y:4});assert(v31.requestTown());g.descendFromTown();assert.deepEqual([g.state.floor,g.state.x,g.state.y],[6,4,4]);assert(g.floors[6].name.includes('Archive of Lost Names'));
+console.log('PASS: locked sequel unlocks upon Malakor victory, preserves predecessor autosave, begins separately with valid level-12 party, and permits town round trips from interior archive squares.');
+for(let i=0;i<2;i++){
+ const q=archiveQuests313[i];g.closeModal();Object.assign(g.state,{floor:q.floor,x:q.x,y:q.y});g.state.quests.deepest=q.floor;assert(g.openQuestSite(q));assert(g.beginQuestTrial(q.id));assert(!v313.autoFightAllowed());g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);g.closeModal();assert(g.openQuestSite(q));assert(g.chooseQuestOutcome(q.id,i?'restore':'preserve'));
+}
+g.closeModal();Object.assign(g.state,{floor:7,x:1,y:1});g.startBattle(['glass_heart'],true,null,7);g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);g.closeModal();assert(v313.campaignUnlocked('iron'));assert(v313.campaignProfile().archive);assert(v313.showCampaignMenu());assert(v313.selectCampaign('iron'));assert(v313.startSelectedCampaign());assert.equal(v313.campaignId(),'iron');assert.equal(g.state.difficulty,'veteran');g.startBattle(['slime']);assert(!v313.autoFightAllowed());assert(!v313.toggleAutoFight());assert(g.readNamedSaves().some(s=>s.snapshot.campaign==='archive'&&s.snapshot.defeatedGuardians[7]));
+console.log('PASS: sequel-only quest chain, independent deeper victory, persistent Iron Oath unlock and Veteran-only manual replay.');
+g.startNewGame();const completed313=g.readNamedSaves().find(s=>s.snapshot.bossDefeated&&s.snapshot.campaign==='sanctum');assert(g.restoreNamedGame(completed313.id));g.closeModal();v27.resumeVictory();g.closeModal();Object.assign(g.state,{floor:5,x:1,y:1});assert(v31.requestTown());assert(v313.enterArchiveFromTown());assert.equal(g.state.floor,6);assert(v313.campaignUnlocked('iron'));
+console.log('PASS: completed original expeditions can enter the archive directly from town and campaign unlocks survive changing saves.');

@@ -32,7 +32,9 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v3.1.2 (2026-12-29): prominent compass rose in exploration, larger map party arrow and dimmer ring.
+v3.1.3 (2026-12-29): multiple campaigns, manual special encounters, Greater Mana Potion, campaign bests, and the renamed Archive of Lost Names with free town travel.
+
+Previous: v3.1.2 (2026-12-29): prominent compass rose in exploration, larger map party arrow and dimmer ring.
 
 Previous: v3.1.1 (2026-12-29): wider combat enemy spacing, portrait containment, and numbered keyboard shortcuts for item recipients in and out of combat.
 
@@ -134,7 +136,17 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 - **Gear**: pin individual equipment slots to keep auto-equip from replacing them. Filter the pack by type and rarity; sort by name, rarity or acquisition.
 - **Party → Skill Trees / Spellbook**: advanced paths at level 8, Ascendant nodes and spell tier at 14, explicit prerequisite ranks. Up to two 90G training resets per hero in town; promotion and legacy skills/spells stay.
 - **Oakhaven → Blacksmith**: salvage eligible ordinary gear, craft Tempered Guard, claim finite Legendary rewards from solved trials and puzzles. Claims persist in the save.
-- **Level 6 victory**: choose Continue to the Drowned Archive to access optional Level 7 and Level 8. Older victory saves can resume. Defeat the Tide Archon and Heart of Glass; find clues to the optional Memory Prism. Returning to the previous floor uses the up stairs; paid return to Oakhaven remains available.
+- **Level 6 victory**: choose Continue to the Archive of Lost Names to access optional Level 7 and Level 8. Older victory saves can resume. Defeat the Tide Archon and Heart of Glass; find clues to the optional Memory Prism. Returning to the previous floor uses the up stairs. After unlocking the archive, enter from Oakhaven or Malakor’s throne; press T anywhere on Level 7 for free town access and return to the same square. Other floors still require their town gate.
 - **Oakhaven → Guild**: challenge rooms after guardian unlocks. First-clear rewards only. Repeating a challenge consumes resources without generating more loot or XP.
 - **Victory → New Game+**: a separate completed-campaign checkpoint and new named game are created. Keep hero names/classes/rows/difficulty, reset level, gear, quest and map progress, gain 180G and an extra Health Potion. Original named saves are not changed.
 - **Balance tests:** `node tests/sanctum-balance-sim.cjs --all` for 288 isolated scenarios, and `node tests/sanctum-balance-sim.cjs --all --expedition` for 144 four-fight series. These are heuristic simulations, not a substitute for a full manual playthrough.
+
+
+### v3.1.3 — campaigns and highlights
+
+- **Saved Games → Campaigns**: select The Fallen Crown (original), Archive of Lost Names (unlocks after defeating Malakor), or The Iron Oath (unlocks after defeating the Heart of Glass). Quick Start and Create Party both work. Starting a campaign archives the prior autosave as a named checkpoint; existing named saves remain. Unlocks persist in the browser and can also be recovered from completed game snapshots.
+- The standalone Archive campaign starts four equipped level-12 heroes on Dungeon Level 7 with separate progress, two new story trials and their choices. It reuses Levels 7–8. Iron Oath reuses the original maps at forced Veteran difficulty and requires manual combat throughout.
+- **Auto-Fight**: ordinary encounters only. Guardians, boss species, event/NPC fights, quest and exploration trials, and guild challenges are manual, including the F shortcut.
+- **Greater Mana Potion**: restores up to 80 MP to one chosen living ally; 70G in town, also available by brewing (2 Rune Dust + 30G), certain traveling merchants and loot.
+- **Campaign review → Campaign bests**: highest-ranked found item (rarity then base price), learned spell (unlock level then MP), strongest full hit, largest effective HP/MP recovery to one target. These records are per-save and begin in v3.1.3; old unrecorded achievements are not fabricated.
+- The alternate campaign difficulty and equipment economy still require full end-to-end playtesting.
