@@ -225,7 +225,7 @@
     .art-cell .creature-fallback .creature-art{width:100%;height:100%;filter:none}
     .art-cell .creature-raster{display:none;background-repeat:no-repeat}
     .atlas-ready .atlas-cell .creature-raster{display:block;background-image:url(assets/creatures-v28.webp);background-size:500% 500%}
-    .malakor-ready .malakor-cell .creature-raster{display:block;background-image:url(assets/malakor-v28.webp);background-size:contain}
+    .malakor-ready .malakor-cell .creature-raster{display:block;background-image:url(assets/malakor-v28.webp?v=280);background-size:contain}
     .atlas-ready .atlas-cell .creature-fallback,.malakor-ready .malakor-cell .creature-fallback{display:none}
     .bestiary-art .creature-art{width:clamp(76px,16vw,116px);height:auto}
     .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#101018;border:1px solid #59462a;border-radius:8px;color:#f1e5ce}
@@ -4114,7 +4114,7 @@ function loadCreatureImage(key,path){
  img.src=path;
 }
 loadCreatureImage('atlas','assets/creatures-v28.webp');
-loadCreatureImage('malakor','assets/malakor-v28.webp');
+loadCreatureImage('malakor','assets/malakor-v28.webp?v=280');
 function getMonsterArtwork(id,color){
  const index=CREATURE_ATLAS_IDS.indexOf(id),single=id==='malakor';
  if(index<0&&!single)return getMonsterSVG(id,color);
