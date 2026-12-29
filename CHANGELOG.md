@@ -1,5 +1,15 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.1.0
+
+- Remove waypoint navigation and route drawing; retain ordinary map notes and discovered features.
+- Add casting scrolls, learning tomes, identification, Academy shop, deterministic drops and cache rewards. Sanctuary scrolls return any conscious party to current-floor up/town stairs, and Level 4+ Rogues can learn Shadow Recall (12 MP).
+- 80 automated regression groups pass; existing save data and URL preserved.
+
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.0.0
+
+- Rename Sanctum and site card, use Dungeon Level / Level labels, and add optional Fallen Crown quest arc across Levels 5–8 with branching legendary reward and ending.
+
 Dec 29, 2026 — Sanctum of the Mad Overlord 2.9.0
 
 - Optional Basic/Tactical auto-fight with F and Escape controls, MP-aware action selection, no inventory spending, and automatic danger pauses.

@@ -1,6 +1,6 @@
-# Sanctum of the Mad Overlord — roadmap
+# Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v2.9.0
+Last updated: 2026-12-29 • Current release: v3.1.0
 
 ## Design direction
 
@@ -18,7 +18,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.0.2 | Implemented | Pinned inventory, progression and journal context; preserve pack scroll position |
 | 2.0.3 | Implemented | Item category labels in inventory, merchant stock, selling and comparisons |
 | 2.1 | Implemented (balance playtest pending) | Distinct floor mechanics, secrets, clues, traps, puzzles, shortcuts, map annotations |
-| 2.1.1 | Implemented | Consecutive living-enemy combat targeting; document B3F balance feedback |
+| 2.1.1 | Implemented | Consecutive living-enemy combat targeting; document Level 3 balance feedback |
 | 2.1.2 | Implemented (expedition playtest pending) | Fixed floor bands, mixed formations, elites, stronger guardians, XP/loot/spell/equipment rebalance |
 | 2.2 | Implemented (expedition playtest pending) | Rare gear, identification, enchantments, curses, sets, companions, contracts and expanded Oakhaven services |
 | 2.3 | Implemented (full expedition playtest pending) | Original creature artwork, spell effects, ambient sound, bestiary, presentation accessibility and expanded difficulty testing |
@@ -33,7 +33,10 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.7.3 | Implemented | Explicit consumable targeting, save list opening at top, stable battle camera, 3D stairs, masonry and flagstones, wall occlusion |
 | 2.7.4 | Implemented | Cyan party halo, taller dungeon ceiling, unified Party & Gear navigation, pinned character stats and explicit upgrade bonuses |
 | 2.8 | Implemented (visual campaign playtest pending) | Eight unique dungeon materials, architectural detail, grounded fixtures, original painted creature portraits and guardian appearances |
-| 2.9 | Implemented (campaign playtest pending) | Cancellable basic/tactical auto-fight, turn-safe interruptions, current/last combat log, explored-only route guidance, per-floor waypoints and remote map notes |
+| 2.9 | Implemented (campaign playtest pending) | Cancellable basic/tactical auto-fight, turn-safe interruptions, current/last combat log, explored-only route guidance, per-floor waypoints and remote map notes (removed in 3.1) |
+
+| 3.0 | Implemented (campaign playtest pending) | New title, consistent dungeon levels, four-chapter optional Fallen Crown storyline with two legendary outcomes |
+| 3.1 | Implemented (campaign playtest pending) | Remove waypoints; casting and learning scrolls, Academy shop, exploration caches, teleport to upward stairs and Rogue recall |
 
 ## 1.7 — progression and spellcasting (implemented)
 
@@ -136,12 +139,12 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 
 ## 2.1.2 — combat and progression balance (implemented)
 
-- Motivated by a level 9 B3F party reporting trivial encounters. Fixed floor strength, not automatic level matching; B1 remains easy for veterans.
+- Motivated by a level 9 Level 3 party reporting trivial encounters. Fixed floor strength, not automatic level matching; B1 remains easy for veterans.
 - B3 regular foes have 2.35× their original base HP on Adventurer, 42% higher attack/magic, +5 DEF/RES and +6 speed. Most encounters contain mixed groups of two to four; deeper floors continue the ramp. Story difficulty softens the ramp and group size.
 - Elites are distinctly labeled, stronger variants; chance rises slightly above the floor's level band (B3–B6 only) and is capped at 50%. Defenders cover rear ranks against area attacks and protect healers proactively.
 - Tougher guardians, earlier telegraphed phases at 72% HP for B3+ guardians and optional bosses. Preserve counters and interruption. Review high-damage spells, mass healing and outlier gear; preserve every earned level, item and learned spell.
 - Diminishing XP from trivial enemies, formation reward discounts, and reduced farming rewards; retain authored one-time rewards. XP thresholds and class curves are unchanged.
-- Seeded heuristic combat scenarios (12 per case) compare the previous and current balance: level 9 B3F ordinary fights averaged 1.0→1.7 rounds; Mirror Regent 1.0→4.1 rounds; level 14 Malakor 3.3→8.0 rounds. All tested fully rested parties won; actual expedition resource attrition and difficulty for under-equipped parties remain to be playtested.
+- Seeded heuristic combat scenarios (12 per case) compare the previous and current balance: level 9 Level 3 ordinary fights averaged 1.0→1.7 rounds; Mirror Regent 1.0→4.1 rounds; level 14 Malakor 3.3→8.0 rounds. All tested fully rested parties won; actual expedition resource attrition and difficulty for under-equipped parties remain to be playtested.
 - New regression tests verify fixed bands, bounded elites, mixed formations, difficulty modes, actual cover damage, revised costs, guardian stats, XP reduction and save preservation.
 
 ## 2.2 — loot, town, companions (implemented)
@@ -157,7 +160,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Twenty distinct original vector creature illustrations, unique introductions for every guardian and optional boss, elemental target effects and sound sweeps, floor-tinted torchlight, animated shrines and portals. Six non-musical ambient noise profiles, no external art/audio dependencies.
 - Discovery-only bestiary with lore, floor sightings, encounters, defeats, actual affinities and counterplay. Separate named saves retain separate discoveries; old known guardian victories migrate without fabricating counts.
 - Settings for ambient sound, master mute/volume, animation speed, reduced motion or device preference, and renderer quality. Skip rendering hidden dungeon views; cap raycast resolution and throttle default rendering. Accessible labels and visible keyboard focus.
-- Existing 43 smoke groups pass; expanded seeded simulation exercises ordinary fights and guardians for all six floors in every difficulty (216 trials, 215 victories; lone defeat was a level 6 Veteran B3F encounter). Fully rested test parties are not an actual campaign. No blanket difficulty increase without resource-attrition evidence.
+- Existing 43 smoke groups pass; expanded seeded simulation exercises ordinary fights and guardians for all six floors in every difficulty (216 trials, 215 victories; lone defeat was a level 6 Veteran Level 3 encounter). Fully rested test parties are not an actual campaign. No blanket difficulty increase without resource-attrition evidence.
 - Browser-tested settings, opening battle and discovery after retreat, with bestiary layout inspected at desktop and phone size. Full human campaign, late encounters and listening tests remain pending.
 
 ## 2.3.1 — save and progression usability (implemented)
@@ -175,7 +178,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 ## 2.4 — expedition tension and encounter variety (implemented)
 
 - Expedition journal records per-floor steps, fights, rounds, wins, retreats, net HP/MP loss, consumed supplies and earned gold from v2.4 onward. Existing lifetime totals remain intact; old detailed metrics are not fabricated.
-- 12% chance of a coordinated rare formation on B3F+ in Adventurer/Veteran; fixed floor bands remain. Elite enemies may telegraph a charge after three ordinary turns; interrupt with stun/silence or use wards. Existing guardian phase attacks now identify their physical/magical counterplay.
+- 12% chance of a coordinated rare formation on Level 3+ in Adventurer/Veteran; fixed floor bands remain. Elite enemies may telegraph a charge after three ordinary turns; interrupt with stun/silence or use wards. Existing guardian phase attacks now identify their physical/magical counterplay.
 - New Truce Lantern envoy gives a choice of paid passage, a fight or withdrawal. Patrol pressure grows modestly after repeated fights; the encounter window never drops below seven steps. Camps are available at up stairs or shrines once per floor, cost one Health Potion, restore 25% of max HP/MP to conscious heroes and do not revive anyone. Pathfinder/Camp Steward later enhance field utility. Inn price rises from 35G with depth and varies by difficulty.
 - Balance simulation now covers four successive ordinary encounters with no free restoration, using real mixed/rare encounter selection. Fully rested scenarios are also retained for comparison.
 - Final v2.7 run: 283/288 isolated fights won; 102/144 four-fight expeditions completed. Story completed 48/48, Adventurer 34/48, Veteran 20/48. These are heuristic trials starting with standard supplies and representative gear, not a complete campaign or an optimal player. Veteran is intentionally demanding, and late Adventurer expeditions need resupply.
@@ -183,16 +186,16 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 ## 2.5 — character builds and loot identity (implemented)
 
 - Level 14 Ascendant spell tier (Rift Lance, Stormglass, Celestial Chain, Aegis of Dawn), eight promotion-specific level-14 nodes with displayed prerequisite ranks, and new Pathfinder and Camp Steward field passives. Existing XP curve and earned skill points/spells remain unchanged.
-- Four Legendary equipment IDs: Dawnkeeper (first single-target physical strike heals 15% of damage), Codex of the Silver Echo (one damaging spell refunds 4 MP), Oathkeeper Cuirass and Seal (paired DEF/RES bonus). One-time claims at the Blacksmith unlock through the Silver Echo, Sanctum seals/trial, and B8F Memory Prism. Prior completed trials count; no random Legendary drops or repeat farming.
+- Four Legendary equipment IDs: Dawnkeeper (first single-target physical strike heals 15% of damage), Codex of the Silver Echo (one damaging spell refunds 4 MP), Oathkeeper Cuirass and Seal (paired DEF/RES bonus). One-time claims at the Blacksmith unlock through the Silver Echo, Sanctum seals/trial, and Level 8 Memory Prism. Prior completed trials count; no random Legendary drops or repeat farming.
 - Blacksmith can salvage ordinary non-unique Common–Rare shared-pack gear into Rune Dust and craft Tempered Guard for three Rune Dust and 90G. Epic/Legendary and special trait/set items cannot be salvaged. Training respec in town costs 90G, at most twice per hero; refund passive ranks and newly trained techniques only. Preserve learned legacy skills, spells and promotions.
 - Gear pack filters by category/rarity, sorts by acquisition/name/rarity, and allows pinning slots against both automatic and one-time Equip Best. Manual changes remain allowed; shared-stock conservation and no healing through equip changes are preserved.
 
 ## 2.6 — deeper dungeon and evolving world (implemented)
 
-- New B7F Drowned Archive and B8F Shattered Firmament, each a distinct original connected 20×20 layout. Malakor remains the B6F campaign finale. Continue from that victory to the archive, or use the throne again; legacy six-floor saves append two unexplored maps without rewriting the old ones.
+- New Level 7 Drowned Archive and Level 8 Shattered Firmament, each a distinct original connected 20×20 layout. Malakor remains the Level 6 campaign finale. Continue from that victory to the archive, or use the throne again; legacy six-floor saves append two unexplored maps without rewriting the old ones.
 - Six original enemy designs (Salt Husk, Tide Witch, Crystal Hound, Rift Scribe, Tide Archon, Heart of Glass) with affinities, tactical roles, bestiary art/lore, new boss charges, ward and reinforcement behavior. New floor colors and ambient noise profiles.
-- Tide gate controls the flooded passage and activates a B8F prism puzzle; prism controls an arcane fracture and hidden shortcut. Correctly align the prism to unlock Dawnkeeper. Neither puzzle is required to reach the guardians. Both floors have treasure, shrines, stairs, living encounters and one-time expedition contracts.
-- Copper Company returns on B7F. Its earlier treatment changes supply prices; assistance in the archive grants a ward against the Heart of Glass and changes the epilogue. B8F Last Archivist offers a clue and assistance. Deep victory has an independent guardian flag and additional ending text based on recovered memories and the Copper Company.
+- Tide gate controls the flooded passage and activates a Level 8 prism puzzle; prism controls an arcane fracture and hidden shortcut. Correctly align the prism to unlock Dawnkeeper. Neither puzzle is required to reach the guardians. Both floors have treasure, shrines, stairs, living encounters and one-time expedition contracts.
+- Copper Company returns on Level 7. Its earlier treatment changes supply prices; assistance in the archive grants a ward against the Heart of Glass and changes the epilogue. Level 8 Last Archivist offers a clue and assistance. Deep victory has an independent guardian flag and additional ending text based on recovered memories and the Copper Company.
 - Regression checks cover migration, the original finale, both new guardian routes, actual puzzle state, post-finale descent, authored locations, map reachability and restored deep progress.
 
 ## 2.7 — replayability and endgame (implemented)
@@ -217,11 +220,24 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - Art generation brief: original dark-fantasy full-body creature illustrations in a five-by-five transparent square atlas, each individually readable and distinct, and a separate full-body Arch-Lich Malakor portrait. Optimized to WebP.
 - 69 automated regression groups pass; manual visual review and extended expedition playtesting remain appropriate.
 
-## 2.9 — tactical convenience and expedition navigation (implemented)
+## 2.9 — tactical convenience and expedition navigation (waypoints superseded by 3.1)
 
 - Encounter-local Auto-Fight [F] with Basic (ordinary attacks, no MP spent) and Tactical (heuristic affinity/kill/area damage, affordable learned spells, healing and cures as useful). Neither mode uses inventory, flees, or accepts surrender automatically; all actions go through the ordinary turn resolver and costs.
 - Stop immediately with button, F or Escape; already resolving actions still finish. Pause on the next hero turn when a hero newly drops to 30% HP or below or falls, a foe starts charging or offers surrender, or 12 rounds elapse. Explicitly restarting acknowledges current conditions; future new danger still pauses. Manual controls return upon stopping. Each new encounter begins manually.
 - Current combat log retains the latest 40 messages, newest first; last completed encounter is saved with the expedition, accessible in the Expedition Journal, including outcome and round count. Old saves have no fabricated history.
 - Click an explored walkable map square or use the destination selector to set a per-floor waypoint, including a quick Town gate destination after it is mapped. Pink route uses only explored walkable cells, never closed doors or a pending guardian as a through route; no movement, interaction, map reveal or safety guarantee. Route recalculates with position and layout. Distance and next compass direction appear beneath minimap. Waypoint notes can be edited remotely on the current floor.
-- Fix map note validation to preserve B7F and B8F annotations. Waypoints and last encounter record migrate safely and stay isolated in named saves.
+- Fix map note validation to preserve Level 7 and Level 8 annotations. Waypoints and last encounter record migrate safely and stay isolated in named saves.
 - 76 automated regression groups pass. Full human expedition and advanced auto-fight tuning remain pending.
+
+## 3.0 — The Fallen Crown
+
+- Rename game and site card; retain existing URL and localStorage keys. Full labels use Dungeon Level N, compact labels Level N.
+- Optional narrative chain spanning Levels 5–8, with branching rewards, required echo trials and a final decision. Preserve at least two records to unlock the defensive legendary crown and a two-turn final guardian ward; offensive crown remains available regardless.
+
+## 3.1 — Scrolls & Arcane Discoveries
+
+- Remove waypoint routing, map destination controls and HUD route display. Keep ordinary map markers, current-square notes, and all previously saved notes; silently discard obsolete waypoint destinations.
+- Seven casting scrolls and three permanent learning tomes; explicit character/enemy/group selection, rarity and target icons, fixed damage/healing, zero MP for casting scrolls, no auto-fight consumption.
+- Scroll of Sanctuary (120G, all classes, exploration only) transports party to the current floor's upward stairs. Shadow Recall (12 MP), learned by Level 4+ Rogues using a Tome of Shadow Recall, performs the same return. No direct town entry, floor change, healing, step, combat escape, or resource cost if unavailable.
+- Academy scroll market opens with basic stock, deeper items unlock by reached floor; sealed scrolls have deterministic identities at the forge. Additional 18% seeded chest scroll opportunity and guaranteed scrolls at four existing optional caches. Learning tomes add spells rather than swapping or spending picks.
+- 80 automated regression groups pass. Live campaign and drop economy playtest pending.

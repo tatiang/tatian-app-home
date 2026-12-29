@@ -1,4 +1,4 @@
-# Sanctum of the Mad Overlord
+# Sanctum of the Fallen Crown
 
 Original browser-based party dungeon RPG hosted at [tatian.app/sanctum/](https://tatian.app/sanctum/).
 
@@ -32,7 +32,11 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.9.0 (2026-12-29): optional Basic and Tactical Auto-Fight [F], stop and automatic danger pauses, reviewable combat log, per-floor map waypoints and route guidance, editable notes on previously mapped squares. Existing saved games migrate safely.
+v3.1.0 (2026-12-29): casting and learning scrolls, same-floor Sanctuary return, learnable Rogue Shadow Recall, Arcane scrolls in the Academy, deterministic chest and cache discoveries, and no waypoints. Existing map notes and saves remain intact.
+
+Previous: v3.0.0: renamed game, standardized dungeon headings and four-chapter optional Fallen Crown arc on Levels 5–8.
+
+Previous: v2.9.0 (2026-12-29): optional Basic and Tactical Auto-Fight [F], stop and automatic danger pauses, reviewable combat log, per-floor map waypoints and route guidance, editable notes on previously mapped squares. Existing saved games migrate safely.
 
 Previous: v2.8.0 (2026-12-29): eight floor-specific dungeon materials and architecture, grounded environmental fixtures and open-door arches, 26 original painted creature portraits in battle and bestiary, and painted guardians in exploration. Existing saves and gameplay remain compatible.
 
@@ -40,7 +44,7 @@ Previous: v2.7.4 (2026-12-29): unified Party & Gear window (C for overview, I fo
 
 v2.7.1 (2026-12-27): full calculated damage on killing blows, consistent recessed-door raycasting, glowing party marker on maps and no exploration prompts during combat. Save compatibility unchanged.
 
-v2.7.0 (2026-12-27): eight original 20×20 floors (six main + two optional post-finale), finite camps, expedition reports, deeper training, Legendary loot, gear pins and filters, challenge rooms, New Game+, and campaign review. Existing named saves and original B6F ending remain compatible.
+v2.7.0 (2026-12-27): eight original 20×20 floors (six main + two optional post-finale), finite camps, expedition reports, deeper training, Legendary loot, gear pins and filters, challenge rooms, New Game+, and campaign review. Existing named saves and original Level 6 ending remain compatible.
 
 ### v2.0 story and quests
 
@@ -106,7 +110,7 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 - Twenty distinct original vector creature illustrations (including every guardian), unique guardian encounter text, color-coded elemental damage overlays and short elemental sound effects. Torchlight tint varies by floor; shrine light and portal rings animate. No external asset dependencies were added.
 - Six generated, non-musical ambient noise profiles reflect the floor; ambience fades away in town, combat, and background tabs. Settings (gear icon) persist separately from games: all-sound mute/volume, ambience, motion (system/reduced/full), combat animation speed and rendering quality. Reduced motion removes camera interpolation, bob, dust and shake; static target feedback remains.
 - Renderer skips obscured dungeon views and caps resolution; automatic and performance modes render at about 30fps, detailed up to 60fps. Existing game rules, skills, treasure and encounter scaling are unchanged.
-- **Verification:** 43 smoke-test groups; `node tests/sanctum-balance-sim.cjs --all` runs 216 seeded fully rested encounters across all six floors and three modes (215 wins; one Veteran B3F loss at level 6). Browser-tested settings, first-floor encounter art, retreat discovery, and bestiary at desktop and 390×844. Full expedition attrition, late-game human play and listening tests remain pending.
+- **Verification:** 43 smoke-test groups; `node tests/sanctum-balance-sim.cjs --all` runs 216 seeded fully rested encounters across all six floors and three modes (215 wins; one Veteran Level 3 loss at level 6). Browser-tested settings, first-floor encounter art, retreat discovery, and bestiary at desktop and 390×844. Full expedition attrition, late-game human play and listening tests remain pending.
 
 ### v2.3.1 save, equipment and progression usability
 
@@ -126,7 +130,7 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 - **Gear**: pin individual equipment slots to keep auto-equip from replacing them. Filter the pack by type and rarity; sort by name, rarity or acquisition.
 - **Party → Skill Trees / Spellbook**: advanced paths at level 8, Ascendant nodes and spell tier at 14, explicit prerequisite ranks. Up to two 90G training resets per hero in town; promotion and legacy skills/spells stay.
 - **Oakhaven → Blacksmith**: salvage eligible ordinary gear, craft Tempered Guard, claim finite Legendary rewards from solved trials and puzzles. Claims persist in the save.
-- **B6F victory**: choose Continue to the Drowned Archive to access optional B7F and B8F. Older victory saves can resume. Defeat the Tide Archon and Heart of Glass; find clues to the optional Memory Prism. Returning to the previous floor uses the up stairs; paid return to Oakhaven remains available.
+- **Level 6 victory**: choose Continue to the Drowned Archive to access optional Level 7 and Level 8. Older victory saves can resume. Defeat the Tide Archon and Heart of Glass; find clues to the optional Memory Prism. Returning to the previous floor uses the up stairs; paid return to Oakhaven remains available.
 - **Oakhaven → Guild**: challenge rooms after guardian unlocks. First-clear rewards only. Repeating a challenge consumes resources without generating more loot or XP.
 - **Victory → New Game+**: a separate completed-campaign checkpoint and new named game are created. Keep hero names/classes/rows/difficulty, reset level, gear, quest and map progress, gain 180G and an extra Health Potion. Original named saves are not changed.
 - **Balance tests:** `node tests/sanctum-balance-sim.cjs --all` for 288 isolated scenarios, and `node tests/sanctum-balance-sim.cjs --all --expedition` for 144 four-fight series. These are heuristic simulations, not a substitute for a full manual playthrough.

@@ -535,8 +535,8 @@ console.log('PASS: twenty-six distinct local creature illustrations, persisted b
 // class-aware finite shared gear assignment, and targeting/skill path labels.
 const v231=vm.runInContext('({suggestSaveName,renderSavedPreview,savePreviewHTML,optimizePartyGear,roleGearScore,setPresentation,restorePresentation,treeLayout,targetBadge,skills:SKILLS,presentation:()=>presentation,flushAutoGear,markAutoGear})',sand);
 g.startNewGame();const stamp=new Date('2026-12-27T16:00:00Z'),suggestion=v231.suggestSaveName([],stamp);
-assert(suggestion.includes('B1F (1, 1)'));assert.notEqual(v231.suggestSaveName([{name:suggestion}],stamp),suggestion);
-g.openModal('save');assert(elements.get('modal-body').innerHTML.includes('value="B1F (1, 1)'));assert(g.saveNamedGame('Preview test'));const previewSlot=g.readNamedSaves().find(s=>s.name==='Preview test');
+assert(suggestion.includes('Level 1 (1, 1)'));assert.notEqual(v231.suggestSaveName([{name:suggestion}],stamp),suggestion);
+g.openModal('save');assert(elements.get('modal-body').innerHTML.includes('value="Level 1 (1, 1)'));assert(g.saveNamedGame('Preview test'));const previewSlot=g.readNamedSaves().find(s=>s.name==='Preview test');
 g.state.floor=2;g.state.x=4;g.state.y=3;const activeSnapshot=JSON.stringify(g.state),activeGrid=g.floors[2].grid;
 assert(v231.renderSavedPreview(previewSlot.snapshot,element('testscene'),element('testmap')));assert.equal(JSON.stringify(g.state),activeSnapshot);assert.equal(g.floors[2].grid,activeGrid);
 assert(elements.get('modal-body').innerHTML.includes('save-scene-'+previewSlot.id));assert(elements.get('modal-body').innerHTML.includes('save-map-'+previewSlot.id));assert(elements.get('modal-body').innerHTML.includes('save-map-autosave'));g.closeModal();
@@ -777,7 +777,7 @@ v28.drawOpenArch(ctx,{ox:8.5,oy:9.5,dx:0,dy:-1,w:320,h:240,horizon:120},grid28,8
 console.log('PASS: grounded exploration fixtures and projected opened-door arch geometry.');
 
 // v2.9: auto combat shares normal actions and cancels stale delayed callbacks.
-const v29=vm.runInContext('({toggleAutoFight,stopAutoFight,setAutoFightStyle,chooseAutoAction,autoFightDanger,autoFightSnapshot,renderHeroCommands,queueAutoFight,renderCombatHistory,toggleCombatHistory,battleMessage,recordExpeditionBattle,normalizeExpeditionRun,editWaypoint,clearWaypoint,chooseWaypoint,currentWaypoint,waypointRoute,waypointCell,waypointSummary,saveWaypointNote,normalizeExploration,waypointMapHTML})',sand);
+const v29=vm.runInContext('({toggleAutoFight,stopAutoFight,setAutoFightStyle,chooseAutoAction,autoFightDanger,autoFightSnapshot,renderHeroCommands,queueAutoFight,renderCombatHistory,toggleCombatHistory,battleMessage,recordExpeditionBattle,normalizeExpeditionRun,normalizeExploration})',sand);
 g.startNewGame();g.startBattle(['slime','goblin']);const h29=g.state.party[0];heroTurn(h29);v29.setAutoFightStyle('basic');scheduled=[];
 const inv29=JSON.stringify(g.state.inventory),hp29=g.battle.enemies.map(e=>e.hp),mp29=h29.mp;
 assert(v29.toggleAutoFight());assert(g.battle.autoFight);assert(elements.get('auto-fight-toggle').textContent.includes('Stop'));
@@ -811,31 +811,10 @@ const record29=JSON.parse(JSON.stringify(g.state));v29.normalizeExpeditionRun(re
 g.startNewGame();assert.equal(g.state.expedition.lastBattle,null);
 console.log('PASS: bounded combat history during and after encounters, per-save migration and isolated new-game history.');
 
-const grid29=g.floors[0].grid;let origin29,pair29;
-for(let y=1;y<19&&!pair29;y++)for(let x=1;x<18&&!pair29;x++)if(grid29[y][x]===0&&grid29[y][x+1]===0&&grid29[y][x+2]===0){origin29={x,y};pair29={x:x+2,y};}
-assert(origin29&&pair29);Object.assign(g.state,{...origin29,dir:1});
-const fog29=g.state.explored[0];for(const row of fog29)row.fill(false);
-for(let x=origin29.x;x<=pair29.x;x++)fog29[origin29.y][x]=true;
-const party29=JSON.stringify(g.state.party),steps29=g.state.stats.steps;
-assert(v29.editWaypoint(pair29.x,pair29.y));assert.deepEqual(JSON.parse(JSON.stringify(v29.currentWaypoint())),pair29);
-assert.equal(v29.waypointRoute().length,3);assert.match(v29.waypointSummary(),/2 steps.*East/);
-assert.equal(JSON.stringify(g.state.party),party29);assert.equal(g.state.stats.steps,steps29);assert.equal(g.state.x,origin29.x);
-assert(!v29.editWaypoint(-1,0));assert(!v29.editWaypoint(0,0));assert(v29.saveWaypointNote('Come back here'));
-assert.equal(g.state.exploration.notes['0:'+pair29.x+','+pair29.y],'Come back here');
-fog29[origin29.y][origin29.x+1]=false;assert.equal(v29.waypointRoute().length,0);assert.match(v29.waypointSummary(),/No explored open route/);
-fog29[origin29.y][origin29.x+1]=true;const tile29=grid29[origin29.y][origin29.x+1];grid29[origin29.y][origin29.x+1]=3;
-assert.equal(v29.waypointRoute().length,0);grid29[origin29.y][origin29.x+1]=tile29;
-Object.assign(g.state,pair29);assert.match(v29.waypointSummary(),/reached/);assert(v29.waypointMapHTML().includes('Come back here'));
-g.closeModal();assert(g.saveNamedGame('Waypoint test'));const wpSave29=g.readNamedSaves().find(s=>s.name==='Waypoint test');g.startNewGame();assert.equal(v29.currentWaypoint(),null);assert(g.restoreNamedGame(wpSave29.id));assert.deepEqual(JSON.parse(JSON.stringify(v29.currentWaypoint())),pair29);
-assert(v29.clearWaypoint());assert.equal(v29.currentWaypoint(),null);
-console.log('PASS: waypoints and notes, explored-only routing, blocked doors, no movement or stat changes, named save round trip.');
-
-const late29=g.createInitialState();late29.explored[7][1][1]=true;late29.exploration.notes={'7:1,1':'Deep floor note','8:1,1':'invalid'};late29.exploration.waypoints={'7':{x:1,y:1},'8':{x:1,y:1},'0':{x:1,y:1}};
-v29.normalizeExploration(late29);assert.equal(late29.exploration.notes['7:1,1'],'Deep floor note');assert.equal(late29.exploration.notes['8:1,1'],undefined);
-assert.deepEqual(JSON.parse(JSON.stringify(late29.exploration.waypoints)),{'7':{x:1,y:1}});
-delete late29.exploration.waypoints;v29.normalizeExploration(late29);assert.equal(Object.keys(late29.exploration.waypoints).length,0);
-console.log('PASS: B7F/B8F notes survive normalization; legacy and invalid waypoint fields are migrated safely.');
-
+const late29=g.createInitialState();late29.explored[7][1][1]=true;late29.exploration.notes={'7:1,1':'Deep floor note','8:1,1':'invalid'};late29.exploration.waypoints={'7':{x:1,y:1}};
+v29.normalizeExploration(late29);assert.equal(late29.exploration.notes['7:1,1'],'Deep floor note');assert.equal(late29.exploration.notes['8:1,1'],undefined);assert(!Object.hasOwn(late29.exploration,'waypoints'));
+g.startNewGame();g.openModal('map');assert(!elements.get('modal-body').innerHTML.match(/waypoint/i));assert(elements.get('modal-body').innerHTML.includes('Map Notes'));assert(!source.match(/waypoint/i));
+console.log('PASS: old waypoint destinations safely discarded; legacy map notes preserved; no route or waypoint controls.');
 // Take a complete ordinary battle through the same scheduled turn pipeline.
 g.startNewGame();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party[0].base.atk=500;scheduled=[];
 v29.setAutoFightStyle('basic');v29.toggleAutoFight();let turns29=0;
@@ -843,3 +822,31 @@ while(g.battle&&scheduled.length&&turns29++<50)scheduled.shift()();
 assert.equal(g.battle,null);assert.equal(g.state.stats.wins,1);assert.equal(g.state.expedition.lastBattle.outcome,'win');
 assert(g.state.expedition.lastBattle.lines.some(l=>l.includes('attacks')));
 console.log('PASS: complete automated victory through real turn progression, XP/gold reward and last-encounter record.');
+
+// v3.1: scrolls use actual field and battle item paths, not simulated inventory mutations.
+const v31=vm.runInContext('({qtyItem,chooseFieldItem,applyFieldItem,cancelFieldItem,canReturnToGate,townReturnPoint,requestTown,openPartySection,chooseFieldSpell,battleItems,buyAcademyScroll,identifyRelic,treasureContents,explorationReward,crownTruth,questUnlocked,BASE_DUNGEON_GRIDS,QUESTS,SKILLS})',sand);
+g.startNewGame();g.closeModal();g.state.floor=3;Object.assign(g.state,{x:5,y:2});const dest31=v31.townReturnPoint(3),beforeParty31=JSON.stringify(g.state.party),beforeSteps31=g.state.stats.steps;
+g.addItemToInventory('scroll_return',2);g.openModal('inventory');assert(v31.chooseFieldItem('scroll_return'));v31.cancelFieldItem();assert.equal(v31.qtyItem('scroll_return'),2);
+assert(v31.chooseFieldItem('scroll_return'));assert(v31.applyFieldItem(0));assert.equal(v31.qtyItem('scroll_return'),1);assert.equal(g.state.floor,3);assert.equal(g.state.x,dest31.x);assert.equal(g.state.y,dest31.y);assert.equal(g.state.stats.steps,beforeSteps31);assert.equal(JSON.stringify(g.state.party),beforeParty31);assert(!v31.canReturnToGate());
+g.openModal('inventory');assert(v31.chooseFieldItem('scroll_return'));assert(!v31.applyFieldItem(0));assert.equal(v31.qtyItem('scroll_return'),1);g.closeModal();assert(v31.requestTown('academy'));assert(!v31.canReturnToGate());assert(elements.get('town-body').innerHTML.includes('Scroll of Sanctuary'));
+console.log('PASS: any living class may read a sanctuary scroll; cancel, save, same-floor stairs, no healing/steps, and no wasted scroll at gate.');
+g.state.gold=2000;g.state.quests.deepest=3;assert(v31.buyAcademyScroll('scroll_shadowstep'));assert(!v31.buyAcademyScroll('scroll_storm'));g.descendFromTown();const rogue31=g.state.party.findIndex(h=>h.role==='Rogue'),r31=g.state.party[rogue31];r31.lv=4;r31.mp=20;
+g.openModal('inventory');assert(v31.chooseFieldItem('scroll_shadowstep'));assert(!v31.applyFieldItem(0));assert(v31.applyFieldItem(rogue31));assert(r31.skills.includes('shadow_recall'));assert.equal(v31.qtyItem('scroll_shadowstep'),0);
+g.addItemToInventory('scroll_shadowstep');g.openModal('inventory');assert(v31.chooseFieldItem('scroll_shadowstep'));assert(!v31.applyFieldItem(rogue31));assert.equal(v31.qtyItem('scroll_shadowstep'),1);g.closeModal();
+Object.assign(g.state,{x:5,y:2});g.openSpellbook(rogue31);assert(elements.get('modal-body').innerHTML.includes('Shadow Recall'));assert(g.castFieldSpell(rogue31,'shadow_recall',0));assert.equal(r31.mp,8);assert.equal(g.state.x,dest31.x);assert(!g.castFieldSpell(rogue31,'shadow_recall',0));assert.equal(r31.mp,8);
+assert(g.saveNamedGame('Scroll test'));const slot31=g.readNamedSaves().find(s=>s.name==='Scroll test');g.startNewGame();assert(g.restoreNamedGame(slot31.id));assert(g.state.party[rogue31].skills.includes('shadow_recall'));assert.equal(v31.qtyItem('scroll_shadowstep'),1);
+console.log('PASS: level-gated Academy tomes, permanent Rogue recall, no duplicate learning, MP charge, named save compatibility.');
+g.startNewGame();g.addItemToInventory('scroll_flame');g.addItemToInventory('scroll_frost');g.addItemToInventory('scroll_return');g.addItemToInventory('scroll_mend');g.addItemToInventory('scroll_storm');
+g.startBattle(['slime','goblin']);heroTurn(g.state.party[0]);const mp31=g.currentHero().mp;assert(!v31.battleItems().some(e=>['scroll_storm','scroll_return'].includes(e.id)));g.cmdItems();g.useBattleItem('scroll_flame');assert.equal(g.battle.mode,'item_target');assert.equal(v31.qtyItem('scroll_flame'),1);g.applyBattleItem(99);assert.equal(v31.qtyItem('scroll_flame'),1);const h31=g.battle.enemies[1].hp;g.applyBattleItem(1);assert(g.battle.enemies[1].hp<h31);assert.equal(v31.qtyItem('scroll_flame'),0);assert.equal(g.currentHero()?.mp,mp31);
+heroTurn(g.state.party[0]);g.battle.enemies.forEach(e=>{e.hp=200;e.maxHp=200});g.cmdItems();g.useBattleItem('scroll_frost');assert.equal(v31.qtyItem('scroll_frost'),1);g.applyBattleItem(0);assert(g.battle.enemies.every(e=>e.hp<200));assert.equal(v31.qtyItem('scroll_frost'),0);assert.equal(g.currentHero()?.mp,mp31);
+heroTurn(g.state.party[0]);g.state.party[1].hp=1;g.cmdItems();g.useBattleItem('scroll_mend');g.applyBattleItem(1);assert(g.state.party[1].hp>1);assert.equal(v31.qtyItem('scroll_mend'),0);
+console.log('PASS: combat scroll target/explicit group casting, damage and healing, invalid targets, no MP, and no learning/teleport during battle.');
+g.startNewGame();g.addItemToInventory('sealed_scroll');g.state.gold=1000;g.openTownHub('forge');assert(v31.identifyRelic('sealed_scroll'));assert.equal(v31.qtyItem('sealed_scroll'),0);assert.equal(elements.get('modal-title').textContent,'Scroll identified');assert(elements.get('modal-body').innerHTML.includes('identified scroll'));
+let found31=false;for(let seed=0;seed<100;seed++){g.state.treasureSeed=seed;const t=v31.treasureContents(g.state,0,5,1);assert.equal(t.items[0].id,'iron_key');if(t.items.some(e=>g.items[e.id].type==='scroll'))found31=true;}assert(found31);
+console.log('PASS: scroll identification and seeded treasure drops preserve existing guaranteed key loot.');
+// Previously prepared v3.0 story and naming integration.
+assert(source.includes('<title>Sanctum of the Fallen Crown</title>'));g.floors.forEach((f,i)=>{assert.equal(f.code,'Level '+(i+1));assert(f.name.startsWith('Dungeon Level '+(i+1)+' —'));});
+g.startNewGame();const crown31=v31.QUESTS.filter(q=>q.crown);assert.equal(crown31.length,4);for(const q of crown31)assert.equal(v31.BASE_DUNGEON_GRIDS[q.floor][q.y][q.x],0);assert(!v31.questUnlocked(crown31[3]));
+for(let j=0;j<4;j++){const q=crown31[j];g.closeModal();Object.assign(g.state,{floor:q.floor,x:q.x,y:q.y});g.state.quests.deepest=q.floor;assert(g.openQuestSite(q));if(q.trialRequired){assert(!g.recoverQuestRelic(q.id));assert(g.beginQuestTrial(q.id));g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);g.closeModal();assert(g.openQuestDetail(q.id));}else assert(g.recoverQuestRelic(q.id));assert(g.chooseQuestOutcome(q.id,j===3?'restore':'preserve'));}
+assert.equal(v31.crownTruth(),3);assert.equal(v31.qtyItem('crown_remembrance'),1);assert(!g.chooseQuestOutcome('crown_reckoning','reforge'));
+console.log('PASS: consistent title and dungeon levels; four-chapter Fallen Crown storyline requires prior chapters and mandatory trials, rewards only once.');
