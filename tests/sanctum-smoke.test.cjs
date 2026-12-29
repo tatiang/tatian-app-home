@@ -775,3 +775,71 @@ for(const kind of ['portal','hazard','clue','puzzle','cache','trial','shift','se
 const grid28=v28.BASE_DUNGEON_GRIDS[0].map(row=>[...row]);grid28[8][8]=0;
 v28.drawOpenArch(ctx,{ox:8.5,oy:9.5,dx:0,dy:-1,w:320,h:240,horizon:120},grid28,8,8,v28.FLOOR_VISUALS[0],new Array(320).fill(10));
 console.log('PASS: grounded exploration fixtures and projected opened-door arch geometry.');
+
+// v2.9: auto combat shares normal actions and cancels stale delayed callbacks.
+const v29=vm.runInContext('({toggleAutoFight,stopAutoFight,setAutoFightStyle,chooseAutoAction,autoFightDanger,autoFightSnapshot,renderHeroCommands,queueAutoFight,renderCombatHistory,toggleCombatHistory,battleMessage,recordExpeditionBattle,normalizeExpeditionRun,editWaypoint,clearWaypoint,chooseWaypoint,currentWaypoint,waypointRoute,waypointCell,waypointSummary,saveWaypointNote,normalizeExploration,waypointMapHTML})',sand);
+g.startNewGame();g.startBattle(['slime','goblin']);const h29=g.state.party[0];heroTurn(h29);v29.setAutoFightStyle('basic');scheduled=[];
+const inv29=JSON.stringify(g.state.inventory),hp29=g.battle.enemies.map(e=>e.hp),mp29=h29.mp;
+assert(v29.toggleAutoFight());assert(g.battle.autoFight);assert(elements.get('auto-fight-toggle').textContent.includes('Stop'));
+assert.equal(scheduled.length,1);const stale29=scheduled[0];assert(v29.stopAutoFight());stale29();assert.deepEqual(Array.from(g.battle.enemies.map(e=>e.hp)),Array.from(hp29));
+assert.equal(h29.mp,mp29);assert.equal(JSON.stringify(g.state.inventory),inv29);
+assert(v29.toggleAutoFight());const next29=scheduled.at(-1);stale29();assert.equal(g.battle.mode,'main');next29();assert.equal(g.battle.mode,'resolving');assert(g.battle.enemies.some((e,i)=>e.hp<hp29[i]));assert.equal(h29.mp,mp29);assert.equal(JSON.stringify(g.state.inventory),inv29);
+v29.stopAutoFight();assert.equal(g.battle.autoFight,false);assert.equal(g.battle.mode,'resolving');assert(!elements.get('auto-fight-toggle').textContent.includes('Stop'));
+console.log('PASS: auto-fight basic attacks, no inventory or MP consumption, start/stop during resolution and stale callback isolation.');
+
+g.startNewGame();g.startBattle(['slime']);const cleric29=g.state.party[2],mage29=g.state.party[3],ally29=g.state.party[0];
+heroTurn(cleric29);ally29.hp=2;const heal29=v29.chooseAutoAction(cleric29,'tactical');assert(heal29.skill?.heal);assert.equal(heal29.index,0);
+ally29.hp=g.getHeroStats(ally29).maxHp;heroTurn(mage29);mage29.skills=['frostbolt','holy_spark'];mage29.mp=25;g.battle.enemies[0].hp=150;g.battle.enemies[0].maxHp=150;assert.equal(v29.chooseAutoAction(mage29,'tactical').skill.id,'frostbolt');
+g.battle.heroEffects[mage29.id].silence=2;assert.equal(v29.chooseAutoAction(mage29,'tactical').skill,null);
+g.battle.heroEffects[mage29.id].silence=0;mage29.mp=0;assert.equal(v29.chooseAutoAction(mage29,'tactical').skill,null);
+mage29.mp=25;scheduled=[];v29.toggleAutoFight();const hBefore29=g.battle.enemies[0].hp;scheduled.at(-1)();assert(g.battle.enemies[0].hp<hBefore29);assert(mage29.mp<25);
+console.log('PASS: tactical auto-fight chooses healing and weaknesses, obeys affordability and silence, and uses the normal spell executor.');
+
+g.startNewGame();g.startBattle(['goblin']);heroTurn(g.state.party[0]);scheduled=[];v29.toggleAutoFight();
+g.state.party[1].hp=1;scheduled.at(-1)();assert.equal(g.battle.autoFight,false);assert(g.battle.autoPause.includes('30%'));assert.equal(g.battle.mode,'main');
+scheduled=[];v29.toggleAutoFight();g.battle.enemies[0].charging=true;scheduled.at(-1)();assert(!g.battle.autoFight);assert(g.battle.autoPause.includes('charging'));
+scheduled=[];v29.toggleAutoFight();g.battle.enemies[0].yielding=true;scheduled.at(-1)();assert(!g.battle.autoFight);assert(g.battle.autoPause.includes('surrender'));
+scheduled=[];v29.toggleAutoFight();g.state.party[2].hp=0;scheduled.at(-1)();assert(!g.battle.autoFight);assert(g.battle.autoPause.includes('fallen'));
+scheduled=[];v29.toggleAutoFight();g.battle.round+=12;assert.match(v29.autoFightDanger(),/12 rounds/);v29.stopAutoFight();
+g.startNewGame();g.startBattle(['slime']);assert(!g.battle.autoFight);assert.equal(g.battle.autoStyle,'tactical');
+console.log('PASS: auto-fight pauses on newly critical health, KO, charged attacks, surrender or prolonged combat; resets per encounter.');
+
+for(let i=0;i<48;i++)v29.battleMessage('log '+i);assert.equal(g.battle.history.length,40);
+v29.toggleCombatHistory();assert(elements.get('combat-history-panel').innerHTML.includes('log 47'));assert(!elements.get('combat-history-panel').innerHTML.includes('log 0<'));
+v29.recordExpeditionBattle('escape');assert.equal(g.state.expedition.lastBattle.outcome,'escape');assert.equal(g.state.expedition.lastBattle.lines.length,40);
+const record29=JSON.parse(JSON.stringify(g.state));v29.normalizeExpeditionRun(record29);assert.equal(record29.expedition.lastBattle.lines.at(-1),'log 47');
+g.startNewGame();assert.equal(g.state.expedition.lastBattle,null);
+console.log('PASS: bounded combat history during and after encounters, per-save migration and isolated new-game history.');
+
+const grid29=g.floors[0].grid;let origin29,pair29;
+for(let y=1;y<19&&!pair29;y++)for(let x=1;x<18&&!pair29;x++)if(grid29[y][x]===0&&grid29[y][x+1]===0&&grid29[y][x+2]===0){origin29={x,y};pair29={x:x+2,y};}
+assert(origin29&&pair29);Object.assign(g.state,{...origin29,dir:1});
+const fog29=g.state.explored[0];for(const row of fog29)row.fill(false);
+for(let x=origin29.x;x<=pair29.x;x++)fog29[origin29.y][x]=true;
+const party29=JSON.stringify(g.state.party),steps29=g.state.stats.steps;
+assert(v29.editWaypoint(pair29.x,pair29.y));assert.deepEqual(JSON.parse(JSON.stringify(v29.currentWaypoint())),pair29);
+assert.equal(v29.waypointRoute().length,3);assert.match(v29.waypointSummary(),/2 steps.*East/);
+assert.equal(JSON.stringify(g.state.party),party29);assert.equal(g.state.stats.steps,steps29);assert.equal(g.state.x,origin29.x);
+assert(!v29.editWaypoint(-1,0));assert(!v29.editWaypoint(0,0));assert(v29.saveWaypointNote('Come back here'));
+assert.equal(g.state.exploration.notes['0:'+pair29.x+','+pair29.y],'Come back here');
+fog29[origin29.y][origin29.x+1]=false;assert.equal(v29.waypointRoute().length,0);assert.match(v29.waypointSummary(),/No explored open route/);
+fog29[origin29.y][origin29.x+1]=true;const tile29=grid29[origin29.y][origin29.x+1];grid29[origin29.y][origin29.x+1]=3;
+assert.equal(v29.waypointRoute().length,0);grid29[origin29.y][origin29.x+1]=tile29;
+Object.assign(g.state,pair29);assert.match(v29.waypointSummary(),/reached/);assert(v29.waypointMapHTML().includes('Come back here'));
+g.closeModal();assert(g.saveNamedGame('Waypoint test'));const wpSave29=g.readNamedSaves().find(s=>s.name==='Waypoint test');g.startNewGame();assert.equal(v29.currentWaypoint(),null);assert(g.restoreNamedGame(wpSave29.id));assert.deepEqual(JSON.parse(JSON.stringify(v29.currentWaypoint())),pair29);
+assert(v29.clearWaypoint());assert.equal(v29.currentWaypoint(),null);
+console.log('PASS: waypoints and notes, explored-only routing, blocked doors, no movement or stat changes, named save round trip.');
+
+const late29=g.createInitialState();late29.explored[7][1][1]=true;late29.exploration.notes={'7:1,1':'Deep floor note','8:1,1':'invalid'};late29.exploration.waypoints={'7':{x:1,y:1},'8':{x:1,y:1},'0':{x:1,y:1}};
+v29.normalizeExploration(late29);assert.equal(late29.exploration.notes['7:1,1'],'Deep floor note');assert.equal(late29.exploration.notes['8:1,1'],undefined);
+assert.deepEqual(JSON.parse(JSON.stringify(late29.exploration.waypoints)),{'7':{x:1,y:1}});
+delete late29.exploration.waypoints;v29.normalizeExploration(late29);assert.equal(Object.keys(late29.exploration.waypoints).length,0);
+console.log('PASS: B7F/B8F notes survive normalization; legacy and invalid waypoint fields are migrated safely.');
+
+// Take a complete ordinary battle through the same scheduled turn pipeline.
+g.startNewGame();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party[0].base.atk=500;scheduled=[];
+v29.setAutoFightStyle('basic');v29.toggleAutoFight();let turns29=0;
+while(g.battle&&scheduled.length&&turns29++<50)scheduled.shift()();
+assert.equal(g.battle,null);assert.equal(g.state.stats.wins,1);assert.equal(g.state.expedition.lastBattle.outcome,'win');
+assert(g.state.expedition.lastBattle.lines.some(l=>l.includes('attacks')));
+console.log('PASS: complete automated victory through real turn progression, XP/gold reward and last-encounter record.');

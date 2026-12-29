@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-29 • Current release: v2.8.0
+Last updated: 2026-12-29 • Current release: v2.9.0
 
 ## Design direction
 
@@ -33,6 +33,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.7.3 | Implemented | Explicit consumable targeting, save list opening at top, stable battle camera, 3D stairs, masonry and flagstones, wall occlusion |
 | 2.7.4 | Implemented | Cyan party halo, taller dungeon ceiling, unified Party & Gear navigation, pinned character stats and explicit upgrade bonuses |
 | 2.8 | Implemented (visual campaign playtest pending) | Eight unique dungeon materials, architectural detail, grounded fixtures, original painted creature portraits and guardian appearances |
+| 2.9 | Implemented (campaign playtest pending) | Cancellable basic/tactical auto-fight, turn-safe interruptions, current/last combat log, explored-only route guidance, per-floor waypoints and remote map notes |
 
 ## 1.7 — progression and spellcasting (implemented)
 
@@ -215,3 +216,12 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 - 26 original painted creatures and guardians appear in combat and the bestiary, including dungeon guardian portraits. SVG fallback if artwork cannot load.
 - Art generation brief: original dark-fantasy full-body creature illustrations in a five-by-five transparent square atlas, each individually readable and distinct, and a separate full-body Arch-Lich Malakor portrait. Optimized to WebP.
 - 69 automated regression groups pass; manual visual review and extended expedition playtesting remain appropriate.
+
+## 2.9 — tactical convenience and expedition navigation (implemented)
+
+- Encounter-local Auto-Fight [F] with Basic (ordinary attacks, no MP spent) and Tactical (heuristic affinity/kill/area damage, affordable learned spells, healing and cures as useful). Neither mode uses inventory, flees, or accepts surrender automatically; all actions go through the ordinary turn resolver and costs.
+- Stop immediately with button, F or Escape; already resolving actions still finish. Pause on the next hero turn when a hero newly drops to 30% HP or below or falls, a foe starts charging or offers surrender, or 12 rounds elapse. Explicitly restarting acknowledges current conditions; future new danger still pauses. Manual controls return upon stopping. Each new encounter begins manually.
+- Current combat log retains the latest 40 messages, newest first; last completed encounter is saved with the expedition, accessible in the Expedition Journal, including outcome and round count. Old saves have no fabricated history.
+- Click an explored walkable map square or use the destination selector to set a per-floor waypoint, including a quick Town gate destination after it is mapped. Pink route uses only explored walkable cells, never closed doors or a pending guardian as a through route; no movement, interaction, map reveal or safety guarantee. Route recalculates with position and layout. Distance and next compass direction appear beneath minimap. Waypoint notes can be edited remotely on the current floor.
+- Fix map note validation to preserve B7F and B8F annotations. Waypoints and last encounter record migrate safely and stay isolated in named saves.
+- 76 automated regression groups pass. Full human expedition and advanced auto-fight tuning remain pending.

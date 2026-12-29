@@ -1,5 +1,12 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Mad Overlord 2.9.0
+
+- Optional Basic/Tactical auto-fight with F and Escape controls, MP-aware action selection, no inventory spending, and automatic danger pauses.
+- Expand the in-combat log to 40 messages and save the last encounter in the Expedition Journal.
+- Add per-floor map waypoints, visible routes through explored open passages, distance/compass guidance, Town gate destination, remote waypoint notes and B7F/B8F note persistence.
+- 76 automated regression groups pass; maps, progression, balance and save compatibility preserved.
+
 Dec 29, 2026 — Sanctum of the Mad Overlord 2.8.0
 
 - Give all eight floors separate materials, wall reliefs, floor patterns and atmospheric lighting.

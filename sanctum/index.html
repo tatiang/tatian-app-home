@@ -287,7 +287,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.8.0 • Built Dec 29, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.9.0 • Built Dec 29, 2026</span>
       </div>
     </div>
 
@@ -358,6 +358,14 @@
             Encounter!
           </div>
 
+          <div class="flex flex-wrap justify-center items-center gap-2 w-full">
+            <label for="auto-fight-style" class="sr-only">Auto-fight strategy</label>
+            <select id="auto-fight-style" onchange="setAutoFightStyle(this.value)" class="nav-btn rounded px-2 py-1 text-xs" title="Tactical spends MP for useful attacks and healing; Basic attacks only. Neither uses inventory. Auto-fight pauses at your next turn for new critical health, fallen heroes, charging foes or surrender offers."><option value="tactical">Tactical (uses MP)</option><option value="basic">Basic (no MP)</option></select>
+            <button id="auto-fight-toggle" onclick="toggleAutoFight()" aria-pressed="false" class="nav-btn px-3 py-1 rounded text-xs font-bold">Auto-Fight [F]</button>
+            <button id="combat-history-toggle" onclick="toggleCombatHistory()" aria-expanded="false" aria-controls="combat-history-panel" class="nav-btn px-2 py-1 rounded text-xs">Combat Log</button>
+            <span id="auto-fight-status" class="text-xs text-amber-200 text-center"></span>
+          </div>
+          <div id="combat-history-panel" class="hidden glass-panel text-xs rounded p-2 max-h-[16vh] overflow-y-auto w-full max-w-2xl" aria-label="Recent combat log, newest first"></div>
           <div id="battle-commands" class="glass-panel rounded-xl p-2 flex flex-wrap items-center justify-center gap-2 max-w-2xl w-full max-h-[34vh] overflow-y-auto">
             <!-- Dynamically populated commands -->
           </div>
@@ -482,6 +490,7 @@
         <div class="relative rounded-lg overflow-hidden border border-amber-500/40 bg-black/80 shadow-inner">
           <canvas id="minimap-canvas" role="img" aria-label="Explored dungeon minimap" width="168" height="168" class="w-28 h-28 sm:w-32 sm:h-32 lg:w-44 lg:h-44 block cursor-pointer" onclick="openModal('map')"></canvas>
         </div>
+        <div id="waypoint-hud" class="hidden text-[10px] text-fuchsia-200 text-center lg:w-full max-w-[110px] lg:max-w-none" role="status"></div>
       </div>
 
       <div class="hidden lg:flex w-full flex-col gap-1 px-1" aria-label="Encounter pressure">
@@ -518,6 +527,7 @@
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-yellow-200 inline-block"></span> Tracked</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-teal-300 bg-yellow-200 inline-block"></span> Town gate [T]</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-cyan-300 rounded-full inline-block" style="box-shadow:0 0 3px #7de8ff"></span> Party</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 border border-fuchsia-300 rotate-45 inline-block"></span> Waypoint</div>
       </div>
     </aside>
   </div>
@@ -2020,7 +2030,7 @@ EXPLORATION_SITES.push(
  {id:'deep_choice',f:7,x:9,y:10,kind:'puzzle',title:'The Memory Prism',require:['tide_gate'],detail:'The restored tide gate activates the prism. Align its shards according to the inscription.',choices:['Violet then blue','Blue then violet','Shatter both shards'],answer:1,success:'The hidden memory is released; Dawnkeeper may be claimed at the Blacksmith.',opens:[[13,10],[14,10]],reward:['rune_dust',150]}
 );
 const EXPLORATION_COLORS={clue:'#cbd5e1',hazard:'#fb923c',puzzle:'#67e8f9',portal:'#c084fc',secret:'#a3e635',cache:'#facc15',trial:'#fb7185',shift:'#c4b5fd'};
-function newExplorationState(){return {seen:{},done:{},shift:{},notes:{}};}
+function newExplorationState(){return {seen:{},done:{},shift:{},notes:{},waypoints:{}};}
 function normalizeExploration(s){
  const old=s.exploration||{},fresh=newExplorationState();
  for(const key of Object.keys(fresh))if(old[key]&&typeof old[key]==='object'&&!Array.isArray(old[key]))fresh[key]={...old[key]};
@@ -2028,7 +2038,8 @@ function normalizeExploration(s){
  const ids=new Set(EXPLORATION_SITES.map(q=>q.id));
  for(const key of ['seen','done'])for(const id of Object.keys(fresh[key]))if(!ids.has(id)||fresh[key][id]!==true)delete fresh[key][id];
  for(const id of Object.keys(fresh.shift))if(id!=='eclipse_shift'||![0,1].includes(fresh.shift[id]))delete fresh.shift[id];
- for(const key of Object.keys(fresh.notes))if(!/^[0-5]:(?:[0-9]|1[0-9]),(?:[0-9]|1[0-9])$/.test(key)||typeof fresh.notes[key]!=='string')delete fresh.notes[key];else fresh.notes[key]=fresh.notes[key].slice(0,120);
+ for(const key of Object.keys(fresh.notes))if(!/^[0-7]:(?:[0-9]|1[0-9]),(?:[0-9]|1[0-9])$/.test(key)||typeof fresh.notes[key]!=='string')delete fresh.notes[key];else fresh.notes[key]=fresh.notes[key].slice(0,120);
+ for(const [f,p] of Object.entries(fresh.waypoints)){if(!/^[0-7]$/.test(f)||!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||p.x<0||p.y<0||p.x>=MAP_SIZE||p.y>=MAP_SIZE||!s.explored[Number(f)]?.[p.y]?.[p.x])delete fresh.waypoints[f];else fresh.waypoints[f]={x:p.x,y:p.y};}
  s.exploration=fresh;
 }
 function explorationDone(id,s=state){return !!s?.exploration?.done[id];}
@@ -2301,7 +2312,8 @@ function normalizeExpeditionRun(s){
   const f={};for(const k of ['fights','rounds','wins','retreats','hpLost','mpSpent','gold','supplies','camps','steps'])f[k]=Math.max(0,Math.floor(Number(value[k])||0));
   floors[key]=f;
  }
- s.expedition={floors,rests:Math.max(0,Math.floor(Number(raw.rests)||0)),recalls:Math.max(0,Math.floor(Number(raw.recalls)||0))};
+ const last=raw.lastBattle,validLast=last&&Number.isInteger(last.floor)&&last.floor>=0&&last.floor<FLOORS.length&&['win','escape','loss'].includes(last.outcome)&&Array.isArray(last.lines);
+ s.expedition={floors,lastBattle:validLast?{floor:last.floor,outcome:last.outcome,round:Math.max(1,Math.floor(Number(last.round)||1)),lines:last.lines.filter(l=>typeof l==='string').slice(-40).map(l=>l.slice(0,400))}:null,rests:Math.max(0,Math.floor(Number(raw.rests)||0)),recalls:Math.max(0,Math.floor(Number(raw.recalls)||0))};
 }
 function expeditionRecord(f=state.floor){
  return state.expedition.floors[f] ||= {fights:0,rounds:0,wins:0,retreats:0,hpLost:0,mpSpent:0,gold:0,supplies:0,camps:0,steps:0};
@@ -2312,6 +2324,7 @@ function expeditionResources(){
 function recordExpeditionBattle(outcome,gold=0){
  const before=battle?.expeditionStart;if(!before)return;
  const r=expeditionRecord(battle.challenge?.floor??state.floor),after=expeditionResources();r.fights++;r.rounds+=battle.round;r.wins+=outcome==='win'?1:0;r.retreats+=outcome==='escape'?1:0;
+ state.expedition.lastBattle={floor:battle.challenge?.floor??state.floor,outcome,round:battle.round,lines:battle.history.slice(-40).map(line=>String(line).slice(0,400))};
  r.hpLost+=Math.max(0,before.hp-after.hp);r.mpSpent+=Math.max(0,before.mp-after.mp);r.supplies+=Math.max(0,before.supplies-after.supplies);r.gold+=gold;
 }
 function campAvailable(){
@@ -2325,6 +2338,10 @@ function makeCamp(){
  for(const h of state.party)if(h.hp>0){const st=getHeroStats(h);h.hp=Math.min(st.maxHp,h.hp+Math.ceil(st.maxHp*pct));h.mp=Math.min(st.maxMp,h.mp+Math.ceil(st.maxMp*pct));}
  state.stepsSinceBattle=Math.min(encounterWindow().min-2,state.stepsSinceBattle+3);
  logJourney(FLOORS[state.floor].code+' — Camp used: one Health Potion.');updateHUD();saveGame(false);showJournal();return true;
+}
+function lastBattleHTML(){
+ const last=state.expedition.lastBattle;if(!last)return "";
+ return '<details class="glass-panel rounded-lg p-3"><summary class="font-display cursor-pointer text-amber-200">Last encounter · '+FLOORS[last.floor].code+' · '+({win:"Victory",escape:"Retreat",loss:"Defeat"}[last.outcome])+' · '+last.round+' rounds</summary><div class="max-h-64 overflow-y-auto mt-2">'+last.lines.slice().reverse().map(line=>'<p class="text-xs border-b border-white/10 py-1">'+escapeSaveText(line)+'</p>').join("")+'</div></details>';
 }
 function expeditionSummaryHTML(){
  return '<section class="glass-panel p-3 rounded-lg flex flex-col gap-2"><h3 class="font-display text-amber-200">Expedition report</h3><p class="text-xs text-zinc-300">Since v2.4 · net resource loss across battles, not total incoming damage. Town rests: '+state.expedition.rests+' · Town gate trips: '+state.expedition.recalls+'</p>'+Object.entries(state.expedition.floors).map(([f,r])=>'<div class="rounded bg-black/40 p-2 text-sm"><b>'+FLOORS[f].code+'</b> · '+r.steps+' steps · '+r.wins+'/'+r.fights+' victories · '+r.retreats+' retreats<br><span class="text-zinc-300">'+r.rounds+' rounds · −'+r.hpLost+' net HP · −'+r.mpSpent+' net MP · '+r.supplies+' supplies · +'+r.gold+'G · Camp '+(r.camps?'used':'available')+'</span></div>').join('')+'<button onclick="makeCamp()" class="nav-btn rounded p-2 text-left" '+(campAvailable()?'':'disabled')+'><b>Make camp</b><span class="block text-xs">At a stairway up or shrine, once per floor. Spend one Health Potion for '+Math.round(campFraction()*100)+'% HP/MP; no revival.</span></button></section>';
@@ -2508,7 +2525,7 @@ function showJournal() {
     <div class="glass-panel p-3 rounded-lg border border-amber-500/30"><div class="font-display font-bold text-amber-200">${d.label} • ${floor.code}</div>
       <p class="text-xs text-zinc-300 mt-1">${floorObjective()}</p>
       <div class="grid grid-cols-3 gap-2 mt-3 text-center"><div><b class="text-amber-200">${state.stats.steps}</b><div class="text-[10px] text-zinc-400">Steps</div></div><div><b class="text-amber-200">${state.stats.wins}</b><div class="text-[10px] text-zinc-400">Victories</div></div><div><b class="text-amber-200">${state.stats.discoveries}</b><div class="text-[10px] text-zinc-400">Discoveries</div></div></div></div>
-    ${expeditionSummaryHTML()}<button class="nav-btn rounded p-2" onclick="openCampaignReview()">Campaign review & achievements</button><label class="text-xs text-zinc-300 flex items-center justify-between">Combat animation speed <select onchange="setCombatPacing(this.value)" class="nav-btn px-3 py-2 rounded" aria-label="Combat speed"><option value="normal" ${combatPacing==='normal'?'selected':''}>Normal</option><option value="fast" ${combatPacing==='fast'?'selected':''}>Fast</option></select></label>
+    ${expeditionSummaryHTML()}${lastBattleHTML()}<button class="nav-btn rounded p-2" onclick="openCampaignReview()">Campaign review & achievements</button><label class="text-xs text-zinc-300 flex items-center justify-between">Combat animation speed <select onchange="setCombatPacing(this.value)" class="nav-btn px-3 py-2 rounded" aria-label="Combat speed"><option value="normal" ${combatPacing==='normal'?'selected':''}>Normal</option><option value="fast" ${combatPacing==='fast'?'selected':''}>Fast</option></select></label>
     <div class="glass-panel rounded-lg border border-teal-500/25 p-3"><h4 class="font-display text-sm font-bold text-teal-200">Dungeon contacts</h4><p class="text-xs text-zinc-300 mt-1">${Object.keys(state.living.met).length} encounters met · Reputation ${state.living.reputation>=0?'+':''}${state.living.reputation}</p><div class="flex flex-col gap-1 mt-2">${state.living.clues.length?state.living.clues.map(c=>`<p class="text-xs text-zinc-300 border-l-2 border-teal-500/40 pl-2">${escapeSaveText(c)}</p>`).join(''):'<p class="text-xs text-zinc-500">No contact clues yet.</p>'}</div></div>
     <div><h4 class="font-display text-sm font-bold text-amber-200 mb-2">Recent discoveries</h4><div class="flex flex-col gap-2">${state.journal.length?state.journal.map(entry=>`<div class="border-l-2 border-amber-500/40 pl-3 text-xs text-zinc-300">${escapeSaveText(entry)}</div>`).join(''):'<p class="text-xs text-zinc-400">No discoveries recorded yet.</p>'}</div></div></div>`;
 }
@@ -3491,6 +3508,99 @@ function markExplored() {
   observeExploration();
 }
 
+// Waypoints are per-floor, saved with the expedition, and may only be placed on
+// already mapped walkable cells. The route never moves the party or reveals fog.
+function waypointCell(f,x,y,s=state){
+ return Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<MAP_SIZE&&y<MAP_SIZE&&!!s.explored[f]?.[y]?.[x]&&[0,5,6,7,8,9].includes(FLOORS[f]?.grid[y]?.[x]);
+}
+function currentWaypoint(f=state.floor){const p=state.exploration.waypoints?.[f];return p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&!!state.explored[f]?.[p.y]?.[p.x]?p:null;}
+function waypointRoute(s=state,p=null){
+ const f=s.floor,target=p||s.exploration.waypoints?.[f];
+ if(!target||!waypointCell(f,target.x,target.y,s))return [];
+ const key=(x,y)=>y*MAP_SIZE+x,start=key(s.x,s.y),goal=key(target.x,target.y);
+ const parents=new Map([[start,null]]),queue=[start];
+ for(let i=0;i<queue.length&&!parents.has(goal);i++){
+  const k=queue[i],x=k%MAP_SIZE,y=Math.floor(k/MAP_SIZE);
+  for(const d of DIR_VEC){
+   const nx=x+d.x,ny=y+d.y,n=key(nx,ny);
+   if(!waypointCell(f,nx,ny,s)||parents.has(n))continue;
+   // Never route *through* a pending guardian tile, even though it is walkable.
+   if(FLOORS[f].grid[ny][nx]===9&&FLOORS[f].guardian&&!s.defeatedGuardians?.[f]&&n!==goal)continue;
+   parents.set(n,k);queue.push(n);
+  }
+ }
+ if(!parents.has(goal))return [];
+ const route=[];for(let k=goal;k!==null;k=parents.get(k))route.unshift({x:k%MAP_SIZE,y:Math.floor(k/MAP_SIZE)});
+ return route;
+}
+function waypointLabel(f,x,y){
+ const note=state.exploration.notes[f+':'+x+','+y];
+ if(note)return note;
+ if(atTownReturnPoint(f,x,y))return 'Town gate';
+ const t=FLOORS[f].grid[y][x];
+ if(t===5&&!state.openedChests[f+':'+x+','+y])return 'Unopened chest';
+ if(t===6)return 'Shrine';
+ if(t===7||t===9)return guardianPending(f)?'Guardian':'Down stairs';
+ if(t===8)return 'Up stairs';
+ const site=explorationAt(f,x,y);if(explorationMarker(site))return site.title;
+ return 'Map square';
+}
+function waypointSummary(){
+ const p=currentWaypoint();if(!p)return '';
+ const route=waypointRoute();
+ if(state.x===p.x&&state.y===p.y)return 'Waypoint reached: ('+p.x+', '+p.y+')';
+ if(!route.length)return 'Waypoint ('+p.x+', '+p.y+') · No explored open route';
+ const d=DIR_VEC.find(v=>v.x===route[1].x-state.x&&v.y===route[1].y-state.y);
+ return (route.length-1)+' steps to waypoint · Next: '+({N:'North',E:'East',S:'South',W:'West'}[d?.label]||d?.label);
+}
+function editWaypoint(x,y){
+ if(!questCanAct()||!document.getElementById('town-screen').classList.contains('hidden'))return false;
+ if(!waypointCell(state.floor,x,y))return false;
+ state.exploration.waypoints ||= {};state.exploration.waypoints[state.floor]={x,y};saveGame(false);updateHUD();openModal('map');return true;
+}
+function clearWaypoint(){
+ if(!questCanAct()||!state.exploration.waypoints?.[state.floor])return false;
+ delete state.exploration.waypoints[state.floor];saveGame(false);updateHUD();openModal('map');return true;
+}
+function chooseWaypoint(value){
+ const match=/^(\d{1,2}),(\d{1,2})$/.exec(value||'');if(!match)return false;
+ return editWaypoint(Number(match[1]),Number(match[2]));
+}
+function mapWaypointClick(event){
+ const rect=event.currentTarget.getBoundingClientRect(),x=Math.floor((event.clientX-rect.left)/rect.width*MAP_SIZE),y=Math.floor((event.clientY-rect.top)/rect.height*MAP_SIZE);
+ if(!editWaypoint(x,y)){const el=document.getElementById('waypoint-feedback');if(el)el.textContent='Choose an explored, walkable square.';}
+}
+function saveWaypointNote(value){
+ const p=currentWaypoint();if(!questCanAct()||!p||!document.getElementById('town-screen').classList.contains('hidden'))return false;
+ const note=String(value??document.getElementById('waypoint-note')?.value??'').trim().slice(0,120),key=state.floor+':'+p.x+','+p.y;
+ if(note)state.exploration.notes[key]=note;else delete state.exploration.notes[key];
+ saveGame(false);updateHUD();openModal('map');return true;
+}
+function waypointMapHTML(){
+ const p=currentWaypoint(),f=state.floor,gate=townReturnPoint(f),editable=document.getElementById('town-screen').classList.contains('hidden');
+ if(!editable)return '';
+ const choices=[];
+ for(let y=0;y<MAP_SIZE;y++)for(let x=0;x<MAP_SIZE;x++)if(waypointCell(f,x,y)){
+  const label=waypointLabel(f,x,y);choices.push({x,y,label,special:label!=='Map square'});
+ }
+ choices.sort((a,b)=>Number(b.special)-Number(a.special)||a.y-b.y||a.x-b.x);
+ const options=choices.map(q=>'<option value="'+q.x+','+q.y+'" '+(p?.x===q.x&&p?.y===q.y?'selected':'')+'>'+escapeSaveText('('+q.x+', '+q.y+') · '+q.label)+'</option>').join('');
+ return '<section class="glass-panel rounded-lg p-3 w-full max-w-xl flex flex-col gap-2"><h4 class="font-display text-fuchsia-200 text-base">Waypoint</h4><p class="text-xs text-zinc-300">Tap an explored walkable square, or choose a destination. The route updates as you move; it will not open doors, move the party or reveal unexplored rooms.</p><div class="flex flex-wrap gap-2"><label class="sr-only" for="waypoint-select">Waypoint destination</label><select id="waypoint-select" class="nav-btn rounded p-2 text-xs flex-1 min-w-0" onchange="chooseWaypoint(this.value)"><option value="">Choose mapped square…</option>'+options+'</select><button onclick="editWaypoint('+gate.x+','+gate.y+')" '+(waypointCell(f,gate.x,gate.y)?'':'disabled')+' class="nav-btn rounded px-2 text-xs">Town gate</button>'+(p?'<button onclick="clearWaypoint()" class="nav-btn rounded px-2 text-xs">Clear</button>':'')+'</div><p id="waypoint-feedback" class="text-sm text-fuchsia-200" role="status">'+escapeSaveText(waypointSummary()||'No waypoint selected')+'</p>'+(p?'<form onsubmit="saveWaypointNote();return false" class="flex flex-wrap gap-2"><label for="waypoint-note" class="text-xs text-zinc-300 w-full">Note at waypoint ('+p.x+', '+p.y+')</label><input id="waypoint-note" maxlength="120" value="'+escapeSaveText(state.exploration.notes[f+':'+p.x+','+p.y]||'')+'" class="nav-btn rounded p-2 text-xs flex-1 min-w-0" placeholder="Optional note"><button class="gold-btn rounded px-3 text-xs" type="submit">Save note</button></form>':'')+'</section>';
+}
+function drawWaypointRoute(mctx,cell){
+ const p=currentWaypoint();if(!p)return;
+ const route=waypointRoute();
+ mctx.save();mctx.strokeStyle='#f0abfc';mctx.lineWidth=Math.max(1,cell*.13);
+ if(route.length>1){
+  mctx.beginPath();mctx.moveTo((route[0].x+.5)*cell,(route[0].y+.5)*cell);
+  for(const v of route.slice(1))mctx.lineTo((v.x+.5)*cell,(v.y+.5)*cell);
+  mctx.globalAlpha=.80;mctx.stroke();mctx.globalAlpha=1;
+ }
+ const x=(p.x+.5)*cell,y=(p.y+.5)*cell,r=cell*.43;
+ mctx.strokeStyle='#f0abfc';mctx.lineWidth=Math.max(1.5,cell*.14);mctx.beginPath();mctx.moveTo(x,y-r);mctx.lineTo(x+r,y);mctx.lineTo(x,y+r);mctx.lineTo(x-r,y);mctx.closePath();mctx.stroke();
+ mctx.restore();
+}
+
 function drawMinimap(targetCanvas, fullMode = false) {
   const mctx = targetCanvas.getContext('2d');
   const w = targetCanvas.width;
@@ -3541,6 +3651,7 @@ function drawMinimap(targetCanvas, fullMode = false) {
     }
   }
 
+  drawWaypointRoute(mctx,cell);
   // Player arrow
   const px = (state.x + 0.5) * cell;
   const py = (state.y + 0.5) * cell;
@@ -3580,6 +3691,7 @@ function updateHUD() {
   document.getElementById('threat-meter').style.width=(pressure*100)+'%';
   document.getElementById('threat-label').textContent=pressure>.74?'Danger close':pressure>.3?'Uneasy':'Quiet';
   drawMinimap(document.getElementById('minimap-canvas'));
+  const routeStatus=document.getElementById('waypoint-hud');if(routeStatus){routeStatus.textContent=waypointSummary();routeStatus.classList.toggle('hidden',!currentWaypoint());}
   renderPartyStrip();
 }
 
@@ -3906,9 +4018,10 @@ function openModal(type) {
   if (type === 'map') {
     title.textContent = `${FLOORS[state.floor].name} — Explored Map`;
     body.innerHTML = `<div class="flex flex-col items-center gap-3">
-      <canvas id="full-map-canvas" width="480" height="480" class="rounded-lg border border-amber-500/40 bg-black w-72 h-72 sm:w-96 sm:h-96"></canvas>
+      <canvas id="full-map-canvas" width="480" height="480" aria-label="Explored map. Click an explored square to set a waypoint; use the destination selector for keyboard access." role="img" onclick="mapWaypointClick(event)" class="rounded-lg border border-amber-500/40 bg-black w-72 h-72 sm:w-96 sm:h-96 max-w-full cursor-crosshair"></canvas>
       <div class="text-xs text-zinc-400">Gold: <span class="text-amber-300 font-bold">${state.gold}G</span> • 20 × 20 • ${eclipseDark()?'Darkness limits automatic mapping to your current square':'Unexplored rooms remain hidden'}</div>
-      <div class="text-xs text-zinc-300 text-center">i Inscription · ! Hazard · ? Puzzle · ↔ Mirror · S Secret · ◆ Cache · X Trial · ↕ Shifting passage · gold square with teal border: town gate (T) · cyan circle: party · corner dot: map note</div>
+      <div class="text-xs text-zinc-300 text-center">i Inscription · ! Hazard · ? Puzzle · ↔ Mirror · S Secret · ◆ Cache · X Trial · ↕ Shifting passage · gold square with teal border: town gate (T) · cyan circle: party · corner dot: map note · pink diamond: waypoint</div>
+      ${waypointMapHTML()}
       <button onclick="openExplorationJournal()" class="nav-btn px-4 py-2 rounded text-sm">Exploration & Map Notes</button>
     </div>`;
     drawMinimap(document.getElementById('full-map-canvas'), true);
@@ -4298,7 +4411,7 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
   battle={
     challenge,expeditionStart:expeditionResources(),isBoss,eventId,guardianFloor,livingEncounter,questTrial,explorationTrial,roaming,round:1,turnPrepared:false,token:0,
     enemies:enemyIds.map((id,i)=>makeEnemy(id,i,false,i===eliteIndex||challenge?.modifier==='elite'&&i===0,challenge?.floor??state.floor)),
-    turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,relicUses:{},seenSpecies:new Set(),mode:'main',history:[],opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
+    turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,relicUses:{},seenSpecies:new Set(),mode:'main',history:[],historyOpen:false,autoFight:false,autoStyle:'tactical',autoGeneration:0,autoPending:null,autoPause:'',opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
 
   };
   if(challenge?.modifier==="warded")for(const e of battle.enemies)e.magicWard=true;
@@ -4323,13 +4436,134 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
 function battleMessage(message) {
   if(!battle)return;
   battle.history.push(message);
-  battle.history=battle.history.slice(-6);
+  battle.history=battle.history.slice(-40);
+  renderCombatHistory();
   document.getElementById('battle-log').textContent=message;
 }
 function scheduleBattle(fn,ms=360) {
   const ref=battle,token=ref?.token;
   setTimeout(()=>{if(battle===ref&&battle?.token===token)fn();},combatPacing==='fast'?Math.round(ms*.42):ms);
 }
+// Auto-fight belongs to this encounter only. It delegates to the ordinary action
+// executor, never changes combat timing rules, consumes no inventory, and can be
+// stopped even while an enemy or an animation is resolving.
+function autoFightSnapshot(){
+ return {round:battle.round,hp:Object.fromEntries(state.party.map(h=>[h.id,h.hp/getHeroStats(h).maxHp])),charging:new Set(visibleEnemies().filter(e=>e.charging).map(e=>e.uid)),yielding:new Set(visibleEnemies().filter(e=>e.yielding).map(e=>e.uid))};
+}
+function renderAutoFight(){
+ const el=document.getElementById('auto-fight-toggle'),select=document.getElementById('auto-fight-style'),status=document.getElementById('auto-fight-status');
+ if(!battle||!el)return;
+ const active=!!battle.autoFight;
+ el.textContent=active?'Stop Auto [F]':'Auto-Fight [F]';el.setAttribute('aria-pressed',String(active));el.classList.toggle('gold-btn',active);el.classList.toggle('nav-btn',!active);
+ if(select){select.value=battle.autoStyle||'tactical';select.disabled=active;}
+ if(status)status.textContent=active?(battle.autoStyle==='basic'?'Basic attacks · no MP or items':'Tactical · skills and MP, no items'):(battle.autoPause||'No items used automatically');
+}
+function setAutoFightStyle(value){
+ if(battle&&!battle.autoFight&&['basic','tactical'].includes(value))battle.autoStyle=value;
+}
+function stopAutoFight(reason=''){
+ if(!battle)return false;
+ battle.autoFight=false;battle.autoGeneration=(battle.autoGeneration||0)+1;battle.autoPending=null;battle.autoPause=reason;
+ renderAutoFight();
+ if(currentHero()&&battle.mode==='main')renderHeroCommands(currentHero());
+ if(reason)battleMessage('Auto-fight paused: '+reason);
+ return true;
+}
+function toggleAutoFight(){
+ if(!battle)return false;
+ if(battle.autoFight)return stopAutoFight();
+ if(currentHero()&&!['main','enemy','resolving'].includes(battle.mode))cancelBattleChoice();
+ battle.autoFight=true;battle.autoStyle=battle.autoStyle||'tactical';battle.autoGeneration=(battle.autoGeneration||0)+1;battle.autoPause='';battle.autoBaseline=autoFightSnapshot();
+ renderAutoFight();
+ if(currentHero()&&battle.mode==='main')renderHeroCommands(currentHero());
+ return true;
+}
+function autoFightDanger(){
+ const old=battle.autoBaseline,now=autoFightSnapshot();
+ if(now.round>=old.round+12)return '12 rounds elapsed. Review the battle.';
+ for(const h of state.party){
+  const prev=old.hp[h.id],next=now.hp[h.id];
+  if(prev>0&&next<=0)return h.name+' has fallen.';
+  if(prev>.30&&next<=.30)return h.name+' is below 30% HP.';
+ }
+ for(const e of visibleEnemies()){
+  if(e.charging&&!old.charging.has(e.uid))return e.name+' is charging a special attack.';
+  if(e.yielding&&!old.yielding.has(e.uid))return e.name+' offers surrender.';
+ }
+ // Record the last observed state so a healed hero can trigger a new warning.
+ battle.autoBaseline={...now,round:old.round};
+ return '';
+}
+// Estimate the normal attack formula without random rolls. This is selection
+// logic only; the actual attack, mitigation, combo and costs are authoritative.
+function autoDamageEstimate(hero,sk,enemy){
+ const st=getHeroStats(hero),magic=sk?.stat==='mag',base=magic?st.mag:st.atk,defense=magic?enemy.res:enemy.def;
+ const type=damageType(hero,sk),power=sk?sk.power*1.12*(sk.target==='all_enemies'?.82:1):1.23;
+ const row=magic?1:hero.row==='front'?1.13:.84;
+ const rear=!magic&&enemy.row==='back'&&visibleEnemies().some(e=>e.row==='front')&&hero.role!=='Rogue'?.78:1;
+ const combo=enemy.effects?.frozen>0?(type==='blunt'?1.35:type==='fire'?1.25:1):1;
+ const effect=battle.heroEffects[hero.id]||{},chance=Math.max(.45,Math.min(.99,(magic?.99:.93)+(st.spd-enemy.spd)*.003-(effect.blind>0?.25:0)));
+ return Math.max(2,(base*power-defense*.55)*row*rear*damageMultiplier(enemy,type)*combo*(enemy.guarding?.65:1)*(magic&&enemy.magicWard?.60:1)*(sk?.target==='all_enemies'&&formationCover(enemy)?.75:1)*(effect.fear>0?.8:1))*(sk?.hits||1)*chance*(1+.55*Math.min(.75,(st.crit+(sk?.critBonus||0))/100));
+}
+function chooseAutoAction(hero,style){
+ const enemies=visibleEnemies(),st=getHeroStats(hero);
+ const damageScore=(sk,e)=>{
+  const dmg=autoDamageEstimate(hero,sk,e),actual=Math.min(e.hp,dmg);
+  return actual+(dmg>=e.hp?Math.min(25,e.maxHp*.18)+8:0)+(e.charging?Math.min(15,actual*.2):0);
+ };
+ let best={skill:null,index:enemies[0]?.uid,score:-Infinity};
+ const consider=(skill,index,score)=>{if(score>best.score)best={skill,index,score};};
+ for(const e of enemies)consider(null,e.uid,damageScore(null,e));
+ if(style==='basic')return best;
+ for(const id of combatSkills(hero)){
+  const sk=SKILLS[id];if(hero.mp<sk.mp||heroSilenced(hero,sk))continue;
+  const cost=sk.mp*(hero.mp<st.maxMp*.35?1.05:.48);
+  if(sk.power){
+   if(sk.target==='all_enemies')consider(sk,0,enemies.reduce((sum,e)=>sum+damageScore(sk,e),0)-cost);
+   else for(const e of enemies){
+    const stun=id==='shield_bash'?(e.boss?.2:.55):(e.boss?sk.bossStunChance:sk.stunChance)||0;
+    const interrupt=e.charging?(stun+(id==='silencing_word'&&e.novaMagic!==false?.35:0))*22:0;
+    consider(sk,e.uid,damageScore(sk,e)+interrupt-cost);
+   }
+  }else if(sk.heal||sk.reviveAll||sk.cure){
+   const amount=Math.floor((st[sk.stat]||st.mag)*(sk.heal||0));
+   const healScore=h=>{
+    if(h.hp<=0)return sk.reviveAll?80+amount*.6:0;
+    const max=getHeroStats(h).maxHp,ratio=h.hp/max,missing=max-h.hp;
+    const heal=Math.min(missing,amount);
+    return (ratio<.6?heal*(ratio<.3?2.6:1.55):ratio<.82?heal*.6:0)+(sk.cure&&(h.poison||Object.values(battle.heroEffects[h.id]||{}).some(v=>v>0))?14:0);
+   };
+   if(sk.target==='all_allies')consider(sk,0,state.party.reduce((s,h)=>s+healScore(h),0)-cost);
+   else for(let i=0;i<state.party.length;i++)consider(sk,i,healScore(state.party[i])-cost);
+  }
+ }
+ return best;
+}
+function queueAutoFight(){
+ const ref=battle,generation=ref.autoGeneration,token=ref.token;
+ if(ref.autoPending===token)return;
+ ref.autoPending=token;
+ scheduleBattle(()=>{
+  if(battle!==ref||!ref.autoFight||ref.autoGeneration!==generation||ref.token!==token)return;
+  ref.autoPending=null;
+  if(!canHeroChoose('main'))return;
+  const danger=autoFightDanger();if(danger){stopAutoFight(danger);return;}
+  const hero=currentHero(),action=chooseAutoAction(hero,ref.autoStyle);
+  if(!action||action.index===undefined){stopAutoFight('No valid action.');return;}
+  ref.selectedSkill=action.skill;
+  executeHeroAction(action.index);
+ },440);
+}
+function renderCombatHistory(){
+ const panel=document.getElementById('combat-history-panel'),toggle=document.getElementById('combat-history-toggle');
+ if(!battle||!panel)return;
+ panel.classList.toggle('hidden',!battle.historyOpen);toggle?.setAttribute('aria-expanded',String(!!battle.historyOpen));
+ if(battle.historyOpen){
+  panel.innerHTML=battle.history.slice().reverse().map(line=>'<p class="py-1 border-b border-white/10">'+escapeSaveText(line)+'</p>').join('');
+ }
+}
+function toggleCombatHistory(){if(!battle)return;battle.historyOpen=!battle.historyOpen;renderCombatHistory();}
+
 function currentHero() {
   const turn=battle?.turnQueue[0];
   return turn?.side==='hero'?state.party.find(h=>h.id===turn.id&&h.hp>0):null;
@@ -4341,6 +4575,7 @@ function canHeroChoose(...modes) {
 function visibleEnemies(){return battle?.enemies.filter(e=>e.hp>0)||[];}
 function renderBattle() {
   if (!battle) return;
+  renderAutoFight();renderCombatHistory();
   document.getElementById('ctb-bar').innerHTML = `<span class="text-[10px] text-zinc-400 shrink-0">R${battle.round}</span>`+battle.turnQueue.slice(0,8).map((u,i)=>`
     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${u.side==='hero'?'bg-amber-900/60 text-amber-200 border border-amber-400/50':'bg-rose-950/70 text-rose-200 border border-rose-500/40'} ${i===0?'ring-1 ring-amber-300':'opacity-75'}">${escapeSaveText(u.name)}</span>`).join('');
   const visible=visibleEnemies();
@@ -4406,6 +4641,7 @@ function advanceTurn() {
 }
 function renderHeroCommands(hero) {
   const box=document.getElementById('battle-commands'),icon=CLASS_TEMPLATES[hero.role]?.icon||'⚔️';
+  if(battle.autoFight){box.innerHTML='<span class="text-xs text-amber-200">'+escapeSaveText(hero.name)+' · Auto-fight selecting action…</span>';queueAutoFight();return;}
   box.innerHTML=`
     <span class="font-display text-xs text-amber-300 font-bold flex items-center gap-1"><span>${icon}</span><span>${escapeSaveText(hero.name)}</span></span>
     <button onclick="cmdAttack()" title="${DAMAGE_LABELS[damageType(hero,null)]} damage" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Attack [A]</button>
@@ -4601,7 +4837,7 @@ function executeHeroAction(index) {
 function cmdTactics(){
   if(!canHeroChoose('main'))return;
   battle.mode='tactics';
-  document.getElementById('battle-commands').innerHTML=`<div class="text-left text-xs text-zinc-200 w-full p-1"><b class="text-amber-200">Tactics</b><p>Weaknesses amplify damage by 35%; resistances reduce it by 30%. Rear enemies protected by front enemies resist frontal physical strikes; rogues bypass this. On B3F and below, rear enemies also take 25% less area damage while a front-line defender lives. Defend or Protect to reduce damage and counter physical attacks.</p><p class="mt-1">${Object.values(STATUS_INFO).map(st=>'<b class="'+st.color+'">'+st.name+'</b>: '+escapeSaveText(st.desc)).join(' · ')}</p></div><button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>`;
+  document.getElementById('battle-commands').innerHTML=`<div class="text-left text-xs text-zinc-200 w-full p-1"><b class="text-amber-200">Tactics</b><p>Weaknesses amplify damage by 35%; resistances reduce it by 30%. Rear enemies protected by front enemies resist frontal physical strikes; rogues bypass this. On B3F and below, rear enemies also take 25% less area damage while a front-line defender lives. Defend or Protect to reduce damage and counter physical attacks.</p><p class="mt-1"><b>Auto-fight [F]:</b> Basic uses normal attacks; Tactical chooses affordable attacks, healing and cures. Neither uses consumables. Stops at the next hero turn for newly critical HP (30% or below), fallen heroes, charged attacks, surrender offers or after 12 rounds. Stop any time with F or Escape; an action already underway resolves normally.</p><p class="mt-1">${Object.values(STATUS_INFO).map(st=>'<b class="'+st.color+'">'+st.name+'</b>: '+escapeSaveText(st.desc)).join(' · ')}</p></div><button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>`;
 }
 function cmdProtect(){
   if(!canHeroChoose('main'))return;
@@ -5556,7 +5792,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.8.0</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.9.0</p>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;
@@ -5707,7 +5943,10 @@ window.addEventListener('keydown', e => {
 
   // Battle keyboard shortcuts. Every command checks the current actor and mode.
   if (battle) {
-    if (e.repeat || battle.mode==='enemy' || battle.mode==='resolving') return;
+    if(e.repeat)return;
+    if(k==='f'){toggleAutoFight();return;}
+    if(battle.autoFight){if(k==='escape')stopAutoFight();return;}
+    if (battle.mode==='enemy' || battle.mode==='resolving') return;
     if (k==='escape') {cancelBattleChoice();return;}
     if(battle.mode==='main'){
       if(k==='a')cmdAttack();else if(k==='s')cmdSkills();else if(k==='i')cmdItems();else if(k==='d')cmdDefend();else if(k==='r')cmdFlee();else if(k==='p')cmdProtect();else if(k==='y')acceptSurrender();else if(k==='?')cmdTactics();

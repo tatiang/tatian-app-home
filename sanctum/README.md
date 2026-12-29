@@ -32,7 +32,9 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.8.0 (2026-12-29): eight floor-specific dungeon materials and architecture, grounded environmental fixtures and open-door arches, 26 original painted creature portraits in battle and bestiary, and painted guardians in exploration. Existing saves and gameplay remain compatible.
+v2.9.0 (2026-12-29): optional Basic and Tactical Auto-Fight [F], stop and automatic danger pauses, reviewable combat log, per-floor map waypoints and route guidance, editable notes on previously mapped squares. Existing saved games migrate safely.
+
+Previous: v2.8.0 (2026-12-29): eight floor-specific dungeon materials and architecture, grounded environmental fixtures and open-door arches, 26 original painted creature portraits in battle and bestiary, and painted guardians in exploration. Existing saves and gameplay remain compatible.
 
 Previous: v2.7.4 (2026-12-29): unified Party & Gear window (C for overview, I for equipment), shared hero selection and pinned current stats during progression, cyan party ring with faint glow, higher ceiling with no overhead flagstone grid. Existing saves remain compatible.
 
