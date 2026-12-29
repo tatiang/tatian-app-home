@@ -32,7 +32,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v2.7.2 (2026-12-28): high-resolution oak/iron doors, Academy spell info and explicit retraining, companion roster in Party with immediate activation choice, pre-auto-equip relic reveal, Epic/Legendary discovery flare, free repeatable town gate at each floor’s upward stairs (T). Guild standing discounts inn stays rather than recall fees. Existing saves remain compatible.
+v2.7.3 (2026-12-28): explicit character selection for consumables, save manager opens at the top, settled dungeon camera through combat, original world-space stairs and floor/ceiling stonework, detailed masonry and stone shrine. Existing saves remain compatible.
 
 v2.7.1 (2026-12-27): full calculated damage on killing blows, consistent recessed-door raycasting, glowing party marker on maps and no exploration prompts during combat. Save compatibility unchanged.
 

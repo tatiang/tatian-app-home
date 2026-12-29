@@ -693,3 +693,31 @@ g.startNewGame();g.state.gold=1000;g.openTownHub('forge');v23.setPresentation('a
 assert(v22.identifyRelic('sealed_ash'));assert.equal(elements.get('modal-title').textContent,'Relic identified');assert(elements.get('modal-body').innerHTML.includes(v22.items[revealed272].name));assert(elements.get('modal-body').innerHTML.includes('Auto-equip will consider it only after'));assert.equal(JSON.stringify(g.state.party.map(h=>h.equip)),gearBefore272);assert.equal(itemQty(revealed272),1);assert.equal(v272.flushAutoGear().length,0);g.closeModal();assert.equal(itemQty(revealed272)+g.state.party.filter(h=>Object.values(h.equip).includes(revealed272)).length,1);
 v23.setPresentation('autoEquip',false);elements.get('rare-find').classList.add('hidden');g.addItemToInventory('frost_staff');assert(elements.get('rare-find').classList.contains('hidden'));v272.awardLoot('frost_staff');assert(!elements.get('rare-find').classList.contains('hidden'));assert(elements.get('rare-find').innerHTML.includes('Epic discovery'));assert(elements.get('rare-find').innerHTML.includes('rare-burst'));v23.setPresentation('motion','reduced');v272.awardLoot('frost_staff');assert(elements.get('rare-find').innerHTML.includes('still'));v23.setPresentation('motion','system');assert.equal(v272.door.width,512);
 console.log('PASS: reveal before auto-equip, preserved item ownership, Epic reward flare only on discovery, reduced-motion alternative and high-resolution door texture.');
+
+// v2.7.3 — choosing a field item does not consume it or use the gear-tab hero.
+const v273=vm.runInContext('({chooseFieldItem,applyFieldItem,cancelFieldItem,renderSaveManager,settleDungeonCamera,projectSurface,drawStoneStair,stone:TEX_STONE,camera:()=>[camX,camY,camAngle,bobPhase],moveCamera:()=>{camX-=.7;camY+=.2;camAngle+=.3;bobPhase=1;}})',sand);
+g.startNewGame();g.openModal('inventory');const pack273=elements.get('modal-body'),p273=g.state.party;
+p273[2].hp=1;pack273.scrollTop=240;const potion273=itemQty('hp_potion'),firstHp273=p273[0].hp;
+assert(v273.chooseFieldItem('hp_potion'));assert(pack273.innerHTML.includes('Choose a character'));assert(pack273.innerHTML.includes(p273[2].name));assert.equal(itemQty('hp_potion'),potion273);assert.equal(pack273.scrollTop,0);
+assert(!v273.applyFieldItem(0));assert.equal(itemQty('hp_potion'),potion273);
+v273.cancelFieldItem();assert.equal(pack273.scrollTop,240);assert(!v273.applyFieldItem(2));assert(v273.chooseFieldItem('hp_potion'));assert(v273.applyFieldItem(2));assert(p273[2].hp>1);assert.equal(p273[0].hp,firstHp273);assert.equal(itemQty('hp_potion'),potion273-1);assert(!v273.applyFieldItem(2));
+for(const [id,index,prop,value] of [['mp_potion',3,'mp',0],['antidote',1,'poison',2],['revive_elixir',0,'hp',0]]){
+ g.addItemToInventory(id);p273[index][prop]=value;const qty=itemQty(id);assert(v273.chooseFieldItem(id));assert.equal(itemQty(id),qty);assert(v273.applyFieldItem(index));assert.notEqual(p273[index][prop],value);assert.equal(itemQty(id),qty-1);
+}
+assert(v273.chooseFieldItem('hp_potion'));g.closeModal();assert(!v273.applyFieldItem(2));
+console.log('PASS: explicit target on field potions, mana, antidote and revival; cancel, invalid targets, duplicate clicks and pack scroll.');
+g.startNewGame();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party[2].hp=1;const battlePotion273=itemQty('hp_potion');
+g.cmdItems();g.useBattleItem('hp_potion');assert.equal(g.battle.mode,'item_target');assert(elements.get('battle-commands').innerHTML.includes(g.state.party[2].name));assert.equal(itemQty('hp_potion'),battlePotion273);g.applyBattleItem(0);assert.equal(itemQty('hp_potion'),battlePotion273);g.applyBattleItem(2);assert.equal(itemQty('hp_potion'),battlePotion273-1);
+heroTurn(g.state.party[0]);g.cmdItems();const smoke273=itemQty('smoke_bomb');g.useBattleItem('smoke_bomb');assert(g.battle);assert.equal(itemQty('smoke_bomb'),smoke273);assert(elements.get('battle-commands').innerHTML.includes('entire party'));g.applyBattleItem(0);assert.equal(g.battle,null);assert.equal(itemQty('smoke_bomb'),smoke273-1);
+console.log('PASS: combat target choice with one eligible hero and explicit whole-party Smoke Bomb confirmation.');
+g.startNewGame();g.openModal('save');pack273.scrollTop=600;g.closeModal();g.openModal('save');assert.equal(pack273.scrollTop,0);assert(pack273.innerHTML.includes('Save current game'));pack273.scrollTop=250;v273.renderSaveManager();assert.equal(pack273.scrollTop,0);
+console.log('PASS: save manager opens at top after scroll and re-render.');
+g.startNewGame();Object.assign(g.state,{x:8,y:9,dir:0});v273.settleDungeonCamera();const position273=()=>[g.state.floor,g.state.x,g.state.y,g.state.dir];const expectedPos273=position273(),expectedCamera273=Array.from(v273.camera());
+v273.moveCamera();g.startBattle(['slime']);assert.deepEqual(Array.from(v273.camera()),expectedCamera273);assert.deepEqual(position273(),expectedPos273);
+g.endBattle(true);g.renderDungeon(500);assert.deepEqual(Array.from(v273.camera()),expectedCamera273);assert.deepEqual(position273(),expectedPos273);
+v273.moveCamera();g.startBattle(['slime']);g.escapeBattle('Retreat');g.renderDungeon(500);assert.deepEqual(Array.from(v273.camera()),expectedCamera273);assert.deepEqual(position273(),expectedPos273);
+console.log('PASS: combat starts and ends at the exact current tile, with no residual interpolation on victory or retreat.');
+const stairView273={ox:2.5,oy:1.5,dx:-1,dy:0,w:320,h:240,horizon:120};assert.equal(v273.stone.width,256);assert(v273.drawStoneStair(ctx,stairView273,g.floors[0].grid,1,1,true,Array(320).fill(3)));
+assert(v273.drawStoneStair(ctx,{...stairView273,ox:17.5,oy:16.5,dx:0,dy:1},g.floors[0].grid,17,17,false));
+const clipped273=v273.projectSurface([[2,1,0],[3,1,0],[3,2,0],[2,2,0]],stairView273);assert(clipped273===null||clipped273.flat().every(Number.isFinite));
+console.log('PASS: original high-resolution stone, both world-space stair types and finite near-plane projection.');

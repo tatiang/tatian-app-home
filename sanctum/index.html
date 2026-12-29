@@ -92,6 +92,8 @@
       80% { transform: translate(4px, 3px); }
     }
     .shake { animation: shake 0.28s ease-in-out; }
+    @keyframes combatImpact {0%,100%{box-shadow:inset 0 0 0 transparent}35%{box-shadow:inset 0 0 22px rgba(180,95,62,.25)}}
+    .combat-impact{animation:combatImpact .22s ease-out}
 
     /* Effects live outside the rerendered cards so each target keeps its animation. */
     #target-fx-layer { position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden; }
@@ -261,7 +263,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Mad Overlord</span>
         <span id="hud-floor" class="text-[11px] uppercase tracking-widest text-amber-400/80 font-semibold">B1F • The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v2.7.2 • Built Dec 28, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v2.7.3 • Built Dec 28, 2026</span>
       </div>
     </div>
 
@@ -2230,7 +2232,7 @@ function finishChallenge(result){
  const d=battle.challenge,record=challengeRecord(d.id);recordExpeditionBattle(result==='win'?'win':result==='escape'?'escape':'loss',result==='win'&&!record.claimed?d.gold:0);
  let message=d.name+' — '+(result==='win'?'Victory':result==='escape'?'Retreated':'Party fallen');
  if(result==='win'){record.wins++;if(!record.claimed){record.claimed=true;state.gold+=d.gold;awardLoot(d.loot);message+=' · First-clear reward: '+d.gold+'G, '+itemNameWithRarity(ITEMS[d.loot]);}}
- document.getElementById('battle-overlay').classList.add('hidden');battle=null;logJourney(message);
+ document.getElementById('battle-overlay').classList.add('hidden');battle=null;settleDungeonCamera();logJourney(message);
  if(result==='loss'){showEndScreen(false);return;}
  battleEndGuardUntil=Date.now()+500;
  openTownHub('guild');showMessage(message,4200);
@@ -2711,47 +2713,36 @@ function showMessage(text, duration = 2600) {
    ============================================================================ */
 const canvas = document.getElementById('dungeon-canvas');
 const ctx = canvas.getContext('2d');
-const texSize = 64;
-
-function makeTexture(drawFn) {
-  const c = document.createElement('canvas');
-  c.width = texSize; c.height = texSize;
-  const tctx = c.getContext('2d');
-  drawFn(tctx);
-  return c;
+const texSize = 256;
+function textureRandom(initial){
+ let seed=initial>>>0;return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 }
-
-const TEX_STONE = makeTexture(t => {
-  t.fillStyle = '#4a4e54';
-  t.fillRect(0, 0, 64, 64);
-  for (let row = 0; row < 4; row++) {
-    const y = row * 16;
-    const off = (row % 2) * 16;
-    for (let col = -1; col < 3; col++) {
-      const x = col * 32 + off;
-      const shade = 65 + Math.floor(Math.random() * 28);
-      t.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade + 5})`;
-      t.fillRect(x + 1, y + 1, 30, 14);
-      t.fillStyle = `rgba(255,255,255,0.06)`;
-      t.fillRect(x + 1, y + 1, 30, 2);
-      t.fillStyle = `rgba(0,0,0,0.22)`;
-      t.fillRect(x + 1, y + 13, 30, 2);
-    }
+function makeTexture(drawFn){
+ const c=document.createElement('canvas');c.width=c.height=texSize;
+ const t=c.getContext('2d');t.scale(4,4);drawFn(t);return c;
+}
+// Hand-cut limestone: staggered blocks, recessed mortar, chips, veins and mineral stains.
+const TEX_STONE=makeTexture(t=>{
+ const rand=textureRandom(19431);
+ t.fillStyle='#28292b';t.fillRect(0,0,64,64);
+ for(let row=0;row<4;row++){
+  const y=row*16,off=row%2*16;
+  for(let col=-1;col<3;col++){
+   const x=col*32+off,shade=70+Math.floor(rand()*24);
+   t.save();t.beginPath();t.moveTo(x+.7,y+2);t.lineTo(x+2,y+.7);t.lineTo(x+29.9,y+.6);t.lineTo(x+31.3,y+2.3);t.lineTo(x+31.4,y+13.5);t.lineTo(x+29.7,y+15.3);t.lineTo(x+1.7,y+15.1);t.lineTo(x+.5,y+13.6);t.closePath();t.clip();
+   const g=t.createLinearGradient(x,y,x+15,y+16);
+   g.addColorStop(0,'rgb('+(shade+18)+','+(shade+17)+','+(shade+12)+')');g.addColorStop(.2,'rgb('+shade+','+(shade+1)+','+(shade-1)+')');g.addColorStop(.85,'rgb('+(shade-12)+','+(shade-10)+','+(shade-9)+')');g.addColorStop(1,'#37383a');
+   t.fillStyle=g;t.fillRect(x,y,32,16);
+   for(let j=0;j<200;j++){t.fillStyle=rand()<.53?'#080a0b22':'#f1ead91c';t.fillRect(x+rand()*32,y+rand()*16,.14+rand()*.8,.11+rand()*.5);}
+   for(let j=0;j<7;j++){let xx=x+rand()*32,yy=y+rand()*16;t.strokeStyle='#c3beb115';t.lineWidth=.16;t.beginPath();t.moveTo(xx,yy);t.lineTo(xx+2+rand()*4,yy+(rand()-.5)*3);t.stroke();}
+   if(rand()<.33){let xx=x+5+rand()*22;t.strokeStyle='#24252788';t.lineWidth=.27;t.beginPath();t.moveTo(xx,y+1);t.lineTo(xx-1.2,y+4);t.lineTo(xx+1.3,y+6.7);t.lineTo(xx+.5,y+10);t.stroke();}
+   t.restore();
   }
-  for (let i = 0; i < 120; i++) {
-    t.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.05)';
-    t.fillRect(Math.random() * 64, Math.random() * 64, 2, 2);
-  }
+ }
 });
-
-const TEX_MOSS = makeTexture(t => {
-  t.drawImage(TEX_STONE, 0, 0);
-  for (let i = 0; i < 95; i++) {
-    const x = Math.random() * 64;
-    const y = 20 + Math.random() * 44;
-    t.fillStyle = Math.random() > 0.35 ? 'rgba(54, 98, 56, 0.55)' : 'rgba(34, 68, 38, 0.6)';
-    t.fillRect(x, y, 2 + Math.random() * 3, 2 + Math.random() * 3);
-  }
+const TEX_MOSS=makeTexture(t=>{
+ const rand=textureRandom(8082);t.drawImage(TEX_STONE,0,0,64,64);
+ for(let i=0;i<680;i++){const x=rand()*64,y=20+rand()*44;if(rand()>(y/64)**1.6)continue;const r=.25+rand()*1.2;t.fillStyle=['#243c27aa','#3c5a35a0','#68804c88','#9aa05b40'][Math.floor(rand()*4)];t.beginPath();t.ellipse(x,y,r,r*.57,rand()*Math.PI,0,Math.PI*2);t.fill();}
 });
 
 // High-resolution, recessed oak door, complete with masonry, iron hinges and latch.
@@ -2859,6 +2850,139 @@ function doorRayHit(grid,x,y,ox,oy,rx,ry,entry,exit,entrySide){
     ?{dist:depth,side:axis}:null;
 }
 
+function settleDungeonCamera(){
+ if(!state)return;
+ camX=state.x+.5;camY=state.y+.5;camAngle=angleToTarget(state.dir);bobPhase=0;
+}
+// Project genuine world-space geometry using the same camera as the raycaster.
+// Clip at the near plane rather than leaving huge or inverted polygons behind the eye.
+function projectSurface(points,view){
+ const {ox,oy,dx,dy,w,h,horizon}=view;
+ let vertices=points.map(([x,y,z])=>({depth:(x-ox)*dx+(y-oy)*dy,side:-(x-ox)*dy+(y-oy)*dx,z}));
+ const near=.12,clipped=[];
+ for(let i=0;i<vertices.length;i++){
+  const a=vertices[i],b=vertices[(i+1)%vertices.length],ia=a.depth>=near,ib=b.depth>=near;
+  if(ia)clipped.push(a);
+  if(ia!==ib){const k=(near-a.depth)/(b.depth-a.depth);clipped.push({depth:near,side:a.side+(b.side-a.side)*k,z:a.z+(b.z-a.z)*k});}
+ }
+ if(clipped.length<3)return null;
+ const p=clipped.map(v=>[w*.5+w*v.side/(1.32*v.depth),horizon+h*(.5-v.z)/v.depth]);
+ if(p.every(v=>v[0]<0)||p.every(v=>v[0]>w)||p.every(v=>v[1]<0)||p.every(v=>v[1]>h))return null;
+ return p;
+}
+function surfacePath(ctx,points,view){
+ const p=projectSurface(points,view);if(!p)return false;
+ ctx.beginPath();ctx.moveTo(...p[0]);p.slice(1).forEach(v=>ctx.lineTo(...v));ctx.closePath();return true;
+}
+function fillSurface(ctx,points,view,color,outline=null,wallDepth=null){
+ if(wallDepth){
+  const p=projectSurface(points,view);if(!p)return false;
+  const left=Math.max(0,Math.floor(Math.min(...p.map(v=>v[0])))),right=Math.min(view.w,Math.ceil(Math.max(...p.map(v=>v[0]))));
+  // Face depth varies across a polygon. Interpolate reciprocal depth along
+  // its projected edges to conservatively test the nearest point per column.
+  const projected=points.map(([x,y])=>{const d=(x-view.ox)*view.dx+(y-view.oy)*view.dy;return {d,x:view.w*.5+view.w*(-(x-view.ox)*view.dy+(y-view.oy)*view.dx)/(1.32*d)};});
+  const fallback=Math.max(.12,Math.min(...projected.map(v=>v.d)));
+  ctx.save();ctx.beginPath();let span=-1,visible=false;
+  for(let col=left;col<=right;col++){
+   let d=Infinity;
+   for(let i=0;i<projected.length;i++){
+    const a=projected[i],b=projected[(i+1)%projected.length];
+    if(a.d<.12||b.d<.12||a.x===b.x)continue;
+    const k=(col+.5-a.x)/(b.x-a.x);
+    if(k>=0&&k<=1)d=Math.min(d,1/((1-k)/a.d+k/b.d));
+   }
+   const pass=col<right&&(Number.isFinite(d)?d:fallback)<=wallDepth[col]+.035;
+   if(pass&&span<0)span=col;
+   if(!pass&&span>=0){ctx.rect(span,0,col-span,view.h);span=-1;visible=true;}
+  }
+  if(!visible){ctx.restore();return false;}ctx.clip();
+ }
+ const drawn=surfacePath(ctx,points,view);
+ if(drawn){ctx.fillStyle=color;ctx.fill();if(outline){ctx.strokeStyle=outline;ctx.lineWidth=.7;ctx.stroke();}}
+ if(wallDepth)ctx.restore();return drawn;
+}
+function stoneShade(hex,offset,depth,ceiling=false){
+ const n=parseInt(hex.slice(1),16),light=Math.max(.38,1-depth*.095);
+ const rgb=[n>>16&255,n>>8&255,n&255].map((v,i)=>Math.max(0,Math.min(255,Math.round((v+offset+(ceiling?1:3-i))*light))));
+ return 'rgb('+rgb.join(',')+')';
+}
+function drawFlagstones(ctx,view,floor,low){
+ // Slabs are tied to map coordinates; they slide in perspective with movement,
+ // rather than acting like a flat screen overlay. Walls mask their hidden parts.
+ const r=7,cx=Math.floor(view.ox),cy=Math.floor(view.oy);
+ for(let y=Math.max(0,cy-r);y<=Math.min(MAP_SIZE-1,cy+r);y++){
+  for(let x=Math.max(0,cx-r);x<=Math.min(MAP_SIZE-1,cx+r);x++){
+   const d=(x+.5-view.ox)*view.dx+(y+.5-view.oy)*view.dy;
+   if(d<-1.5||d>7.8)continue;
+   const t=floor.grid[y][x];if(t===1||t===2)continue;
+   const variance=((x*73+y*157+x*y*17)&15)-7;
+   for(const z of [0,1]){
+    const base=z?floor.ceilColor:floor.floorColor;
+    const split=low||z?1:2;
+    for(let j=0;j<split;j++){
+     const l=x+j/split+.018,r=x+(j+1)/split-.018,top=y+.018,bottom=y+.982;
+     fillSurface(ctx,[[l,top,z],[r,top,z],[r,bottom,z],[l,bottom,z]],view,stoneShade(base,(z?17:29)+variance+(j?3:-1),Math.max(0,d),!!z),stoneShade(base,z?4:7,Math.max(0,d),!!z));
+    }
+   }
+  }
+ }
+}
+function stairApproach(grid,x,y){
+ const passable=v=>![undefined,1,2,3,4].includes(grid[y+v.y]?.[x+v.x]);
+ // Choose a stable approach from an adjacent passage. The stair itself is
+ // visible from all sides and does not change navigation geometry.
+ return DIR_VEC.find(passable)||DIR_VEC[2];
+}
+function drawStoneStair(ctx,view,grid,x,y,up,wallDepth=null){
+ const approach=stairApproach(grid,x,y),fx=-approach.x,fy=-approach.y,rx=-fy,ry=fx;
+ const point=(side,depth,z)=>[x+.5+rx*side+fx*depth,y+.5+ry*side+fy*depth,z];
+ const plane=(l,r,a,b,z)=>[point(l,a,z),point(r,a,z),point(r,b,z),point(l,b,z)];
+ const depth=(x+.5-view.ox)*view.dx+(y+.5-view.oy)*view.dy;
+ if(depth < -1.2||depth>7.5)return false;
+ const shade=(n)=>stoneShade('#504b46',n,Math.max(0,depth));
+ // A stone rim frames the stairwell. Downward steps are clipped to the actual
+ // opening in the floor so nothing floats above the stone or spills outside.
+ fillSurface(ctx,plane(-.45,.45,-.46,.46,0),view,shade(5),shade(-19),wallDepth);
+ if(!up){
+  const opening=plane(-.34,.34,-.34,.36,.003);
+  if(!surfacePath(ctx,opening,view))return false;
+  ctx.save();ctx.fillStyle='#0b0b0d';ctx.fill();ctx.clip();
+ }
+ const faces=[];
+ const add=(pts,color)=>{const d=pts.reduce((sum,p)=>sum+(p[0]-view.ox)*view.dx+(p[1]-view.oy)*view.dy,0)/pts.length;faces.push({pts,color,d});};
+ const count=6,start=-.38,step=.76/count,wide=up?.37:.33;
+ for(let i=0;i<count;i++){
+  const a=start+i*step,b=a+step,z=up?.075+i*.105:-.012-i*.023,prev=up?Math.max(0,z-.105):Math.min(0,z+.023);
+  add(plane(-wide,wide,a,b,z),shade(35-i*2));
+  // Lit, slightly worn nosing makes individual treads readable.
+  add(plane(-wide,wide,a,a+step*.13,z+.001),shade(49-i*2));
+  add([point(-wide,a,prev),point(wide,a,prev),point(wide,a,z),point(-wide,a,z)],shade(-1-i*2));
+  if(up){
+   add([point(-wide,a,0),point(-wide,b,0),point(-wide,b,z),point(-wide,a,z)],shade(-11));
+   add([point(wide,b,0),point(wide,a,0),point(wide,a,z),point(wide,b,z)],shade(-18));
+  }
+ }
+ faces.sort((a,b)=>b.d-a.d);
+ for(const f of faces)fillSurface(ctx,f.pts,view,f.color,shade(-20),wallDepth);
+ if(!up)ctx.restore();
+ return true;
+}
+// Short masonry coping on both sides of a descending stair opening. Its
+// raised faces are occluded by walls, while the well itself is drawn below.
+function drawStairCoping(ctx,view,grid,x,y,wallDepth){
+ const a=stairApproach(grid,x,y),fx=-a.x,fy=-a.y,rx=-fy,ry=fx;
+ const p=(s,d,z)=>[x+.5+rx*s+fx*d,y+.5+ry*s+fy*d,z];
+ const depth=(x+.5-view.ox)*view.dx+(y+.5-view.oy)*view.dy;
+ if(depth<-.8||depth>7)return;
+ const shade=n=>stoneShade('#514a43',n,Math.max(0,depth));
+ for(const [l,r] of [[-.46,-.34],[.34,.46]]){
+  const near=-.37,far=.43,z=.14;
+  fillSurface(ctx,[p(l,near,0),p(r,near,0),p(r,near,z),p(l,near,z)],view,shade(-1),shade(-20),wallDepth);
+  fillSurface(ctx,[p(l,near,0),p(l,far,0),p(l,far,z),p(l,near,z)],view,shade(-9),shade(-20),wallDepth);
+  fillSurface(ctx,[p(r,near,0),p(r,far,0),p(r,far,z),p(r,near,z)],view,shade(-9),shade(-20),wallDepth);
+  fillSurface(ctx,[p(l,near,z),p(r,near,z),p(r,far,z),p(l,far,z)],view,shade(29),shade(-10),wallDepth);
+ }
+}
 function renderDungeon(time,targetCanvas=canvas,preview=false) {
   if (!state) return;
   const ctx=targetCanvas.getContext('2d');
@@ -2903,6 +3027,12 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
   const planeY = dirX * 0.66;
   const flicker = calm?.94:0.94 + Math.sin(time * 0.008) * 0.04 + Math.sin(time * 0.023) * 0.02;
 
+  const view={ox:camX,oy:camY,dx:dirX,dy:dirY,w,h,horizon};
+  drawFlagstones(ctx,view,floor,presentation.quality==='low');
+  // Architectural stair wells belong to the dungeon floor, never to a billboard.
+  for(let y=0;y<grid.length;y++)for(let x=0;x<grid[y].length;x++){
+   const t=grid[y][x];if(t===7&&!guardianPending())drawStoneStair(ctx,view,grid,x,y,false);
+  }
   zBuffer = new Array(w);
 
   // Raycast walls
@@ -2972,7 +3102,13 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
     ctx.fillRect(x, drawStart, 1, lineHeight);
   }
 
-  // Collect billboard sprites (Chests, Shrines, Stairs, Boss)
+  // Raised stairs occlude the wall behind them but not closer walls.
+  for(let y=0;y<grid.length;y++)for(let x=0;x<grid[y].length;x++){
+   if(grid[y][x]===8)drawStoneStair(ctx,view,grid,x,y,true,zBuffer);
+   else if(grid[y][x]===7&&!guardianPending())drawStairCoping(ctx,view,grid,x,y,zBuffer);
+  }
+
+  // Collect billboard sprites (Chests, Shrines, Boss)
   const sprites = [];
   for (let y = 0; y < grid.length; y++) {
     for (let x = 0; x < grid[y].length; x++) {
@@ -2987,8 +3123,6 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
         sprites.push({ x: x + 0.5, y: y + 0.5, type: 'shrine' });
       } else if ((t===7||t===9)&&guardianPending()) {
         sprites.push({x:x+.5,y:y+.5,type:'boss'});
-      } else if (t === 7 || t === 8) {
-        sprites.push({ x: x + 0.5, y: y + 0.5, type: t === 7 ? 'down' : 'up' });
       }
     }
   }
@@ -3008,11 +3142,19 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
     const size = Math.abs(Math.floor(h / transformY));
     const midY = horizon;
 
-    const zIdx = Math.max(0, Math.min(w - 1, screenX));
-    if (transformY > zBuffer[zIdx] + 0.1) continue;
-
-    const alpha = Math.max(0.15, Math.min(1, 1 - transformY / 7.5));
-    ctx.save();
+    const left=Math.max(0,Math.floor(screenX-size*.65)),right=Math.min(w,Math.ceil(screenX+size*.65));
+    if(right<=left)continue;
+    // Clip every visible strip against wall depth, not just the sprite centre.
+    ctx.save();ctx.beginPath();
+    let span=-1,visible=false;
+    for(let col=left;col<=right;col++){
+      const pass=col<right&&transformY<=zBuffer[col]+.08;
+      if(pass&&span<0)span=col;
+      if(!pass&&span>=0){ctx.rect(span,0,col-span,h);span=-1;visible=true;}
+    }
+    if(!visible){ctx.restore();continue;}
+    ctx.clip();
+    const alpha = Math.max(0.22, Math.min(1, 1 - transformY / 9));
     ctx.globalAlpha = alpha;
 
     if(s.type==='feature'){
@@ -3068,27 +3210,18 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
       ctx.fillStyle='#23150b';ctx.beginPath();ctx.ellipse(.475,.51,.028,.035,0,0,Math.PI*2);ctx.fill();ctx.fillRect(.46,.52,.03,.08);
       ctx.restore();
     } else if (s.type === 'shrine') {
-      const glow = ctx.createRadialGradient(screenX, midY, 2, screenX, midY, size * 0.4);
-      glow.addColorStop(0, 'rgba(56, 189, 248,'+(calm?.70:.64+.18*Math.sin(time*.003))+')');
-      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(screenX, midY, size * 0.4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillRect(screenX - size * 0.12, midY + size * 0.15, size * 0.24, size * 0.25);
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(screenX, midY + size * 0.06, size * 0.11, 0, Math.PI * 2); ctx.fill();
-    } else if (s.type === 'down' || s.type === 'up') {
-      const sw = size * 0.42, sh = size * 0.45;
-      ctx.fillStyle = s.type === 'down' ? '#1e1b2e' : '#163c40';
-      ctx.fillRect(screenX - sw / 2, midY + size * 0.05, sw, sh * 0.65);
-      ctx.strokeStyle = s.type === 'down' ? '#a78bfa' : '#5eead4';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(screenX - sw / 2, midY + size * 0.05, sw, sh * 0.65);
-      ctx.fillStyle = '#fff';
-      ctx.font = `bold ${Math.max(10, Math.floor(size * 0.14))}px Cinzel, serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(s.type === 'down' ? '▼' : '▲', screenX, midY + size * 0.24);
-      if(s.type==='up'){ctx.fillStyle='#fef08a';ctx.font='bold '+Math.max(7,Math.floor(size*.063))+'px sans-serif';ctx.fillText('TOWN GATE',screenX,midY+size*.11);}
+      ctx.save();ctx.translate(screenX,midY+size*.35);ctx.scale(size*.48,size*.48);
+      const oval=(x,y,rx,ry,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();};
+      oval(0,.21,.48,.095,'#08090b99');
+      const rock=ctx.createLinearGradient(-.42,0,.4,0);rock.addColorStop(0,'#33383a');rock.addColorStop(.3,'#85837a');rock.addColorStop(.65,'#5a5e5a');rock.addColorStop(1,'#282c2e');
+      ctx.fillStyle=rock;ctx.fillRect(-.36,.04,.72,.14);oval(0,.04,.36,.10,'#89867c');
+      ctx.fillStyle=rock;ctx.beginPath();ctx.moveTo(-.19,.02);ctx.lineTo(-.12,-.44);ctx.lineTo(.12,-.44);ctx.lineTo(.19,.02);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#9d9784';ctx.lineWidth=.016;ctx.beginPath();ctx.moveTo(-.1,-.4);ctx.lineTo(-.13,-.03);ctx.stroke();
+      ctx.fillStyle=rock;ctx.beginPath();ctx.moveTo(-.42,-.46);ctx.quadraticCurveTo(-.36,-.24,0,-.23);ctx.quadraticCurveTo(.36,-.24,.42,-.46);ctx.closePath();ctx.fill();
+      oval(0,-.47,.42,.12,'#a39c8c');oval(0,-.47,.35,.085,'#344d4c');
+      const water=ctx.createLinearGradient(0,-.55,0,-.38);water.addColorStop(0,'#75b7b0');water.addColorStop(.7,'#396e77');water.addColorStop(1,'#214147');oval(0,-.46,.31,.067,water);
+      ctx.strokeStyle='#b4e3d8';ctx.lineWidth=.012;ctx.beginPath();ctx.ellipse(-.02,-.46,.20,.035,0,.2,Math.PI*1.35);ctx.stroke();
+      ctx.restore();
     } else if (s.type === 'boss') {
       const glow = ctx.createRadialGradient(screenX, midY - size * 0.05, 4, screenX, midY - size * 0.05, size * 0.52);
       const guardianTint=MONSTERS[floor.guardian].color;const pulse=calm?.72:.68+.14*Math.sin(time*.003);
@@ -3496,6 +3629,7 @@ function isModalClosed() {
 }
 
 function closeModal() {
+  fieldItemChoice=null;
   document.getElementById('modal-overlay').classList.add('hidden');
   if(identificationReview){
     const review=identificationReview;identificationReview=null;
@@ -3511,6 +3645,7 @@ let selectedSpellHero=0;
 let partyEquipPicker = null; // { heroId, slot }
 
 function openModal(type) {
+  fieldItemChoice=null;
   if(identificationReview?.state===state&&!isModalClosed())return;
   if (type !== 'save' && !state) return;
   if (type !== 'save' && !document.getElementById('title-screen').classList.contains('hidden')) return;
@@ -3525,6 +3660,7 @@ function openModal(type) {
   if (type === 'save') {
     title.textContent = 'Saved Games';
     renderSaveManager();
+    body.scrollTop=0;
     return;
   }
 
@@ -3675,7 +3811,7 @@ function openModal(type) {
             </div>
             <div class="shrink-0">
               ${isEquip ? `<button onclick="equipItem(${selectedInvHero}, '${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Equip</button>` : ''}
-              ${it.type === 'consumable' && (it.healHp || it.healMp || it.cure || it.revive) ? `<button onclick="useConsumableOut(${selectedInvHero}, '${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Use</button>` : ''}
+              ${it.type === 'consumable' && (it.healHp || it.healMp || it.cure || it.revive) ? `<button onclick="chooseFieldItem('${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Use</button>` : ''}
             </div>
           </div>`;
         }).join('');
@@ -3757,11 +3893,32 @@ function unequipItem(heroIdx, slot) {
   renderPartyStrip();
 }
 
-function useConsumableOut(heroIdx, itemId) {
-  if(battle)return;
-  const hero=state.party[heroIdx],item=ITEMS[itemId];
-  if(!usableItemOn(item,hero)||!removeItemFromInventory(itemId)){showMessage('This item is not needed by that hero.',1800);return;}
-  applyConsumable(item,hero);playSfx('heal');saveGame(false);openModal('inventory');renderPartyStrip();
+// The inventory hero tab selects equipment only; consumables always require
+// a separate character choice, even if only one hero is eligible.
+let fieldItemChoice=null;
+function itemTargetStatus(h){
+ const st=getHeroStats(h);
+ return h.hp+'/'+st.maxHp+' HP · '+h.mp+'/'+st.maxMp+' MP'+(h.hp<=0?' · Fallen':'')+(h.poison?' · Poisoned':'');
+}
+function chooseFieldItem(id){
+ const item=ITEMS[id];
+ if(!state||battle||isModalClosed()||document.getElementById('modal-title').textContent!=='Inventory & Equipment'||item?.type!=='consumable'||item.flee||!qtyItem(id))return false;
+ const body=document.getElementById('modal-body');
+ fieldItemChoice={state,id,scroll:body.scrollTop||0};
+ document.getElementById('modal-title').textContent='Use '+item.name;
+ body.innerHTML='<div class="max-w-2xl mx-auto flex flex-col gap-3"><p class="text-base text-zinc-200">'+escapeSaveText(item.desc)+'</p><h3 class="font-display text-amber-200">Choose a character</h3>'+state.party.map((h,i)=>'<button onclick="applyFieldItem('+i+')" '+(usableItemOn(item,h)?'':'disabled')+' class="nav-btn p-3 rounded-lg text-left flex flex-wrap justify-between items-center gap-2"><b>'+escapeSaveText(h.name)+'</b><span class="text-sm text-zinc-300">'+itemTargetStatus(h)+(usableItemOn(item,h)?'':' · Not needed')+'</span></button>').join('')+'<button class="gold-btn rounded px-4 py-2 self-start" onclick="cancelFieldItem()">Cancel · Back to pack</button></div>';
+ body.scrollTop=0;return true;
+}
+function cancelFieldItem(){
+ const choice=fieldItemChoice;fieldItemChoice=null;openModal('inventory');if(choice?.state===state)document.getElementById('modal-body').scrollTop=choice.scroll;
+}
+function applyFieldItem(index){
+ const choice=fieldItemChoice,hero=state?.party[index],item=ITEMS[choice?.id];
+ if(!choice||choice.state!==state||battle||isModalClosed()||document.getElementById('modal-title').textContent!=='Use '+item?.name||!usableItemOn(item,hero)||!removeItemFromInventory(choice.id))return false;
+ fieldItemChoice=null;
+ const oldHp=hero.hp,oldMp=hero.mp,wasPoisoned=!!hero.poison;
+ applyConsumable(item,hero);heroRecoveryEffect(hero,oldHp,oldMp,wasPoisoned);playSfx('heal');saveGame(false);openModal('inventory');document.getElementById('modal-body').scrollTop=choice.scroll;renderPartyStrip();
+ showMessage('Used '+item.name+' on '+hero.name+'.',2200);return true;
 }
 
 /* ============================================================================
@@ -3845,11 +4002,13 @@ function heroRecoveryEffect(hero, oldHp, oldMp, wasPoisoned=false) {
 }
 
 function triggerShake() {
+  // Shake only the combat command panel's border, never the first-person view.
+  // Individual damage/heal FX already animate above their targets.
   if(reducedMotion())return;
-  const wrap = document.getElementById('viewport-wrap');
-  wrap.classList.remove('shake');
-  void wrap.offsetWidth;
-  wrap.classList.add('shake');
+  const box=document.getElementById('battle-overlay');
+  box.classList.remove('combat-impact');
+  void box.offsetWidth;
+  box.classList.add('combat-impact');
 }
 
 function damageType(hero,skill){return SKILL_TYPES[skill?.id]||(skill?.stat==='mag'?'arcane':WEAPON_TYPES[ITEMS[hero.equip.weapon]?.baseId||hero.equip.weapon]||(ITEMS[hero.equip.weapon]?.trait==='ignite'?'slash':'blunt'));}
@@ -3944,6 +4103,9 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
   const assistance=questBossAssistance();
   battle.turnQueue=buildTurnQueue();
   if(battle.opener!=='normal')battle.turnQueue=battle.turnQueue.filter(u=>u.side===(battle.opener==='ambush'?'enemy':'hero'));
+  // A walking encounter can begin before the next animation frame. Draw the
+  // actual arrival square now, so no unfinished movement resumes after combat.
+  settleDungeonCamera();renderDungeon(0,canvas,true);
   document.getElementById('battle-overlay').classList.remove('hidden');
   updateContextPrompt(); // Remove exploration prompts before displaying combat controls.
   battleMessage(isBoss?MONSTERS[enemyIds[0]].name+' challenges the party! Prepare for a prolonged battle.':livingEncounter?livingEncounter.title+' — combat begins!':eventId?'The challenge awakens its guardians!':battle.opener==='ambush'?'Ambush! Enemies act first.':battle.opener==='surprise'?'Surprise! The party acts first.':'Monsters approach the party!');
@@ -4088,15 +4250,16 @@ function useBattleItem(itemId) {
   if(!canHeroChoose('items'))return;
   const item=ITEMS[itemId];
   if(!item||!battleItems().some(e=>e.id===itemId))return;
-  if(item.flee){if(battle.isBoss){battleMessage('The guardian seals the exits!');return;}removeItemFromInventory(itemId);escapeBattle('You vanish in a cloud of smoke!');return;}
+  if(item.flee){if(battle.isBoss){battleMessage('The guardian seals the exits!');return;}battle.selectedItem=itemId;battle.mode='item_target';battleMessage('Smoke Bomb affects the entire party, not one hero.');document.getElementById('battle-commands').innerHTML='<button onclick="applyBattleItem(0)" class="gold-btn px-3 py-2 rounded">[1] Escape with entire party</button><button onclick="cmdItems()" class="nav-btn px-3 py-2 rounded">Back</button>';return;}
   if(!state.party.some(h=>usableItemOn(item,h))){battleMessage('No valid target for '+item.name+'.');return;}
   battle.selectedItem=itemId;battle.mode='item_target';
   battleMessage('Choose who receives '+item.name+'.');
-  document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="applyBattleItem(${i})" ${usableItemOn(item,h)?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${escapeSaveText(h.name)} <span class="opacity-70">${h.hp}/${getHeroStats(h).maxHp} HP</span></button>`).join('')+'<button onclick="cmdItems()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back</button>';
+  document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="applyBattleItem(${i})" ${usableItemOn(item,h)?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${escapeSaveText(h.name)} <span class="opacity-70">${itemTargetStatus(h)}</span></button>`).join('')+'<button onclick="cmdItems()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back</button>';
 }
 function applyBattleItem(index) {
   if(!canHeroChoose('item_target'))return;
   const id=battle.selectedItem,item=ITEMS[id],hero=state.party[index];
+  if(item?.flee){if(battle.isBoss||index!==0||!removeItemFromInventory(id))return;escapeBattle('You vanish in a cloud of smoke!');return;}
   if(!usableItemOn(item,hero)||!removeItemFromInventory(id))return;
   const oldHp=hero.hp,oldMp=hero.mp,wasPoisoned=!!hero.poison;
   applyConsumable(item,hero);if(item.revive)battle.heroEffects[hero.id]={};heroRecoveryEffect(hero,oldHp,oldMp,wasPoisoned);playSfx('heal');battleMessage(`Used ${item.name} on ${hero.name}!`);finishHeroTurn();
@@ -4388,7 +4551,7 @@ function escapeBattle(message) {
   recordExpeditionBattle("escape");recordBattleDefeats();
   document.getElementById('battle-overlay').classList.add('hidden');
   if(battle.livingEncounter?.kind==='patrol')state.living.evaded[battle.livingEncounter.key]=state.stats.steps+5;
-  battle=null;state.stepsSinceBattle=0;state.stats.escapes++;
+  battle=null;settleDungeonCamera();state.stepsSinceBattle=0;state.stats.escapes++;
   battleEndGuardUntil=Date.now()+500;showMessage(message);updateHUD();saveGame(false);
 }
 function cmdFlee() {
@@ -4550,7 +4713,7 @@ function endBattle(victory) {
     const xpRange=Math.min(...partyXp)===Math.max(...partyXp)?String(partyXp[0]):Math.min(...partyXp)+'–'+Math.max(...partyXp);
     logJourney(`Victory on ${FLOORS[state.floor].code}: +${xpRange} XP, +${gold}G${rewardText}`);
     document.getElementById('battle-overlay').classList.add('hidden');
-    battle = null;
+    battle = null;settleDungeonCamera();
     if(wasBoss&&guardianFloor!==null){
       state.defeatedGuardians[guardianFloor]=true;
       if(guardianFloor!==5&&guardianFloor!==7){
@@ -4574,7 +4737,7 @@ function endBattle(victory) {
     if (leveledDetails.length > 0) showLevelUpModal(leveledDetails);
   } else {
     document.getElementById('battle-overlay').classList.add('hidden');
-    recordExpeditionBattle("loss");battle = null;
+    recordExpeditionBattle("loss");battle = null;settleDungeonCamera();
     showEndScreen(false);
   }
 }
@@ -5189,9 +5352,10 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <p class="text-right text-[10px] text-zinc-500">v2.7.2</p>
+    <p class="text-right text-[10px] text-zinc-500">v2.7.3</p>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
+  body.scrollTop=0;
 }
 
 function saveNamedGame(nameOverride) {

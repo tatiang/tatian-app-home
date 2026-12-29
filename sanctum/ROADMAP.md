@@ -1,6 +1,6 @@
 # Sanctum of the Mad Overlord — roadmap
 
-Last updated: 2026-12-28 • Current release: v2.7.2
+Last updated: 2026-12-28 • Current release: v2.7.3
 
 ## Design direction
 
@@ -30,6 +30,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 2.7 | Implemented (campaign playtest pending) | Post-victory expeditions, New Game+, challenges, statistics and replayability |
 | 2.7.1 | Implemented | Full overkill numbers, door intersection correction, minimap halo and combat prompt suppression |
 | 2.7.2 | Implemented | Detailed door art, Academy explanations and descriptions, companion roster, relic reveal and Epic/Legendary flair, reusable town gates |
+| 2.7.3 | Implemented | Explicit consumable targeting, save list opening at top, stable battle camera, 3D stairs, masonry and flagstones, wall occlusion |
 
 ## 1.7 — progression and spellcasting (implemented)
 

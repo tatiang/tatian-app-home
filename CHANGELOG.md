@@ -1,5 +1,13 @@
 # Changelog
 
+Dec 28, 2026 — Sanctum of the Mad Overlord 2.7.3
+
+- Require explicit character selection for field and combat consumables; show HP, MP and status. Smoke Bomb confirms whole-party escape.
+- Reset saved-game list to the top on opening.
+- Settle the camera before and after combat and replace viewport shaking with localized feedback; no party displacement.
+- Replace stair symbols with projected stone stair geometry, add masonry flagstone surfaces, stone shrine and wall-depth occlusion.
+- 63 regression groups pass; existing save format unchanged.
+
 Dec 28, 2026 — Sanctum of the Mad Overlord 2.7.2
 
 - Detailed 512px oak-and-iron door art with stone arch and worn hardware.
