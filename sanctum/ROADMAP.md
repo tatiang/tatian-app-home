@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.3.0
+Last updated: 2026-12-29 • Current release: v3.3.1
 
 ## Design direction
 

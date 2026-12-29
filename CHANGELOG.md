@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.3.1
+
+- Split the largest state script into two smaller files to avoid the production static asset fallback; update script cache versions. No gameplay or save format changes.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.3.0
 
 - Level 1 vertical slice: six named areas with distinctive architectural textures, torch sconces, floor weathering, door motion, opened chests, guardian introduction and treasure effects.
