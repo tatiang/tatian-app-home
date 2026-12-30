@@ -361,7 +361,7 @@
     /* v3.8: campaign-wide atmospheric presentation. Every interaction remains usable without assets. */
     #town-screen{background:linear-gradient(180deg,#080d15b8 0%,#0b1018dd 35%,#070b10f5 88%),url(assets/oakhaven-v38.webp) center 36%/cover no-repeat,#11161e;}
     #town-screen>div:first-child{background:linear-gradient(90deg,#160f0bea,#0d1218a8);padding-block:16px}
-    #title-screen{background:linear-gradient(180deg,#070a11b0,#080a0ee1 70%,#06070af3),url(assets/oakhaven-v38.webp) center/cover no-repeat,#090b10}
+    #title-screen{background:linear-gradient(180deg,#070a1180,#080a0ec6 70%,#06070ae8),url(assets/oakhaven-v38.webp) center/cover no-repeat,#090b10}
     .town-service-header{min-height:58px;background:linear-gradient(100deg,#392c1bd9,#101722db 75%);}
     .contact-layout38{display:flex;align-items:center;gap:16px}
     .contact-art38{display:none;width:clamp(90px,20vw,160px);aspect-ratio:1;flex:0 0 auto;background-image:url(assets/contacts-v38.webp);background-size:300% 300%;background-repeat:no-repeat;filter:drop-shadow(0 4px 6px #0009)}
@@ -381,6 +381,10 @@
     .story-evidence{border:1px solid rgba(165,180,252,.21);background:rgba(12,18,26,.8);border-radius:.65rem;padding:12px;display:flex;flex-direction:column;gap:8px;color:#e3e0db}
     .story-evidence>b{color:#e9d6a4}.story-evidence p{line-height:1.55}.story-completed{border-color:rgba(110,231,183,.4);background:rgba(6,47,37,.35)}
 
+    .guide40{max-width:56rem;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+    .guide40 nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:#0c1019;padding:8px 0;z-index:2}
+    .guide40 section{display:grid;gap:10px}.guide40 article{border:1px solid #a58b5840;border-radius:10px;padding:12px;background:#0b0e16}
+    .guide40 article p{line-height:1.55;margin-top:6px;font-size:.9rem}.guide-keys40{font-size:.8rem;color:#e3c98a}
     /* 3.9 accessibility and responsive layout. No gameplay state changes. */
     html[data-text-size="large"]{font-size:18px}
     html[data-text-size="largest"]{font-size:20px}
@@ -429,7 +433,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v3.9.0 • Built Dec 30, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v4.0.0 • Built Dec 30, 2026</span>
       </div>
     </div>
 
@@ -537,25 +541,27 @@
           </p>
           <div class="w-full max-w-md mb-3 flex flex-col gap-1 text-left">
             <label for="campaign-picker" class="text-[11px] font-semibold text-amber-300 uppercase tracking-wider">Campaign</label>
-            <select id="campaign-picker" onchange="selectCampaign(this.value)" class="nav-btn p-2 rounded-lg text-sm w-full"><option value="sanctum">The Fallen Crown</option><option value="archive" disabled>Archive of Lost Names · Locked</option><option value="iron" disabled>The Iron Oath · Locked</option></select>
+            <select data-startup40 disabled id="campaign-picker" onchange="selectCampaign(this.value)" class="nav-btn p-2 rounded-lg text-sm w-full"><option value="sanctum">The Fallen Crown</option><option value="archive" disabled>Archive of Lost Names · Locked</option><option value="iron" disabled>The Iron Oath · Locked</option></select>
             <p id="campaign-description" class="text-[11px] text-zinc-300">Original campaign · Levels 1–6 and optional deeper expedition.</p>
           </div>
           <div class="w-full max-w-md mb-3 flex flex-col gap-1 text-left">
             <label for="difficulty-picker" class="text-[11px] font-semibold text-amber-300 uppercase tracking-wider">Difficulty</label>
-            <select id="difficulty-picker" onchange="selectDifficulty(this.value)" class="nav-btn p-2 rounded-lg text-sm w-full"><option value="story">Story</option><option value="adventurer" selected>Adventurer</option><option value="veteran">Veteran</option></select>
+            <select data-startup40 disabled id="difficulty-picker" onchange="selectDifficulty(this.value)" class="nav-btn p-2 rounded-lg text-sm w-full"><option value="story">Story</option><option value="adventurer" selected>Adventurer</option><option value="veteran">Veteran</option></select>
             <p id="difficulty-description" class="text-[11px] text-zinc-400">Mixed enemy formations, elites, and escalating floor difficulty.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2.5 w-full max-w-md">
-            <button onclick="startSelectedCampaign()" class="gold-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase">
+            <button data-startup40 disabled onclick="startSelectedCampaign()" class="gold-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase">
               Quick Start
             </button>
-            <button onclick="openCharCreate(true)" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-amber-400/70 text-amber-200">
+            <button data-startup40 disabled onclick="openCharCreate(true)" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-amber-400/70 text-amber-200">
               Create Party
             </button>
-            <button id="continue-btn" onclick="continueGame()" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-emerald-400/50 text-emerald-200">
+            <button data-startup40 disabled id="continue-btn" onclick="continueGame()" class="nav-btn flex-1 py-3 px-4 rounded-lg font-display font-bold tracking-wider text-xs sm:text-sm uppercase border-emerald-400/50 text-emerald-200">
               Saved Games
             </button>
           </div>
+          <button data-startup40 disabled onclick="openFieldGuide40()" class="nav-btn rounded px-5 py-2 mt-3 font-display text-sm">Expedition Field Guide</button>
+          <p id="startup-status40" role="status" class="text-xs text-zinc-300 mt-2">Loading the expedition…</p>
           <div class="mt-6 text-[11px] text-zinc-400 flex flex-wrap justify-center gap-x-4 gap-y-1">
             <span id="movement-help39">W / S Step · A / D Turn · Q / E Strafe</span>
             <span><b class="text-amber-300/90">Space</b> Interact</span>
@@ -706,21 +712,22 @@
     </div>
   </div>
 
-<script src="js/audio.js?v=390"></script>
-<script src="js/data.js?v=390"></script>
-<script src="js/progression.js?v=390"></script>
-<script src="js/tactics.js?v=390"></script>
-<script src="js/state-core.js?v=390"></script>
-<script src="js/state-systems.js?v=390"></script>
-<script src="js/story.js?v=390"></script>
-<script src="js/expedition-v37.js?v=390"></script>
-<script src="js/renderer.js?v=390"></script>
-<script src="js/exploration.js?v=390"></script>
-<script src="js/party-ui.js?v=390"></script>
-<script src="js/combat.js?v=390"></script>
-<script src="js/town.js?v=390"></script>
-<script src="js/accessibility.js?v=390"></script>
-<script src="js/persistence.js?v=390"></script>
+<script src="js/audio.js?v=400"></script>
+<script src="js/data.js?v=400"></script>
+<script src="js/progression.js?v=400"></script>
+<script src="js/tactics.js?v=400"></script>
+<script src="js/state-core.js?v=400"></script>
+<script src="js/state-systems.js?v=400"></script>
+<script src="js/story.js?v=400"></script>
+<script src="js/expedition-v37.js?v=400"></script>
+<script src="js/renderer.js?v=400"></script>
+<script src="js/exploration.js?v=400"></script>
+<script src="js/party-ui.js?v=400"></script>
+<script src="js/combat.js?v=400"></script>
+<script src="js/town.js?v=400"></script>
+<script src="js/accessibility.js?v=400"></script>
+<script src="js/field-guide.js?v=400"></script>
+<script src="js/persistence.js?v=400"></script>
 
 </body>
 </html>

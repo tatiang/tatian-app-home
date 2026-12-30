@@ -1,5 +1,10 @@
 # Changelog
 
+## Dec 30, 2026 — Sanctum of the Fallen Crown v4.0.0
+
+- Five-chapter Expedition Field Guide from title screen and Settings, startup control gating and refined title imagery.
+- Verified eight-floor completion with two seeded parties, 16 named-save round trips, 127 regression groups and desktop/phone-width browser checks. Release checklist and maintainer handoff document remaining human, Veteran/Iron Oath, physical-device, assistive-tech and listening QA.
+
 ## Dec 30, 2026 — Sanctum of the Fallen Crown v3.9.0
 
 - Two seeded full eight-floor campaign runs, 16 named-save round trips, late-game ordinary gold adjustment, and progression fixes for overlapping doors and newly created hero defaults.

@@ -1213,3 +1213,10 @@ g.interact();assert(elements.get('modal-title').textContent.includes('Kiln'));g.
 console.log('PASS: forward-door intent bypasses overlapping inscription without losing the optional interaction.');
 g.startNewGame();g.descendFromTown();g.addItemToInventory('scroll_flame');g.startBattle(['slime','goblin']);heroTurn(g.state.party[0]);g.cmdItems();g.useBattleItem('scroll_flame');assert(!a39.partyCardTargetable(0));assert(!a39.partyCardTargetable(3));g.cmdItems();g.state.party[3].mp=0;g.useBattleItem('mp_potion');assert(a39.partyCardTargetable(3));assert(elements.get('party-strip').innerHTML.includes('aria-label='));
 console.log('PASS: accessible party buttons enable valid ally targeting, never offensive scroll targeting.');
+
+// v4.0 — field guide available at title and during expeditions; cannot alter a battle/save.
+const guide40=vm.runInContext('({openFieldGuide40,FIELD_GUIDE40})',sand);
+g.startNewGame();g.descendFromTown();const before40=JSON.stringify(g.snapshotGame());
+for(const e of guide40.FIELD_GUIDE40){guide40.openFieldGuide40(e[0]);assert.equal(elements.get('modal-title').textContent,'Expedition Field Guide');assert(elements.get('modal-body').innerHTML.includes(e[2]));assert.equal(elements.get('modal-body').scrollTop,0);}
+assert.equal(JSON.stringify(g.snapshotGame()),before40);g.closeModal();g.startBattle(['slime']);const previous40=elements.get('modal-title').textContent;guide40.openFieldGuide40();assert.equal(elements.get('modal-title').textContent,previous40);assert(html.includes('data-startup40 disabled'));assert(html.includes('v4.0.0'));assert(html.includes('js/field-guide.js?v=400'));
+console.log('PASS: five field guide chapters, safe in-game and title access, no save mutation, combat guard and startup gating.');

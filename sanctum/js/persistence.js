@@ -262,7 +262,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.9.0</p></div>
+    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v4.0.0</p></div>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;
@@ -502,5 +502,7 @@ window.onload = function () {
   document.addEventListener('visibilitychange',syncAmbience);
   try { migrateLegacySave();setCombatPacing(localStorage.getItem('sanctum_combat_pacing')); } catch (e) { /* The save manager will show the error. */ }
   refreshCampaignSelector();rememberCampaignUnlocks();
+  document.querySelectorAll?.("[data-startup40]").forEach(el=>{el.disabled=false;});
+  document.getElementById("startup-status40")?.classList.add("hidden");
   requestAnimationFrame(gameLoop);
 };

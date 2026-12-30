@@ -332,9 +332,10 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 
 - Delivered: two deterministic eight-floor completion runs and 16 named-save round trips, 126 regression groups, late-game ordinary gold calibration, remapping, scalable text, contrast, keyboard modal focus, and desktop/phone-width browser checks. Full human/Veteran, physical-device, audio and assistive-technology checks remain open.
 
-### 4.0 — complete polished campaign
+### 4.0 — complete polished campaign (implemented; follow-up human/device QA open)
 - Release only when the eight-floor campaign has been played through, saves round trip, core controls work across target devices, no known progression-blocking bugs remain, and the vertical-slice quality bar is applied consistently. Stabilize and document engine, world and asset pipeline for subsequent content expansions.
 - Treat artistic consistency, encounter variety, narrative coherence, responsiveness, difficulty curves and player clarity as release criteria. Avoid declaring AAA scope or quality without evidence.
+- Delivered: five-chapter player Field Guide, startup gating, campaign integration checks, release checklist and engine handoff. The automated eight-floor gate passed twice; desktop and emulated phone controls checked. Human play, Veteran/Iron Oath, physical devices, assistive tech and audio listening remain follow-up validation, not claims of completed work.
 
 
 ## Approved progression redesign — implemented in v3.4 (playtest pending)
