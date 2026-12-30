@@ -1,0 +1,3 @@
+@import url('style_v3.07.css');
+/* Strengthening uses its original application icon. */
+.project-line[aria-labelledby="project-title-31"]::before { background-image:url("assets/project-strengthening-v3.11.png"); background-size:112px; background-position:center; background-color:#e4ebdf; }

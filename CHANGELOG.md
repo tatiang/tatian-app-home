@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 29, 2026 — Collection v3.11
+
+- Add Strengthening to the Apps collection with its original app icon, Web platform symbol and a private-access label. The site links to its existing protected domain; no access settings or personal exercise data changed.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.5.0
 
 - Live enemy intentions, coordinated formations, targeted protection and healing, elemental turn-delay combinations and limited morale negotiation.
