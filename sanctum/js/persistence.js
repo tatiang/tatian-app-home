@@ -137,20 +137,41 @@ function suggestSaveName(slots=[],date=new Date()){
  return name.slice(0,60);
 }
 const TARGET_LABEL={enemy:'1 foe',ally:'1 ally',all_enemies:'All foes',all_allies:'All allies',field:'Field'};
+const EFFECT_ICONS={
+ heal:['♥','Healing'],revive:['✚','Revival'],fire:['🔥','Fire damage'],frost:['❄','Frost damage'],lightning:['ϟ','Lightning damage'],holy:['☀','Radiant damage'],shadow:['☾','Shadow damage'],arcane:['✦','Arcane damage'],slash:['⚔','Slashing damage'],pierce:['➶','Piercing damage'],blunt:['⚒','Blunt damage'],guard:['⛨','Protection'],cure:['✚','Cleanse'],control:['⌛','Control'],buff:['↑','Enhancement'],reveal:['◉','Reveal secrets'],returnGate:['↶','Return to town gate']
+};
+function spellEffectKeys(sk){
+ if(!sk)return [];
+ const keys=[];
+ if(sk.heal||sk.selfHeal||sk.lifesteal)keys.push('heal');
+ if(sk.reviveAll||sk.revive)keys.push('revive');
+ if(sk.power||sk.scrollDamage)keys.push(sk.element||SKILL_TYPES[sk.id]||(sk.stat==='atk'?'slash':'arcane'));
+ if(sk.guard||sk.ward||sk.id==='holy_aegis')keys.push('guard');
+ if(sk.cure)keys.push('cure');
+ if(sk.stunChance||sk.delay||sk.sleep||sk.silence||sk.id==='shield_bash'||['silence','blind','fear'].includes(SKILL_STATUS[sk.id]?.[0]))keys.push('control');
+ if(sk.buff||sk.haste)keys.push('buff');
+ if(sk.field==='reveal')keys.push('reveal');
+ if(sk.returnGate||sk.field==='return_gate')keys.push('returnGate');
+ if(!keys.length&&sk.learn&&SKILLS[sk.learn])return spellEffectKeys(SKILLS[sk.learn]);
+ return [...new Set(keys)].filter(k=>EFFECT_ICONS[k]);
+}
+function spellEffectBadges(sk){
+ return spellEffectKeys(sk).map(k=>{const [symbol,label]=EFFECT_ICONS[k];return '<span class="spell-effect effect-'+k+'" title="'+label+'" aria-label="'+label+'">'+symbol+'</span>';}).join('');
+}
 function targetBadge(sk){
  if(!sk||!TARGET_LABEL[sk.target])return '';
  const group=sk.target.startsWith('all_'),field=sk.target==='field';
  const symbol=field?'◇':group?'●●●':'●';
- return '<span class="target-badge '+(group?'target-group':field?'target-field':'target-single')+'" title="'+escapeSaveText(field?'Exploration only':group?'Group target':'Single target')+'"><span aria-hidden="true">'+symbol+'</span> '+TARGET_LABEL[sk.target]+'</span>';
+ return spellEffectBadges(sk)+'<span class="target-badge '+(group?'target-group':field?'target-field':'target-single')+'" title="'+escapeSaveText(field?'Exploration only':group?'Group target':'Single target')+'"><span aria-hidden="true">'+symbol+'</span> '+TARGET_LABEL[sk.target]+'</span>';
 }
 function treeNodeHTML(hero,n){
  const rank=hero.tree?.[n.id]||0,locked=skillNodeLocked(hero,n),maxed=rank>=n.max||(n.type==='skill'&&hero.skills.includes(n.skillId)),canBuy=!locked&&!maxed&&(hero.sp||0)>=1;
- return '<button onclick="spendSkillPoint('+selectedTreeHero+',\''+n.id+'\')" '+(canBuy?'':'disabled')+' class="tree-node text-left rounded-lg border '+(maxed?'bg-emerald-950/35 border-emerald-400/50':locked?'bg-black/40 border-zinc-700':'bg-amber-950/30 border-amber-400/40')+'"><div class="flex items-center justify-between gap-2"><b class="font-display text-amber-100">'+n.name+'</b><span class="text-xs '+(maxed?'text-emerald-300':'text-amber-300')+'">'+(maxed?n.max:rank)+'/'+n.max+'</span></div><p class="text-zinc-300 mt-1">'+n.desc+'</p>'+(n.type==='skill'?targetBadge(SKILLS[n.skillId]):'')+'<div class="text-xs mt-1 '+(locked?'text-purple-300':maxed?'text-emerald-300':'text-zinc-400')+'">'+(locked?'Locked · '+skillNodeRequirement(n):maxed?'Mastered':(hero.sp||0)>0?'1 SP':'No SP available')+'</div></button>';
+ return '<button onclick="spendSkillPoint('+selectedTreeHero+',\''+n.id+'\')" '+(canBuy?'':'disabled')+' class="tree-node text-left rounded-lg border '+(maxed?'bg-emerald-950/35 border-emerald-400/50':locked?'bg-black/40 border-zinc-700':'bg-amber-950/30 border-amber-400/40')+'"><div class="flex items-center justify-between gap-2"><b class="font-display text-amber-100">'+n.name+'</b><span class="text-xs '+(maxed?'text-emerald-300':'text-amber-300')+'">'+'Level '+(maxed?n.max:rank)+'/'+n.max+'</span></div><p class="text-zinc-300 mt-1">'+n.desc.replace(/per rank/g,'per skill level')+'</p>'+(n.type==='skill'?targetBadge(SKILLS[n.skillId]):'')+'<div class="text-xs mt-1 '+(locked?'text-purple-300':maxed?'text-emerald-300':'text-zinc-400')+'">'+(locked?'Locked · '+skillNodeRequirement(n):maxed?'Mastered':(hero.sp||0)>0?'1 SP':'No SP available')+'</div></button>';
 }
 function treeLayout(hero){
  const nodes=SKILL_TREES[hero.role]||[],promotions=PROMOTIONS[hero.role]||[];
  const section=t=>'<section class="tree-tier"><h4 class="font-display text-amber-200 font-bold mb-2">Tier '+t+' · Level '+SKILL_LEVELS[t]+'+</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+nodes.filter(n=>n.tier===t).map(n=>treeNodeHTML(hero,n)).join('')+'</div></section>';
- return '<details class="tree-guide" open><summary class="font-display text-amber-200 font-bold cursor-pointer">How skill trees work</summary><p class="mt-2 text-sm text-zinc-200">Gain 1 skill point (SP) each level, plus 1 on promotion. Spend one point per rank. Passive ranks stack; learned techniques are usable in combat. A node needs its listed level and sometimes a class upgrade, and Ascendant nodes require a rank in their preceding promotion node; other nodes do not require buying a node above it. Unspent points carry forward.</p><p class="mt-2 text-sm text-zinc-200">At level 3 choose one permanent class upgrade. Both paths share tiers 1–3 and 5; tier 3 requires promotion and level 5, and exclusive tier-4 nodes unlock at level 8; Ascendant nodes unlock at level 14. Clerics and mages learn spells separately in the Spellbook.</p></details><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared training</h4>'+[1,2,3].map(section).join('')+'</div><div class="tree-path-heading"><h4 class="font-display text-lg text-purple-200">Advanced paths · Level 8+ / Ascendant 14+</h4><button onclick="openModal(\'promotion\')" class="nav-btn px-3 py-2 rounded text-xs">Class upgrades</button></div><div class="tree-branches">'+promotions.map((p,i)=>'<section class="tree-branch branch-'+i+'"><div class="font-display font-bold">'+p.name+'</div><p class="text-xs mt-1 mb-2">'+(hero.promo===p.name?'Chosen path':hero.promo?'Other path · unavailable':'Choose this class upgrade at level 3')+'</p>'+nodes.filter(n=>n.promo===p.name&&(n.tier===4||n.tier===6)).map(n=>treeNodeHTML(hero,n)).join('')+'</section>').join('')+'</div><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared mastery</h4>'+section(5)+'</div>';
+ return '<details class="tree-guide" open><summary class="font-display text-amber-200 font-bold cursor-pointer">How skill trees work</summary><p class="mt-2 text-sm text-zinc-200">Gain 1 skill point (SP) each level, plus 1 on promotion. Spend one point per skill level. Passive skill bonuses stack; learned techniques are usable in combat. A node needs its listed level and sometimes a class upgrade, and Ascendant nodes require Level 1 in their preceding promotion node; other nodes do not require buying a node above it. Unspent points carry forward.</p><p class="mt-2 text-sm text-zinc-200">At level 3 choose one permanent class upgrade. Both paths share tiers 1–3 and 5; tier 3 requires promotion and level 5, and exclusive tier-4 nodes unlock at level 8; Ascendant nodes unlock at level 14. Clerics and mages learn spells separately in the Spellbook.</p></details><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared training</h4>'+[1,2,3].map(section).join('')+'</div><div class="tree-path-heading"><h4 class="font-display text-lg text-purple-200">Advanced paths · Level 8+ / Ascendant 14+</h4><button onclick="openModal(\'promotion\')" class="nav-btn px-3 py-2 rounded text-xs">Class upgrades</button></div><div class="tree-branches">'+promotions.map((p,i)=>'<section class="tree-branch branch-'+i+'"><div class="font-display font-bold">'+p.name+'</div><p class="text-xs mt-1 mb-2">'+(hero.promo===p.name?'Chosen path':hero.promo?'Other path · unavailable':'Choose this class upgrade at level 3')+'</p>'+nodes.filter(n=>n.promo===p.name&&(n.tier===4||n.tier===6)).map(n=>treeNodeHTML(hero,n)).join('')+'</section>').join('')+'</div><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared mastery</h4>'+section(5)+'</div>';
 }
 
 function saveInfo(snapshot) {
@@ -212,7 +233,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.3.1</p></div>
+    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.3.2</p></div>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;

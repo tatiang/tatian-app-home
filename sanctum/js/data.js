@@ -510,7 +510,7 @@ SKILL_TREES.Rogue.push({id:'r_pathfinder',tier:3,name:'Pathfinder',max:1,type:'p
 SKILL_TREES.Cleric.push({id:'c_camp',tier:3,name:'Camp Steward',max:1,type:'passive',stat:'res',perRank:2,desc:'+2 RES; when conscious, increases camp recovery from 25% to 30%.'});
 const SKILL_LEVELS=[0,1,3,5,8,11,14];
 function skillNodeLocked(h,n){return h.lv<SKILL_LEVELS[n.tier]||(n.promoOnly&&!h.promo)||(n.promo&&h.promo!==n.promo)||(n.requires&&!(h.tree?.[n.requires]>0));}
-function skillNodeRequirement(n){return 'Level '+SKILL_LEVELS[n.tier]+(n.promo?' · '+n.promo:n.promoOnly?' · Class upgrade':'')+(n.requires?' · Requires '+(Object.values(SKILL_TREES).flat().find(t=>t.id===n.requires)?.name||n.requires)+' rank 1':'');}
+function skillNodeRequirement(n){return 'Level '+SKILL_LEVELS[n.tier]+(n.promo?' · '+n.promo:n.promoOnly?' · Class upgrade':'')+(n.requires?' · Requires '+(Object.values(SKILL_TREES).flat().find(t=>t.id===n.requires)?.name||n.requires)+' Skill Level 1':'');}
 const CLASS_TEMPLATES = {
   Fighter: { icon: '⚔️', role: 'Frontline Tank', color: '#ef4444', maxHp: 36, maxMp: 12,  base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 }, equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null }, skills: ['shield_bash'] },
   Rogue:   { icon: '🗡️', role: 'Critical Striker', color: '#22c55e', maxHp: 28, maxMp: 16, base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 }, equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null }, skills: ['twin_strike'] },

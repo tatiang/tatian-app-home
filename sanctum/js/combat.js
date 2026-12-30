@@ -219,7 +219,7 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
   playSfx('hit');processTurn();
   const intro=document.getElementById('guardian-intro');intro.classList.add('hidden');intro.classList.toggle('crypt-intro',guardianFloor===0);
   const stage=document.getElementById('enemy-stage');if(state.floor===0&&!reducedMotion()){stage.classList.add('crypt-battle-entry');const ref=battle;setTimeout(()=>{if(battle===ref)stage.classList.remove('crypt-battle-entry');},410);}else stage.classList.remove('crypt-battle-entry');
-  if(isBoss){const ref=battle;intro.textContent=guardianFloor===0?'THE CRYPT WARDEN — '+BOSS_INTRO[enemyIds[0]]:(BOSS_INTRO[enemyIds[0]]||'A guardian rises to challenge the party.');intro.classList.remove('hidden');setTimeout(()=>{if(battle===ref)intro.classList.add('hidden');},reducedMotion()?2200:1800);}
+  if(isBoss){const ref=battle;intro.textContent=guardianFloor===0?'THE CRYPT WARDEN — '+BOSS_INTRO[enemyIds[0]]:(BOSS_INTRO[enemyIds[0]]||'A guardian rises to challenge the party.');intro.classList.remove('hidden');battleMessage(intro.textContent);setTimeout(()=>{if(battle===ref)intro.classList.add('hidden');},Math.max(8500,intro.textContent.length*85));}
 }
 function battleMessage(message) {
   if(!battle)return;
@@ -866,9 +866,9 @@ function castFieldSpell(index,id,targetIndex){
       const feature=explorationAt(f,x,y);if(feature&&explorationActive(feature)){explorationReveal(feature);near.push(feature.title+' at '+x+','+y);}
     }
     h.mp-=sk.mp;closeModal();playSfx('spell');updateHUD();saveGame(false);
-    const xp=collectExplorationXP();if(xp)awardExpeditionXP(xp,'Magic revealed new passages');
+    // Mapping alone does not award XP; authored discoveries retain their rewards.
     if(near.length)logJourney('Reveal Secrets: '+near.join(' · '));
-    saveGame(false);if(!xp||near.length)showMessage(near.length?'Magic reveals '+near.join(' · '):'Magic reveals nearby passages.',3500);
+    saveGame(false);showMessage(near.length?'Magic reveals '+near.join(' · '):'Magic reveals nearby passages.',3500);
     return true;
   }
   const targets=sk.target==='all_allies'?state.party:[state.party[targetIndex]].filter(Boolean);
@@ -965,8 +965,8 @@ function endBattle(victory) {
     }
     if(battle.roaming&&!wasBoss&&!overleveled&&battle.enemies.some(e=>!e.summoned&&!e.resolution)&&Math.random()<.22){const mat=state.floor>0&&Math.random()<.45?'rune_dust':'cinder_herb';addItemToInventory(mat);rewardText+=' · '+itemNameWithRarity(ITEMS[mat]);}
     playSfx('victory');
-    const exploreXP=collectExplorationXP(),discoveryXP=event?45+state.floor*18:contact?20+state.floor*8:0;
-    const partyXp=state.party.map(h=>combatXP(h,battle.enemies)+exploreXP+discoveryXP);
+    const discoveryXP=event?45+state.floor*18:contact?20+state.floor*8:0;
+    const partyXp=state.party.map(h=>combatXP(h,battle.enemies)+discoveryXP);
     const leveledDetails=gainExperience(h=>partyXp[state.party.indexOf(h)]);
     const xpRange=Math.min(...partyXp)===Math.max(...partyXp)?String(partyXp[0]):Math.min(...partyXp)+'–'+Math.max(...partyXp);
     logJourney(`Victory on ${FLOORS[state.floor].code}: +${xpRange} XP, +${gold}G${rewardText}`);

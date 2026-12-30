@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.3.2
+
+- Guardian introduction remains readable for at least 8.5 seconds and is retained in combat history.
+- Show semantic spell-effect icons alongside targeting indicators throughout spell lists.
+- Eliminate generic mapping XP; retain discovery, quest, treasure and combat rewards. Existing XP is not reduced. Use skill level in player-facing tree wording.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.3.1
 
 - Split the largest state script into two smaller files to avoid the production static asset fallback; update script cache versions. No gameplay or save format changes.

@@ -425,14 +425,9 @@ function normalizeExpedition(s) {
   return s;
 }
 function countMapped(s,f){return (s.explored[f]||[]).reduce((sum,row,y)=>sum+row.filter((v,x)=>v&&![1,2].includes(FLOORS[f].grid[y]?.[x])).length,0);}
-function collectExplorationXP(){
-  const f=state.floor,earned=Math.floor(countMapped(state,f)/25),old=state.explorationMilestones[f]||0;
-  if(earned<=old)return 0;
-  state.explorationMilestones[f]=earned;
-  const xp=(earned-old)*(24+f*12);
-  logJourney(`Exploration milestone on ${FLOORS[f].code}: +${xp} XP.`);
-  return xp;
-}
+// Mapping records progress, but ordinary movement never grants experience.
+// Keep the legacy helper as a no-op for compatibility with development tests.
+function collectExplorationXP(){return 0;}
 function combatXP(h,enemies){
   const count=enemies.filter(e=>!e.boss&&!e.summoned&&e.resolution!=='fled').length;
   const groupFactor=count>=4?.74:count===3?.85:1;

@@ -33,7 +33,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v3.3.1 (2026-12-29): a Level 1 vertical slice, new authored choices, room-scale art and local sound, readable single-headed compass. Includes v3.2.0 runtime separation, save recovery and diagnostic audit.
+v3.3.2 (2026-12-29): a Level 1 vertical slice, new authored choices, room-scale art and local sound, readable single-headed compass. Includes v3.2.0 runtime separation, save recovery and diagnostic audit.
 
 Previous: v3.1.3 (2026-12-29): multiple campaigns, manual special encounters, Greater Mana Potion, campaign bests, and the renamed Archive of Lost Names with free town travel.
 

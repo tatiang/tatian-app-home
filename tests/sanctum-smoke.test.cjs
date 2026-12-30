@@ -173,8 +173,8 @@ assert(!g.learnSpell(3,'fireball'));assert(g.learnSpell(3,'drowse'));assert.equa
 g.closeModal();g.gainExperience(400);assert(m.lv>=3);assert(m.spellPicks>0);assert(g.learnSpell(3,'reveal_secrets'));
 assert(elements.get('modal-body').innerHTML.includes('Reveal Secrets'));
 g.closeModal();const mp=m.mp;g.state.x=3;g.state.y=3;assert(g.castFieldSpell(3,'reveal_secrets',0));assert.equal(m.mp,mp-6);assert(g.state.explored[0][3][6]);
-const milestone=g.collectExplorationXP();assert.equal(g.collectExplorationXP(),0);
-console.log('PASS: class thresholds, staggered levels, resource preservation, weak-enemy XP, spell picks, tier locking, field reveal and one-time exploration rewards.');
+g.state.explored[0].forEach(row=>row.fill(true));assert.equal(g.collectExplorationXP(),0);assert.equal(g.collectExplorationXP(),0);assert(vm.runInContext("spellEffectKeys(SKILLS.mend).includes('heal')&&spellEffectKeys(SKILLS.fireball).includes('fire')&&spellEffectKeys(SKILLS.frostbolt).includes('frost')&&spellEffectKeys(SKILLS.shadow_recall).includes('returnGate')",sand));
+console.log('PASS: class thresholds, staggered levels, resource preservation, weak-enemy XP, spell picks, tier locking, field reveal, no mapping XP, and semantic spell icons.');
 g.startNewGame();
 const mh=g.state.party[3];mh.lv=5;mh.spellPicks=2;assert(g.learnSpell(3,'ice_prison'));assert(g.learnSpell(3,'mana_ward'));g.closeModal();
 g.startBattle(['mimic']);g.battle.turnQueue=[{side:'hero',id:mh.id,name:mh.name}];g.battle.mode='main';math.random=()=>0.2;g.cmdSkills();g.pickSkill('ice_prison');assert(g.battle.enemies[0].stun===2);assert.equal(g.battle.mode,'resolving');

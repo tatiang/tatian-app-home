@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.3.1
+Last updated: 2026-12-29 • Current release: v3.3.2
 
 ## Design direction
 
@@ -321,3 +321,12 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 ### 4.0 — complete polished campaign
 - Release only when the eight-floor campaign has been played through, saves round trip, core controls work across target devices, no known progression-blocking bugs remain, and the vertical-slice quality bar is applied consistently. Stabilize and document engine, world and asset pipeline for subsequent content expansions.
 - Treat artistic consistency, encounter variety, narrative coherence, responsiveness, difficulty curves and player clarity as release criteria. Avoid declaring AAA scope or quality without evidence.
+
+
+## Proposed progression redesign — awaiting visual approval
+
+- Expand initial party choice from four archetypes toward eight: Fighter, Rogue, Cleric, Mage, Ranger, Warden, Duelist, and Shaman. Validate equipment, XP curves, spell progression and role selection before release.
+- Replace binary class promotions with at least three viable specializations per archetype. Favor mechanically distinct styles (interrupts, threat management, positioning, marks, delayed actions, resource conservation, healing prevention, status combos), not bigger stat bonuses. Preserve existing promotion choices in legacy saves.
+- Visual skill tree: three thematic disciplines, a fixed party/character stat panel, clearly labeled skill levels, icon nodes, true prerequisite connectors, available/mastered/locked state with text and icon cues, focused detail panel showing current and next benefit. All proposed new prerequisites and skills require approval and balancing. Existing character XP, skills and skill points must be retained.
+- Class comparison: signature ability, distinctive gameplay loop, strengths/tradeoffs, projected perks, and deliberate confirmation. Keep existing data IDs stable; optional respecialization should be a separately considered mechanic.
+- v3.3.2 removes generic map-square XP; special event, discovery, treasure and combat XP are kept. No existing XP is removed.

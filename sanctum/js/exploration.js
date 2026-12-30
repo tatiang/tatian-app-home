@@ -157,7 +157,7 @@ function moveStep(fwd, strafe) {
   markExplored();
   updateHUD();
 
-  if(!livingHere()&&explorationOnStep()){const xp=collectExplorationXP();if(xp)awardExpeditionXP(xp,'New area mapped');else saveGame(false);return;}
+  if(!livingHere()&&explorationOnStep()){saveGame(false);return;}
 
   if (tile===9 && guardianPending()) {
     beginGuardian();
@@ -169,10 +169,10 @@ function moveStep(fwd, strafe) {
   if(encounter){
     showMessage(encounter.title+' — interact with SPACE.',2400);
     if(encounter.kind==='patrol'){openLivingEncounter();updateHUD();return;}
-    const xp=collectExplorationXP();updateHUD();if(xp)awardExpeditionXP(xp,'New area mapped');else saveGame(false);return;
+    updateHUD();saveGame(false);return;
   }
   const quest=questAt(state.floor,state.x,state.y)||questContactAt(state.floor,state.x,state.y);
-  if(quest){showMessage(quest.title+' — investigate with SPACE.',2800);const xp=collectExplorationXP();updateHUD();if(xp)awardExpeditionXP(xp,'New area mapped');else saveGame(false);return;}
+  if(quest){showMessage(quest.title+' — investigate with SPACE.',2800);updateHUD();saveGame(false);return;}
   // Escalating encounter pressure leaves breathing room after each fight.
   const {min,max}=encounterWindow();
   const pressure=encounterPressure();
@@ -184,7 +184,7 @@ function moveStep(fwd, strafe) {
     if(rare&&battle)battleMessage('Rare formation: a coordinated hunting party. Break the support line first.');
   } else {
     if(state.stepsSinceBattle===max-2)showMessage('Something stirs in the darkness...',1800);
-    const exploreXP=collectExplorationXP();if(exploreXP)awardExpeditionXP(exploreXP,'New area mapped');else saveGame(false);
+    saveGame(false);
   }
 }
 
