@@ -221,7 +221,7 @@ const TOWN_SERVICE_COPY={
  temple:['✧','The Dawn Chapel','Restore fallen allies and receive blessings.'],
  quests:['✧','Hall of Records','Read quest leads and decide the fate of evidence.'],
  roster:['♜','Adventurer Roster','Manage active heroes, reserves and recruited companions.'],
- guild:['♜','The Adventurers’ Guild','Accept challenges, recruit companions and review contracts.']
+ guild:['♜','The Adventurers’ Guild','Accept challenges and review contracts.']
 };
 function openTownHub(tab) {
   if (!state || battle) return;
@@ -353,7 +353,8 @@ function renderTownBody() {
       </div>
     </div><aside id="town-merchant-gear-panel" class="merchant-gear-side">${merchantGearHTML()}</aside></div>`;
   } else if (townTab === 'guild') {
-    body.innerHTML = renderPromotionOptions(false)+challengeHTML();
+    // Retain an unobtrusive recovery route for existing reserve heroes only.
+    body.innerHTML = (state.town.reserve.length?'<button onclick="openTownHub(\'roster\')" class="nav-btn rounded px-3 py-2 mb-3">Manage reserve heroes ('+state.town.reserve.length+')</button>':'')+renderPromotionOptions(false)+challengeHTML();
   }
   const reaction=storyTownReaction(townTab);if(reaction)body.insertAdjacentHTML("afterbegin",reaction);
 }

@@ -504,7 +504,7 @@ assert(v22.recruitHero('recruit_bren'));assert.equal(g.state.gold,recGold-recCos
 const original=g.state.party[0];original.hp=7;original.mp=2;original.equip.weapon='emberfang';original.xp=19;const oldID=original.id;
 assert(v22.swapCompanion(0,0));assert.equal(g.state.party[0].id,'recruit_bren');assert.equal(g.state.town.reserve[0].id,oldID);assert.equal(g.state.town.reserve[0].hp,7);assert.equal(g.state.town.reserve[0].equip.weapon,'emberfang');
 g.gainExperience(20);assert.equal(g.state.town.reserve[0].xp,19);g.saveNamedGame('Roster checkpoint');const rosterSlot=g.readNamedSaves().find(s=>s.name==='Roster checkpoint');assert(v22.swapCompanion(0,0));assert.equal(g.state.party[0].id,oldID);
-g.startNewGame();assert(g.restoreNamedGame(rosterSlot.id));assert.equal(g.state.party[0].id,'recruit_bren');assert.equal(g.state.town.reserve[0].id,oldID);assert.equal(g.state.town.reserve[0].xp,19);assert.equal(g.state.town.reserve[0].mp,2);assert(g.state.town.contracts[0].claimed);assert(elements.get('town-body').innerHTML.includes('Reserve companions'));
+g.startNewGame();assert(g.restoreNamedGame(rosterSlot.id));assert.equal(g.state.party[0].id,'recruit_bren');assert.equal(g.state.town.reserve[0].id,oldID);assert.equal(g.state.town.reserve[0].xp,19);assert.equal(g.state.town.reserve[0].mp,2);assert(g.state.town.contracts[0].claimed);assert(elements.get('town-body').innerHTML.includes('Manage reserve heroes (1)'));g.openTownHub('roster');assert(elements.get('town-body').innerHTML.includes('Reserve companions'));
 g.state.floor=2;g.state.living.resolved['fixed:prisoner']='Keeper freed';g.state.gold=1000;assert(v22.recruitHero('recruit_vesna'));assert(g.state.town.reserve.some(h=>h.role==='Cleric'&&h.id==='recruit_vesna'));
 g.openTownHub('academy');let reMage=g.state.party.findIndex(h=>h.role==='Mage');const academyMage=g.state.party[reMage];academyMage.lv=5;academyMage.skills.push('drowse');academyMage.spellPicks=1;assert(!v22.retrainSpell(reMage,'arcane_dart','fireball'));assert(!v22.retrainSpell(reMage,'drowse','meteor'));assert(v22.retrainSpell(reMage,'drowse','fireball'));assert(academyMage.skills.includes('fireball'));assert(!academyMage.skills.includes('drowse'));assert.equal(academyMage.spellPicks,1);
 const old22=JSON.parse(JSON.stringify(g.snapshotGame()));delete old22.town;local.set('sanctum_mad_overlord_save_v1',JSON.stringify(old22));assert(g.restoreFromSave());assert.equal(g.state.party.length,4);assert.equal(g.state.town.reserve.length,0);assert(g.state.party[reMage].skills.includes('fireball'));
@@ -1171,3 +1171,31 @@ for(const kind of ['merchant','patrol','spirit','aid','stranger','envoy','prison
 g.state.floor=5;g.startBattle(['malakor'],true,null,5);assert(elements.get('guardian-intro').textContent.includes('Arch-Lich Malakor'));assert.equal(elements.get('enemy-stage').style['--guardian-color'],av38.MONSTERS.malakor.color);assert(av38.ambienceScene38().key.includes('guardian'));g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);g.closeModal();
 g.startNewGame();g.openTownHub('forge');assert(av38.ambienceScene38().key.includes('town:forge'));v23.setPresentation('ambience',false);assert.equal(av38.ambienceScene38(),null);v23.setPresentation('ambience',true);g.closeModal();g.descendFromTown();assert(av38.ambienceScene38());
 console.log('PASS: all eight regional wall and floor fallback renderers, nine contact art mappings, all scene audio profiles, guardian introduction, town ambience and disabled ambience.');
+
+
+// v3.8.1 — single-target scrolls follow the attack and skill selection rules.
+g.startNewGame();g.descendFromTown();g.addItemToInventory('scroll_flame',3);
+g.startBattle(['slime','goblin','troll']);heroTurn(g.state.party[0]);
+g.battle.enemies[0].hp=0;
+const survivor381=g.battle.enemies[1],other381=g.battle.enemies[2];
+survivor381.hp=survivor381.maxHp=200;other381.hp=other381.maxHp=200;
+const mp381=g.currentHero().mp;
+g.cmdItems();g.useBattleItem('scroll_flame');assert.equal(g.battle.mode,'item_target');assert.equal(itemQty('scroll_flame'),3);
+const stage381=elements.get('enemy-stage');
+assert(stage381.innerHTML.includes('onclick="selectEnemyTarget(0)"'));assert(stage381.innerHTML.includes('onclick="selectEnemyTarget(1)"'));assert(!stage381.innerHTML.includes(' disabled'));
+assert(stage381.innerHTML.includes('[1] '+survivor381.name));assert(!stage381.innerHTML.includes('[3]'));
+g.cmdItems();assert(!stage381.innerHTML.includes('onclick="selectEnemyTarget'));assert.equal(itemQty('scroll_flame'),3);
+g.useBattleItem('scroll_flame');g.selectEnemyTarget(99);assert.equal(itemQty('scroll_flame'),3);
+// Invoke the actual card handler emitted by renderBattle; compact index 0 targets UID 1.
+vm.runInContext(stage381.innerHTML.match(/onclick="(selectEnemyTarget\(0\))"/)[1],sand);
+assert(survivor381.hp<200);assert.equal(other381.hp,200);assert.equal(g.currentHero().mp,mp381);assert.equal(itemQty('scroll_flame'),2);
+g.selectEnemyTarget(0);assert.equal(itemQty('scroll_flame'),2);assert.equal(g.battle.mode,'resolving');
+heroTurn(g.state.party[0]);g.cmdItems();g.useBattleItem('scroll_flame');vm.runInContext('combatKeyQuietUntil=0;combatBlockedKeys.clear()',sand);press311('2');assert(other381.hp<200);assert.equal(itemQty('scroll_flame'),1);
+heroTurn(g.state.party[0]);survivor381.hp=0;const hp381=other381.hp;
+g.cmdItems();g.useBattleItem('scroll_flame');assert(other381.hp<hp381);assert.equal(itemQty('scroll_flame'),0);assert.equal(g.battle.mode,'resolving');
+assert(!stage381.innerHTML.includes('onclick="selectEnemyTarget'));g.applyBattleItem(0);assert.equal(itemQty('scroll_flame'),0);
+g.startNewGame();g.descendFromTown();g.addItemToInventory('scroll_flame');g.startBattle(['vault_colossus'],true);heroTurn(g.state.party[0]);const boss381=g.battle.enemies[0],bossHp381=boss381.hp;g.cmdItems();g.useBattleItem('scroll_flame');assert(boss381.hp<bossHp381);assert.equal(itemQty('scroll_flame'),0);assert.equal(g.battle.mode,'resolving');
+console.log('PASS: scroll click handler, compact indices after a kill, key targeting, Back, invalid and duplicate targets, auto-cast on the last enemy and sole guardian, no MP cost.');
+g.startNewGame();g.openTownHub('guild');assert(!html.includes('id="town-tab-roster"'));assert(!elements.get('town-body').innerHTML.includes('Manage reserve heroes'));g.openModal('party');assert(!elements.get('modal-body').innerHTML.includes('>Companions'));g.closeModal();
+g.state.gold=10000;g.openTownHub('roster');assert(v22.recruitHero('recruit_bren'));g.closeModal();assert(g.saveNamedGame('Hidden companion roster'));const reserve381=g.readNamedSaves().find(s=>s.name==='Hidden companion roster');g.startNewGame();assert(g.restoreNamedGame(reserve381.id));assert.equal(g.state.town.reserve[0].id,'recruit_bren');assert(elements.get('town-body').innerHTML.includes('Manage reserve heroes (1)'));g.openTownHub('roster');assert(elements.get('town-body').innerHTML.includes('Reserve companions'));
+console.log('PASS: Companion tabs removed, old roster restores to Guild, existing companion data and reserve access preserved.');

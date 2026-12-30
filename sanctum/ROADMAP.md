@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-30 • Current release: v3.8.0
+Last updated: 2026-12-30 • Current release: v3.8.1
 
 ## Design direction
 
@@ -50,6 +50,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.7.1 | Implemented | Record inscription button, making clue-dependent locks accessible through the normal UI |
 | 3.7.2 | Implemented | Economy rebalance: ordinary coin rewards, resale, service prices and advanced study |
 | 3.8 | Implemented (playtest pending) | Campaign-wide visual/audio rollout, original assets and content more varied by floor |
+| 3.8.1 | Implemented | Fix offensive scroll targeting; retire dedicated companion tabs |
 | 3.9 | Planned | Full-campaign balance, accessibility, UX, QA and performance optimization |
 | 4.0 | Planned | Polished complete campaign release, contingent on quality gates |
 
@@ -343,4 +344,5 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 - v3.3.2 removes generic map-square XP; special event, discovery, treasure and combat XP are kept. No existing XP is removed.
 
 ### Companion usefulness follow-up (proposed)
+- v3.8.1 hides the dedicated Party and Town companion tabs. Existing reserve heroes can still be managed from the Guildhall when a reserve exists; saved characters and stories are preserved.
 - Keep four controlled combat slots; consider one optional noncombat support companion with a bounded exploration or logistical ability and personal story access, rather than a fifth full attacker. Assess reserve catch-up and injury recovery without incentivizing constant roster churn.

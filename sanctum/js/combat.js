@@ -373,6 +373,8 @@ function canHeroChoose(...modes) {
 }
 // Display indices are compact; internal enemy UIDs remain stable for turns and effects.
 function visibleEnemies(){return battle?.enemies.filter(e=>e.hp>0)||[];}
+// Direct attacks, spells and single-enemy scrolls share the same clickable cards.
+function choosingScrollEnemy(){const item=ITEMS[battle?.selectedItem];return battle?.mode==='item_target'&&!!item?.scrollDamage&&item.target==='enemy';}
 function renderBattle() {
   if (!battle) return;
   renderAutoFight();renderCombatHistory();
@@ -381,7 +383,7 @@ function renderBattle() {
   const visible=visibleEnemies();
   document.getElementById('enemy-stage').setAttribute('data-crowded',visible.length>=3?'true':'false');
   document.getElementById('enemy-stage').innerHTML=visible.map((e,i)=>{
-    const pct=Math.max(0,Math.round(e.hp/e.maxHp*100)), targetable=battle.mode==='target_enemy';
+    const pct=Math.max(0,Math.round(e.hp/e.maxHp*100)), targetable=battle.mode==='target_enemy'||choosingScrollEnemy();
     return `<button type="button" id="enemy-${e.uid}" ${targetable?`onclick="selectEnemyTarget(${i})"`:'disabled'} class="flex flex-col items-center gap-1 min-w-0 rounded-lg p-1 transition ${targetable?'cursor-pointer ring-1 ring-amber-300 hover:bg-amber-900/30':'opacity-100'}" aria-label="${targetable?'Target '+(i+1)+': ':''}${e.name}, ${Math.max(0,e.hp)} of ${e.maxHp} health">
       ${getMonsterArtwork(e.id,e.color)}
       <div class="glass-panel rounded px-2 py-1 text-center w-full">
@@ -494,6 +496,7 @@ function battleItems() {if(battle?.challenge?.modifier==="attrition")return [];r
 function cmdItems() {
   if(!canHeroChoose('main','item_target'))return;
   battle.mode='items';battle.selectedItem=null;
+  renderBattle(); // Clear enemy highlights when returning from scroll targeting.
   const cons=battleItems(), box=document.getElementById('battle-commands');
   box.innerHTML=(cons.length?cons.map((entry,i)=>{
     const it=ITEMS[entry.id],enabled=it.flee?!battle.isBoss:it.scrollDamage?visibleEnemies().length>0:state.party.some(h=>usableItemOn(it,h));
@@ -505,9 +508,13 @@ function useBattleItem(itemId) {
   const item=ITEMS[itemId];
   if(!item||!battleItems().some(e=>e.id===itemId))return;
   if(item.scrollDamage){
+    const alive=visibleEnemies();
+    if(!alive.length)return;
     battle.selectedItem=itemId;battle.mode='item_target';
-    battleMessage(item.target==='all_enemies'?'Confirm casting on all enemies.':'Choose an enemy for '+item.name+'.');
-    document.getElementById('battle-commands').innerHTML=(item.target==='all_enemies'?'<button onclick="applyBattleItem(0)" class="gold-btn rounded p-3">[1] Cast on all enemies</button>':visibleEnemies().map((e,i)=>'<button onclick="applyBattleItem('+i+')" class="gold-btn rounded p-3">['+(i+1)+'] '+escapeSaveText(e.name)+'</button>').join(''))+'<button onclick="cmdItems()" class="nav-btn rounded p-3">Back</button>';return;
+    if(item.target==='enemy'&&alive.length===1){applyBattleItem(0);return;}
+    battleMessage(item.target==='all_enemies'?'Confirm casting on all enemies.':'Choose an enemy for '+item.name+' or press its number.');
+    document.getElementById('battle-commands').innerHTML=(item.target==='all_enemies'?'<button onclick="applyBattleItem(0)" class="gold-btn rounded p-3">[1] Cast on all enemies</button>':alive.map((e,i)=>'<button onclick="selectEnemyTarget('+i+')" class="gold-btn rounded p-3">['+(i+1)+'] '+escapeSaveText(e.name)+'</button>').join(''))+'<button onclick="cmdItems()" class="nav-btn rounded p-3">Back</button>';
+    renderBattle();return;
   }
   if(item.flee){if(battle.isBoss){battleMessage('The guardian seals the exits!');return;}battle.selectedItem=itemId;battle.mode='item_target';battleMessage('Smoke Bomb affects the entire party, not one hero.');document.getElementById('battle-commands').innerHTML='<button onclick="applyBattleItem(0)" class="gold-btn px-3 py-2 rounded">[1] Escape with entire party</button><button onclick="cmdItems()" class="nav-btn px-3 py-2 rounded">Back</button>';return;}
   if(!state.party.some(h=>usableItemOn(item,h))){battleMessage('No valid target for '+item.name+'.');return;}
@@ -579,6 +586,7 @@ function pickSkill(id) {
   }
 }
 function selectEnemyTarget(idx){
+  if(canHeroChoose('item_target')&&choosingScrollEnemy()){applyBattleItem(idx);return;}
   if(!canHeroChoose('target_enemy'))return;
   const target=visibleEnemies()[idx];
   if(target)executeHeroAction(target.uid);

@@ -73,7 +73,7 @@ function closeModal() {
 }
 
 let selectedInvHero = 0;
-let partyModalTab = 'stats'; // overview | gear | tree | spells | promotion | companions
+let partyModalTab = 'stats'; // overview | gear | tree | spells | promotion
 let selectedTreeHero = 0;
 let selectedSpellHero=0;
 
@@ -86,13 +86,14 @@ function heroStatSummary(h,full=true){
 }
 function partyTabBar(){
  const counts={tree:state.party.reduce((n,h)=>n+(h.sp||0),0),spells:state.party.filter(h=>h.spellPicks>0&&availableSpells(h).length).length,promotion:state.party.filter(h=>h.lv>=3&&!h.promo).length};
- return '<nav aria-label="Party sections" class="party-section-tabs flex flex-wrap gap-1 border-b border-amber-500/30">'+[['stats','Overview'],['gear','Gear & Pack'],['tree','Skill Trees'],['spells','Spellbook'],['promotion','Class Upgrades'],['companions','Companions']].map(([id,label])=>'<button onclick="openPartySection(\''+id+'\')" aria-pressed="'+(partyModalTab===id)+'" class="nav-btn rounded-t px-3 py-2 font-display font-bold '+(partyModalTab===id?'party-tab-active':'')+'">'+label+(counts[id]?'<span class="party-upgrade-count">'+counts[id]+'</span>':id==='companions'?' ('+state.town.reserve.length+')':'')+'</button>').join('')+'</nav>';
+ return '<nav aria-label="Party sections" class="party-section-tabs flex flex-wrap gap-1 border-b border-amber-500/30">'+[['stats','Overview'],['gear','Gear & Pack'],['tree','Skill Trees'],['spells','Spellbook'],['promotion','Class Upgrades']].map(([id,label])=>'<button onclick="openPartySection(\''+id+'\')" aria-pressed="'+(partyModalTab===id)+'" class="nav-btn rounded-t px-3 py-2 font-display font-bold '+(partyModalTab===id?'party-tab-active':'')+'">'+label+(counts[id]?'<span class="party-upgrade-count">'+counts[id]+'</span>':'')+'</button>').join('')+'</nav>';
 }
 function partyHeroTabs(tab,index,onlyCasters=false){
  return '<div class="inventory-tabs flex flex-wrap gap-1" aria-label="Choose character">'+state.party.map((h,i)=>onlyCasters&&!hasSpellbook(h)?'':'<button onclick="openPartySection(\''+tab+'\','+i+')" aria-pressed="'+(i===index)+'" class="nav-btn rounded px-3 py-1.5 text-xs font-bold '+(i===index?'party-tab-active':'')+'">'+escapeSaveText(h.name)+' · Lv'+h.lv+(tab==='tree'?' · '+(h.sp||0)+' SP':tab==='spells'?' · '+(h.spellPicks||0)+' picks':'')+'</button>').join('')+'</div>';
 }
 function openPartySection(tab,index){
  if(!state||battle)return;
+ if(tab==='companions')tab='stats'; // Retired tab; keep old navigation safe.
  const previousTab=partyModalTab;
  let i=Number.isInteger(index)&&state.party[index]?index:selectedInvHero;
  if(!state.party[i])i=0;
@@ -149,7 +150,6 @@ function openModal(type) {
   const tabBar=(type==='party'||type==='inventory')?partyTabBar():'';
   if(type==='party')body.scrollTop=0;
   if (type === 'party') {
-    if(partyModalTab==='companions'){body.innerHTML='<div class="list-pinned mb-3">'+tabBar+'</div>'+companionStatusHTML();return;}
     if(partyModalTab==='spells'){body.innerHTML=renderSpellbook(tabBar);return;}
     if(partyModalTab==='promotion'){
       body.innerHTML=`<div class="list-pinned mb-3 flex flex-col gap-2">${tabBar}${partyHeroTabs('promotion',selectedInvHero)}${heroStatSummary(state.party[selectedInvHero])}</div>`+renderPromotionOptions(true,selectedInvHero);

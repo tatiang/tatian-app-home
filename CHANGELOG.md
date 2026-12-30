@@ -1,5 +1,12 @@
 # Changelog
 
+## Dec 30, 2026 — Sanctum of the Fallen Crown v3.8.1
+
+- Single-target offensive scrolls auto-cast on a sole enemy; multiple enemies support clicking the artwork or numbered controls, with compact indices after enemy deaths.
+- Hide Party & Gear and Town companion tabs. Keep existing reserves accessible from Guildhall and preserve saved characters; old roster-screen saves open Guildhall.
+- 123 regression groups pass; verified clicking the enemy card in a local two-enemy combat and both menu changes.
+
+
 ## Dec 30, 2026 — Sanctum of the Fallen Crown v3.8.0
 
 - Eight original dungeon material textures, distinct regional visual profiles, nine painted contact figures and Oakhaven artwork.

@@ -262,7 +262,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.8.0</p></div>
+    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.8.1</p></div>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;
@@ -325,7 +325,7 @@ function restoreSnapshot(snapshot, label) {
   resizeCanvas();
   updateHUD();
   const screen = state._save?.screen;
-  if (screen === 'town') openTownHub(TOWN_TABS.includes(state._save.townTab) ? state._save.townTab : 'inn');
+  if (screen === 'town') openTownHub(state._save.townTab==='roster'?'guild':TOWN_TABS.includes(state._save.townTab) ? state._save.townTab : 'inn');
   else if (screen === 'victory' || screen === 'defeat') showEndScreen(screen === 'victory');
   saveGame(false);
   showMessage(`Restored “${label}”.`, 2400);

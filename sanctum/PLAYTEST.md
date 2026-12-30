@@ -93,3 +93,8 @@ In an isolated local browser game, paid inn research, workshop catalogue, record
 
 ## v3.8.0 audiovisual rollout
 121 regression groups pass, including all eight regional fallback renderers, nine NPC mappings, audio scene policies and guardian introductions. Isolated browser Quick Start verified Level 1 rendering, town art and 35G starting Inn fee, Academy advanced-study section, and no captured console errors. Full eight-floor visual review, device performance and actual audio audition are still pending; do not treat this as a complete campaign playtest.
+
+## v3.8.1 targeted bug fixes
+123 regression groups pass, including invoking generated enemy-card click handler, compact indices after a kill, keyboard selection, cancellation, sole enemy/guardian automatic scroll casting, group-scroll confirmation, ally prompts, duplicate consumption prevention, hidden companion tabs and saved reserve access.
+
+Browser check: the local test scenario rendered two selectable enemy cards; clicking Goblin Raider applied 57 fire damage and left Acid Slime unharmed. Both dedicated companion tabs were absent in the local browser.

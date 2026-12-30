@@ -182,3 +182,5 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 Latest v3.7.2: depth-scaled ordinary gold, 30% resale, level-scaled Inn and revival, premium gear/charm pricing, shared limited scroll stock and one paid advanced lesson per eligible caster. Existing saved gold is unchanged.
 
 Latest v3.8.0: eight material atlas tiles and regional visual profiles, nine painted NPC/contact illustrations, Oakhaven background, campaign-wide battle entrances and guardian introductions, floor-specific environmental sound. Existing terrain, encounters and save schema are preserved. See [ART-DIRECTION.md](ART-DIRECTION.md) for asset provenance and maintenance.
+
+Latest v3.8.1: damaging single-target scrolls automatically cast on a sole enemy and support clicking enemy cards or numbered controls for multiple enemies. Dedicated companion tabs are hidden; existing reserve heroes remain accessible through the Guildhall.
