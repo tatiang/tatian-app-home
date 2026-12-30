@@ -132,8 +132,8 @@ function periodicDamage(side,target,effects){
     if(!effects[key]||target.hp<=0)continue;
     const max=side==='hero'?getHeroStats(target).maxHp:target.maxHp;
     const rolled=Math.max(1,Math.floor(max*(side==='enemy'&&target.boss ? .022:key==='burn' ? .06:.045)));
-    const hit=Math.min(target.hp,rolled);
-    target.hp-=hit;damage+=hit;displayDamage+=side==='enemy'?rolled:hit;
+    const hit=side==='enemy'?applyEnemyHit(target,rolled).actual:Math.min(target.hp,rolled);
+    if(side==='hero')target.hp-=hit;damage+=hit;displayDamage+=side==='enemy'?rolled:hit;
     if(hit)labels.push(STATUS_INFO[key].short);
   }
   if(damage){targetEffect(side,target,'−'+displayDamage+' '+labels.join('+'),'damage');battleMessage(target.name+' suffers '+displayDamage+' '+labels.join(' and ')+' damage.');if(side==='hero')phoenixRescue(target);}
@@ -203,6 +203,14 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
 
   };
   if(challenge?.modifier==="warded")for(const e of battle.enemies)e.magicWard=true;
+  // A guardian begins in its defensive stance, and trained deeper roaming
+  // protectors enter ready to intercept an attack on their rear support.
+  for(const e of battle.enemies)if(e.boss){if(e.novaMagic===false)e.guarding=true;else e.magicWard=true;}
+  if(roaming&&!isBoss&&state.floor>=2){
+    const support=battle.enemies.find(e=>e.row==='back'&&['cultist','necromancer','tide_witch','rift_scribe'].includes(e.id));
+    const protector=battle.enemies.find(e=>TACTICS[e.id]?.protector);
+    if(support&&protector){protector.guarding=true;protector.protecting=support.uid;battleMessage(protector.name+' stands ready to intercept attacks on '+support.name+'.');}
+  }
   battle.enemies.forEach(e=>recordSighting(e.id));
   if(challenge)battleMessage(challenge.name+" · "+challenge.detail);
   state.stepsSinceBattle=0;
@@ -291,15 +299,15 @@ function autoDamageEstimate(hero,sk,enemy){
  const type=damageType(hero,sk),power=sk?sk.power*1.12*(sk.target==='all_enemies'?.82:1):1.23;
  const row=magic||rangedAttack(hero,sk)?1:hero.row==='front'?1.13:.84;
  const rear=!magic&&enemy.row==='back'&&visibleEnemies().some(e=>e.row==='front')&&!isRangedHero(hero,sk)?.78:1;
- const combo=enemy.effects?.frozen>0?(type==='blunt'?1.35:type==='fire'?1.25:1):1;
+ const combo=elementalCombo(enemy,type).mult;
  const effect=battle.heroEffects[hero.id]||{},chance=Math.max(.45,Math.min(.99,(magic?.99:.93)+(st.spd-enemy.spd)*.003-(effect.blind>0?.25:0)));
- return Math.max(2,(base*power-defense*.55)*row*rear*damageMultiplier(enemy,type)*combo*(enemy.markHits>0?1.2:1)*(enemy.guarding?.65:1)*(magic&&enemy.magicWard?.60:1)*(sk?.target==='all_enemies'&&formationCover(enemy)?.75:1)*(effect.fear>0?.8:1))*(sk?.hits||1)*chance*(1+.55*Math.min(.75,(st.crit+(sk?.critBonus||0))/100));
+ return Math.max(2,(base*power-defense*.55)*row*rear*damageMultiplier(enemy,type)*combo*bossExposedMultiplier(enemy)*(enemy.markHits>0?1.2:1)*tacticalGuardFactor(enemy,hero,magic)*(magic&&enemy.magicWard?.60:1)*(sk?.target==='all_enemies'&&formationCover(enemy)?.75:1)*(effect.fear>0?.8:1))*(sk?.hits||1)*chance*(1+.55*Math.min(.75,(st.crit+(sk?.critBonus||0))/100));
 }
 function chooseAutoAction(hero,style){
  const enemies=visibleEnemies(),st=getHeroStats(hero);
  const damageScore=(sk,e)=>{
-  const dmg=autoDamageEstimate(hero,sk,e),actual=Math.min(e.hp,dmg);
-  return actual+(dmg>=e.hp?Math.min(25,e.maxHp*.18)+8:0)+(e.charging?Math.min(15,actual*.2):0);
+  const dmg=autoDamageEstimate(hero,sk,e),actual=Math.min(e.hp,dmg,guardianHitLimit(e));
+  return actual+(actual>=e.hp?Math.min(25,e.maxHp*.18)+8:0)+(e.charging?Math.min(15,actual*.2):0);
  };
  let best={skill:null,index:enemies[0]?.uid,score:-Infinity};
  const consider=(skill,index,score)=>{if(score>best.score)best={skill,index,score};};
@@ -385,6 +393,8 @@ function renderBattle() {
         ${e.yielding?'<div class="text-[10px] text-emerald-300 font-bold">SURRENDER OFFERED</div>':''}
         ${e.guarding?'<div class="text-[9px] text-sky-300">GUARDING</div>':''}${e.magicWard?'<div class="text-[9px] text-purple-300">MAGIC WARD</div>':''}
         <div class="flex flex-wrap justify-center gap-1">${statusBadges(e.effects)}${e.markHits>0?'<span class="text-amber-300 text-xs">MARKED ×'+e.markHits+'</span>':''}</div>
+        
+        ${enemyPlanHTML(e)}
         ${enemyProfile(e)}
       </div></button>`;
   }).join('');
@@ -439,8 +449,9 @@ function renderHeroCommands(hero) {
     <button onclick="cmdAttack()" title="${DAMAGE_LABELS[damageType(hero,null)]} damage" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Attack [A]</button>
     <button onclick="cmdSkills()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Skills [S]</button>
     <button onclick="cmdItems()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Items [I]</button>
-    <button onclick="cmdDefend()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold" title="Halve damage until next turn; recover 3 MP. Fighters and rogues can counter physical hits.">Defend [D]</button>
+    <button onclick="cmdDefend()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold" title="Halve damage until next turn; recover 3 MP. Fighters, rogues and duelists can counter physical hits.">Defend [D]</button>
     <button onclick="cmdProtect()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold" title="Guard an ally from the next single-target physical attack">Protect [P]</button>
+    ${parleyCost()>0?`<button onclick="offerParley()" class="nav-btn px-3 py-2 rounded-lg text-xs" title="Pay tribute and leave without treasure or experience" ${state.gold<parleyCost()?'disabled':''}>Parley · ${parleyCost()}G</button>`:''}
     ${battle.enemies.some(e=>e.hp>0&&e.yielding)?`<button onclick="acceptSurrender()" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">Accept surrender [Y]</button>`:''}
     <button onclick="cmdTactics()" class="nav-btn px-2 py-2 rounded-lg text-xs" title="Combat help">Tactics [?]</button>
     <button onclick="cmdFlee()" ${battle.isBoss?'disabled':''} class="nav-btn px-3 py-2 rounded-lg text-xs font-bold">Flee [R]</button>`;
@@ -511,8 +522,8 @@ function applyBattleItem(index) {
     const targets=item.target==='all_enemies'?(index===0?visibleEnemies():[]):[visibleEnemies()[index]].filter(Boolean);
     if(!targets.length||!removeItemFromInventory(id))return;
     const hits=[];for(const e of targets){
-      const total=Math.max(2,Math.floor(Math.max(2,item.scrollDamage-e.res*.55)*(e.markHits>0?1.2:1)*damageMultiplier(e,item.element)*(e.magicWard?.6:1)*(e.guarding?.65:1)*(item.target==='all_enemies'&&formationCover(e)?.75:1)));
-      if(e.markHits>0)e.markHits--;e.hp=Math.max(0,e.hp-total);trackHighlight('hit',total,total+' damage','',currentHero().name+' · '+item.name+' → '+e.name);if(item.element==='fire')e.regenBlocked=2;targetEffect('enemy',e,'−'+total,'damage',item.element);hits.push(e.name+' −'+total);
+      const combo=elementalCombo(e,item.element);const total=Math.max(2,Math.floor(Math.max(2,item.scrollDamage-e.res*.55)*(e.markHits>0?1.2:1)*damageMultiplier(e,item.element)*combo.mult*bossExposedMultiplier(e)*(e.magicWard?.6:1)*(e.guarding?.65:1)*(item.target==='all_enemies'&&formationCover(e)?.75:1)));
+      if(e.markHits>0)e.markHits--;const outcome=applyEnemyHit(e,total);applyElementalCombo(e,combo);trackHighlight('hit',total,total+' damage','',currentHero().name+' · '+item.name+' → '+e.name);if(item.element==='fire')e.regenBlocked=2;targetEffect('enemy',e,'−'+total,'damage',item.element);hits.push(e.name+' −'+total+(combo.label?' · '+combo.label:'')+outcome.text);
     }
     playSfx(item.element);battleMessage(currentHero().name+' reads '+item.name+': '+hits.join(' · '));finishHeroTurn();return;
   }
@@ -536,9 +547,11 @@ function skillDetails(sk){
   const targeting={enemy:'One enemy',all_enemies:'All enemies',ally:'One ally',all_allies:'All living allies',field:'Exploration only'}[sk.target]||'Target';
   const stat=sk.stat.toUpperCase();
   const scaling=sk.heal?`Restores about ${sk.heal} × ${stat} HP`:sk.power?`${stat}-based damage${sk.hits>1?' · '+sk.hits+' hits':''}`:'';
-  const typed=sk.power?' '+(DAMAGE_LABELS[SKILL_TYPES[sk.id]||'arcane']||'')+' damage.':'';
+  const element=SKILL_TYPES[sk.id]||'arcane';
+  const synergy=sk.power?({lightning:' Frozen enemies: Storm Fracture (+20% damage, delays).',frost:' Burning enemies: Thermal Shock (+20% damage, delays).',fire:' Frozen enemies: Thaw (+25% damage).',blunt:' Frozen enemies: Ice Shatter (+35% damage).'}[element]||''):'';
+  const typed=sk.power?' '+(DAMAGE_LABELS[element]||'')+' damage.':'';
   const effect=SKILL_STATUS[sk.id];const extra=effect?' '+Math.round(effect[1]*100)+'% chance of '+STATUS_INFO[effect[0]].name.toLowerCase()+' ('+effect[2]+' turns; lower on bosses).':'';
-  return `${sk.desc}${typed}${extra} ${sk.reviveAll?(sk.target==='ally'?'One ally, including fallen':'All allies, including fallen'):targeting}.${scaling?' '+scaling+'.':''}${sk.field==='heal'?' Also usable outside combat.':''}`;
+  return `${sk.desc}${typed}${extra} ${sk.reviveAll?(sk.target==='ally'?'One ally, including fallen':'All allies, including fallen'):targeting}.${scaling?' '+scaling+'.':''} ${sk.field==='heal'?' Also usable outside combat.':''}${synergy}`;
 }
 function cmdSkills(page=0) {
   if(!canHeroChoose('main','skills','target_ally','target_enemy'))return;
@@ -592,11 +605,9 @@ function executeHeroAction(index) {
       const rearFactor=!magical&&e.row==='back'&&battle.enemies.some(p=>p.hp>0&&p.row==='front')&&!isRangedHero(hero,sk) ? .78:1;
       let total=0,crit=false,hitCount=0,misses=0;
       const affinity=damageMultiplier(e,type);
-      let combo=1,comboLabel='';
+      const comboEffect=elementalCombo(e,type),combo=comboEffect.mult,comboLabel=comboEffect.label;
       const marked=e.markHits>0;
-      if(e.effects.frozen>0&&type==='blunt'){combo=1.35;comboLabel='ICE SHATTER';}
-      else if(e.effects.frozen>0&&type==='fire'){combo=1.25;comboLabel='THAW';}
-      const guardFactor=e.guarding ? .65:1,wardFactor=magical&&e.magicWard ? .60:1;
+      const guardFactor=tacticalGuardFactor(e,hero,magical),wardFactor=magical&&e.magicWard ? .60:1;
       const coverFactor=sk?.target==='all_enemies'&&formationCover(e)?.75:1;
       for(let i=0;i<(sk?.hits||1);i++){
         const chance=Math.max(.45,Math.min(.99,(magical ? .99:.93)+(st.spd-e.spd)*.003-(heroEffects.blind>0 ? .25:0)));
@@ -604,12 +615,12 @@ function executeHeroAction(index) {
         hitCount++;
         const lucky=Math.random()*100<Math.min(75,st.crit+(sk?.critBonus||0));crit||=lucky;
         const power=sk?sk.power*1.12*(sk.target==='all_enemies'?.82:1):1.23;
-        total+=Math.max(2,Math.floor((base*power-defense*.55)*rowFactor*rearFactor*(lucky?1.55:1)*(.94+Math.random()*.12)*affinity*combo*(marked?1.2:1)*guardFactor*wardFactor*coverFactor*(heroEffects.fear>0 ? .8:1)));
+        total+=Math.max(2,Math.floor((base*power-defense*.55)*rowFactor*rearFactor*(lucky?1.55:1)*(.94+Math.random()*.12)*affinity*combo*bossExposedMultiplier(e)*(marked?1.2:1)*guardFactor*wardFactor*coverFactor*(heroEffects.fear>0 ? .8:1)));
       }
       if(!hitCount){targetEffect('enemy',e,'MISS','mana');hitTexts.push(e.name+' dodges');return;}
       if(marked)e.markHits--;if(sk?.mark&&e.hp>total)e.markHits=Math.max(e.markHits||0,sk.mark);
-      const actual=Math.min(e.hp,total);e.hp=Math.max(0,e.hp-total);dealt+=actual;trackHighlight('hit',total,total+' damage','',hero.name+' · '+(sk?.name||'Attack')+' → '+e.name);
-      if(combo>1){e.effects.frozen=0;e.stun=0;}
+      const outcome=applyEnemyHit(e,total);const actual=outcome.actual;dealt+=actual;trackHighlight('hit',total,total+' damage','',hero.name+' · '+(sk?.name||'Attack')+' → '+e.name);
+      applyElementalCombo(e,comboEffect);
       if(type==='fire')e.regenBlocked=2;
       if(!magical&&targets.length===1&&e.hp>0&&useRelicTrait(hero,'ignite')){addStatus(e.effects,'burn',2);e.regenBlocked=2;hitTexts.push('Emberfang ignites '+e.name);}
       const chance=sk?.id==='shield_bash'?(e.boss ? .2:.55):e.boss?(sk?.bossStunChance||0):(sk?.stunChance||0);
@@ -622,7 +633,7 @@ function executeHeroAction(index) {
       if(e.hp>0&&sk?.delay){const pos=battle.turnQueue.findIndex(u=>u.side==='enemy'&&u.id===e.uid);if(pos>0)battle.turnQueue.push(...battle.turnQueue.splice(pos,1));}
       const affinityLabel=affinity>1?'WEAK':affinity<1?'RESIST':'';
       targetEffect('enemy',e,[crit?'CRIT':'',affinityLabel,comboLabel,'−'+total].filter(Boolean).join(' '),crit||affinity>1?'critical':'damage',type);
-      hitTexts.push(e.name+' −'+total+(affinityLabel?' ('+affinityLabel+')':'')+(comboLabel?' · '+comboLabel:'')+(marked?' · mark exploited':'')+(sk?.mark&&e.hp>0?' · marked':'')+(e.stun?' · stun':'')+(misses?' · '+misses+' miss':''));
+      hitTexts.push(e.name+' −'+total+(affinityLabel?' ('+affinityLabel+')':'')+(comboLabel?' · '+comboLabel:'')+(marked?' · mark exploited':'')+(sk?.mark&&e.hp>0?' · marked':'')+(e.stun?' · stun':'')+(misses?' · '+misses+' miss':'')+outcome.text);
       if(e.hp>0&&!magical&&e.guarding&&!e.counterUsed&&(e.id==='iron_revenant'||e.id==='vault_colossus')){
         e.counterUsed=true;const ret=enemyDamage(e,hero,false,.55);hitTexts.push(e.name+' counters −'+ret);
       }
@@ -657,7 +668,7 @@ function executeHeroAction(index) {
 function cmdTactics(){
   if(!canHeroChoose('main'))return;
   battle.mode='tactics';
-  document.getElementById('battle-commands').innerHTML=`<div class="text-left text-xs text-zinc-200 w-full p-1"><b class="text-amber-200">Tactics</b><p>Weaknesses amplify damage by 35%; resistances reduce it by 30%. Rear enemies protected by front enemies resist frontal physical strikes; rogues, duelists and ranged attacks bypass this. Marks boost the next damaging actions by 20%; a tempo technique can advance unacted allies without creating extra turns. On Level 3 and below, rear enemies also take 25% less area damage while a front-line defender lives. Defend or Protect to reduce damage and counter physical attacks.</p><p class="mt-1"><b>Auto-fight [F]:</b> Ordinary encounters only. Guardians, bosses and authored special encounters require manual commands. Basic uses normal attacks; Tactical chooses affordable attacks, healing and cures. Neither uses consumables. Stops at the next hero turn for newly critical HP (30% or below), fallen heroes, charged attacks, surrender offers or after 12 rounds. Stop any time with F or Escape; an action already underway resolves normally.</p><p class="mt-1">${Object.values(STATUS_INFO).map(st=>'<b class="'+st.color+'">'+st.name+'</b>: '+escapeSaveText(st.desc)).join(' · ')}</p></div><button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>`;
+  document.getElementById('battle-commands').innerHTML=`<div class="text-left text-xs text-zinc-200 w-full p-1"><b class="text-amber-200">Tactics</b><p>Weaknesses amplify damage by 35%; resistances reduce it by 30%. Rear enemies protected by front enemies resist frontal physical strikes; rogues, duelists and ranged attacks bypass this. Marks boost the next damaging actions by 20%; a tempo technique can advance unacted allies without creating extra turns. On Level 3 and below, rear enemies also take 25% less area damage while a front-line defender lives. Defend or Protect to reduce damage. Enemy intentions update after each action. Guardian phase seals absorb overflow at 70% and 35% HP, then immediately break: reinforcement and charged attacks, then 35% stronger but exposed attacks. Seals never block the following attack. Frost on burning targets causes Thermal Shock (+20%, delays); lightning on frozen targets causes Storm Fracture (+20%, delays). The prior effect is consumed. Blunt and fire retain their ice combinations.</p><p class="mt-1"><b>Auto-fight [F]:</b> Ordinary encounters only. Guardians, bosses and authored special encounters require manual commands. Basic uses normal attacks; Tactical chooses affordable attacks, healing and cures. Neither uses consumables. Stops at the next hero turn for newly critical HP (30% or below), fallen heroes, charged attacks, surrender offers or after 12 rounds. Stop any time with F or Escape; an action already underway resolves normally.</p><p class="mt-1">${Object.values(STATUS_INFO).map(st=>'<b class="'+st.color+'">'+st.name+'</b>: '+escapeSaveText(st.desc)).join(' · ')}</p></div><button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>`;
 }
 function cmdProtect(){
   if(!canHeroChoose('main'))return;
@@ -683,7 +694,7 @@ function acceptSurrender(){
 function cmdDefend() {
   if(!canHeroChoose('main'))return;
   const hero=currentHero(),st=getHeroStats(hero),old=hero.mp;
-  hero.mp=Math.min(st.maxMp,hero.mp+3);battle.defending.add(hero.id);
+  hero.mp=Math.min(st.maxMp,hero.mp+3+(useRelicTrait(hero,'reserve')?4:0));battle.defending.add(hero.id);
   heroRecoveryEffect(hero,hero.hp,old);
   battleMessage(`${hero.name} guards and recovers ${hero.mp-old} MP.`);finishHeroTurn();
 }
@@ -694,22 +705,16 @@ function enemyDamage(enemy,target,magical,power=1) {
   const raw=(magical?enemy.mag:enemy.atk)*1.06*power;
   const wardOfIlyra=(battle.ilyraGuard?.delete(target.id) ? .75 : 1);
   const mitigationFloor=enemy.boss?.24:(state.floor>=2?.18:0);
-  const damage=Math.max(1,Math.floor(Math.max(raw*mitigationFloor,raw-(magical?st.res:st.def)*.60)*guard*ward*wardOfIlyra));
+  const phasePower=bossStage(enemy)===3?1.35:1;
+  const grounded=magical&&useRelicTrait(target,'grounded')?.65:1;
+  const damage=Math.max(1,Math.floor(Math.max(raw*mitigationFloor,raw-(magical?st.res:st.def)*.60)*guard*ward*wardOfIlyra*phasePower*grounded));
   const actual=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
   targetEffect('hero',target,'−'+actual,'damage',magical?(TACTICS[enemy.id]?.damage||'arcane'):null);
   phoenixRescue(target);
-  if(actual>0&&enemy.hp>0&&target.hp>0&&useRelicTrait(target,'reflect')){const reflected=Math.min(20,Math.max(1,Math.floor(actual*.25)));enemy.hp=Math.max(0,enemy.hp-reflected);targetEffect('enemy',enemy,'ECHO −'+reflected,'critical');battleMessage(target.name+' reflects '+reflected+' damage with Shield of Echoes.');}
+  if(actual>0&&enemy.hp>0&&target.hp>0&&useRelicTrait(target,'reflect')){const reflected=Math.min(20,Math.max(1,Math.floor(actual*.25)));applyEnemyHit(enemy,reflected);targetEffect('enemy',enemy,'ECHO −'+reflected,'critical');battleMessage(target.name+' reflects '+reflected+' damage with Shield of Echoes.');}
   return actual;
 }
-function chooseEnemyTarget(enemy,living,magical){
-  const front=living.filter(h=>h.row==='front'),rear=living.filter(h=>h.row==='back');
-  if(['assassin','gloom_stalker'].includes(enemy.id)&&rear.length)return [...rear].sort((a,b)=>a.hp/getHeroStats(a).maxHp-b.hp/getHeroStats(b).maxHp)[0];
-  if(['wraith','necromancer','eclipse_oracle'].includes(enemy.id)){
-    const casters=living.filter(h=>spellcaster(h));if(casters.length)return [...casters].sort((a,b)=>getHeroStats(a).res-getHeroStats(b).res)[0];
-  }
-  const candidates=!magical&&front.length?front:living;
-  return candidates[Math.floor(Math.random()*candidates.length)];
-}
+function chooseEnemyTarget(enemy,living,magical){return enemyTacticalTarget(enemy,living,magical);}
 function applyEnemyStatus(enemy,target,kind,chance,turns){
   if(target.hp<=0)return false;
   const resist=Math.min(.45,getHeroStats(target).res/200);
@@ -729,10 +734,10 @@ function enemyStrike(enemy,intended,magical,power=1){
   const afflict={mimic:['bleed',.45,2],assassin:['bleed',.65,2],gloom_stalker:['blind',.55,2],necromancer:['silence',.55,2],hollow_drake:['burn',.6,2],cultist:['burn',.35,2],wraith:['fear',.35,2]}[enemy.id];
   if(afflict&&applyEnemyStatus(enemy,target,...afflict))notes.push(STATUS_INFO[afflict[0]].name);
   // Defending martial heroes can counter one physical strike per own turn.
-  if(!magical&&target.hp>0&&['Fighter','Rogue'].includes(target.role)&&battle.defending.has(target.id)&&!battle.heroCounters[target.id]){
+  if(!magical&&target.hp>0&&['Fighter','Rogue','Duelist'].includes(target.role)&&battle.defending.has(target.id)&&!battle.heroCounters[target.id]){
     battle.heroCounters[target.id]=true;
     const counter=Math.max(2,Math.floor((st.atk*.65-enemy.def*.3)*damageMultiplier(enemy,damageType(target,null))));
-    enemy.hp=Math.max(0,enemy.hp-counter);targetEffect('enemy',enemy,'COUNTER −'+counter,'critical');notes.push(target.name+' counters for '+counter);
+    applyEnemyHit(enemy,counter);targetEffect('enemy',enemy,'COUNTER −'+counter,'critical');notes.push(target.name+' counters for '+counter);
   }
   playSfx('hit');triggerShake();
   battleMessage(redirect+enemy.name+' hits '+target.name+' for '+damage+(notes.length?' · '+notes.join(' · '):'')+'!');
@@ -741,7 +746,7 @@ function enemySpecial(enemy,living){
   const p=TACTICS[enemy.id]||{};
   enemy.charging=false;enemy.turns++;
   const damages=living.map(h=>{
-    const amount=enemyDamage(enemy,h,enemy.novaMagic!==false,(enemy.id==='malakor' ? .95:.8)*(enemy.effects.fear>0 ? .8:1));
+    const amount=enemyDamage(enemy,h,enemy.novaMagic!==false,(enemy.id==='malakor' ? 1.12:.95)*(enemy.effects.fear>0 ? .8:1));
     if(p.phase==='mirror')applyEnemyStatus(enemy,h,'frozen',.28,1);
     if(p.phase==='burn')applyEnemyStatus(enemy,h,'burn',.72,2);
     if(p.phase==='silence')applyEnemyStatus(enemy,h,'silence',.62,2);
@@ -758,51 +763,37 @@ function runEnemyTurn(idx) {
   const p=TACTICS[enemy.id]||{};
   periodicDamage('enemy',enemy,enemy.effects);
   if(enemy.hp<=0){renderBattle();scheduleBattle(advanceTurn,260);return;}
-  // A guard stance expires when the enemy next acts, but a boss's charged attack keeps its protection.
+  // A stance lasts until this enemy acts again. Plans are recomputed from
+  // visible combat conditions; an interrupted charge never hits.
+  const plan=enemyPlan(enemy);
   if(!enemy.charging){enemy.guarding=false;enemy.protecting=null;enemy.magicWard=battle.challenge?.modifier==="warded"&&battle.round===1;enemy.counterUsed=false;}
-  if(enemy.stun>0){enemy.stun--;enemy.charging=false;battleMessage(enemy.name+' is stunned and loses its turn!');}
-  else if(enemy.charging){if(enemy.effects.silence>0&&enemy.novaMagic!==false){enemy.charging=false;battleMessage(enemy.name+' cannot cast its charged spell while silenced!');}else enemySpecial(enemy,living);}
-  else if(enemy.boss&&(!enemy.effects.silence||enemy.novaMagic===false)&&((enemy.hp<=enemy.maxHp*(['crypt_warden','ash_sentinel'].includes(enemy.id)?.55:.72)&&(enemy.turns%3===0||!enemy.phaseTwo))||(enemy.id==='malakor'&&enemy.turns>0&&enemy.turns%(enemy.hp<=enemy.maxHp*.25?2:4)===0))){
-    const entering=!enemy.phaseTwo;enemy.phaseTwo=true;enemy.charging=true;enemy.turns++;
-    const notes=[enemy.novaMagic===false?'physical area attack: guard':'magical area attack: ward or silence'];
-    if(p.phase==='fortify'||p.phase==='counter'){enemy.guarding=true;enemy.counterUsed=false;notes.push('armored stance');}
-    if(p.phase==='silence'||p.phase==='glass'){enemy.magicWard=true;notes.push('magic ward');}
-    if(entering&&p.phase==='tide'&&summonEnemy('salt_husk',enemy))notes.push('salt husk reinforcement');
-    if(entering&&(p.phase==='mirror'||p.phase==='lich')){
-      if(summonEnemy(p.phase==='mirror'?'wraith':'skeleton',enemy))notes.push('reinforcement next round');
-    }
-    battleMessage(enemy.name+' prepares '+enemy.nova+'! Defend or interrupt before the next enemy turn.'+(notes.length?' · '+notes.join(' · '):''));
-  } else if(enemy.elite&&enemy.turns>0&&enemy.turns%3===0&&!enemy.effects.silence){
-    enemy.nova='Rallying shockwave';enemy.novaMagic=true;enemy.charging=true;enemy.turns++;
-    battleMessage(enemy.name+' prepares Rallying shockwave! Guard, stun or silence it before its next turn.');
-  } else {
+  if(plan.kind==='stun'){if(enemy.stun>0)enemy.stun--;enemy.charging=false;battleMessage(enemy.name+' is stunned and loses its turn!');}
+  else if(plan.kind==='cancel'){enemy.charging=false;battleMessage(enemy.name+' cannot cast its charged spell while silenced!');}
+  else if(plan.kind==='release'){enemySpecial(enemy,living);}
+  else {
     enemy.turns++;
-    const silenced=enemy.effects.silence>0;
     if(enemy.regenBlocked>0)enemy.regenBlocked--;
-    else if(p.regen&&enemy.hp<enemy.maxHp){
-      const amount=Math.min(enemy.maxHp-enemy.hp,Math.ceil(enemy.maxHp*.08));enemy.hp+=amount;targetEffect('enemy',enemy,'+'+amount,'heal');
-    }
-    const allies=battle.enemies.filter(e=>e.hp>0&&e.uid!==enemy.uid);
-    const injured=allies.filter(e=>e.hp/e.maxHp<.60).sort((a,b)=>(a.hp/a.maxHp-(a.id==='cultist' ? .15:0))-(b.hp/b.maxHp-(b.id==='cultist' ? .15:0)));
-    const moraleAllowed=!battle.isBoss&&!battle.eventId&&!enemy.summoned&&p.morale;
-    if(moraleAllowed&&enemy.yielding){
-      if(Math.random()<.55){enemy.hp=0;enemy.resolution='fled';battleMessage(enemy.name+' flees while the party hesitates!');}
-      else battleMessage(enemy.name+' pleads for mercy. Accept surrender or continue the fight.');
-    } else if(moraleAllowed&&enemy.hp/enemy.maxHp<.25&&Math.random()<.75){
-      if(Math.random()<.30){enemy.hp=0;enemy.resolution='fled';battleMessage(enemy.name+' loses its nerve and flees!');}
-      else {enemy.yielding=true;battleMessage(enemy.name+' drops its weapon and offers surrender!');}
-    } else if(enemy.id==='goblin'&&moraleAllowed&&battle.round>=2&&!battle.goblinCalled&&Math.random()<.28&&summonEnemy('goblin',enemy)){
-      battle.goblinCalled=true;
-    } else if(['necromancer','rift_scribe'].includes(enemy.id)&&!silenced&&!enemy.hasSummoned&&Math.random()<.55&&summonEnemy(enemy.id==='rift_scribe'?'salt_husk':'skeleton',enemy)){
-      enemy.hasSummoned=true;
-    } else if(['cultist','tide_witch'].includes(enemy.id)&&!silenced&&injured.length){
-      const ally=injured[0],amount=Math.min(ally.maxHp-ally.hp,Math.floor(enemy.mag*.9));ally.hp+=amount;targetEffect('enemy',ally,'+'+amount+' HP','heal');battleMessage(enemy.name+' restores '+amount+' HP to '+ally.name+'!');
-    } else if(p.protector&&injured.length&&Math.random()<.50){guardEnemy(enemy,injured[0]);}
-    else if(p.protector&&(battle.challenge?.floor??state.floor)>=2&&battle.round===1&&allies.some(a=>['cultist','necromancer'].includes(a.id))&&Math.random()<.65){
-      guardEnemy(enemy,allies.find(a=>['cultist','necromancer'].includes(a.id)));}
-    else {
-      const magical=!silenced&&(enemy.mag>enemy.atk||['cultist','hollow_drake'].includes(enemy.id));
-      enemyStrike(enemy,chooseEnemyTarget(enemy,living,magical),magical);
+    else if(p.regen&&enemy.hp<enemy.maxHp){const amount=Math.min(enemy.maxHp-enemy.hp,Math.ceil(enemy.maxHp*.08));enemy.hp+=amount;targetEffect('enemy',enemy,'+'+amount,'heal');}
+    switch(plan.kind){
+      case 'phase':resolveGuardianPhase(enemy,plan.stage);break;
+      case 'stance':
+        if(enemy.novaMagic===false)guardEnemy(enemy);else{enemy.magicWard=true;battleMessage(enemy.name+' raises its magic ward!');}
+        break;
+      case 'charge':prepareGuardianCharge(enemy);break;
+      case 'elite':enemy.nova='Rallying shockwave';enemy.novaMagic=true;enemy.charging=true;battleMessage(enemy.name+' prepares Rallying shockwave! Guard, stun or silence it before its next turn.');break;
+      case 'morale':
+        if(enemy.yielding){if(Math.random()<.55){enemy.hp=0;enemy.resolution='fled';battleMessage(enemy.name+' flees while the party hesitates!');}else battleMessage(enemy.name+' pleads for mercy. Accept surrender or continue the fight.');}
+        else if(Math.random()<.30){enemy.hp=0;enemy.resolution='fled';battleMessage(enemy.name+' loses its nerve and flees!');}
+        else {enemy.yielding=true;battleMessage(enemy.name+' drops its weapon and offers surrender!');}
+        break;
+      case 'summon':
+        if(summonEnemy(plan.summon,enemy)){if(enemy.id==='goblin')battle.goblinCalled=true;else enemy.hasSummoned=true;}
+        break;
+      case 'heal':{
+        const ally=battle.enemies[plan.uid],amount=Math.min(ally.maxHp-ally.hp,Math.floor(enemy.mag*.9));
+        ally.hp+=amount;targetEffect('enemy',ally,'+'+amount+' HP','heal');battleMessage(enemy.name+' restores '+amount+' HP to '+ally.name+'!');break;}
+      case 'guard':guardEnemy(enemy,battle.enemies[plan.uid]);break;
+      case 'strike':{const target=living.find(h=>h.id===plan.hero)||chooseEnemyTarget(enemy,living,plan.magic);if(target)enemyStrike(enemy,target,plan.magic);break;}
     }
   }
   renderBattle();scheduleBattle(advanceTurn,360);
@@ -815,6 +806,15 @@ function escapeBattle(message) {
   if(battle.livingEncounter?.kind==='patrol')state.living.evaded[battle.livingEncounter.key]=state.stats.steps+5;
   battle=null;settleDungeonCamera();state.stepsSinceBattle=0;state.stats.escapes++;
   battleEndGuardUntil=Date.now()+500;showMessage(message);updateHUD();saveGame(false);
+}
+function parleyCost(){
+ if(!battle?.roaming||battle.round!==1||battle.isBoss||battle.eventId||battle.questTrial||battle.explorationTrial||battle.challenge||battle.livingEncounter)return 0;
+ const foes=visibleEnemies();if(!foes.length||foes.some(e=>e.id!=='goblin'||e.turns>0||e.elite||e.hp<e.maxHp))return 0;
+ return 8+foes.length*5+state.floor*3;
+}
+function offerParley(){
+ const cost=parleyCost();if(!canHeroChoose('main')||!cost||state.gold<cost)return false;
+ state.gold-=cost;logJourney('Paid '+cost+'G to negotiate safe passage past goblin scavengers.');escapeBattle('The goblins accept '+cost+'G and let the party pass.');return true;
 }
 function cmdFlee() {
   if(!canHeroChoose('main')||battle.isBoss)return;

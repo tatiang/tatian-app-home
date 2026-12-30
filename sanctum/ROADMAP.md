@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.4.1
+Last updated: 2026-12-29 • Current release: v3.5.0
 
 ## Design direction
 
@@ -43,7 +43,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.3 | Implemented vertical slice (full playthrough pending) | One polished vertical slice: first-level spaces, lighting, animation and sound |
 | 3.4 | Implemented (balance playtest pending) | Character progression: eight classes, 24 specializations, three-discipline visual trees, portraits, marks, ranged weapons, initiative and mana sharing; encounter keyboard guard |
 | 3.4.1 | Implemented (balance playtest pending) | Build guidance, expanded non-repeating name pool, weapon-specific creation attribute scaling |
-| 3.5 | Planned | Tactical encounter redesign and class balance, boss phases, companion identities and equipment tradeoffs |
+| 3.5 | Implemented (balance playtest pending) | Live enemy intentions, three-phase guardians, combinations, formations, parley, tactical gear and eight companion profiles |
 | 3.6 | Planned | Reactive story, NPCs, faction consequences, companion quests |
 | 3.7 | Planned | Exploration depth, environmental storytelling, meaningful secrets and town services |
 | 3.8 | Planned | Campaign-wide visual/audio rollout, original assets and content more varied by floor |
@@ -297,17 +297,20 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 
 ### 3.4 — character progression and tactical foundations (implemented)
 - Eight base classes and 24 promotion choices. Three disciplines per class, inspectable nodes with explicit buy step, actual prerequisite connectors, selectable painted portraits, new mark and initiative effects and ranged bows. Legacy saves retain earned progression.
-- The wider enemy and boss encounter redesign below remains for v3.5.
+- The wider enemy and boss encounter foundations were implemented in v3.5.
 
-### 3.5 — tactical combat and encounter design (next)
+### 3.5 — tactical combat and encounter design (implemented)
 - Enemy roles and telegraphed counterplay; front/back interactions, meaningful positioning, status and elemental combinations, group formations and escalation. Multi-phase guardians with tells, vulnerabilities and mechanics rather than inflated HP.
 - Varied encounters with fair retreat, negotiation or other noncombat resolution where appropriate. Combat animations should clarify outcomes, not slow repeat battles. Keep safe auto-fight for routine encounters.
 
-### 3.5 — character depth follow-through
+### 3.5 — character depth follow-through (foundations implemented)
 - Distinct class identities, viable alternate builds, meaningful promotions and hybrid skills, spell specialization and higher-tier discovery. Rebalance gear around strategic tradeoffs instead of linear upgrades.
 - Individual character portraits and backgrounds, persistent personality and companion story opportunities; meaningful party composition and reserve management.
 
-### 3.6 — narrative and living world
+- Delivered: actionable intents, three guardian phases at 70% and 35% HP (overflow seal per hit), reinforcements and interruptible charge, frost/lightning and burn/frost combinations, goblin tribute, role-sensitive gear scoring, three situational items and four new recruits with signature abilities and biographies.
+- Outstanding: full campaign and difficulty/class balance, deeper spell specialization, unique individual background selection and companion narrative branches.
+
+### 3.6 — narrative and living world (next)
 - Branching quests with consequences that persist across floors, faction allegiances, reactive contacts, multi-stage companion stories, contextual lore, and alternative resolutions. Design an original narrative bible and quest-state validation before major authoring.
 - Build a readable journal and optional clues without quest arrows or automatic routes.
 

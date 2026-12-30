@@ -512,7 +512,7 @@ console.log('PASS: contracts require acceptance and qualifying victory, single c
 g.startNewGame();g.state.gold=1000;g.openTownHub('merchant');g.townBuy('scribe_grimoire',245);assert.equal(itemQty('scribe_grimoire'),0);
 g.state.floor=1;g.openTownHub('merchant');assert(elements.get('town-body').innerHTML.includes('Scribe’s Grimoire'));assert(elements.get('town-body').innerHTML.includes('One in stock'));
 g.townBuy('scribe_grimoire',245);assert.equal(itemQty('scribe_grimoire'),1);assert(g.state.town.purchased.scribe_grimoire);g.townBuy('scribe_grimoire',245);assert.equal(itemQty('scribe_grimoire'),1);
-g.saveNamedGame('Merchant stock v22');const stock22=g.readNamedSaves().find(s=>s.name==='Merchant stock v22');g.startNewGame();g.restoreNamedGame(stock22.id);assert(g.state.town.purchased.scribe_grimoire);assert(!elements.get('town-body').innerHTML.includes('One in stock'));
+g.saveNamedGame('Merchant stock v22');const stock22=g.readNamedSaves().find(s=>s.name==='Merchant stock v22');g.startNewGame();g.restoreNamedGame(stock22.id);assert(g.state.town.purchased.scribe_grimoire);assert(!elements.get('town-body').innerHTML.includes("townBuy('scribe_grimoire'"));
 console.log('PASS: depth-unlocked limited merchant stock, purchase validation and independent restored stock.');
 
 // v2.3: journal discovery, summoned creatures, independent named saves, settings and artwork.
@@ -1014,3 +1014,47 @@ function hit341(h){g.startNewGame();g.state.party[0]=h;g.closeModal();g.startBat
 assert(hit341(dex341)>hit341(strength341));
 g.startNewGame();g.state.party[0]=dex341;g.saveGame(false);assert.deepEqual(JSON.parse(JSON.stringify(g.readAutosave().party[0].creationMods)),JSON.parse(JSON.stringify(dex341.creationMods)));assert(g.validSnapshot(g.readAutosave()));
 console.log('PASS: Dexterity bow build deals more real combat damage than equivalent Strength build; creation modifiers persist in a valid autosave.');
+
+// v3.5: presented intentions are side-effect-free and resolve using the same plan.
+const v35=vm.runInContext('({GUARDIAN_PHASES,enemyPlan,bossStage,bossNextStage,bossExposedMultiplier,elementalCombo,applyElementalCombo,tacticalGuardFactor,parleyCost,offerParley,COMPANION_PROFILES,recruitHero,companionStatusHTML,roleGearScore,renderBattle,autoFightAllowed})',sand);
+g.startNewGame();g.state.floor=2;g.startBattle(['skeleton','cultist','wraith']);
+const [guard35,healer35,shade35]=g.battle.enemies;
+shade35.hp=Math.floor(shade35.maxHp*.4);
+assert.equal(v35.enemyPlan(guard35).kind,'guard');assert.equal(v35.enemyPlan(guard35).uid,healer35.uid);
+assert.equal(v35.enemyPlan(healer35).kind,'heal');assert.equal(v35.enemyPlan(healer35).uid,shade35.uid);
+const snapshot35=JSON.stringify(g.battle.enemies);for(let k=0;k<5;k++)v35.renderBattle();assert.equal(JSON.stringify(g.battle.enemies),snapshot35);assert(elements.get('enemy-stage').innerHTML.includes('Heal '+shade35.name));
+enemyTurn(guard35);g.runEnemyTurn(guard35.uid);assert(guard35.guarding);assert.equal(guard35.protecting,healer35.uid);
+const shadeHP35=shade35.hp;enemyTurn(healer35);g.runEnemyTurn(healer35.uid);assert(shade35.hp>shadeHP35);
+healer35.effects.silence=2;assert.notEqual(v35.enemyPlan(healer35).kind,'heal');
+console.log('PASS: enemy intention previews are pure; coordinated protection, healing and silence resolve according to the shown plan.');
+for(const id of Object.keys(v35.GUARDIAN_PHASES)){
+ g.startNewGame();g.startBattle([id],true);const e=g.battle.enemies[0];
+ assert.equal(v35.bossStage(e),1);assert.equal(v35.enemyPlan(e).kind,'stance');assert(!v35.autoFightAllowed());
+ e.hp=Math.floor(e.maxHp*.69);assert.equal(v35.bossNextStage(e),2);enemyTurn(e);g.runEnemyTurn(0);assert.equal(v35.bossStage(e),2);assert(e.charging);assert(g.battle.enemies.filter(a=>a.summoned).length===1);assert(elements.get('enemy-stage').innerHTML.includes('Phase 2/3'));
+ // An interrupt cancels the charge and leaves the encounter in phase 2.
+ e.stun=1;const before=g.state.party.map(h=>h.hp);enemyTurn(e);g.runEnemyTurn(0);assert.deepEqual(g.state.party.map(h=>h.hp),before);assert(!e.charging);
+ e.hp=Math.floor(e.maxHp*.34);assert.equal(v35.bossNextStage(e),3);enemyTurn(e);g.runEnemyTurn(0);assert.equal(v35.bossStage(e),3);assert.equal(v35.bossExposedMultiplier(e),1.15);assert.equal(g.battle.enemies.filter(a=>a.summoned).length,1);assert(!e.guarding&&!e.magicWard);assert(elements.get('enemy-stage').innerHTML.includes('Phase 3/3'));
+}
+console.log('PASS: all ten guardian encounters enter defensive, reinforcement/charge, and exposed last-stand phases; no duplicate summons; interrupts cancel damage.');
+g.startNewGame();g.startBattle(['troll','goblin']);const mage35=g.state.party[3],troll35=g.battle.enemies[0];mage35.mp=100;mage35.skills.push('lightning_arc','frostbolt');
+troll35.effects.frozen=2;troll35.stun=1;const queue35=[{side:'hero',id:mage35.id,name:mage35.name},{side:'enemy',id:0,name:troll35.name},{side:'enemy',id:1,name:g.battle.enemies[1].name}];
+g.battle.turnQueue=queue35;g.battle.mode='main';g.battle.turnPrepared=true;g.cmdSkills();g.pickSkill('lightning_arc');if(g.battle.mode==='target_enemy')g.selectEnemyTarget(0);
+assert.equal(troll35.effects.frozen,0);assert.equal(g.battle.turnQueue.at(-1).id,0);assert(elements.get('battle-log').textContent.includes('STORM FRACTURE'));
+troll35.effects.burn=2;heroTurn(mage35);g.cmdSkills();g.pickSkill('frostbolt');if(g.battle.mode==='target_enemy')g.selectEnemyTarget(0);assert.equal(troll35.effects.burn,0);assert(elements.get('battle-log').textContent.includes('THERMAL SHOCK'));
+console.log('PASS: real elemental damage consumes frost/burn, produces named combos, and delays a still-pending enemy turn.');
+g.startNewGame();g.startBattle(['goblin','goblin'],false,null,null,true);heroTurn(g.state.party[0]);const tribute35=v35.parleyCost(),gold35=g.state.gold,xp35=g.state.party.map(h=>h.xp);assert(tribute35>0);assert(v35.offerParley());assert.equal(g.state.gold,gold35-tribute35);assert.deepEqual(g.state.party.map(h=>h.xp),xp35);assert(!g.battle);
+g.startNewGame();g.startBattle(['goblin'],false,'event',null,true);heroTurn(g.state.party[0]);assert.equal(v35.parleyCost(),0);assert(!v35.offerParley());
+console.log('PASS: noncombat goblin tribute consumes gold, grants no XP or loot, and is unavailable in authored encounters.');
+g.startNewGame();g.startBattle(['wraith']);const h35=g.state.party[0],foe35=g.battle.enemies[0];h35.maxHp=h35.hp=2000;h35.equip.accessory='bastion_talisman';const hitA35=g.enemyDamage(foe35,h35,true);const hitB35=g.enemyDamage(foe35,h35,true);assert(hitA35<hitB35);
+h35.equip.accessory='stillwater_charm';h35.mp=0;heroTurn(h35);g.cmdDefend();assert.equal(h35.mp,7);h35.mp=0;heroTurn(h35);g.cmdDefend();assert.equal(h35.mp,3);
+h35.equip.weapon='breaker_rapier';foe35.guarding=true;assert.equal(v35.tacticalGuardFactor(foe35,h35,false),.85);assert.equal(v35.tacticalGuardFactor(foe35,h35,true),.65);
+console.log('PASS: tactical items apply first-hit magic mitigation, once-per-battle mana recovery, and guard-breaking physical attacks.');
+g.startNewGame();g.state.floor=2;g.state.gold=10000;g.openTownHub('roster');
+for(const id of ['recruit_syl','recruit_rhea','recruit_tavin','recruit_iona']){assert(v35.recruitHero(id));g.closeModal();const h=g.state.town.reserve.find(h=>h.id===id);assert(h.skills.includes(v35.COMPANION_PROFILES[id].skill));assert(v35.companionStatusHTML().includes(v35.COMPANION_PROFILES[id].title));}
+assert.equal(g.state.party.length,4);assert.equal(g.state.town.reserve.length,4);g.saveGame(false);assert(g.validSnapshot(g.readAutosave()));assert(g.readAutosave().town.reserve.some(h=>h.id==='recruit_iona'));
+console.log('PASS: four new depth-gated companions, eight biographies, signature training, four active slots and persisted reserves.');
+g.startNewGame();g.startBattle(['crypt_warden'],true);const seal35=g.battle.enemies[0],hit35=vm.runInContext('applyEnemyHit',sand);
+hit35(seal35,seal35.maxHp*3);assert.equal(seal35.hp,Math.floor(seal35.maxHp*.70));assert.equal(v35.bossStage(seal35),2);assert(seal35.pendingPhaseCharge);assert.equal(g.battle.enemies.filter(e=>e.summoned).length,1);
+hit35(seal35,seal35.maxHp*3);assert.equal(seal35.hp,Math.floor(seal35.maxHp*.35));assert.equal(v35.bossStage(seal35),3);assert.equal(g.battle.enemies.filter(e=>e.summoned).length,1);
+hit35(seal35,seal35.maxHp*3);assert.equal(seal35.hp,0);
+console.log('PASS: lethal-sized hits cannot skip guardian phases, while subsequent strikes can break the next seal and defeat the guardian.');

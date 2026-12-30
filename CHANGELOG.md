@@ -1,5 +1,12 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.5.0
+
+- Live enemy intentions, coordinated formations, targeted protection and healing, elemental turn-delay combinations and limited morale negotiation.
+- Ten three-phase guardians with defensive stances, reinforcements, telegraphed charges, phase seals and exposed last stands. Special encounters remain manual.
+- Three tactical equipment choices, role-aware gear scoring and four new recruitable companions with stories and signature skills. Existing saves remain compatible.
+- 108 regression groups pass; 60 seeded comparison fights complete. Full expedition balance remains pending.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.4.1
 
 - Class-specific creation guidance, recommended formation, attribute priorities and per-point effects, one-click allocation, roll legend, and a shuffled name pool with individual rerolls.

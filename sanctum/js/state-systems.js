@@ -506,6 +506,14 @@ const FLOOR_FORMATIONS=[
   [['hollow_drake','necromancer'],['iron_revenant','hollow_drake','gloom_stalker'],['iron_revenant','necromancer','gloom_stalker'],['iron_revenant','hollow_drake','necromancer','gloom_stalker']]
 ];
 FLOOR_FORMATIONS.push([["salt_husk","tide_witch"],["salt_husk","rift_scribe","tide_witch"],["salt_husk","hollow_drake","tide_witch"]],[["crystal_hound","rift_scribe"],["salt_husk","crystal_hound","rift_scribe"],["crystal_hound","tide_witch","rift_scribe","salt_husk"]]);
+// Coordinated packs with different tactical priorities, not simply more HP.
+FLOOR_FORMATIONS[1].push(['skeleton','goblin','cultist']);
+FLOOR_FORMATIONS[2].push(['troll','cultist','cultist'],['skeleton','assassin','assassin']);
+FLOOR_FORMATIONS[3].push(['iron_revenant','cultist','gloom_stalker'],['mimic','iron_revenant']);
+FLOOR_FORMATIONS[4].push(['necromancer','necromancer','iron_revenant'],['hollow_drake','hollow_drake']);
+FLOOR_FORMATIONS[5].push(['hollow_drake','iron_revenant','iron_revenant'],['gloom_stalker','gloom_stalker','necromancer']);
+FLOOR_FORMATIONS[6].push(['salt_husk','salt_husk','tide_witch'],['rift_scribe','tide_witch']);
+FLOOR_FORMATIONS[7].push(['crystal_hound','crystal_hound','rift_scribe'],['salt_husk','tide_witch','tide_witch']);
 function eliteChance(floor=state.floor){
   const p=FLOOR_BALANCE[floor],average=state.party.reduce((n,h)=>n+h.lv,0)/state.party.length;
   const excess=floor>=2?Math.min(.12,Math.max(0,average-p.upper)*.04):0;
@@ -701,13 +709,17 @@ const AUTO_GEAR_WEIGHTS={
  Fighter:{atk:1.6,def:1.35,mag:.25,res:.85,spd:.68,crit:.70,eva:.55,maxHp:.11,maxMp:.15},
  Rogue:{atk:1.55,def:.85,mag:.25,res:.70,spd:1.05,crit:1.12,eva:.95,maxHp:.085,maxMp:.16},
  Cleric:{atk:.48,def:1.05,mag:1.65,res:1.1,spd:.70,crit:.38,eva:.48,maxHp:.095,maxMp:.32},
- Mage:{atk:.25,def:.75,mag:1.85,res:1.0,spd:.85,crit:.45,eva:.55,maxHp:.085,maxMp:.36}
+ Mage:{atk:.25,def:.75,mag:1.85,res:1.0,spd:.85,crit:.45,eva:.55,maxHp:.085,maxMp:.36},
+ Ranger:{atk:1.65,def:.7,mag:.3,res:.75,spd:1.12,crit:.85,eva:.75,maxHp:.085,maxMp:.26},
+ Warden:{atk:.65,def:1.75,mag:.65,res:1.4,spd:.72,crit:.3,eva:.5,maxHp:.14,maxMp:.35},
+ Duelist:{atk:1.5,def:.85,mag:.35,res:.65,spd:1.35,crit:1.0,eva:1.0,maxHp:.09,maxMp:.22},
+ Shaman:{atk:.30,def:.82,mag:1.65,res:1.2,spd:1.0,crit:.35,eva:.55,maxHp:.095,maxMp:.40}
 };
 let autoGearPendingState=null;
 function roleGearScore(hero,equip){
  const h={...hero,equip},s=getHeroStats(h,false),w={...AUTO_GEAR_WEIGHTS[h.role]||AUTO_GEAR_WEIGHTS[{Ranger:'Rogue',Warden:'Fighter',Duelist:'Rogue',Shaman:'Cleric'}[h.role]]};
  if(h.row==='front'){w.def+=.23;w.maxHp+=.018;}if(h.promo==='Bard'){w.mag+=.65;w.maxMp+=.16;}if(h.promo==='Templar'){w.atk+=.65;w.def+=.2;}if(h.promo==='Berserker'||h.promo==='Assassin')w.atk+=.22;
- const traits={ignite:h.role==='Fighter'||h.role==='Rogue'?10:3,reflect:8,scout:5,reveal:9,phoenix:16,scribe:spellcaster(h)?11:1,dawn:10,curse:-1000};
+ const traits={ignite:h.role==='Fighter'||h.role==='Rogue'?10:3,reflect:8,scout:5,reveal:9,phoenix:16,scribe:spellcaster(h)?11:1,dawn:10,grounded:8,breach:w.atk>1?7:1,reserve:w.maxMp>.25?8:4,curse:-1000};
  let score=Object.entries(w).reduce((n,[k,v])=>n+(s[k]||0)*v,0);
  if(ITEMS[equip.weapon]?.ranged)score+=hero.row==='back'&&w.atk>1?14:4;
  for(const id of Object.values(equip))score+=traits[ITEMS[id]?.trait]||0;

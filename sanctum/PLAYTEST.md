@@ -55,3 +55,19 @@ Use an isolated browser profile or localhost and export a save before trying a m
 ## v3.4.1 validation
 
 Test class guidance and allocation, 100+ non-repeating generated names, weapon and enchanted-weapon scaling, real combat damage, merchant deltas and persisted creation modifiers. Full campaign balance for DEX builds and magical staff attacks remains a playtest priority. Older saves without creation modifiers keep original stats.
+
+## v3.5.0 validation — tactical combat
+
+108 regression groups pass, including pure live intentions, execution matching healer/protector plans, all ten guardians, phase seal overflow, charge interruption, elemental delays, tribute costs and reward exclusion, tactical gear traits and companion migration/retention.
+
+Run `node tests/sanctum-balance-sim.cjs --compare` for the same six seeds in each of five isolated scenarios, with each party on Adventurer difficulty. Both parties use a tactical action heuristic in the test harness, including against bosses (not exposed as gameplay auto-fight). Each starts with selected level-appropriate gear and full resources.
+
+| Encounter (party level) | Classic mean rounds | Expanded mean rounds | Classic mean HP/MP left | Expanded mean HP/MP left |
+|---|---:|---:|---|---|
+| Level 1 ordinary (1) | 1.2 | 1.2 | 99% / 91% | 99.2% / 97.5% |
+| Level 1 guardian (3) | 3.7 | 3.7 | 88.7% / 77.3% | 93.8% / 63.7% |
+| Level 3 ordinary (9) | 1.2 | 2.3 | 100% / 81% | 98.3% / 73% |
+| Level 3 guardian (9) | 3.7 | 5.7 | 89.2% / 57% | 96.2% / 57% |
+| Level 6 Malakor (14) | 5.0 | 7.8 | 97.2% / 43.3% | 96.3% / 48% |
+
+Classic: Fighter, Rogue, Cleric, Mage; expanded: Warden, Duelist, Ranger, Shaman. All 60 fights won. The three-phase guardian changes lengthen encounters without changing the global XP curve or floor HP table. The classic group still clears ordinary Level 3 fights very quickly at level 9; isolated fights with full resources do not establish expedition attrition, balance across all 24 specializations or viable weaker builds. Test cumulative resource pressure, other difficulties, gear acquisition and manually controlled boss counterplay next. Companion quest branches and unique character backgrounds remain future work.

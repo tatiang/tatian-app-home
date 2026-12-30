@@ -522,6 +522,7 @@ const TREASURE_GEAR=[
  ['astral_locket','moonstone_buckler','eclipse_charm','sentinel_plate','starfall_staff','sealed_void','phoenix_ring']
 ];
 TREASURE_GEAR.push(["tempered_guard","sentinel_plate","astral_locket","rune_dust"],["starfall_staff","nightweave","eclipse_charm","rune_dust"]);
+TREASURE_GEAR[1].push('bastion_talisman','stillwater_charm');TREASURE_GEAR[2].push('breaker_rapier');TREASURE_GEAR[3].push('bastion_talisman','breaker_rapier');
 function treasureHash(key){let hash=2166136261;for(let i=0;i<key.length;i++){hash^=key.charCodeAt(i);hash=Math.imul(hash,16777619);}hash^=hash>>>16;hash=Math.imul(hash,0x7feb352d);hash^=hash>>>15;hash=Math.imul(hash,0x846ca68b);return (hash^(hash>>>16))>>>0;}
 function treasureRoll(s,f,x,y,salt){return treasureHash(s.treasureSeed+':'+f+':'+x+':'+y+':'+salt)/4294967296;}
 function treasureContents(s,f,x,y){

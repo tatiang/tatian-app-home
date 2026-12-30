@@ -112,6 +112,11 @@
     #target-fx-layer { position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden; }
     /* Keep artwork inside its own card, with extra space between encounter members.
        Target only the outer artwork: the painted atlas and SVG fallback share the same box. */
+    .enemy-intent{margin:4px auto 2px;padding:4px 5px;background:#142322;border:1px solid #5d96856b;border-radius:4px;color:#b5ddd0;line-height:1.15;overflow-wrap:anywhere}
+    .enemy-intent b{display:block;font-size:clamp(10px,1.15vw,14px);font-weight:700}.enemy-intent small{display:block;font-size:clamp(9px,.9vw,12px);color:#c0cbcc;margin-top:2px}
+    .enemy-intent.intent-danger{background:#381c21;border-color:#cc7376a6;color:#ffd5c3}.enemy-intent.intent-danger small{color:#e5b3b5}
+    .boss-phase{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font-size:clamp(10px,1.1vw,14px);color:#e8ce91;margin:3px 0;font-weight:bold}.boss-phase-pips{display:flex;gap:3px}.boss-phase-pips i{display:block;width:11px;height:4px;border-radius:2px;background:#47403b}.boss-phase-pips i.lit{background:#d9aa53}
+    .companion-profile{padding:8px 0;color:#c8d3ce;font-size:12px;line-height:1.4}.companion-profile b{color:#d7c994}.companion-profile small{color:#93c9bb}
     #enemy-stage{column-gap:clamp(12px,2.2vw,32px);row-gap:clamp(12px,1.7vw,24px);}
     #enemy-stage>button{box-sizing:border-box;max-width:100%;}
     #enemy-stage>button>.creature-art{max-width:100%;height:auto;aspect-ratio:1;}
@@ -363,7 +368,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v3.4.1 • Built Dec 29, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v3.5.0 • Built Dec 29, 2026</span>
       </div>
     </div>
 
@@ -643,17 +648,18 @@
     </div>
   </div>
 
-<script src="js/audio.js?v=341"></script>
-<script src="js/data.js?v=341"></script>
-<script src="js/progression.js?v=341"></script>
-<script src="js/state-core.js?v=341"></script>
-<script src="js/state-systems.js?v=341"></script>
-<script src="js/renderer.js?v=341"></script>
-<script src="js/exploration.js?v=341"></script>
-<script src="js/party-ui.js?v=341"></script>
-<script src="js/combat.js?v=341"></script>
-<script src="js/town.js?v=341"></script>
-<script src="js/persistence.js?v=341"></script>
+<script src="js/audio.js?v=350"></script>
+<script src="js/data.js?v=350"></script>
+<script src="js/progression.js?v=350"></script>
+<script src="js/tactics.js?v=350"></script>
+<script src="js/state-core.js?v=350"></script>
+<script src="js/state-systems.js?v=350"></script>
+<script src="js/renderer.js?v=350"></script>
+<script src="js/exploration.js?v=350"></script>
+<script src="js/party-ui.js?v=350"></script>
+<script src="js/combat.js?v=350"></script>
+<script src="js/town.js?v=350"></script>
+<script src="js/persistence.js?v=350"></script>
 
 </body>
 </html>
