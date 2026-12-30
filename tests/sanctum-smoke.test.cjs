@@ -1058,3 +1058,26 @@ hit35(seal35,seal35.maxHp*3);assert.equal(seal35.hp,Math.floor(seal35.maxHp*.70)
 hit35(seal35,seal35.maxHp*3);assert.equal(seal35.hp,Math.floor(seal35.maxHp*.35));assert.equal(v35.bossStage(seal35),3);assert.equal(g.battle.enemies.filter(e=>e.summoned).length,1);
 hit35(seal35,seal35.maxHp*3);assert.equal(seal35.hp,0);
 console.log('PASS: lethal-sized hits cannot skip guardian phases, while subsequent strikes can break the next seal and defeat the guardian.');
+
+// v3.5.1: premium gold-only permanent masterwork charms, static save IDs and complete spell catalogue.
+const v351=vm.runInContext('({CHARMS,charmFee,charmGear,charmOptions,spellbookTomes,spellbookSpecializations,spellbookTreeMagic,hasSpellbook,observeExploration,explorationKnown,explorationAt})',sand);
+g.startNewGame();g.state.gold=10000;const h351=g.state.party[0],original351=h351.equip.weapon,oldAtk351=g.getHeroStats(h351).atk,fee351=v351.charmFee(g.items[original351]),dust351=itemQty('rune_dust');
+assert(!v351.charmGear('0',original351,'keen'));g.openTownHub('forge');assert(elements.get('town-body').innerHTML.includes('Permanent masterwork charms'));
+confirmAnswer=false;assert(!v351.charmGear('0',original351,'keen'));assert.equal(g.state.gold,10000);confirmAnswer=true;
+assert(v351.charmGear('0',original351,'keen'));assert.equal(h351.equip.weapon,original351+'__charm_keen');assert.equal(g.getHeroStats(h351).atk,oldAtk351+5);assert.equal(g.state.gold,10000-fee351);assert.equal(itemQty('rune_dust'),dust351);assert.equal(g.damageType(h351,null),'slash');
+assert(!v351.charmGear('0',h351.equip.weapon,'keen'));assert(!v351.charmGear('0',original351,'keen'));assert(!v22.enchantGear('0',h351.equip.weapon,'keen'));
+g.addItemToInventory('oath_cuirass',2);const feeArmor351=v351.charmFee(g.items.oath_cuirass);g.state.gold=feeArmor351-1;assert(!v351.charmGear('pack','oath_cuirass','fortify'));assert.equal(itemQty('oath_cuirass'),2);
+g.state.gold=10000;assert(v351.charmGear('pack','oath_cuirass','fortify'));assert.equal(itemQty('oath_cuirass'),1);assert.equal(itemQty('oath_cuirass__charm_fortify'),1);assert.equal(g.items.oath_cuirass__charm_fortify.def,g.items.oath_cuirass.def+5);assert.equal(g.items.oath_cuirass__charm_fortify.set,'oath');
+g.addItemToInventory('ash_bow__keen');assert(!v351.charmGear('pack','ash_bow__keen','focus'));assert(v351.charmGear('pack','ash_bow__keen','keen'));assert.equal(g.items.ash_bow__charm_keen.atk,g.items.ash_bow.atk+5);assert.equal(v341.weaponScaling('ash_bow__charm_keen').dex,2);assert.equal(itemQty('ash_bow__keen'),0);
+g.saveNamedGame('Masterwork test');const saved351=g.readNamedSaves().find(s=>s.name==='Masterwork test');g.startNewGame();assert(g.restoreNamedGame(saved351.id));assert.equal(g.state.party[0].equip.weapon,original351+'__charm_keen');assert.equal(itemQty('oath_cuirass__charm_fortify'),1);assert(g.validSnapshot(g.readAutosave()));g.closeModal();
+console.log('PASS: permanent gold-only charms on equipped and packed gear, exact cost, cancel, insufficient funds, no stacking, rune upgrade, original set/scaling and saved gear.');
+
+g.startNewGame();const mage351=g.state.party[3];g.openSpellbook(3);let html351=elements.get('modal-body').innerHTML;
+assert(html351.includes('data-spell="frostbolt" class="spell-catalog-card spell-known'));assert(html351.includes('data-spell="meteor" class="spell-catalog-card spell-unlearned'));assert(html351.includes('Locked · Level 11'));assert(html351.includes('Quest locked · Repair the eclipse seal'));assert(html351.includes('Tome of Stormbrand'));assert(html351.includes('Archmage'));assert(html351.includes('Unlearned · No spell choices'));assert(!html351.includes("learnSpell(3,'meteor')"));
+mage351.lv=3;mage351.spellPicks=1;g.openSpellbook(3);assert(elements.get('modal-body').innerHTML.includes("learnSpell(3,'lightning_arc')"));assert(g.learnSpell(3,'lightning_arc'));assert(elements.get('modal-body').innerHTML.includes('data-spell="lightning_arc" class="spell-catalog-card spell-known'));assert.equal(mage351.spellPicks,0);
+g.openSpellbook(1);assert(elements.get('modal-body').innerHTML.includes('Tome of Shadow Recall'));assert(elements.get('modal-body').innerHTML.includes('Locked · Level 4'));assert(!g.state.party[1].skills.includes('shadow_recall'));g.closeModal();
+console.log('PASS: full class spell catalogue including known, unlearned, level and quest locks, tomes, specializations, and legitimate learning only.');
+
+g.startNewGame();Object.assign(g.state,{floor:3,x:2,y:2,dir:2});g.state.party[1].hp=0;const trap351=v351.explorationAt(3,2,3);v351.observeExploration();assert(!v351.explorationKnown(trap351));g.state.party[1]=g.createDraftHero({role:'Ranger',name:'Scout',row:'back',bonus:{str:0,dex:0,int:0,vit:0,spd:0}},1);v351.observeExploration();assert(v351.explorationKnown(trap351));g.interact();assert(elements.get('modal-body').innerHTML.includes('Disarm the trap'));g.closeModal();
+g.startNewGame();Object.assign(g.state,{floor:3,x:2,y:1,dir:2});g.state.party[1].hp=0;g.state.party[0].equip.accessory='truth_lantern';v351.observeExploration();assert(v351.explorationKnown(trap351));
+console.log('PASS: conscious Ranger detects and can disarm traps; no passive detection without scout; Lantern of Truth detects at two tiles.');

@@ -33,7 +33,9 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v3.5.0 (2026-12-29): enemy intentions, tactical formations, three-phase guardians, elemental combos, goblin parley, three tactical gear pieces and eight companion profiles. Use the intent cards to plan protection, interruption and damage types; intents update when the battlefield changes. See PLAYTEST.md for the seeded comparison and limitations.
+v3.5.1 (2026-12-29): permanent premium weapon and body armor charms at the forge, a full class spell catalogue with dimmed unlearned spells and unlock requirements, and clearer Rogue/Ranger trap guidance. Existing runes and saves remain intact.
+
+Previous: v3.5.0 (2026-12-29): enemy intentions, tactical formations, three-phase guardians, elemental combos, goblin parley, three tactical gear pieces and eight companion profiles. Use the intent cards to plan protection, interruption and damage types; intents update when the battlefield changes. See PLAYTEST.md for the seeded comparison and limitations.
 
 Previous: v3.4.1 (2026-12-29): class build guidance, one-click suggestions, expanded shuffle-bag names, weapon-specific creation attributes and a new rapier. Existing saves without recorded creation modifiers retain their original attack stats. v3.4.0: eight starting classes, 24 specializations, visual skill trees, eight selectable painted portraits and combat keyboard guard. Prior v3.3.2: a Level 1 vertical slice, new authored choices, room-scale art and local sound, readable single-headed compass. Includes v3.2.0 runtime separation, save recovery and diagnostic audit.
 

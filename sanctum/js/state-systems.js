@@ -5,7 +5,7 @@ const FLOOR_EXPLORATION=[
  {name:'Flooded passages',hint:'Waterlogged channels conceal old floodgates. Look for the sluice inscription.'},
  {name:'Furnace hazards',hint:'Heat vents steal mana. Follow the exhaust pipes toward a furnace control.'},
  {name:'Reflections and false walls',hint:'Unstable mirrors transport travelers. Read their inscriptions before trusting a reflection.'},
- {name:'Traps and counterweights',hint:'A living Rogue notices concealed pressure plates. An old counterweight system hides a vault.'},
+ {name:'Traps and counterweights',hint:'A conscious Rogue or Ranger notices nearby concealed pressure plates. Reveal Secrets and the Lantern of Truth also expose traps. An old counterweight system hides a vault.'},
  {name:'Darkness and shifting walls',hint:'Only your own square maps in the darkness. Find a brazier, then investigate the shifting stones.'},
  {name:'Seals and ritual chambers',hint:'Two ancient seals sustain an optional ritual chamber; their inscriptions explain how to break the binding.'}
 ];

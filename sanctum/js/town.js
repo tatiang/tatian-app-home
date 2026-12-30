@@ -19,10 +19,10 @@ function nextDraftName(){
 }
 const DRAFT_GUIDE={
  Fighter:{role:'Heavy melee and durable frontline defense.',row:'front',primary:['str','vit'],secondary:['dex'],weights:['str','vit','str','vit','dex']},
- Rogue:{role:'Quick dagger attacks, critical hits, evasion and disruption.',row:'front',primary:['dex'],secondary:['spd','vit'],weights:['dex','dex','spd','dex','vit']},
+ Rogue:{role:'Quick dagger attacks, critical hits, evasion and disruption. Detects and disarms nearby traps.',row:'front',primary:['dex'],secondary:['spd','vit'],weights:['dex','dex','spd','dex','vit']},
  Cleric:{role:'Healing, divine magic and protection; INT powers both damage and recovery.',row:'back',primary:['int'],secondary:['vit','spd'],weights:['int','int','vit','int','spd']},
  Mage:{role:'Elemental spells, area damage and control; INT also scales staff attacks.',row:'back',primary:['int'],secondary:['spd','vit'],weights:['int','int','spd','int','vit']},
- Ranger:{role:'Ranged precision and scouting. Mark Prey makes the next two damaging actions hit harder.',row:'back',primary:['dex'],secondary:['spd','int'],weights:['dex','dex','spd','dex','int']},
+ Ranger:{role:'Ranged precision and scouting; detects and disarms nearby traps. Mark Prey makes the next two damaging actions hit harder.',row:'back',primary:['dex'],secondary:['spd','int'],weights:['dex','dex','spd','dex','int']},
  Warden:{role:'Protective frontline tank. Guard and ward allies against physical and magical attacks.',row:'front',primary:['vit','int'],secondary:['str'],weights:['vit','int','vit','int','str']},
  Duelist:{role:'Quick rapier strikes, evasion and interrupts; both STR and DEX power the rapier.',row:'front',primary:['str','dex'],secondary:['spd'],weights:['dex','str','dex','str','spd']},
  Shaman:{role:'Spirit healing, radiant damage, lightning and magical support.',row:'back',primary:['int'],secondary:['spd','vit'],weights:['int','int','spd','int','vit']}
@@ -215,7 +215,7 @@ function finishCharCreate() {
 const TOWN_SERVICE_COPY={
  inn:['♜','The Gilded Lantern Inn','Rest, recover, review guild contracts and prepare your party.'],
  merchant:['⚖','Oakhaven Exchange','Compare equipment, buy supplies and sell recovered gear.'],
- forge:['⚒','The Iron & Ember Forge','Identify, salvage, enchant and craft equipment.'],
+ forge:['⚒','The Iron & Ember Forge','Identify relics, enchant equipment and purchase permanent masterwork charms.'],
  alchemy:['⚗','The Amber Still','Brew curatives and mana restoratives.'],
  academy:['✦','The Oathlight Academy','Inspect, learn and exchange spells.'],
  temple:['✧','The Dawn Chapel','Restore fallen allies and receive blessings.'],

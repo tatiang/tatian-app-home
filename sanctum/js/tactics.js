@@ -156,3 +156,47 @@ function companionProfileHTML(h){
 }
 
 for(const id of Object.keys(GUARDIAN_PHASES)){COUNTERPLAY[id]=(COUNTERPLAY[id]||'Watch attack intentions.')+' At 70% HP a reinforcement joins and the guardian charges; at 35% it enters a stronger but exposed last stand.';}
+
+// Premium forge charms: static item identities preserve equipment, traits and save compatibility.
+// A charm replaces (never stacks with) a standard rune and may be applied to one gear copy.
+const CHARMS={
+ keen:{name:'Masterwork Edge',bonus:{atk:5},slots:['weapon']},
+ focus:{name:'Arcane Focus',bonus:{mag:5},slots:['weapon']},
+ ward:{name:'Aether Ward',bonus:{res:5},slots:['armor']},
+ fortify:{name:'Adamant Weave',bonus:{def:5},slots:['armor']}
+};
+function charmFee(base){return 350+2*getItemPrice(base.id);}
+for(const base of Object.values(ITEMS)){
+ if(base.baseId||base.rune||base.trait==='curse'||base.trait==='phoenix')continue;
+ for(const [key,charm] of Object.entries(CHARMS)){
+  if(!charm.slots.includes(base.type))continue;
+  const id=base.id+'__charm_'+key;
+  const item={...base,id,baseId:base.id,rune:'charm_'+key,charm:key,name:base.name+' · '+charm.name,price:getItemPrice(base.id)+Math.floor(charmFee(base)*.4),desc:base.desc+' Permanently charmed: '+charm.name+'.'};
+  for(const [stat,amount] of Object.entries(charm.bonus))item[stat]=(item[stat]||0)+amount;
+  ITEMS[id]=item;
+ }
+}
+function charmOptions(item){
+ if(!item||item.charm)return [];
+ const base=ITEMS[item.baseId||item.id];
+ return base?Object.keys(CHARMS).filter(key=>(!item.rune||item.rune===key)&&ITEMS[base.id+'__charm_'+key]):[];
+}
+function charmGear(owner,id,key){
+ if(!townAction('forge'))return false;
+ const item=ITEMS[id],source=gearSource(owner,id);
+ if(!source||!charmOptions(item).includes(key))return false;
+ const base=ITEMS[item.baseId||id],fee=charmFee(base),next=base.id+'__charm_'+key;
+ if(state.gold<fee)return false;
+ if(!window.confirm('Permanently charm '+item.name+' → '+ITEMS[next].name+' for '+fee+'G? '+(item.rune?'Replaces its existing rune; only the stronger bonus remains.':'One permanent enhancement per item.')+' No Rune Dust required.'))return false;
+ state.gold-=fee;replaceGear(source,next);completeTownAction('forge',ITEMS[next].name+' permanently charmed.');return true;
+}
+function charmForgeHTML(){
+ const gear=allOwnedGear().filter(e=>charmOptions(ITEMS[e.id]).length);
+ return '<section class="glass-panel rounded-xl p-4 mt-3 space-y-3"><h3 class="font-display text-amber-200 text-lg font-bold">Permanent masterwork charms</h3><p class="text-sm text-zinc-200">A stronger, gold-only enchantment for weapons and body armor. Adds +5 to one stat; an existing matching +3 rune can be upgraded to +5, never stacked. Each item can have one permanent enhancement. Price increases with item value. No Rune Dust required.</p><div class="grid sm:grid-cols-2 gap-2">'+(gear.map(e=>{
+ const it=ITEMS[e.id],base=ITEMS[it.baseId||e.id],fee=charmFee(base);
+ return '<div class="bg-black/40 border border-white/10 rounded p-3"><b class="rarity-'+it.rarity+'">'+escapeSaveText(it.name)+'</b> <span class="text-xs text-zinc-400">'+escapeSaveText(e.label)+'</span>'+itemLabelsHTML(it)+'<p class="text-xs text-zinc-300">'+escapeSaveText(itemStatsText(it))+'</p><div class="flex flex-wrap gap-2 mt-2">'+charmOptions(it).map(key=>{
+ const ch=CHARMS[key],stat=Object.keys(ch.bonus)[0],next=ITEMS[base.id+'__charm_'+key];
+ return '<button class="nav-btn rounded px-3 py-2 text-left text-xs" onclick="charmGear(\''+e.owner+'\',\''+e.id+'\',\''+key+'\')" '+(state.gold<fee?'disabled':'')+'><b>'+ch.name+' · '+fee+'G</b><br>'+stat.toUpperCase()+' '+(it[stat]||0)+' → '+next[stat]+(it.rune?' · Upgrade rune':'')+'</button>';
+ }).join('')+'</div></div>';
+ }).join('')||'<p class="text-zinc-400 text-sm">No eligible weapons or armor. Already charmed gear cannot be charmed again.</p>')+'</div></section>';
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.5.1
+
+- Permanent masterwork charms for weapons and body armor at the Iron & Ember Forge: +5 ATK/MAG/DEF/RES, high gold-only fee based on item value, one enhancement per item; matching standard runes upgrade without stacking.
+- Class spell catalogue shows learned and dimmed unlearned spells, level/quest/pick locks, tome and class-upgrade abilities, magic skill-tree unlocks, and descriptions. Combat menus remain learned-only.
+- Clarify Rogue and Ranger passive detection/disarm in class creation and dungeon hints. 111 regression groups pass.
+
 Dec 29, 2026 — Collection v3.11
 
 - Add Strengthening to the Apps collection with its original app icon, Web platform symbol and a private-access label. The site links to its existing protected domain; no access settings or personal exercise data changed.

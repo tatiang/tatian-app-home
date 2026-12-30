@@ -829,19 +829,32 @@ function openSpellbook(index){
   selectedSpellHero=Number.isInteger(index)&&hasSpellbook(state.party[index])?index:(candidates.find(c=>c.h.spellPicks>0&&availableSpells(c.h).length)||candidates[0]).i;
   openPartySection('spells',selectedSpellHero);
 }
+function spellbookMagic(id){const sk=SKILLS[id];return !!sk&&(sk.stat==='mag'||!!sk.field||!!sk.ward||!!sk.heal);}
+function spellbookSpecializations(h){return (PROMOTIONS[h.role]||[]).filter(p=>SKILLS[p.skill]&&(spellcaster(h)||spellbookMagic(p.skill)));}
+function spellbookTomes(h){return Object.values(ITEMS).filter(it=>it.learn&&it.roles?.includes(h.role)&&SKILLS[it.learn]);}
+function spellbookTreeMagic(h){return (SKILL_TREES[h.role]||[]).filter(n=>n.skillId&&spellbookMagic(n.skillId));}
 function renderSpellbook(tabBar=''){
-  const hero=state.party[selectedSpellHero];
-  if(!hero||!hasSpellbook(hero))return `<div class="list-pinned mb-3">${tabBar}</div><p>No spellcasters in the party.</p>`;
-  const hTabs=partyHeroTabs('spells',selectedSpellHero,true);
-  const tierHTML=spellcaster(hero)?SPELL_TIERS.map(t=>`<section class="rounded-lg p-3 bg-black/40 border border-sky-500/20"><h4 class="font-display font-bold text-sm ${hero.lv>=t.level?'text-sky-200':'text-zinc-500'} mb-2">${t.name} · Level ${t.level}+</h4><div class="grid sm:grid-cols-2 gap-2">${(t[hero.role]||[]).map(id=>{
-    const sk=SKILLS[id],known=hero.skills.includes(id),eligible=hero.lv>=t.level&&(hero.spellPicks||0)>0&&questSpellUnlocked(id);
-    const action=known?(sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button class="nav-btn px-2 py-1 rounded text-xs text-sky-200" onclick="chooseFieldSpell(${selectedSpellHero},'${id}')">Cast</button>`:'<span class="text-emerald-300 text-[10px]">KNOWN</span>'):eligible?`<button class="gold-btn px-2 py-1 rounded text-xs" onclick="learnSpell(${selectedSpellHero},'${id}')">Learn</button>`:'<span class="text-zinc-500 text-[10px]">'+(!questSpellUnlocked(id)?'Quest locked':hero.lv<t.level?'LOCKED':'No picks')+'</span>';
-    return `<div class="p-2 rounded border border-white/10 ${known?'bg-emerald-950/20':'bg-black/30'}"><div class="flex justify-between gap-2 items-center"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP ${targetBadge(sk)}</b>${action}</div><p class="text-[11px] text-zinc-300 mt-1">${escapeSaveText(skillDetails(sk))}</p></div>`;
-  }).join('')}</div></section>`).join(''):'';
-  const tierIds=new Set(SPELL_TIERS.flatMap(t=>t[hero.role]||[]));
-  const extra=heroSkills(hero).filter(id=>!tierIds.has(id));
-  const extraHTML=extra.length?`<section class="rounded-lg p-3 bg-black/40 border border-purple-500/20"><h4 class="font-display text-sm text-purple-200 font-bold mb-2">Other known spells</h4>${extra.map(id=>{const sk=SKILLS[id];return `<div class="rounded border border-white/10 p-2 mb-1"><div class="flex items-center justify-between gap-2"><b class="text-amber-100 text-xs">${sk.name} · ${sk.mp} MP ${targetBadge(sk)}</b>${sk.field&&hero.hp>0&&hero.mp>=sk.mp?`<button onclick="chooseFieldSpell(${selectedSpellHero},'${id}')" class="nav-btn px-2 py-1 rounded text-xs">Cast</button>`:''}</div><p class="text-xs text-zinc-300">${escapeSaveText(skillDetails(sk))}</p></div>`;}).join('')}</section>`:'';
-  return `<div class="flex flex-col gap-3"><div class="list-pinned flex flex-col gap-2">${tabBar}${hTabs}${heroStatSummary(hero)}<div class="text-xs"><b class="text-sky-200"> ${spellcaster(hero)?(hero.spellPicks||0)+' unspent spell choices':'Learned Rogue magic'}</b><p class="text-xs text-zinc-300 mt-1">${spellcaster(hero)?'Earn one choice per level. Learn any unlocked spell or save choices for higher tiers. Known legacy and promotion spells remain usable.':'Learned Rogue magic is permanently acquired from tomes; it does not use spell choices.'}</p></div></div>${tierHTML}${extraHTML}</div>`;
+ const hero=state.party[selectedSpellHero];
+ if(!hero||!hasSpellbook(hero))return `<div class="list-pinned mb-3">${tabBar}</div><p>No spellbooks in the party.</p>`;
+ const hTabs=partyHeroTabs('spells',selectedSpellHero,true),seen=new Set();
+ function card(id,status,action=''){
+  const sk=SKILLS[id];if(!sk||seen.has(id))return '';seen.add(id);
+  const known=hero.skills.includes(id),cast=known&&sk.field&&hero.hp>0&&hero.mp>=sk.mp;
+  if(known){status='Known';action=cast?`<button class="nav-btn px-3 py-1.5 rounded text-xs text-sky-200" onclick="chooseFieldSpell(${selectedSpellHero},'${id}')">Cast</button>`:'';}
+  return `<article data-spell="${id}" class="spell-catalog-card ${known?'spell-known':'spell-unlearned'} rounded-lg p-3 border"><div class="flex flex-wrap justify-between gap-2 items-start"><div><b class="spell-catalog-name text-sm">${sk.name}</b> <span class="text-xs">${sk.mp} MP</span><div class="mt-1">${targetBadge(sk)}</div></div><div class="flex flex-col items-end gap-1"><span class="spell-catalog-status text-xs font-bold">${escapeSaveText(status)}</span>${action}</div></div><p class="spell-catalog-description text-xs mt-2 leading-relaxed">${escapeSaveText(skillDetails(sk))}</p></article>`;
+ }
+ function section(title,content){return content?`<section class="rounded-lg p-3 bg-black/40 border border-sky-500/20"><h4 class="font-display font-bold text-base text-sky-200 mb-2">${title}</h4><div class="grid sm:grid-cols-2 gap-2">${content}</div></section>`:'';}
+ const tiers=SPELL_TIERS.map(t=>section(t.name+' · Level '+t.level+'+', (t[hero.role]||[]).map(id=>{
+  const quest=questSpellUnlocked(id),level=hero.lv>=t.level,eligible=quest&&level&&hero.spellPicks>0;
+  const questHint=id==='oathlight'?'Restore the forgotten names':id==='seal_ward'?'Repair the eclipse seal':'Quest required';
+  const status=!quest?'Quest locked · '+questHint+(level?'':' · Level '+t.level):!level?'Locked · Level '+t.level:eligible?'Available to learn':'Unlearned · No spell choices';
+  return card(id,status,eligible?`<button class="gold-btn px-3 py-1.5 rounded text-xs" onclick="learnSpell(${selectedSpellHero},'${id}')">Learn</button>`:'');
+ }).join(''))).join('');
+ const tomes=section('Tome spells',spellbookTomes(hero).map(it=>card(it.learn,hero.lv<it.minLevel?'Locked · Level '+it.minLevel+' · '+it.name:qtyItem(it.id)>0?'Unlearned · Tome in Gear & Pack':'Unlearned · Find or buy '+it.name)).join(''));
+ const promotions=section('Class specialization abilities',spellbookSpecializations(hero).map(p=>card(p.skill,hero.promo&&hero.promo!==p.name?'Unavailable · Requires '+p.name:hero.lv<3?'Locked · Level 3 · '+p.name:'Class upgrade · '+p.name)).join(''));
+ const tree=section('Skill tree magic',spellbookTreeMagic(hero).map(n=>card(n.skillId,'Skill tree · '+skillNodeRequirement(n))).join(''));
+ const other=section('Other known spells & techniques',heroSkills(hero).filter(id=>!seen.has(id)).map(id=>card(id,'Known')).join(''));
+ return `<div class="flex flex-col gap-3"><div class="list-pinned flex flex-col gap-2">${tabBar}${hTabs}${heroStatSummary(hero)}<div class="text-sm"><b class="text-sky-200">${spellcaster(hero)?(hero.spellPicks||0)+' unspent spell choices':'Class magic & specializations'}</b><p class="text-xs text-zinc-300 mt-1">Bright cards are learned; dimmed cards are unlearned. Each lists its unlock requirement. ${spellcaster(hero)?'Earn one spell choice per level; learn any unlocked tier spell or save choices. ':''}Tomes, skill trees and class upgrades grant their own abilities. Only learned field spells can be cast here.</p></div></div>${tiers}${tomes}${promotions}${tree}${other}</div>`;
 }
 function learnSpell(index,id){
   const h=state.party[index];

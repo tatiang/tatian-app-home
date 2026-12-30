@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.5.0
+Last updated: 2026-12-29 • Current release: v3.5.1
 
 ## Design direction
 
@@ -44,6 +44,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.4 | Implemented (balance playtest pending) | Character progression: eight classes, 24 specializations, three-discipline visual trees, portraits, marks, ranged weapons, initiative and mana sharing; encounter keyboard guard |
 | 3.4.1 | Implemented (balance playtest pending) | Build guidance, expanded non-repeating name pool, weapon-specific creation attribute scaling |
 | 3.5 | Implemented (balance playtest pending) | Live enemy intentions, three-phase guardians, combinations, formations, parley, tactical gear and eight companion profiles |
+| 3.5.1 | Implemented | Premium permanent forge charms, complete spell catalogue and trap guidance |
 | 3.6 | Planned | Reactive story, NPCs, faction consequences, companion quests |
 | 3.7 | Planned | Exploration depth, environmental storytelling, meaningful secrets and town services |
 | 3.8 | Planned | Campaign-wide visual/audio rollout, original assets and content more varied by floor |

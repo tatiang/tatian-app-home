@@ -71,3 +71,7 @@ Run `node tests/sanctum-balance-sim.cjs --compare` for the same six seeds in eac
 | Level 6 Malakor (14) | 5.0 | 7.8 | 97.2% / 43.3% | 96.3% / 48% |
 
 Classic: Fighter, Rogue, Cleric, Mage; expanded: Warden, Duelist, Ranger, Shaman. All 60 fights won. The three-phase guardian changes lengthen encounters without changing the global XP curve or floor HP table. The classic group still clears ordinary Level 3 fights very quickly at level 9; isolated fights with full resources do not establish expedition attrition, balance across all 24 specializations or viable weaker builds. Test cumulative resource pressure, other difficulties, gear acquisition and manually controlled boss counterplay next. Companion quest branches and unique character backgrounds remain future work.
+
+## v3.5.1 validation
+
+111 regression groups pass. Added confirmation/cost, one-copy charm, upgrade and save round-trip, dimmed class spell catalogue and learned-only casting, and alternate trap detection tests. Charm prices and long-term economy are not yet calibrated by full campaign playtests.
