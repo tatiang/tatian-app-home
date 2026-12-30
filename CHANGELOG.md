@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 30, 2026 — Sanctum of the Fallen Crown 3.7.1
+
+- Explicit Record inscription/Read again control for all exploration clues. Fixes discovery and symbol locks being inaccessible through normal UI despite working in function-level tests.
+
 Dec 30, 2026 — Sanctum of the Fallen Crown 3.7.0
 
 - Eight hidden vaults, 24 authored locations, physical landmarks and three-symbol seals; three guarded caches require manual special combat. Original layouts and mandatory progression remain unchanged.

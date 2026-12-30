@@ -83,3 +83,7 @@ Classic: Fighter, Rogue, Cleric, Mage; expanded: Warden, Duelist, Ranger, Shaman
 ## v3.7.0 validation — exploration and economy
 
 119 regression groups pass. Four added groups exercise all eight vaults, reachable distinct inscriptions and seals, wrong-order ward penalties, generic puzzle bypass rejection, optional cache guard battles, once-only rewards, original map invariants and isolated named-save openings; five workshop designs in one budget and an alternative branch crafting the sixth; exact gold and material spending, cancellations, protected salvage, limited merchant stock and depth expansion, paid research without fog reveal, batch alchemy and legacy migration. The automated harness tests actual game functions with mocked DOM/canvas; full human expedition pacing, balance, map visual quality and economics remain untested.
+
+## v3.7.1 browser verification
+
+In an isolated local browser game, paid inn research, workshop catalogue, recording an inscription, selecting a three-symbol sequence, opening the seal and recovering the cache were verified through the actual visible controls. This revealed and fixed the missing inscription recording control. All 119 regression groups still pass. Full campaign playthrough and economy calibration remain pending.

@@ -1123,7 +1123,7 @@ for(const d of v37.VAULT_DEFS){
  assert(reachable(d.f).has(d.entry.join(',')));assert(reachable(d.f).has(d.clue.join(',')));
  assert(!ex.active(cache));for(const [x,y] of d.walls)assert.equal(g.floors[d.f].grid[y][x],1);
  enterSite(id);assert(!v37.vaultPress(id,0));assert(!v37.vaultSubmit(id));assert(!ex.choose(id,'0'));g.closeModal();
- enterSite(id+'_clue');assert(ex.choose(id+'_clue','read'));g.closeModal();enterSite(id);
+ enterSite(id+'_clue');assert(elements.get('modal-body').innerHTML.includes('Record inscription'));assert(elements.get('modal-body').innerHTML.includes("chooseExploration('"+id+"_clue','read')"));assert(ex.choose(id+'_clue','read'));g.closeModal();enterSite(id);
  assert(elements.get('modal-body').innerHTML.includes('Release seal'));
  assert(v37.vaultPress(id,d.order[0]));assert(!v37.vaultPress(id,d.order[0]));assert(v37.vaultReset(id));
  for(const i of [...d.order].reverse())assert(v37.vaultPress(id,i));

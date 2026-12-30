@@ -33,7 +33,9 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v3.7.0 (2026-12-30): eight hidden vaults with sequential symbol seals, three manual-only special encounters, finite Heritage Fragments, six one-time workshop recipes, depth-sensitive limited premium stock and batch alchemy. Visit the Inn’s Hidden chambers section and the Forge’s Heritage workshop; inspect matching inscriptions in each dungeon level. Read [EXPLORATION.md](EXPLORATION.md).
+v3.7.1 (2026-12-30): explicit Record inscription action for every clue, checked in the browser.
+
+Previous: v3.7.0 (2026-12-30): eight hidden vaults with sequential symbol seals, three manual-only special encounters, finite Heritage Fragments, six one-time workshop recipes, depth-sensitive limited premium stock and batch alchemy. Visit the Inn’s Hidden chambers section and the Forge’s Heritage workshop; inspect matching inscriptions in each dungeon level. Read [EXPLORATION.md](EXPLORATION.md).
 
 Previous: v3.6.0 (2026-12-30): eleven two-stage living stories, three faction investigations and eight companion arcs, conditional cooperative resolutions, lasting faction consequences, reactive conversations, journal filters and Archive-specific testimonies. Open Oakhaven → Quests → Living stories. See [NARRATIVE.md](NARRATIVE.md).
 

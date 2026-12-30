@@ -156,6 +156,7 @@ function openExplorationSite(site,keepVault=false){
  const related=EXPLORATION_SITES.find(q=>q.f===site.f&&q.kind==='clue'&&!q.landmark&&explorationDone(q.id));
  const action=(label,choice,sub)=>explorationButton(label,`chooseExploration('${site.id}','${choice}')`,sub);
  let controls='';
+ if(site.kind==='clue')controls=action(explorationDone(site.id)?'Read again':'Record inscription','read','Save this clue in Exploration & Map Notes.');
  if(site.vault){if(!keepVault||!vaultRecord(site))vaultSelection={ref:state,id:site.id,sequence:[]};controls=vaultControlsHTML(site);}
  else if(site.kind==='puzzle')controls=site.choices.map((c,i)=>action(c,i)).join('');
  if(site.kind==='hazard'){
