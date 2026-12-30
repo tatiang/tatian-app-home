@@ -291,14 +291,14 @@ function renderTownBody() {
     body.innerHTML = `<div class="glass-panel rounded-xl p-5 flex flex-col gap-3 max-w-xl mx-auto text-center">
       <div class="text-4xl">🍺</div>
       <h3 class="font-display text-xl font-bold text-amber-200">The Gilded Lantern Inn</h3>
-      <p class="text-xs sm:text-sm text-zinc-300">Town travel is free at each floor’s upward-stair gate. Rest to restore <b>100% HP & MP</b> and revive all fallen party members.</p>
+      <p class="text-xs sm:text-sm text-zinc-300">Town travel is free at each floor’s upward-stair gate. Rest to restore <b>100% HP & MP</b> and revive all fallen party members. Prices rise with the active party’s average level and current dungeon depth.</p>
       <button onclick="townRest(${cost})" ${state.gold < cost ? 'disabled' : ''} class="gold-btn py-2.5 px-6 rounded-lg font-display font-bold text-sm mx-auto mt-2">
         Rest for the Night (${cost}G)
       </button>
     </div><div class="grid md:grid-cols-2 gap-3 mt-4">${rumorHTML()}${contractsHTML()}</div>${vaultRumorsHTML()}`;
   } else if (townTab === 'temple') {
     const blessCost = templeBlessCost();
-    const revCost = 40;
+    const revCost = templeReviveCost();
     const fallen = state.party.filter(h => h.hp <= 0);
     body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="glass-panel rounded-xl p-4 flex flex-col gap-3 text-center">
@@ -322,7 +322,7 @@ function renderTownBody() {
   } else if (townTab === 'merchant') {
     const buyList = [...MERCHANT_STOCK,...specialTownStock(),...depthSupplyStock()].map(id => {
       const it = ITEMS[id];
-      const price = getItemPrice(id);
+      const price = townPurchasePrice(id);
       const stats=itemStatsText(it);
       return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/45 border border-white/10 text-xs">
         <div class="min-w-0">
@@ -334,7 +334,7 @@ function renderTownBody() {
     }).join('');
     const sellList = state.inventory.filter(e => ITEMS[e.id] && ITEMS[e.id].type !== 'key').map(e => {
       const it = ITEMS[e.id];
-      const sellPrice = Math.max(5, Math.floor(getItemPrice(e.id) * 0.5));
+      const sellPrice = townSalePrice(e.id);
       return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/45 border border-white/10 text-xs">
         <div class="min-w-0">
           <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400">x${e.qty}</span>${itemLabelsHTML(it)}</div>
@@ -381,7 +381,8 @@ function renderPromotionOptions(inModal,selectedIndex=null) {
     </div>`;
 }
 
-function innCost(){return Math.round((35+Math.max(0,state.floor-1)*7)*(state.difficulty==="story"?.8:state.difficulty==="veteran"?1.15:1)*(1-standingModifier(questStanding().guild,.20)));}
+function activePartyLevel(){return Math.max(1,state.party.reduce((sum,h)=>sum+h.lv,0)/state.party.length);}
+function innCost(){return Math.round((35+Math.max(0,activePartyLevel()-1)*8+state.floor*5)*(state.difficulty==="story"?.8:state.difficulty==="veteran"?1.15:1)*(1-standingModifier(questStanding().guild,.20)));}
 function townRest(cost) {
   if (!townAction("inn")||cost!==innCost()||state.gold < cost) return;
   state.gold -= cost;state.expedition.rests++;state.stepsSinceBattle=0;
@@ -406,8 +407,9 @@ function townBless(cost) {
   showMessage('Dawn’s blessing bolsters the party (+10% ATK/DEF)!');
 }
 
+function templeReviveCost(){return Math.round(40+Math.max(0,activePartyLevel()-1)*5);}
 function townRevive(heroId, cost) {
-  if (!townAction('temple')||cost!==40||state.gold < cost) return;
+  if (!townAction('temple')||cost!==templeReviveCost()||state.gold < cost) return;
   const h = state.party.find(x => x.id === heroId);
   if (!h||h.hp>0) return;
   state.gold -= cost;
@@ -418,7 +420,7 @@ function townRevive(heroId, cost) {
 }
 
 function townBuy(itemId, price) {
-  if (battle||!state||townTab!=='merchant'||!inQuestTown()||(!MERCHANT_STOCK.includes(itemId)&&!specialTownStock().includes(itemId)&&!depthSupplyRemaining(itemId))||price!==getItemPrice(itemId)||state.gold < price) return;
+  if (battle||!state||townTab!=='merchant'||!inQuestTown()||(!MERCHANT_STOCK.includes(itemId)&&!specialTownStock().includes(itemId)&&!depthSupplyRemaining(itemId))||price!==townPurchasePrice(itemId)||state.gold < price) return;
   if(SPECIAL_STOCK[itemId]!==undefined)state.town.purchased[itemId]=true;
   if(DEPTH_SUPPLIES[itemId])state.town.supplies[itemId]=(state.town.supplies[itemId]||0)+1;
   state.gold -= price;
@@ -429,7 +431,7 @@ function townBuy(itemId, price) {
 }
 
 function townSell(itemId, price) {
-  if(battle||!state||townTab!=='merchant'||!inQuestTown()||!ITEMS[itemId]||ITEMS[itemId].type==='key'||price!==Math.max(5,Math.floor(getItemPrice(itemId)*.5)))return;
+  if(battle||!state||townTab!=='merchant'||!inQuestTown()||!ITEMS[itemId]||ITEMS[itemId].type==='key'||price!==townSalePrice(itemId))return;
   if((itemId==='heritage_fragment'||HERITAGE_RECIPES.some(r=>r.id===(ITEMS[itemId].baseId||itemId)))&&!window.confirm('Sell this finite Heritage item? It cannot be replaced in this expedition.'))return;
   if (removeItemFromInventory(itemId, 1)) {
     state.gold += price;

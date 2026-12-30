@@ -951,6 +951,13 @@ function showLevelUpModal(leveledDetails,extraHTML="") {
   </div>`;
 }
 
+// Ordinary encounters fund expeditions, not an unlimited late-game shopping spree.
+const ROAMING_GOLD_RATE=[.85,.68,.63,.60,.58,.60,.57,.57];
+function enemyGoldPayout(enemy,formationRate,ordinary,floor=state.floor){
+ if(enemy.summoned||enemy.resolution==='fled')return 0;
+ const rate=ordinary?(ROAMING_GOLD_RATE[floor]||.57)*(enemy.id==='slime'?.8:1):1;
+ return Math.max(0,Math.floor(enemy.gold*formationRate*rate*(enemy.resolution==='surrendered'?.5:1)));
+}
 function endBattle(victory) {
   recordBattleDefeats();if(battle.challenge){finishChallenge(victory?"win":"loss");return;}
   const wasBoss = battle.isBoss, eventId=battle.eventId, guardianFloor=battle.guardianFloor, defeatedName=battle.enemies[0].name;
@@ -959,7 +966,7 @@ function endBattle(victory) {
     const count=battle.enemies.filter(e=>!e.summoned&&e.resolution!=='fled').length;
     const band=FLOOR_BALANCE[state.floor],overleveled=state.party.every(h=>h.lv>band.upper+2);
     const roamingGold=battle.roaming&&!wasBoss?(count>=4?.75:count===3?.85:1)*(overleveled?.70:1):1;
-    const gold = battle.enemies.reduce((s,e)=>s+(e.summoned||e.resolution==='fled'?0:Math.floor(e.gold*roamingGold*(e.resolution==='surrendered' ? .5:1))),0);
+    const gold = battle.enemies.reduce((s,e)=>s+enemyGoldPayout(e,roamingGold,battle.roaming&&!wasBoss),0);
     recordExpeditionBattle("win",gold);state.gold += gold;
     state.stats.wins++;state.stepsSinceBattle=0;creditContract();
     let rewardText='';

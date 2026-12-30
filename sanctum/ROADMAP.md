@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-30 • Current release: v3.7.1
+Last updated: 2026-12-30 • Current release: v3.7.2
 
 ## Design direction
 
@@ -48,6 +48,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.6 | Implemented (campaign playtest pending) | Reactive story, NPCs, faction consequences, companion quests |
 | 3.7 | Implemented (campaign playtest pending) | Exploration depth, environmental storytelling, meaningful secrets and town services |
 | 3.7.1 | Implemented | Record inscription button, making clue-dependent locks accessible through the normal UI |
+| 3.7.2 | Implemented | Economy rebalance: ordinary coin rewards, resale, service prices and advanced study |
 | 3.8 | Planned | Campaign-wide visual/audio rollout, original assets and content more varied by floor |
 | 3.9 | Planned | Full-campaign balance, accessibility, UX, QA and performance optimization |
 | 4.0 | Planned | Polished complete campaign release, contingent on quality gates |
@@ -340,3 +341,6 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 - Visual skill tree: three thematic disciplines, a fixed party/character stat panel, clearly labeled skill levels, icon nodes, true prerequisite connectors, available/mastered/locked state with text and icon cues, focused detail panel showing current and next benefit. New prerequisites are applied only to new nodes; balancing remains open. Existing character XP, skills and skill points must be retained.
 - Class comparison: signature ability, distinctive gameplay loop, strengths/tradeoffs, projected perks, and deliberate confirmation. Keep existing data IDs stable; optional respecialization should be a separately considered mechanic.
 - v3.3.2 removes generic map-square XP; special event, discovery, treasure and combat XP are kept. No existing XP is removed.
+
+### Companion usefulness follow-up (proposed)
+- Keep four controlled combat slots; consider one optional noncombat support companion with a bounded exploration or logistical ability and personal story access, rather than a fifth full attacker. Assess reserve catch-up and injury recovery without incentivizing constant roster churn.

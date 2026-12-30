@@ -78,7 +78,7 @@ function heritageForgeHTML(){
 }
 // Premium supplies have finite lifetime allowances that expand with depth.
 // Existing basic potions, existing merchant wares and story discounts are unchanged.
-const DEPTH_SUPPLIES={scroll_return:{floor:0,initial:2,per:1},scroll_mend:{floor:1,initial:2,per:1},scroll_frost:{floor:2,initial:1,per:1},scroll_rebirth:{floor:3,initial:1,per:1},scroll_meteor:{floor:5,initial:1,per:0}};
+const DEPTH_SUPPLIES={scroll_return:{floor:0,initial:2,per:1},scroll_mend:{floor:0,initial:2,per:1},scroll_frost:{floor:2,initial:1,per:1},scroll_rebirth:{floor:3,initial:1,per:1},scroll_meteor:{floor:5,initial:1,per:0}};
 function depthSupplyRemaining(id){const r=DEPTH_SUPPLIES[id];return r&&townProgress()>=r.floor?Math.max(0,r.initial+(townProgress()-r.floor)*r.per-(state.town.supplies[id]||0)):0;}
 function depthSupplyStock(){return Object.keys(DEPTH_SUPPLIES).filter(id=>townProgress()>=DEPTH_SUPPLIES[id].floor);}
 function normalizeV37Town(s){

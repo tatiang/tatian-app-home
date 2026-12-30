@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 30, 2026 — Sanctum of the Fallen Crown 3.7.2
+
+- Reduced ordinary combat gold by depth; stronger gold sinks for recovery, resale, premium gear and charms. One optional advanced lesson per eligible spellcaster; shared limited scroll supply. Existing save balances preserved.
+
 Dec 30, 2026 — Sanctum of the Fallen Crown 3.7.1
 
 - Explicit Record inscription/Read again control for all exploration clues. Fixes discovery and symbol locks being inaccessible through normal UI despite working in function-level tests.

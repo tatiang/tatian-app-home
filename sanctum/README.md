@@ -178,3 +178,5 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 - The Watch Bell and Sealed Ossuary are optional authored encounters; safe and combat branches are one-time, and challenge battles are manual. Helping Ilyra gives each living hero 25% mitigation on the first incoming hit in the Crypt Warden encounter.
 - Oakhaven services have distinct service headers and descriptions; procedural Level 1 footsteps, creaks and impacts use filtered noise, while ambience responds to encounter pressure. No new soundtrack.
 - Full manual start-to-finish expedition playtests, cross-device performance, and asset rollout to Levels 2–8 remain future work.
+
+Latest v3.7.2: depth-scaled ordinary gold, 30% resale, level-scaled Inn and revival, premium gear/charm pricing, shared limited scroll stock and one paid advanced lesson per eligible caster. Existing saved gold is unchanged.

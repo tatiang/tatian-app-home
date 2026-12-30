@@ -165,7 +165,7 @@ const CHARMS={
  ward:{name:'Aether Ward',bonus:{res:5},slots:['armor']},
  fortify:{name:'Adamant Weave',bonus:{def:5},slots:['armor']}
 };
-function charmFee(base){return 350+2*getItemPrice(base.id);}
+function charmFee(base){return 350+2*getItemPrice(base.id)+({rare:125,epic:300,legendary:600}[base.rarity]||0);}
 for(const base of Object.values(ITEMS)){
  if(base.baseId||base.rune||base.trait==='curse'||base.trait==='phoenix')continue;
  for(const [key,charm] of Object.entries(CHARMS)){

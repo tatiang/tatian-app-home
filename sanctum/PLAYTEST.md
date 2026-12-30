@@ -87,3 +87,6 @@ Classic: Fighter, Rogue, Cleric, Mage; expanded: Warden, Duelist, Ranger, Shaman
 ## v3.7.1 browser verification
 
 In an isolated local browser game, paid inn research, workshop catalogue, recording an inscription, selecting a three-symbol sequence, opening the seal and recovering the cache were verified through the actual visible controls. This revealed and fixed the missing inscription recording control. All 119 regression groups still pass. Full campaign playthrough and economy calibration remain pending.
+
+## v3.7.2 economy validation
+120 regression groups pass. Tests cover actual roaming payouts, guardian and reinforcement rewards, sale and premium price validation, scaled Inn fees, shared scroll stock, and one-time permanent advanced training including saved-game restoration. Existing gold balances are not migrated or reduced. Full-campaign economy calibration remains pending.
