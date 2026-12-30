@@ -1,5 +1,12 @@
 # Changelog
 
+## Dec 30, 2026 — Sanctum of the Fallen Crown v3.8.0
+
+- Eight original dungeon material textures, distinct regional visual profiles, nine painted contact figures and Oakhaven artwork.
+- Campaign-wide battle entrances, guardian introductions and non-musical environmental audio; preserves existing terrain, saves, accessibility settings and creature art.
+- 121 regression groups passed; isolated browser dungeon and town checks passed. Full campaign and listening QA remain pending.
+
+
 Dec 30, 2026 — Sanctum of the Fallen Crown 3.7.2
 
 - Reduced ordinary combat gold by depth; stronger gold sinks for recovery, resale, premium gear and charms. One optional advanced lesson per eligible spellcaster; shared limited scroll supply. Existing save balances preserved.

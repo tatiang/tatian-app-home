@@ -236,25 +236,81 @@ function makeCryptWall(kind,torch){
  return c;
 }
 const CRYPT_MATERIALS=Object.fromEntries(['entrance','crypt','ossuary','gallery','cistern','warden'].map(k=>[k,[makeCryptWall(k,false),makeCryptWall(k,true)]]));
+// v3.8: screen-visible regional material and lighting profiles. No new walkable tiles.
+const REGIONS38=[
+ null,
+ ['Ember Gate','Furnace Galleries','Ashen Workshops','Sentinel’s Foundry'],
+ ['Outer Reflections','Hall of Silver','Fractured Cloisters','Regent’s Gallery'],
+ ['Iron Gate','Quartermaster’s Galleries','Armory Passages','Colossus Vault'],
+ ['Moonlit Threshold','Eclipse Galleries','Umbra Passages','Oracle’s Court'],
+ ['Oathbound Gate','Processional Halls','Court of Ash','Crown Sanctum'],
+ ['Archive Landing','Drowned Stacks','Tidal Galleries','Archon’s Repository'],
+ ['Prism Threshold','Starfall Gallery','Fractured Walks','Heart of the Firmament']
+];
+const REGION_PROFILES38=REGIONS38.map((names,f)=>names?.map((name,i)=>({id:i,name,base:FLOOR_VISUALS[f].floor,trim:[0,1,2,1][i],light:[.10,.16,.06,.19][i]})));
+function dungeonRegion(f,x,y){
+ if(f===0)return cryptRoom(x,y);
+ return REGION_PROFILES38[f][(x>=10?1:0)+(y>=10?2:0)];
+}
 function cryptSconce(x,y,side){return visualHash(0,x,y,side)%7===0;}
+function dungeonSconce(f,x,y,side){
+ if(f===0)return cryptSconce(x,y,side);
+ const region=dungeonRegion(f,x,y);
+ return visualHash(f,x,y,side)%(region.id===2?13:region.id===1?6:8)===0;
+}
+// Photo-texture atlas is optional: read once, draw into bounded power-of-two
+// canvases, then use normal raycast strips. Procedural walls remain as fallback.
+const WALL38=[];
+if(typeof Image==='function'){
+ const wallImage=new Image();
+ wallImage.onload=()=>{
+  const sw=wallImage.naturalWidth/4,sh=wallImage.naturalHeight/2;
+  for(let f=0;f<8;f++){
+   const c=document.createElement('canvas');c.width=c.height=512;const t=c.getContext('2d');
+   t.drawImage(wallImage,(f%4)*sw,Math.floor(f/4)*sh,sw,sh,0,0,512,512);
+   WALL38[f]=c;
+  }
+ };
+ wallImage.src='assets/dungeon-materials-v38.webp';
+}
+const NPC38_IDS={merchant:0,patrol:1,spirit:2,aid:3,stranger:4,envoy:5,prisoner:6,scout:7,rivals:8};
+let npc38Image=null;
+if(typeof Image==='function'){
+ const img=new Image();img.onload=()=>{npc38Image=img;document.documentElement?.classList.add('npc38-ready');};img.src='assets/contacts-v38.webp';
+}
+function contactVisualKind(e){return ['cartographer','archive_keeper'].includes(e.id)?'scout':e.kind;}
+function contactAtlasPosition(kind){const i=NPC38_IDS[kind];return i===undefined?null:[i%3,Math.floor(i/3)];}
+function contactArtwork(kind){
+ const p=contactAtlasPosition(kind);return p?'<span class="contact-art38" aria-hidden="true" style="background-position:'+(p[0]*50)+'% '+(p[1]*50)+'%"></span>':'';
+}
+function drawContactArtwork(ctx,kind,x,foot,size){
+ const p=contactAtlasPosition(kind);if(!p||!npc38Image)return false;
+ const sw=npc38Image.naturalWidth/3,sh=npc38Image.naturalHeight/3;
+ ctx.fillStyle='#06080b8c';ctx.beginPath();ctx.ellipse(x,foot-size*.04,size*.23,size*.047,0,0,Math.PI*2);ctx.fill();
+ ctx.drawImage(npc38Image,p[0]*sw,p[1]*sh,sw,sh,x-size*.5,foot-size,size,size);return true;
+}
 function dungeonWallArt(f,x,y,side,tile){
  if(tile===3)return TEX_DOOR;
  if(tile===4)return TEX_LOCKED_DOOR;
- if(f===0&&tile===1)return CRYPT_MATERIALS[cryptRoom(x,y).id][cryptSconce(x,y,side)?1:0];
+ if(f===0&&tile===1){const lit=cryptSconce(x,y,side);return !lit&&visualHash(f,x,y,side)%3===0&&WALL38[0]?WALL38[0]:CRYPT_MATERIALS[cryptRoom(x,y).id][lit?1:0];}
  if(tile===2)return f===0?TEX_MOSS:FLOOR_MATERIALS[f][2];
- const h=visualHash(f,x,y,side)%12;
- return FLOOR_MATERIALS[f][h===0?3:h<=2?1:h===3?2:0];
+ const h=visualHash(f,x,y,side)%12,zone=dungeonRegion(f,x,y);
+ if(dungeonSconce(f,x,y,side))return FLOOR_MATERIALS[f][3];
+ if(h===2||zone.trim===1&&h===5)return FLOOR_MATERIALS[f][1];
+ if(h===3||zone.trim===2&&h===6)return FLOOR_MATERIALS[f][2];
+ return WALL38[f]||FLOOR_MATERIALS[f][0];
 }
 
-// Initialize floating dust motes
+// Initialize floating dust motes with presentation-only RNG.
+const visualRandom38=textureRandom(49717);
 for (let i = 0; i < 36; i++) {
   dustMotes.push({
-    x: Math.random(),
-    y: Math.random(),
-    r: 0.8 + Math.random() * 1.6,
-    vx: (Math.random() - 0.5) * 0.015,
-    vy: -0.008 - Math.random() * 0.015,
-    a: 0.2 + Math.random() * 0.45
+    x: visualRandom38(),
+    y: visualRandom38(),
+    r: 0.8 + visualRandom38() * 1.6,
+    vx: (visualRandom38() - 0.5) * 0.015,
+    vy: -0.008 - visualRandom38() * 0.015,
+    a: 0.2 + visualRandom38() * 0.45
   });
 }
 
@@ -371,10 +427,10 @@ function drawFlagstones(ctx,view,floor,low){
      const l=x+j/split+gap,r=x+(j+1)/split-gap,top=y+gap,bottom=y+1-gap;
      fillSurface(ctx,[[l,top,z],[r,top,z],[r,bottom,z],[l,bottom,z]],view,stoneShade(base,variance+(j?4:0),depth),stoneShade(base,-11,depth));
      if(low||depth>5.5)continue;
-     if(state.floor===0&&depth<3.6){
+     if(depth<3.6){
       // Worn stone bevels and irregular mineral seams, projected with the floor.
       fillSurface(ctx,[[l,top,z],[r,top,z],[r-.025,top+.035,z],[l+.018,top+.025,z]],view,stoneShade(base,variance+13,depth));
-      const seed=visualHash(0,x,y,j),px=l+(r-l)*(.25+(seed%17)/60),py=top+.20+(seed%13)/30;
+      const seed=visualHash(state.floor,x,y,j),px=l+(r-l)*(.25+(seed%17)/60),py=top+.20+(seed%13)/30;
       fillSurface(ctx,[[px,py,z],[px+.08,py+.013,z],[px+.14,py+.11,z],[px+.07,py+.038,z],[px-.01,py+.007,z]],view,stoneShade(base,variance-19,depth));
      }
      const cx=(l+r)/2,cy=(top+bottom)/2;
@@ -640,7 +696,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
     if((side===0&&rayDirX>0)||(side===1&&rayDirY<0))texX=width-texX-1;
     // Extend masonry upward, not the door: the same eye height, ground plane,
     // and door opening are retained beneath a tall overhead wall.
-    const upperTex=FLOOR_MATERIALS[state.floor][tile===2&&state.floor!==0?2:0],upperX=Math.min(upperTex.width-1,Math.floor(texX/width*upperTex.width));
+    const upperTex=(tile===2?FLOOR_MATERIALS[state.floor][2]:WALL38[state.floor]||FLOOR_MATERIALS[state.floor][0]),upperX=Math.min(upperTex.width-1,Math.floor(texX/width*upperTex.width));
     ctx.drawImage(upperTex,upperX,Math.floor(upperTex.height*(2-DUNGEON_CEILING_Z)),1,Math.ceil(upperTex.height*(DUNGEON_CEILING_Z-1)),x,ceilingStart,1,upperHeight);
     ctx.drawImage(tex,texX,0,1,tex.height,x,drawStart,1,lineHeight);
 
@@ -652,7 +708,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
 
     // Distance fog + torchlight warmth
     let shade = Math.min(0.92, safeDist / ((eclipseDark()?3.4:8.7) * flicker));
-    if(state.floor===0&&tile===1&&cryptSconce(mapX,mapY,side)){const local=Math.max(0,1-Math.abs(wallX-.5)*2);shade=Math.max(.03,shade-local*.23*flicker);}
+    if(tile===1&&dungeonSconce(state.floor,mapX,mapY,side)){const local=Math.max(0,1-Math.abs(wallX-.5)*2);shade=Math.max(.03,shade-local*.25*flicker);}
     if (side === 1) shade = Math.min(0.95, shade + 0.095);
     ctx.fillStyle = `rgba(10, 8, 12, ${shade})`;
     ctx.fillRect(x, ceilingStart, 1, lineHeight+upperHeight);
@@ -678,7 +734,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
     for (let x = 0; x < grid[y].length; x++) {
       const t = grid[y][x];
       const presence=livingAt(state.floor,x,y);
-      if(presence) sprites.push({x:x+.5,y:y+.5,type:'living',kind:presence.kind});
+      if(presence) sprites.push({x:x+.5,y:y+.5,type:'living',kind:contactVisualKind(presence)});
       else if(questAt(state.floor,x,y)||questContactAt(state.floor,x,y))sprites.push({x:x+.5,y:y+.5,type:'quest'});
       else if(t===0&&storyAt(state.floor,x,y))sprites.push({x:x+.5,y:y+.5,type:'feature',kind:'clue'});
       else if(explorationMarker(explorationAt(state.floor,x,y))&&explorationActive(explorationAt(state.floor,x,y))&&t===0){const q=explorationAt(state.floor,x,y);sprites.push({x:x+.5,y:y+.5,type:'feature',kind:q.vault?'vault':q.landmark?'landmark':q.vaultCache?'vault-cache':q.kind,element:q.element,emblem:q.f});}
@@ -727,6 +783,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
       drawWorldFeature(ctx,s,screenX,midY,size,FLOOR_VISUALS[state.floor],time,calm);
     }else if(s.type==='living'){
       if(s.kind==='cache'){drawWorldFeature(ctx,s,screenX,midY,size,FLOOR_VISUALS[state.floor],time,calm);ctx.restore();continue;}
+      if(drawContactArtwork(ctx,s.kind,screenX,midY+size*.48,size*.88)){ctx.restore();continue;}
       const color=['patrol','camp','stranger'].includes(s.kind)?'#93404b':s.kind==='merchant'?'#94723b':'#356c70';
       ctx.translate(screenX,midY+size*.04);ctx.scale(size*.30,size*.43);
       ctx.fillStyle='rgba(0,0,0,.65)';ctx.beginPath();ctx.ellipse(0,.88,.63,.13,0,0,Math.PI*2);ctx.fill();
@@ -817,11 +874,12 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
   ctx.fillRect(0, 0, w, h);
 
   // Floating dust motes
-  ctx.fillStyle = '#f0d080';
-  for (const m of calm?[]:dustMotes) {
+  ctx.fillStyle = 'rgb('+FLOOR_VISUALS[state.floor].light+')';
+  const drift=state.floor===6?.55:state.floor===1?1.65:1;
+  for (const m of calm||presentation.quality==='low'?[]:dustMotes) {
     m.x += m.vx * 0.08;
-    m.y += m.vy * 0.08;
-    if (m.y < 0) { m.y = 1; m.x = Math.random(); }
+    m.y += m.vy * 0.08*drift;
+    if (m.y < 0) { m.y = 1; m.x = visualRandom38(); }
     if (m.x < 0) m.x = 1;
     if (m.x > 1) m.x = 0;
     ctx.globalAlpha = m.a * (0.6 + 0.4 * Math.sin(time * 0.002 + m.x * 10));

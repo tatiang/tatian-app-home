@@ -225,10 +225,10 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
   battleMessage(isBoss?MONSTERS[enemyIds[0]].name+' challenges the party! Prepare for a prolonged battle.':livingEncounter?livingEncounter.title+' — combat begins!':eventId?'The challenge awakens its guardians!':battle.opener==='ambush'?'Ambush! Enemies act first.':battle.opener==='surprise'?'Surprise! The party acts first.':'Monsters approach the party!');
   if(eliteIndex>=0)battleMessage(battle.enemies[eliteIndex].name+' leads the formation — greater health, strength and resistance.');
   if(assistance)battleMessage(assistance);
-  playSfx('hit');processTurn();
-  const intro=document.getElementById('guardian-intro');intro.classList.add('hidden');intro.classList.toggle('crypt-intro',guardianFloor===0);
-  const stage=document.getElementById('enemy-stage');if(state.floor===0&&!reducedMotion()){stage.classList.add('crypt-battle-entry');const ref=battle;setTimeout(()=>{if(battle===ref)stage.classList.remove('crypt-battle-entry');},410);}else stage.classList.remove('crypt-battle-entry');
-  if(isBoss){const ref=battle;intro.textContent=guardianFloor===0?'THE CRYPT WARDEN — '+BOSS_INTRO[enemyIds[0]]:(BOSS_INTRO[enemyIds[0]]||'A guardian rises to challenge the party.');intro.classList.remove('hidden');battleMessage(intro.textContent);setTimeout(()=>{if(battle===ref)intro.classList.add('hidden');},Math.max(8500,intro.textContent.length*85));}
+  playSfx(isBoss?'guardian':'encounter');processTurn();
+  const intro=document.getElementById('guardian-intro');intro.classList.add('hidden');intro.classList.toggle('crypt-intro',isBoss);
+  const stage=document.getElementById('enemy-stage');stage.setAttribute('data-guardian',isBoss?'true':'false');stage.style.setProperty('--guardian-color',MONSTERS[enemyIds[0]]?.color||'#a78bfa');if(!reducedMotion()){stage.classList.add('crypt-battle-entry');const ref=battle;setTimeout(()=>{if(battle===ref)stage.classList.remove('crypt-battle-entry');},410);}else stage.classList.remove('crypt-battle-entry');
+  if(isBoss){const ref=battle;intro.textContent=MONSTERS[enemyIds[0]].name+' — '+(BOSS_INTRO[enemyIds[0]]||'A guardian rises to challenge the party.');intro.classList.remove('hidden');battleMessage(intro.textContent);setTimeout(()=>{if(battle===ref)intro.classList.add('hidden');},Math.max(10000,intro.textContent.length*100));}
 }
 function battleMessage(message) {
   if(!battle)return;

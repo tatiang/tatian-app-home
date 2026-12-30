@@ -689,30 +689,43 @@ function openPresentation(){
  document.getElementById('modal-body').innerHTML='<div class="max-w-xl mx-auto flex flex-col gap-4"><label class="settings-row">Motion <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'motion\',this.value)">'+options([['system','Follow device'],['reduced','Reduced'],['full','Full']],presentation.motion)+'</select></label><label class="settings-row">Combat pacing <select class="nav-btn px-3 py-2 rounded" onchange="setCombatPacing(this.value)">'+options([['normal','Normal'],['fast','Fast']],combatPacing)+'</select></label><label class="settings-row">Renderer quality <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'quality\',this.value)">'+options([['auto','Automatic'],['low','Performance'],['high','Detailed']],presentation.quality)+'</select></label><label class="settings-row">Dungeon ambience <input type="checkbox" '+(presentation.ambience?'checked':'')+' onchange="setPresentation(\'ambience\',this.checked)"></label><label class="settings-row">Sound volume <input type="range" min="0" max="100" value="'+presentation.volume+'" oninput="setPresentation(\'volume\',this.value)"></label><label class="settings-row">Mute all sounds <input type="checkbox" '+(isMuted?'checked':'')+' onchange="setPresentation(\'muted\',this.checked)"></label><label class="settings-row">Auto-equip best gear <input type="checkbox" '+(presentation.autoEquip?'checked':'')+' onchange="setPresentation(\'autoEquip\',this.checked)"></label><p class="text-xs text-zinc-300">When enabled, optimize active-party equipment after new gear is acquired or companions change. Class-weighted stats and relic effects guide allocation. Curses are excluded; reserve gear is untouched.</p><p class="text-xs text-zinc-400">Settings are stored on this browser, separately from named games. Reduced motion removes camera bob, flicker and combat movement effects.</p></div>';
  document.getElementById('modal-body').innerHTML+=performancePanelHTML();
 }
-const AMBIENCE_PROFILES=[{freq:520,q:.8},{freq:150,q:1.4},{freq:940,q:2.0},{freq:310,q:1.1},{freq:110,q:2.5},{freq:690,q:1.7},{freq:270,q:2.1},{freq:1150,q:1.2}];
-let ambientNode=null,ambientGain=null,ambientFilter=null,masterAudio=null,ambientTarget=-1,masterLevel=-1,cryptPressure=-1;
+// v3.8: two quiet, non-musical environmental layers with smooth transitions.
+// The same user ambience, mute and master-volume settings apply in every scene.
+const AMBIENCE_PROFILES=[
+ {freq:480,q:.9,air:1700,level:.16},{freq:145,q:1.5,air:1100,level:.23},
+ {freq:860,q:2.1,air:2900,level:.13},{freq:260,q:2.2,air:1500,level:.21},
+ {freq:110,q:2.5,air:700,level:.17},{freq:210,q:1.3,air:1200,level:.21},
+ {freq:280,q:1.4,air:2400,level:.22},{freq:1150,q:2.3,air:3300,level:.15}
+];
+const TOWN_AMBIENCE38={inn:{freq:310,q:.7,air:1450,level:.10},forge:{freq:165,q:1.1,air:1150,level:.15},merchant:{freq:440,q:.7,air:2100,level:.10},temple:{freq:200,q:1.4,air:850,level:.08},academy:{freq:500,q:1.3,air:1600,level:.08}};
+let ambientNode=null,ambientGain=null,ambientFilter=null,airGain38=null,airFilter38=null,masterAudio=null,ambientTarget='',masterLevel=-1;
+function ambienceScene38(){
+ if(!state||!presentation.ambience||isMuted||document.hidden||['title-screen','end-screen','char-create-screen'].some(id=>!document.getElementById(id).classList.contains('hidden')))return null;
+ if(!document.getElementById('town-screen').classList.contains('hidden'))return {key:'town:'+townTab,...(TOWN_AMBIENCE38[townTab]||TOWN_AMBIENCE38.inn)};
+ const p=AMBIENCE_PROFILES[state.floor],pressure=battle?0:Math.round(encounterPressure()*4);
+ return {key:state.floor+':'+(battle?(battle.isBoss?'guardian':'combat'):pressure),freq:battle?.isBoss?p.freq*.65:p.freq+pressure*38,q:p.q,air:p.air,level:p.level*(battle?.isBoss ? .80 : battle ? .55 : 1)+pressure*.014};
+}
 function syncAmbience(){
  if(!audioCtx)return;
  try{
   if(!masterAudio){masterAudio=audioCtx.createGain();masterAudio.connect(audioCtx.destination);}
   const level=isMuted?0:presentation.volume/100;if(level!==masterLevel){masterLevel=level;masterAudio.gain.setTargetAtTime(level,audioCtx.currentTime,.08);}
-  const active=!!state&&presentation.ambience&&!isMuted&&!document.hidden&&!battle&&['title-screen','town-screen','end-screen','char-create-screen'].every(id=>document.getElementById(id).classList.contains('hidden'));
-  if(!active&&!ambientNode)return;
-  if(active&&!ambientNode){
-   // Loop of non-musical environmental noise, filtered separately for each dungeon.
-   const buf=audioCtx.createBuffer(1,audioCtx.sampleRate*4,audioCtx.sampleRate),samples=buf.getChannelData(0);let seed=123456,prev=0;
-   for(let i=0;i<samples.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;prev=.93*prev+.07*(seed/2147483648-1);samples[i]=prev;}
+  const scene=ambienceScene38();if(!scene&&!ambientNode)return;
+  if(scene&&!ambientNode){
+   const n=audioCtx.sampleRate*6,buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),samples=buf.getChannelData(0);let seed=123456,prev=0;
+   for(let i=0;i<n;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;prev=.86*prev+.14*(seed/2147483648-1);const edge=Math.min(1,i/(audioCtx.sampleRate*.08),(n-i)/(audioCtx.sampleRate*.08));samples[i]=prev*edge;}
    ambientNode=audioCtx.createBufferSource();ambientNode.buffer=buf;ambientNode.loop=true;
-   ambientFilter=audioCtx.createBiquadFilter();ambientFilter.type='bandpass';ambientGain=audioCtx.createGain();ambientGain.gain.value=0;ambientNode.connect(ambientFilter);ambientFilter.connect(ambientGain);ambientGain.connect(masterAudio);ambientNode.start();
+   ambientFilter=audioCtx.createBiquadFilter();ambientFilter.type='bandpass';ambientGain=audioCtx.createGain();ambientGain.gain.value=0;
+   airFilter38=audioCtx.createBiquadFilter();airFilter38.type='highpass';airGain38=audioCtx.createGain();airGain38.gain.value=0;
+   ambientNode.connect(ambientFilter);ambientFilter.connect(ambientGain);ambientGain.connect(masterAudio);ambientNode.connect(airFilter38);airFilter38.connect(airGain38);airGain38.connect(masterAudio);ambientNode.start();
   }
-  if(ambientNode&&ambientTarget!==(active?state.floor:-1)){
-   ambientTarget=active?state.floor:-1;
-   if(active){cryptPressure=-1;const p=AMBIENCE_PROFILES[state.floor];ambientFilter.frequency.setTargetAtTime(p.freq,audioCtx.currentTime,.4);ambientFilter.Q.setTargetAtTime(p.q,audioCtx.currentTime,.4);}
-   ambientGain.gain.setTargetAtTime(active?.20:0,audioCtx.currentTime,.25);
+  const key=scene?.key||'silent';
+  if(ambientNode&&ambientTarget!==key){
+   ambientTarget=key;const now=audioCtx.currentTime;
+   if(scene){ambientFilter.frequency.setTargetAtTime(scene.freq,now,.4);ambientFilter.Q.setTargetAtTime(scene.q,now,.4);airFilter38.frequency.setTargetAtTime(scene.air,now,.4);}
+   ambientGain.gain.setTargetAtTime(scene?.level||0,now,.35);airGain38.gain.setTargetAtTime(scene?scene.level*.11:0,now,.35);
   }
-  if(active&&state.floor===0&&ambientNode){const level=Math.round(encounterPressure()*4);if(level!==cryptPressure){cryptPressure=level;ambientFilter.frequency.setTargetAtTime(380+level*95,audioCtx.currentTime,.6);ambientGain.gain.setTargetAtTime(.12+level*.035,audioCtx.currentTime,.6);}}
-
- }catch(e){/* Audio availability must not affect gameplay. */}
+ }catch(e){/* Audio availability must never affect gameplay. */}
 }
 
 const STATUS_INFO={

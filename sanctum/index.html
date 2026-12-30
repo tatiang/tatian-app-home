@@ -358,6 +358,21 @@
     @media(prefers-reduced-motion:reduce){#guardian-intro.crypt-intro,.crypt-battle-entry .creature-art,.reward-reveal::before{animation:none}}
     @media(max-height:620px){.town-service-header{padding:6px 12px}.town-service-header p{display:none}.town-service-icon{width:30px;height:30px}}
 
+    /* v3.8: campaign-wide atmospheric presentation. Every interaction remains usable without assets. */
+    #town-screen{background:linear-gradient(180deg,#080d15b8 0%,#0b1018dd 35%,#070b10f5 88%),url(assets/oakhaven-v38.webp) center 36%/cover no-repeat,#11161e;}
+    #town-screen>div:first-child{background:linear-gradient(90deg,#160f0bea,#0d1218a8);padding-block:16px}
+    #title-screen{background:linear-gradient(180deg,#070a11b0,#080a0ee1 70%,#06070af3),url(assets/oakhaven-v38.webp) center/cover no-repeat,#090b10}
+    .town-service-header{min-height:58px;background:linear-gradient(100deg,#392c1bd9,#101722db 75%);}
+    .contact-layout38{display:flex;align-items:center;gap:16px}
+    .contact-art38{display:none;width:clamp(90px,20vw,160px);aspect-ratio:1;flex:0 0 auto;background-image:url(assets/contacts-v38.webp);background-size:300% 300%;background-repeat:no-repeat;filter:drop-shadow(0 4px 6px #0009)}
+    .npc38-ready .contact-art38{display:block}
+    #enemy-stage[data-guardian="true"]{background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--guardian-color) 22%,transparent),transparent 65%);}
+    #guardian-intro.crypt-intro{position:static;transform:none;align-self:center;flex-shrink:0;width:min(96%,680px);margin:3px 0 0;border-radius:6px;padding:7px 12px;font-size:clamp(12px,1.35vw,17px);background:#10121bea;animation:intro38 .45s ease-out both}
+    @keyframes intro38{from{opacity:0}to{opacity:1}}
+    .reduce-motion #guardian-intro.crypt-intro{animation:none}
+    @media(prefers-reduced-motion:reduce){#guardian-intro.crypt-intro{animation:none}}
+    @media(max-width:600px),(max-height:620px){#town-screen>div:first-child{padding-block:8px}.town-service-header{min-height:0}.contact-layout38{gap:8px}.contact-art38{width:84px}}
+
     .spell-catalog-card.spell-known{background:rgba(6,55,42,.34);border-color:rgba(76,190,138,.4);color:#b5e8d2}
     .spell-known .spell-catalog-name{color:#ffecb5}.spell-known .spell-catalog-status{color:#83e4b8}.spell-known .spell-catalog-description{color:#e0ded5}
     .spell-catalog-card.spell-unlearned{background:rgba(22,23,30,.70);border-color:#3d414a;color:#a4a6ae}
@@ -375,7 +390,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v3.7.2 • Built Dec 30, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v3.8.0 • Built Dec 30, 2026</span>
       </div>
     </div>
 
@@ -655,20 +670,20 @@
     </div>
   </div>
 
-<script src="js/audio.js?v=372"></script>
-<script src="js/data.js?v=372"></script>
-<script src="js/progression.js?v=372"></script>
-<script src="js/tactics.js?v=372"></script>
-<script src="js/state-core.js?v=372"></script>
-<script src="js/state-systems.js?v=372"></script>
-<script src="js/story.js?v=372"></script>
-<script src="js/expedition-v37.js?v=372"></script>
-<script src="js/renderer.js?v=372"></script>
-<script src="js/exploration.js?v=372"></script>
-<script src="js/party-ui.js?v=372"></script>
-<script src="js/combat.js?v=372"></script>
-<script src="js/town.js?v=372"></script>
-<script src="js/persistence.js?v=372"></script>
+<script src="js/audio.js?v=380"></script>
+<script src="js/data.js?v=380"></script>
+<script src="js/progression.js?v=380"></script>
+<script src="js/tactics.js?v=380"></script>
+<script src="js/state-core.js?v=380"></script>
+<script src="js/state-systems.js?v=380"></script>
+<script src="js/story.js?v=380"></script>
+<script src="js/expedition-v37.js?v=380"></script>
+<script src="js/renderer.js?v=380"></script>
+<script src="js/exploration.js?v=380"></script>
+<script src="js/party-ui.js?v=380"></script>
+<script src="js/combat.js?v=380"></script>
+<script src="js/town.js?v=380"></script>
+<script src="js/persistence.js?v=380"></script>
 
 </body>
 </html>

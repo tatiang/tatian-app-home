@@ -99,7 +99,7 @@ function drawMinimap(targetCanvas, fullMode = false) {
 
 function updateHUD() {
   const roomLabel=document.getElementById('crypt-room-title');
-  if(roomLabel&&state){roomLabel.classList.toggle('hidden',state.floor!==0);roomLabel.textContent=state.floor===0?cryptRoom(state.x,state.y).name:'';}
+  if(roomLabel&&state){roomLabel.classList.remove('hidden');roomLabel.textContent=dungeonRegion(state.floor,state.x,state.y).name;}
 
   const floor = FLOORS[state.floor];
   document.getElementById('hud-floor').textContent = floor.name;

@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-30 • Current release: v3.7.2
+Last updated: 2026-12-30 • Current release: v3.8.0
 
 ## Design direction
 
@@ -49,7 +49,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.7 | Implemented (campaign playtest pending) | Exploration depth, environmental storytelling, meaningful secrets and town services |
 | 3.7.1 | Implemented | Record inscription button, making clue-dependent locks accessible through the normal UI |
 | 3.7.2 | Implemented | Economy rebalance: ordinary coin rewards, resale, service prices and advanced study |
-| 3.8 | Planned | Campaign-wide visual/audio rollout, original assets and content more varied by floor |
+| 3.8 | Implemented (playtest pending) | Campaign-wide visual/audio rollout, original assets and content more varied by floor |
 | 3.9 | Planned | Full-campaign balance, accessibility, UX, QA and performance optimization |
 | 4.0 | Planned | Polished complete campaign release, contingent on quality gates |
 
@@ -321,8 +321,8 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 - Delivered eight hidden vaults (one on each level), 24 new authored locations, contextual environmental lore, three-symbol seals with a reversible mana-draining failure, seven two-cell chambers plus one recess, and three optional manual-only guardian formations. Preserve the eight original grids, mandatory doors and town gates.
 - Delivered finite Heritage Fragments, six unique workshop designs competing for nine fragments (eight obtainable in the main campaign), depth-gated rare equipment and limited premium scroll supplies, optional inn research, known-vault journal progress, and batch alchemy. Campaign economy and art quality playtests remain pending. See EXPLORATION.md.
 
-### 3.8 — campaign-wide audiovisual rollout (next)
-- Apply the vertical-slice quality bar to all existing dungeon floors, town and combat. Original cohesive enemy and NPC assets, distinctive spaces and boss presentations, appropriate animation, ambience and sound effects. Optimize asset size, loading, and fallback states.
+### 3.8 — campaign-wide audiovisual rollout (implemented; playtest pending)
+- Delivered: eight original masonry materials, regional visual profiles, nine original contact illustrations, an Oakhaven town scene, guardian entrances and readable introductions on all floors, and distinct non-musical footsteps/ambient layers. Retained the existing original monster illustrations and procedural fallback graphics. Full-campaign art consistency, new creature artwork where needed, audio audition and performance checks remain for v3.9.
 - Consider additional floors only if current eight feel distinctive and complete rather than repetitive.
 
 ### 3.9 — polish, testing and accessibility

@@ -180,3 +180,5 @@ Six optional interconnected questlines turn the living dungeon into a mystery ab
 - Full manual start-to-finish expedition playtests, cross-device performance, and asset rollout to Levels 2–8 remain future work.
 
 Latest v3.7.2: depth-scaled ordinary gold, 30% resale, level-scaled Inn and revival, premium gear/charm pricing, shared limited scroll stock and one paid advanced lesson per eligible caster. Existing saved gold is unchanged.
+
+Latest v3.8.0: eight material atlas tiles and regional visual profiles, nine painted NPC/contact illustrations, Oakhaven background, campaign-wide battle entrances and guardian introductions, floor-specific environmental sound. Existing terrain, encounters and save schema are preserved. See [ART-DIRECTION.md](ART-DIRECTION.md) for asset provenance and maintenance.

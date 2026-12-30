@@ -90,3 +90,6 @@ In an isolated local browser game, paid inn research, workshop catalogue, record
 
 ## v3.7.2 economy validation
 120 regression groups pass. Tests cover actual roaming payouts, guardian and reinforcement rewards, sale and premium price validation, scaled Inn fees, shared scroll stock, and one-time permanent advanced training including saved-game restoration. Existing gold balances are not migrated or reduced. Full-campaign economy calibration remains pending.
+
+## v3.8.0 audiovisual rollout
+121 regression groups pass, including all eight regional fallback renderers, nine NPC mappings, audio scene policies and guardian introductions. Isolated browser Quick Start verified Level 1 rendering, town art and 35G starting Inn fee, Academy advanced-study section, and no captured console errors. Full eight-floor visual review, device performance and actual audio audition are still pending; do not treat this as a complete campaign playtest.
