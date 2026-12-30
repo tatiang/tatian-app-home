@@ -14,8 +14,9 @@ function renderPartyStrip() {
     const isDead = h.hp <= 0;
     const classIcon = (CLASS_TEMPLATES[h.role] && CLASS_TEMPLATES[h.role].icon) || '⚔️';
 
+    const index=state.party.indexOf(h),targetable=partyCardTargetable(index);
     return `
-      <div id="hero-card-${state.party.indexOf(h)}" class="hero-card ${isActive ? 'active-turn' : ''} ${isDead ? 'dead' : ''} rounded-lg p-2 flex flex-col gap-1 cursor-pointer" onclick="partyCardClick(${state.party.indexOf(h)})">
+      <button type="button" aria-label="${escapeSaveText(h.name)} · ${h.promo||h.role} · Level ${h.lv} · HP ${h.hp}/${st.maxHp} · MP ${h.mp}/${st.maxMp}" ${targetable?'':'disabled'} id="hero-card-${state.party.indexOf(h)}" class="hero-card ${isActive ? 'active-turn' : ''} ${isDead ? 'dead' : ''} rounded-lg p-2 flex flex-col gap-1 text-left min-w-0 ${targetable?'cursor-pointer':'cursor-default'}" onclick="partyCardClick(${state.party.indexOf(h)})">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center gap-1.5 min-w-0">
             ${portraitHTML(h,"portrait-strip")}
@@ -50,7 +51,7 @@ function renderPartyStrip() {
             <div class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-all duration-300" style="width:${mpPct}%"></div>
           </div>
         </div>
-      </div>
+      </button>
     `;
   }).join('');
 }

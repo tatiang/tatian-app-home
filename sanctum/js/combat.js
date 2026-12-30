@@ -168,7 +168,16 @@ function enemyProfile(e){
   const weakness=(p.weak||[]).map(t=>DAMAGE_LABELS[t]).join(', '),resist=(p.resist||[]).map(t=>DAMAGE_LABELS[t]).join(', ');
   return `<div class="text-[9px] text-zinc-300 leading-tight">${e.elite?'ELITE · Charged shockwave · ':''}${escapeSaveText(p.role||'')}</div>${formationCover(e)?'<div class="text-[9px] text-sky-300">Covered · −25% area damage</div>':''}${weakness?`<div class="text-[9px] text-emerald-300">Weak: ${weakness}</div>`:''}${resist?`<div class="text-[9px] text-amber-300">Resists: ${resist}</div>`:''}`;
 }
+function partyCardTargetable(index){
+ if(!battle)return true;
+ const h=state.party[index];if(!h||!currentHero())return false;
+ if(battle.mode==='protect_target')return h.hp>0&&h!==currentHero();
+ if(battle.mode==='target_ally')return h.hp>0||!!battle.selectedSkill?.reviveAll;
+ if(battle.mode==='item_target'){const item=ITEMS[battle.selectedItem];return !!item&&!item.scrollDamage&&!item.flee&&usableItemOn(item,h);}
+ return false;
+}
 function partyCardClick(index){
+  if(!partyCardTargetable(index))return;
   if(!battle){openHeroProgress(index);return;}
   if(battle.mode==='protect_target')protectAlly(index);
   else if(battle.mode==='target_ally')executeHeroAction(index);
@@ -519,7 +528,7 @@ function useBattleItem(itemId) {
   if(item.flee){if(battle.isBoss){battleMessage('The guardian seals the exits!');return;}battle.selectedItem=itemId;battle.mode='item_target';battleMessage('Smoke Bomb affects the entire party, not one hero.');document.getElementById('battle-commands').innerHTML='<button onclick="applyBattleItem(0)" class="gold-btn px-3 py-2 rounded">[1] Escape with entire party</button><button onclick="cmdItems()" class="nav-btn px-3 py-2 rounded">Back</button>';return;}
   if(!state.party.some(h=>usableItemOn(item,h))){battleMessage('No valid target for '+item.name+'.');return;}
   battle.selectedItem=itemId;battle.mode='item_target';
-  battleMessage('Choose who receives '+item.name+'.');
+  battleMessage('Choose who receives '+item.name+'.');renderPartyStrip();
   document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="applyBattleItem(${i})" ${usableItemOn(item,h)?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${escapeSaveText(h.name)} <span class="opacity-70">${itemTargetStatus(h)}</span></button>`).join('')+'<button onclick="cmdItems()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back</button>';
 }
 function applyBattleItem(index) {
@@ -563,6 +572,7 @@ function skillDetails(sk){
 function cmdSkills(page=0) {
   if(!canHeroChoose('main','skills','target_ally','target_enemy'))return;
   battle.mode='skills';battle.selectedSkill=null;
+  renderBattle();
   const hero=currentHero();
   const list=combatSkills(hero);battle.skillPage=Math.max(0,Math.min(Math.floor((list.length-1)/9),page));
   document.getElementById('battle-commands').innerHTML=list.slice(battle.skillPage*9,battle.skillPage*9+9).map((id,i)=>{
@@ -576,7 +586,7 @@ function pickSkill(id) {
   battle.selectedSkill=sk;
   if(sk.target==='all_enemies'||sk.target==='all_allies'){executeHeroAction(0);return;}
   if(sk.target==='ally') {
-    battle.mode='target_ally';
+    battle.mode='target_ally';renderPartyStrip();
     document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="executeHeroAction(${i})"  ${h.hp>0||sk.reviveAll?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs font-bold">[${i+1}] ${escapeSaveText(h.name)} <span class="opacity-70">${h.hp}/${getHeroStats(h).maxHp} HP</span></button>`).join('')+'<button onclick="cmdSkills()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back</button>';
   } else {
     const alive=battle.enemies.filter(e=>e.hp>0);
@@ -680,7 +690,7 @@ function cmdTactics(){
 }
 function cmdProtect(){
   if(!canHeroChoose('main'))return;
-  const actor=currentHero();battle.mode='protect_target';
+  const actor=currentHero();battle.mode='protect_target';renderPartyStrip();
   document.getElementById('battle-commands').innerHTML=state.party.map((h,i)=>`<button onclick="protectAlly(${i})" ${h.hp>0&&h.id!==actor.id?'':'disabled'} class="gold-btn px-3 py-2 rounded-lg text-xs">[${i+1}] Protect ${escapeSaveText(h.name)}</button>`).join('')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
 }
 function protectAlly(index){
@@ -960,7 +970,7 @@ function showLevelUpModal(leveledDetails,extraHTML="") {
 }
 
 // Ordinary encounters fund expeditions, not an unlimited late-game shopping spree.
-const ROAMING_GOLD_RATE=[.85,.68,.63,.60,.58,.60,.57,.57];
+const ROAMING_GOLD_RATE=[.85,.68,.63,.50,.47,.46,.44,.44];
 function enemyGoldPayout(enemy,formationRate,ordinary,floor=state.floor){
  if(enemy.summoned||enemy.resolution==='fled')return 0;
  const rate=ordinary?(ROAMING_GOLD_RATE[floor]||.57)*(enemy.id==='slime'?.8:1):1;

@@ -661,16 +661,20 @@ function openBestiary(filter=bestiaryFilter){
  (ids.length?'<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">'+ids.map(id=>{const m=MONSTERS[id],t=TACTICS[id],e=state.bestiary[id];return '<article class="glass-panel p-3 rounded-xl flex items-start gap-3"><div class="bestiary-art shrink-0">'+getMonsterArtwork(id,m.color)+'</div><div class="min-w-0"><h4 class="font-display text-amber-200 font-bold text-base">'+m.name+'</h4><p class="text-xs text-zinc-300 mt-1">'+CREATURE_LORE[id]+'</p><p class="text-xs text-zinc-400 mt-1">'+e.floors.map(f=>FLOORS[f].code).join(', ')+' · '+e.encounters+' recorded encounter'+(e.encounters===1?'':'s')+' · '+e.defeated+' defeated'+(e.legacy?' · prior guardian victory':'')+'</p><p class="text-sm text-emerald-300 mt-2">Weak: '+(t.weak.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-rose-300">Resists: '+(t.resist.map(x=>DAMAGE_LABELS[x]).join(', ')||'None')+'</p><p class="text-sm text-zinc-200 mt-2">'+t.role+'</p><p class="text-xs text-amber-200 mt-1">'+(COUNTERPLAY[id]||'Exploit weaknesses and protect wounded allies.')+'</p></div></article>';}).join('')+'</div>':'<p class="text-zinc-300 py-8 text-center">No creatures recorded in this category. Explore the dungeon to discover them.</p>');
 }
 const PRESENTATION_KEY='sanctum_presentation_v23';
-let presentation={motion:'system',ambience:true,volume:60,quality:'auto',muted:false,autoEquip:false};
+let presentation={motion:'system',ambience:true,volume:60,quality:'auto',muted:false,autoEquip:false,textSize:'standard',contrast:false,movement:null};
 function reducedMotion(){return presentation.motion==='reduced'||(presentation.motion==='system'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);}
 function applyPresentation(){
  document.documentElement?.classList.toggle('reduce-motion',reducedMotion());
  const b=document.getElementById('mute-btn');if(b){b.textContent=isMuted?'🔇':'🔊';b.setAttribute('aria-pressed',String(isMuted));}
+ applyAccessibility39();
 }
 function setPresentation(key,value){
  if(key==='motion'&&['system','reduced','full'].includes(value))presentation.motion=value;
  if(key==='quality'&&['auto','low','high'].includes(value))presentation.quality=value;
  if(key==='ambience')presentation.ambience=!!value;
+ if(key==='textSize'&&['standard','large','largest'].includes(value))presentation.textSize=value;
+ if(key==='contrast')presentation.contrast=!!value;
+ if(key==='movement')presentation.movement=normalizeMovement39(value);
  if(key==='volume')presentation.volume=Math.max(0,Math.min(100,Number(value)||0));
  if(key==='muted'){isMuted=!!value;presentation.muted=isMuted;}
  if(key==='autoEquip'){presentation.autoEquip=!!value;if(value&&state&&!battle&&questCanAct()){markAutoGear();saveGame(false);}else autoGearPendingState=null;}
@@ -678,16 +682,16 @@ function setPresentation(key,value){
  applyPresentation();syncAmbience();if(key==='quality')resizeCanvas();
 }
 function restorePresentation(){
- try{const p=JSON.parse(localStorage.getItem(PRESENTATION_KEY)||'{}');if(['system','reduced','full'].includes(p.motion))presentation.motion=p.motion;if(['auto','low','high'].includes(p.quality))presentation.quality=p.quality;if(typeof p.ambience==='boolean')presentation.ambience=p.ambience;if(typeof p.autoEquip==='boolean')presentation.autoEquip=p.autoEquip;if(Number.isFinite(p.volume))presentation.volume=Math.max(0,Math.min(100,p.volume));isMuted=presentation.muted=!!p.muted;}catch(e){}
+ try{const p=JSON.parse(localStorage.getItem(PRESENTATION_KEY)||'{}');if(['system','reduced','full'].includes(p.motion))presentation.motion=p.motion;if(['auto','low','high'].includes(p.quality))presentation.quality=p.quality;if(typeof p.ambience==='boolean')presentation.ambience=p.ambience;if(typeof p.autoEquip==='boolean')presentation.autoEquip=p.autoEquip;if(Number.isFinite(p.volume))presentation.volume=Math.max(0,Math.min(100,p.volume));isMuted=presentation.muted=!!p.muted;if(['standard','large','largest'].includes(p.textSize))presentation.textSize=p.textSize;if(typeof p.contrast==='boolean')presentation.contrast=p.contrast;presentation.movement=normalizeMovement39(p.movement);}catch(e){}
  applyPresentation();
 }
 function openPresentation(){
  if(battle){showMessage('Settings are available after combat.');return;}
  document.getElementById('modal-overlay').classList.remove('hidden');
- document.getElementById('modal-title').textContent='Settings';
+ document.getElementById('modal-title').textContent='Settings';document.getElementById('modal-body').scrollTop=0;
  const options=(values,current)=>values.map(([v,l])=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+l+'</option>').join('');
  document.getElementById('modal-body').innerHTML='<div class="max-w-xl mx-auto flex flex-col gap-4"><label class="settings-row">Motion <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'motion\',this.value)">'+options([['system','Follow device'],['reduced','Reduced'],['full','Full']],presentation.motion)+'</select></label><label class="settings-row">Combat pacing <select class="nav-btn px-3 py-2 rounded" onchange="setCombatPacing(this.value)">'+options([['normal','Normal'],['fast','Fast']],combatPacing)+'</select></label><label class="settings-row">Renderer quality <select class="nav-btn px-3 py-2 rounded" onchange="setPresentation(\'quality\',this.value)">'+options([['auto','Automatic'],['low','Performance'],['high','Detailed']],presentation.quality)+'</select></label><label class="settings-row">Dungeon ambience <input type="checkbox" '+(presentation.ambience?'checked':'')+' onchange="setPresentation(\'ambience\',this.checked)"></label><label class="settings-row">Sound volume <input type="range" min="0" max="100" value="'+presentation.volume+'" oninput="setPresentation(\'volume\',this.value)"></label><label class="settings-row">Mute all sounds <input type="checkbox" '+(isMuted?'checked':'')+' onchange="setPresentation(\'muted\',this.checked)"></label><label class="settings-row">Auto-equip best gear <input type="checkbox" '+(presentation.autoEquip?'checked':'')+' onchange="setPresentation(\'autoEquip\',this.checked)"></label><p class="text-xs text-zinc-300">When enabled, optimize active-party equipment after new gear is acquired or companions change. Class-weighted stats and relic effects guide allocation. Curses are excluded; reserve gear is untouched.</p><p class="text-xs text-zinc-400">Settings are stored on this browser, separately from named games. Reduced motion removes camera bob, flicker and combat movement effects.</p></div>';
- document.getElementById('modal-body').innerHTML+=performancePanelHTML();
+ document.getElementById('modal-body').innerHTML+='<section class="control-settings39"><h4 class="font-display text-amber-200 font-bold">Readability</h4><label class="settings-row">Text size <select class="nav-btn rounded px-3 py-2" onchange="setPresentation(\'textSize\',this.value)">'+options([['standard','Standard'],['large','Large'],['largest','Extra large']],presentation.textSize)+'</select></label><label class="settings-row">Higher contrast <input type="checkbox" '+(presentation.contrast?'checked':'')+' onchange="setPresentation(\'contrast\',this.checked)"></label></section>'+movementSettingsHTML39()+performancePanelHTML();
 }
 // v3.8: two quiet, non-musical environmental layers with smooth transitions.
 // The same user ambience, mute and master-volume settings apply in every scene.

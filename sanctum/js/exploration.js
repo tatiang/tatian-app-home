@@ -121,9 +121,12 @@ function updateHUD() {
 
 // Door motion is cosmetic, never persisted or used for collision.
 let doorMotion=null;
+let doorIntent=null;
+function intendedDoor(front){return doorIntent?.ref===state&&doorIntent.x===front.x&&doorIntent.y===front.y;}
 function animateOpenedDoor(x,y){if(state.floor===0&&!reducedMotion())doorMotion={ref:state,x,y,started:Date.now()};}
 function turnPlayer(delta) {
   if (!canExplore()) return;
+  doorIntent=null;
   state.dir = (state.dir + delta + 4) % 4;
   playSfx('step');
   updateHUD();
@@ -146,10 +149,12 @@ function moveStep(fwd, strafe) {
     return;
   }
   if (tile === 3 || tile === 4) {
+    if(fwd===1&&strafe===0){doorIntent={ref:state,x:nx,y:ny};updateContextPrompt();}
     showMessage(tile === 4 ? 'A locked iron door blocks the way. Press SPACE.' : 'A wooden door blocks the way. Press SPACE.', 1400);
     return;
   }
 
+  doorIntent=null;
   state.x = nx;
   state.y = ny;
   state.stepsSinceBattle++;
@@ -207,7 +212,8 @@ function updateContextPrompt() {
   }
   const here = FLOORS[state.floor].grid[state.y][state.x];
   const front = getFrontTile();
-  if (livingHere()) { txt.textContent=livingHere().kind==='merchant'?'Trade':'Encounter';wrap.classList.remove('hidden'); }
+  if((front.tile===3||front.tile===4)&&intendedDoor(front)){txt.textContent=front.tile===4?'Unlock Door':'Open Door';wrap.classList.remove('hidden');}
+  else if (livingHere()) { txt.textContent=livingHere().kind==='merchant'?'Trade':'Encounter';wrap.classList.remove('hidden'); }
   else if (questAt(state.floor,state.x,state.y)||questContactAt(state.floor,state.x,state.y)) {txt.textContent='Quest';wrap.classList.remove('hidden');}
   else if(storyAt(state.floor,state.x,state.y)){txt.textContent='Investigate testimony';wrap.classList.remove('hidden');}
   else if (currentEvent()) { txt.textContent='Investigate'; wrap.classList.remove('hidden'); }
@@ -217,13 +223,15 @@ function updateContextPrompt() {
   else if (here===9&&(guardianPending()||state.floor===5&&state.bossDefeated)) {txt.textContent=guardianPending()?'Challenge '+MONSTERS[FLOORS[state.floor].guardian].name:'Enter Archive of Lost Names';wrap.classList.remove('hidden');}
   else if (here === 7) { txt.textContent = guardianPending()?'Challenge '+MONSTERS[FLOORS[state.floor].guardian].name:'Descend Stairs'; wrap.classList.remove('hidden'); }
   else if (here === 8) { txt.textContent = state.floor===0||state.floor===6&&campaignId()==='archive'?'Return to Oakhaven':'Ascend Stairs · Town [T]'; wrap.classList.remove('hidden'); }
-  else if (front.tile === 3) { txt.textContent = 'Open Door'; wrap.classList.remove('hidden'); }
-  else if (front.tile === 4) { txt.textContent = 'Unlock Door'; wrap.classList.remove('hidden'); }
+  else if(front.tile===3||front.tile===4){txt.textContent=front.tile===4?'Unlock Door':'Open Door';wrap.classList.remove('hidden');}
   else { wrap.classList.add('hidden'); }
 }
 
 function interact() {
   if (!canExplore()) return;
+  // Optional contacts/inscriptions must not trap the party at a door.
+  // Attempting forward movement selects the door even when an optional feature shares the square.
+  if(intendedDoor(getFrontTile())&&interactFacingDoor())return;
   if (livingHere()) {openLivingEncounter();return;}
   const quest=questAt(state.floor,state.x,state.y);if(quest){openQuestSite(quest);return;}
   const lead=questContactAt(state.floor,state.x,state.y);if(lead){activateQuest(lead.id);openQuestDetail(lead.id);return;}
@@ -289,7 +297,13 @@ function interact() {
     return;
   }
 
-  // Facing door
+  interactFacingDoor();
+}
+
+function interactFacingDoor(){
+  const floor=FLOORS[state.floor],front=getFrontTile();
+  if(front.tile!==3&&front.tile!==4)return false;
+  doorIntent=null;
   if (front.tile === 3) {
     animateOpenedDoor(front.x,front.y);
     floor.grid[front.y][front.x] = 0;
@@ -312,5 +326,6 @@ function interact() {
       showMessage('Locked! Find the Crypt Key on Level 1.', 2600);
     }
   }
+  return true;
 }
 

@@ -1199,3 +1199,17 @@ console.log('PASS: scroll click handler, compact indices after a kill, key targe
 g.startNewGame();g.openTownHub('guild');assert(!html.includes('id="town-tab-roster"'));assert(!elements.get('town-body').innerHTML.includes('Manage reserve heroes'));g.openModal('party');assert(!elements.get('modal-body').innerHTML.includes('>Companions'));g.closeModal();
 g.state.gold=10000;g.openTownHub('roster');assert(v22.recruitHero('recruit_bren'));g.closeModal();assert(g.saveNamedGame('Hidden companion roster'));const reserve381=g.readNamedSaves().find(s=>s.name==='Hidden companion roster');g.startNewGame();assert(g.restoreNamedGame(reserve381.id));assert.equal(g.state.town.reserve[0].id,'recruit_bren');assert(elements.get('town-body').innerHTML.includes('Manage reserve heroes (1)'));g.openTownHub('roster');assert(elements.get('town-body').innerHTML.includes('Reserve companions'));
 console.log('PASS: Companion tabs removed, old roster restores to Guild, existing companion data and reserve access preserved.');
+
+// v3.9 — accessible settings are browser-local; exploration controls are collision-safe.
+const a39=vm.runInContext('({saveMovement39,normalizeMovement39,movementForKey39,resetMovement39,setPresentation,restorePresentation,openPresentation,partyCardTargetable,updateContextPrompt})',sand);
+g.startNewGame();g.descendFromTown();a39.resetMovement39();assert.equal(a39.movementForKey39('w'),'forward');
+assert(a39.saveMovement39('forward','d'));assert.equal(a39.movementForKey39('d'),'forward');assert.equal(a39.movementForKey39('w'),'right');assert.equal(a39.movementForKey39('arrowright'),'right');assert(!a39.saveMovement39('forward','c'));assert.equal(a39.normalizeMovement39({forward:'a'}).forward,'w');
+const startDir39=g.state.dir;vm.runInContext('battleEndGuardUntil=0;keyLock=false',sand);press311('w');assert.equal(g.state.dir,(startDir39+1)%4);a39.resetMovement39();
+a39.setPresentation('textSize','largest');a39.setPresentation('contrast',true);a39.openPresentation();assert(elements.get('modal-body').innerHTML.includes('Extra large'));assert(elements.get('modal-body').innerHTML.includes('Exploration controls'));assert(!('presentation' in g.snapshotGame()));g.closeModal();
+a39.setPresentation('textSize','standard');a39.setPresentation('contrast',false);
+console.log('PASS: remappable movement keys, collision swapping, reserved menu and arrow keys, readable settings, separate save state.');
+g.startNewGame();g.descendFromTown();Object.assign(g.state,{floor:1,x:10,y:1,dir:1});assert.equal(g.floors[1].grid[1][11],3);
+g.interact();assert(elements.get('modal-title').textContent.includes('Kiln'));g.closeModal();g.moveStep(1,0);a39.updateContextPrompt();assert.equal(elements.get('context-prompt-text').textContent,'Open Door');g.interact();assert.equal(g.floors[1].grid[1][11],0);g.moveStep(1,0);assert.equal(g.state.x,11);
+console.log('PASS: forward-door intent bypasses overlapping inscription without losing the optional interaction.');
+g.startNewGame();g.descendFromTown();g.addItemToInventory('scroll_flame');g.startBattle(['slime','goblin']);heroTurn(g.state.party[0]);g.cmdItems();g.useBattleItem('scroll_flame');assert(!a39.partyCardTargetable(0));assert(!a39.partyCardTargetable(3));g.cmdItems();g.state.party[3].mp=0;g.useBattleItem('mp_potion');assert(a39.partyCardTargetable(3));assert(elements.get('party-strip').innerHTML.includes('aria-label='));
+console.log('PASS: accessible party buttons enable valid ally targeting, never offensive scroll targeting.');

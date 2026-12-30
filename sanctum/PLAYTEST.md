@@ -98,3 +98,16 @@ In an isolated local browser game, paid inn research, workshop catalogue, record
 123 regression groups pass, including invoking generated enemy-card click handler, compact indices after a kill, keyboard selection, cancellation, sole enemy/guardian automatic scroll casting, group-scroll confirmation, ally prompts, duplicate consumption prevention, hidden companion tabs and saved reserve access.
 
 Browser check: the local test scenario rendered two selectable enemy cards; clicking Goblin Raider applied 57 fire damage and left Acid Slime unharmed. Both dedicated companion tabs were absent in the local browser.
+
+## v3.9.0 — automated campaign and accessibility audit (Dec 30, 2026)
+
+Reproduce with `node tests/sanctum-smoke.test.cjs`, `node tests/sanctum-campaign-sim.cjs story classic 391`, and `node tests/sanctum-campaign-sim.cjs adventurer expanded 392` from the repository root. The integration controller uses actual path movement, door interactions, real combat action resolution (including guardian phases), loot, XP, promotions, training, healing, purchased supplies, and named-save restore after each guardian. It knows the map and puzzle answer and explicitly initiates additional ordinary encounters when below its target level; this is **not** an unassisted human playtest or in-game boss auto-fight. No gold or XP is granted artificially.
+
+| Scenario | Floors | Final character levels | Gold before calibration | Gold after calibration |
+|---|---:|---|---:|---:|
+| Story · Fighter/Rogue/Cleric/Mage · seed 391 | 8/8 | 15/15/14/14 | 13,855 | 9,632 |
+| Adventurer · Warden/Duelist/Ranger/Shaman · seed 392 | 8/8 | 16/16/16/15 | 19,631 | 12,488 |
+
+Both completed Malakor and the optional Archive finale and passed 8 named-save round trips each. Ordinary payout rates changed only on Levels 4–8 (60/58/60/57/57% → 50/47/46/44/44% of unscaled gold before formation modifiers); boss/quest payouts and saved gold unchanged. Further gold accumulation is possible, especially for players who deliberately grind. Do not use these two controller runs alone to calibrate player XP or global damage. Prior 288 seeded individual encounter trials and 144 four-fight attrition trials offered evidence of substantial build/difficulty variation, including poor Veteran late-floor survival using a weak legacy party; complete Veteran playthrough remains unverified.
+
+126 smoke-test groups pass. Isolated desktop browser: quick start, settings dialog, larger type and higher contrast, remapped key and compass direction. 390×844 emulated browser: readable settings and save manager, keypad visible and party status. Physical mobile devices, assistive technology and full audio listening review still pending. No AAA-quality claim.

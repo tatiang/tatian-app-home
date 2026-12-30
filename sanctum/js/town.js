@@ -113,6 +113,7 @@ function createDraftHero(d,i) {
       promo: null,
       sp: 1,
       tree: {},
+      gearPins: {}, trainedSkills: {}, respecs: 0, poison: 0,
       row: d.row,
       lv: 1, xp: 0, nextXp: 80,
       hp: Math.max(20, tpl.maxHp + b.vit * 10),

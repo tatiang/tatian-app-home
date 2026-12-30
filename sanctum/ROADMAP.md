@@ -326,9 +326,11 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 - Delivered: eight original masonry materials, regional visual profiles, nine original contact illustrations, an Oakhaven town scene, guardian entrances and readable introductions on all floors, and distinct non-musical footsteps/ambient layers. Retained the existing original monster illustrations and procedural fallback graphics. Full-campaign art consistency, new creature artwork where needed, audio audition and performance checks remain for v3.9.
 - Consider additional floors only if current eight feel distinctive and complete rather than repetitive.
 
-### 3.9 — polish, testing and accessibility
+### 3.9 — polish, testing and accessibility (implemented)
 - Multiple start-to-finish campaign playtests, including different parties, difficulty modes, legacy saves and late-game branches. Tune XP and combat pace, reward rarity and economy based on measured data; check for trivial builds and unfair spikes.
 - Responsive layouts, remappable controls, readable contrast, keyboard/focus navigation, tooltips, scalable text, reduced motion, audio levels and screen-reader improvements. Fix clipping, performance regressions and save failures before content additions.
+
+- Delivered: two deterministic eight-floor completion runs and 16 named-save round trips, 126 regression groups, late-game ordinary gold calibration, remapping, scalable text, contrast, keyboard modal focus, and desktop/phone-width browser checks. Full human/Veteran, physical-device, audio and assistive-technology checks remain open.
 
 ### 4.0 — complete polished campaign
 - Release only when the eight-floor campaign has been played through, saves round trip, core controls work across target devices, no known progression-blocking bugs remain, and the vertical-slice quality bar is applied consistently. Stabilize and document engine, world and asset pipeline for subsequent content expansions.

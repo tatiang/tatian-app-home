@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sanctum of the Fallen Crown</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -380,7 +380,46 @@
     .spell-unlearned .target-badge,.spell-unlearned .spell-effect{filter:saturate(.35)}
     .story-evidence{border:1px solid rgba(165,180,252,.21);background:rgba(12,18,26,.8);border-radius:.65rem;padding:12px;display:flex;flex-direction:column;gap:8px;color:#e3e0db}
     .story-evidence>b{color:#e9d6a4}.story-evidence p{line-height:1.55}.story-completed{border-color:rgba(110,231,183,.4);background:rgba(6,47,37,.35)}
-</style>
+
+    /* 3.9 accessibility and responsive layout. No gameplay state changes. */
+    html[data-text-size="large"]{font-size:18px}
+    html[data-text-size="largest"]{font-size:20px}
+    html[data-text-size="large"] :is(#modal-body,#town-body,#battle-commands,#enemy-stage) [class*="text-\["]{font-size:.78rem}
+    html[data-text-size="largest"] :is(#modal-body,#town-body,#battle-commands,#enemy-stage) [class*="text-\["]{font-size:.85rem}
+    html[data-text-size="largest"] .graph-node{height:96px}html[data-text-size="largest"] .graph-row{height:96px}
+    .contrast39{--gold:#e3bf73;--gold-bright:#fff0b6;--panel-border:#b49b68;--obsidian:#0a0c12}
+    .contrast39 :is(.text-zinc-400,.text-zinc-500){color:#c3c5cd!important}
+    .contrast39 .nav-btn{border-color:#bbab84;color:#f5e7c7}
+    .control-settings39{display:grid;gap:10px;border:1px solid #a58b584d;border-radius:10px;padding:14px;margin:12px auto;max-width:36rem}
+    .control-grid39{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+    .control-grid39 .settings-row{gap:8px;min-width:0}
+    #modal-title:focus{outline:none} [role="button"]:focus-visible{outline:2px solid #f4cb72;outline-offset:-3px}
+    #party-strip .hero-card:disabled{opacity:1}#party-strip .hero-card.dead:disabled{opacity:.7}
+    #party-strip .hero-card:not(:disabled):focus-visible{outline:2px solid #f4cb72;outline-offset:-2px}
+    #town-screen,#title-screen,#char-create-screen,#end-screen{overscroll-behavior:contain;scrollbar-gutter:stable}
+    #battle-log{overflow-wrap:anywhere;max-height:4.5em;overflow:auto}
+    body{height:100dvh!important;width:100%;min-width:0}
+    @media(max-width:700px){
+      header{flex-wrap:wrap;gap:5px;padding:6px 8px!important}header>div:last-child{flex-wrap:wrap;gap:4px;width:100%}
+      header>div:last-child button{min-height:34px;flex:1 0 auto;padding:4px 6px!important;white-space:nowrap}
+      #party-strip{gap:4px}#party-strip .hero-card{padding:4px}
+      #party-strip .portrait-strip{width:24px}#party-strip .hero-card span[class*="text-\["]{font-size:10px}
+      #viewport-wrap+aside{padding:6px;gap:5px}#viewport-wrap+aside .nav-btn,#viewport-wrap+aside .gold-btn{min-height:44px}
+      #viewport-wrap+aside canvas{width:100px;height:100px}
+      body:has(#battle-overlay:not(.hidden)) #viewport-wrap+aside,body:has(#title-screen:not(.hidden)) #viewport-wrap+aside{display:none}
+      body:has(#title-screen:not(.hidden)) footer{display:none}
+      #battle-commands{max-height:31dvh;align-content:flex-start}
+      #enemy-stage{align-content:start} #enemy-stage>button>.creature-art{max-width:96px}
+      #enemy-stage[data-crowded="true"]>button{flex:0 1 43%;max-width:145px}
+      #modal-overlay{padding:6px}.game-dialog{max-height:96dvh!important}#modal-body{padding:10px}
+      .control-grid39{grid-template-columns:1fr}
+      #context-prompt{width:max-content;max-width:95%}
+      #context-prompt button{font-size:.8rem;padding:6px 10px}
+      header>div:last-child button[aria-label="Settings"],header>div:last-child #mute-btn{flex:0 0 40px}
+      #party-strip .hero-card .portrait-strip{display:none}
+    }
+
+  </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -390,7 +429,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v3.8.1 • Built Dec 30, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v3.9.0 • Built Dec 30, 2026</span>
       </div>
     </div>
 
@@ -404,18 +443,18 @@
       </div>
 
       <button onclick="openPartySection('stats')" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide" title="Party & Gear — C: overview, I: equipment">
-        <span class="hidden sm:inline">Party &amp; Gear</span> <span class="text-amber-300/80">[C/I]</span>
+        <span class="inline">Party &amp; Gear</span> <span class="text-amber-300/80">[C/I]</span>
       </button>
       <button onclick="openModal('map')" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide" title="Full Map (M)">
-        <span class="hidden sm:inline">Map</span> <span class="text-amber-300/80">[M]</span>
+        <span class="inline">Map</span> <span class="text-amber-300/80">[M]</span>
       </button>
       <button onclick="requestTown()" class="nav-btn px-2.5 py-1 rounded text-[11px] font-semibold tracking-wide border-amber-400/45 text-amber-200" title="Travel to Oakhaven at upward stairs, or anywhere in the Archive of Lost Names (T)">
-        <span class="hidden sm:inline">Town</span> <span class="text-amber-300/80">[T]</span>
+        <span class="inline">Town</span> <span class="text-amber-300/80">[T]</span>
       </button>
       <button onclick="openModal('journal')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Quests, Expedition Journal (J) & Bestiary (B)" aria-label="Quests and Expedition Journal">Quests</button>
-      <button onclick="openModal('save')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Save & Restore Progress">💾</button>
+      <button onclick="openModal('save')" class="nav-btn px-2 py-1 rounded text-[11px]" title="Save & Restore Progress" aria-label="Saved games">💾</button>
       <button onclick="openPresentation()" class="nav-btn px-2 py-1 rounded text-[11px]" title="Settings" aria-label="Settings">⚙</button>
-      <button id="mute-btn" onclick="toggleMute()" class="nav-btn px-2 py-1 rounded text-[11px]" title="Toggle Audio">🔊</button>
+      <button id="mute-btn" onclick="toggleMute()" class="nav-btn px-2 py-1 rounded text-[11px]" title="Toggle Audio" aria-label="Toggle audio">🔊</button>
     </div>
   </header>
 
@@ -437,7 +476,7 @@
       </div>
 
       <!-- Floating Toast / Exploration Message -->
-      <div id="message-banner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-medium text-amber-100 border border-amber-400/50 opacity-0 transition-opacity duration-300 whitespace-nowrap max-w-[92%] truncate">
+      <div id="message-banner" role="status" aria-live="polite" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full glass-panel text-xs sm:text-sm font-medium text-amber-100 border border-amber-400/50 opacity-0 transition-opacity duration-300 whitespace-nowrap max-w-[92%] truncate">
       </div>
 
       <!-- Context Prompt (e.g. [SPACE] Open Door) -->
@@ -518,9 +557,7 @@
             </button>
           </div>
           <div class="mt-6 text-[11px] text-zinc-400 flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <span><b class="text-amber-300/90">W / S</b> Step</span>
-            <span><b class="text-amber-300/90">A / D</b> Turn 90°</span>
-            <span><b class="text-amber-300/90">Q / E</b> Strafe</span>
+            <span id="movement-help39">W / S Step · A / D Turn · Q / E Strafe</span>
             <span><b class="text-amber-300/90">Space</b> Interact</span>
             <span><b class="text-amber-300/90">I / C / M / T / J / B</b> Menus</span>
           </div>
@@ -608,7 +645,7 @@
           <span id="minimap-floor" class="text-[10px] text-zinc-400">Level 1</span>
         </div>
         <div class="relative rounded-lg overflow-hidden border border-amber-500/40 bg-black/80 shadow-inner">
-          <canvas id="minimap-canvas" role="img" aria-label="Explored dungeon minimap" width="168" height="168" class="w-28 h-28 sm:w-32 sm:h-32 lg:w-44 lg:h-44 block cursor-pointer" onclick="openModal('map')"></canvas>
+          <canvas id="minimap-canvas" role="button" tabindex="0" aria-label="Open full explored dungeon map" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openModal('map');}" width="168" height="168" class="w-28 h-28 sm:w-32 sm:h-32 lg:w-44 lg:h-44 block cursor-pointer" onclick="openModal('map')"></canvas>
         </div>
       </div>
 
@@ -620,16 +657,16 @@
       <div class="flex-1 lg:flex-none lg:w-full flex flex-col items-center justify-center gap-1.5">
         <div class="hidden lg:block w-full text-center font-display text-[10px] uppercase tracking-widest text-amber-400/70 mb-0.5">Navigation</div>
         <div class="grid grid-cols-3 gap-1.5 w-full max-w-[210px]">
-          <button onclick="turnPlayer(-1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Left (A)">↺</button>
-          <button onclick="moveStep(1, 0)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Forward (W)">▲</button>
-          <button onclick="turnPlayer(1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Right (D)">↻</button>
+          <button onclick="turnPlayer(-1)" data-explore-action="left" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Left (A)">↺</button>
+          <button onclick="moveStep(1, 0)" data-explore-action="forward" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Forward (W)">▲</button>
+          <button onclick="turnPlayer(1)" data-explore-action="right" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Turn Right (D)">↻</button>
 
-          <button onclick="moveStep(0, -1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Left (Q)">◀</button>
+          <button onclick="moveStep(0, -1)" data-explore-action="strafeLeft" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Left (Q)">◀</button>
           <button onclick="interact()" class="gold-btn h-10 rounded-lg text-xs font-display font-bold flex items-center justify-center" title="Interact (Space)">ACT</button>
-          <button onclick="moveStep(0, 1)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Right (E)">▶</button>
+          <button onclick="moveStep(0, 1)" data-explore-action="strafeRight" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Strafe Right (E)">▶</button>
 
           <div></div>
-          <button onclick="moveStep(-1, 0)" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Back (S)">▼</button>
+          <button onclick="moveStep(-1, 0)" data-explore-action="back" class="nav-btn h-10 rounded-lg text-sm font-bold flex items-center justify-center" title="Back (S)">▼</button>
           <div></div>
         </div>
       </div>
@@ -662,27 +699,28 @@
   <div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
     <div class="game-dialog glass-panel rounded-xl border border-amber-400/50 w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-amber-500/30 bg-black/40">
-        <h3 id="modal-title" class="font-display text-lg font-bold tracking-wider text-amber-200">Modal</h3>
+        <h3 id="modal-title" tabindex="-1" class="font-display text-lg font-bold tracking-wider text-amber-200">Modal</h3>
         <button onclick="closeModal()" aria-label="Close dialog" class="nav-btn w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold">✕</button>
       </div>
       <div id="modal-body" class="flex-1 overflow-y-auto p-4 text-sm"></div>
     </div>
   </div>
 
-<script src="js/audio.js?v=381"></script>
-<script src="js/data.js?v=381"></script>
-<script src="js/progression.js?v=381"></script>
-<script src="js/tactics.js?v=381"></script>
-<script src="js/state-core.js?v=381"></script>
-<script src="js/state-systems.js?v=381"></script>
-<script src="js/story.js?v=381"></script>
-<script src="js/expedition-v37.js?v=381"></script>
-<script src="js/renderer.js?v=381"></script>
-<script src="js/exploration.js?v=381"></script>
-<script src="js/party-ui.js?v=381"></script>
-<script src="js/combat.js?v=381"></script>
-<script src="js/town.js?v=381"></script>
-<script src="js/persistence.js?v=381"></script>
+<script src="js/audio.js?v=390"></script>
+<script src="js/data.js?v=390"></script>
+<script src="js/progression.js?v=390"></script>
+<script src="js/tactics.js?v=390"></script>
+<script src="js/state-core.js?v=390"></script>
+<script src="js/state-systems.js?v=390"></script>
+<script src="js/story.js?v=390"></script>
+<script src="js/expedition-v37.js?v=390"></script>
+<script src="js/renderer.js?v=390"></script>
+<script src="js/exploration.js?v=390"></script>
+<script src="js/party-ui.js?v=390"></script>
+<script src="js/combat.js?v=390"></script>
+<script src="js/town.js?v=390"></script>
+<script src="js/accessibility.js?v=390"></script>
+<script src="js/persistence.js?v=390"></script>
 
 </body>
 </html>

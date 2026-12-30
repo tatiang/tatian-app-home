@@ -1,5 +1,10 @@
 # Changelog
 
+## Dec 30, 2026 — Sanctum of the Fallen Crown v3.9.0
+
+- Two seeded full eight-floor campaign runs, 16 named-save round trips, late-game ordinary gold adjustment, and progression fixes for overlapping doors and newly created hero defaults.
+- Remappable exploration keys, scalable text, contrast, modal focus, accessible targeting and responsive layouts. 126 regression groups pass. Desktop and emulated mobile checks; full human and Veteran playtest remain pending.
+
 ## Dec 30, 2026 — Sanctum of the Fallen Crown v3.8.1
 
 - Single-target offensive scrolls auto-cast on a sole enemy; multiple enemies support clicking the artwork or numbered controls, with compact indices after enemy deaths.

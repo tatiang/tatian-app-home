@@ -18,7 +18,7 @@ if(!['localhost','127.0.0.1'].includes(new URL(url).hostname))throw Error('Use a
   await page.locator('#town-service-name').waitFor();assert.match(await page.locator('#town-service-name').innerText(),/Gilded Lantern Inn/);
   await page.locator('#town-tab-merchant').click();assert.equal(await page.locator('#town-service-name').innerText(),'Oakhaven Exchange');
   await page.locator('#town-descend').click();
-  await page.getByRole('button',{name:'💾',exact:true}).click();await page.locator('#save-name').fill('Browser integration');
+  await page.getByRole('button',{name:'Saved games',exact:true}).click();await page.locator('#save-name').fill('Browser integration');
   await page.getByRole('button',{name:'Save named game',exact:true}).click();
   await page.getByText('Browser integration',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Restore previous autosave',exact:true}).waitFor();

@@ -262,7 +262,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.8.1</p></div>
+    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.9.0</p></div>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;
@@ -418,6 +418,7 @@ window.addEventListener('blur',()=>{heldExplorationKeys.clear();combatBlockedKey
 // Keyboard controls
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
+  if(trapModalTab39(e))return;
   if (!isModalClosed()) {
     if (k === 'escape') { closeModal(); return; }
     // Only the explicit field-item target chooser owns digits 1–4. Do not
@@ -431,7 +432,8 @@ window.addEventListener('keydown', e => {
   }
   if (!state || !document.getElementById('title-screen').classList.contains('hidden')) return;
   if (!document.getElementById('char-create-screen').classList.contains('hidden')) return;
-  if (e.target?.matches?.('input,textarea,select,[contenteditable]')) return;
+  if (e.ctrlKey||e.metaKey||e.altKey||e.target?.matches?.('input,textarea,select,[contenteditable]')) return;
+  if((k===' '||k==='enter')&&e.target?.matches?.('button:focus-visible,a[href]:focus-visible,summary:focus-visible'))return;
 
   // Battle keyboard shortcuts. Every command checks the current actor and mode.
   if (battle) {
@@ -463,19 +465,20 @@ window.addEventListener('keydown', e => {
   if (!document.getElementById('town-screen').classList.contains('hidden')) return;
   if (!isModalClosed()) return;
   if (Date.now() < battleEndGuardUntil) return;
-  if(['w','s','a','d','q','e','arrowup','arrowdown','arrowleft','arrowright',' ','enter'].includes(k))heldExplorationKeys.add(k);
+  const action=movementForKey39(k),activate=k===' '||k==='enter';
+  if(!action&&!activate)return;
+  heldExplorationKeys.add(k);
+  e.preventDefault?.();
   if (keyLock) return;
   keyLock = true;
   setTimeout(() => { keyLock = false; }, 110);
-
-  if(['arrowup','arrowdown','arrowleft','arrowright',' ','enter'].includes(k))e.preventDefault();
-  if (k === 'w' || k === 'arrowup') moveStep(1, 0);
-  else if (k === 's' || k === 'arrowdown') moveStep(-1, 0);
-  else if (k === 'a' || k === 'arrowleft') turnPlayer(-1);
-  else if (k === 'd' || k === 'arrowright') turnPlayer(1);
-  else if (k === 'q') moveStep(0, -1);
-  else if (k === 'e') moveStep(0, 1);
-  else if (k === ' ' || k === 'enter') { e.preventDefault(); interact(); }
+  if(action==='forward')moveStep(1,0);
+  else if(action==='back')moveStep(-1,0);
+  else if(action==='left')turnPlayer(-1);
+  else if(action==='right')turnPlayer(1);
+  else if(action==='strafeLeft')moveStep(0,-1);
+  else if(action==='strafeRight')moveStep(0,1);
+  else if(activate)interact();
 });
 
 window.addEventListener('resize', resizeCanvas);
@@ -494,7 +497,7 @@ function gameLoop(time) {
 }
 
 window.onload = function () {
-  restorePresentation();resizeCanvas();
+  restorePresentation();initAccessibility39();resizeCanvas();
   window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',applyPresentation);
   document.addEventListener('visibilitychange',syncAmbience);
   try { migrateLegacySave();setCombatPacing(localStorage.getItem('sanctum_combat_pacing')); } catch (e) { /* The save manager will show the error. */ }

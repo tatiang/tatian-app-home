@@ -7,7 +7,7 @@ Original browser-based party dungeon RPG hosted at [tatian.app/sanctum/](https:/
 This directory in the `tatiang/tatian-app-home` repository is the canonical game source. The root site also contains unrelated projects; modify only the files needed for Sanctum.
 
 - `index.html` — HTML, CSS and ordered script entry points. External resources: Tailwind CDN and Google Fonts.
-- `js/` — fourteen ordered, cache-versioned classic scripts: audio, data, progression, tactics, state-core, state-systems, story, expedition-v37, renderer, exploration, party-ui, combat, town, persistence. Do not change their order without testing the global runtime dependencies.
+- `js/` — fifteen ordered, cache-versioned classic scripts: audio, data, progression, tactics, state-core, state-systems, story, expedition-v37, renderer, exploration, party-ui, combat, town, accessibility, persistence. Do not change their order without testing the global runtime dependencies.
 - [ROADMAP.md](ROADMAP.md) — prioritized release plan and design goals.
 - [CLAUDE.md](CLAUDE.md) — maintenance and handoff guidance.
 - `../tests/sanctum-smoke.test.cjs` — dependency-free Node regression test.
@@ -184,3 +184,5 @@ Latest v3.7.2: depth-scaled ordinary gold, 30% resale, level-scaled Inn and revi
 Latest v3.8.0: eight material atlas tiles and regional visual profiles, nine painted NPC/contact illustrations, Oakhaven background, campaign-wide battle entrances and guardian introductions, floor-specific environmental sound. Existing terrain, encounters and save schema are preserved. See [ART-DIRECTION.md](ART-DIRECTION.md) for asset provenance and maintenance.
 
 Latest v3.8.1: damaging single-target scrolls automatically cast on a sole enemy and support clicking enemy cards or numbered controls for multiple enemies. Dedicated companion tabs are hidden; existing reserve heroes remain accessible through the Guildhall.
+
+Latest v3.9.0: browser-local remappable exploration keys, readable text/contrast settings, modal keyboard focus, responsive layouts, accessible targeting and an eight-floor integration playtest. Forward movement selects a door when a contextual clue overlaps it. Late ordinary-gold rates reduced; existing balances are retained. See [PLAYTEST.md](PLAYTEST.md).
