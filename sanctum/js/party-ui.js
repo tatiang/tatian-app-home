@@ -18,7 +18,7 @@ function renderPartyStrip() {
       <div id="hero-card-${state.party.indexOf(h)}" class="hero-card ${isActive ? 'active-turn' : ''} ${isDead ? 'dead' : ''} rounded-lg p-2 flex flex-col gap-1 cursor-pointer" onclick="partyCardClick(${state.party.indexOf(h)})">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${h.color}; box-shadow:0 0 8px ${h.color}"></span>
+            ${portraitHTML(h,"portrait-strip")}
             <span class="text-xs leading-none shrink-0" title="${h.promo || h.role}">${classIcon}</span>
             <span class="font-display text-xs font-bold text-amber-100 truncate">${h.name}</span>
           </div>
@@ -82,7 +82,7 @@ function heroStatSummary(h,full=true){
  const st=getHeroStats(h),spells=spellcaster(h)?h.spellPicks||0:0;
  const values=[['ATK',st.atk],['DEF',st.def],['MAG',st.mag],['RES',st.res],['SPD',st.spd],['CRT',st.crit+'%'],['EVA',st.eva+'%']];
  const bar=(label,current,max,color)=>'<div class="hero-resource"><span class="'+color+'">'+label+'</span> <b>'+Math.max(0,Math.floor(current))+'/'+max+'</b><span class="hero-resource-track"><i class="'+(label==='HP'?'hp-fill':'mp-fill')+'" style="width:'+Math.max(0,Math.min(100,max?100*current/max:0))+'%"></i></span></div>';
- return '<div class="hero-stat-summary"><div class="hero-stat-identity"><b class="font-display text-amber-100">'+escapeSaveText(h.name)+'</b><span>Lv '+h.lv+' · '+(h.promo||h.role)+'</span><span>XP '+h.xp+'/'+h.nextXp+'</span></div><div class="hero-resources">'+bar('HP',h.hp,st.maxHp,'text-rose-300')+bar('MP',h.mp,st.maxMp,'text-sky-300')+'<span class="text-amber-200 font-bold">'+(h.sp||0)+' SP</span>'+(spellcaster(h)?'<span class="text-sky-200 font-bold">'+spells+' spell choices</span>':'')+(h.lv>=3&&!h.promo?'<span class="text-purple-200 font-bold">Class upgrade available</span>':'')+'</div>'+(full?'<div class="hero-stat-values">'+values.map(([k,v])=>'<span><span class="text-zinc-400">'+k+'</span> <b>'+v+'</b></span>').join('')+'</div>':'')+'</div>';
+ return '<div class="hero-stat-summary"><div class="hero-stat-identity">'+portraitHTML(h,'portrait-summary')+'<b class="font-display text-amber-100">'+escapeSaveText(h.name)+'</b><span>Lv '+h.lv+' · '+(h.promo||h.role)+'</span><span>XP '+h.xp+'/'+h.nextXp+'</span></div><div class="hero-resources">'+bar('HP',h.hp,st.maxHp,'text-rose-300')+bar('MP',h.mp,st.maxMp,'text-sky-300')+'<span class="text-amber-200 font-bold">'+(h.sp||0)+' SP</span>'+(spellcaster(h)?'<span class="text-sky-200 font-bold">'+spells+' spell choices</span>':'')+(h.lv>=3&&!h.promo?'<span class="text-purple-200 font-bold">Class upgrade available</span>':'')+'</div>'+(full?'<div class="hero-stat-values">'+values.map(([k,v])=>'<span><span class="text-zinc-400">'+k+'</span> <b>'+v+'</b></span>').join('')+'</div>':'')+'</div>';
 }
 function partyTabBar(){
  const counts={tree:state.party.reduce((n,h)=>n+(h.sp||0),0),spells:state.party.filter(h=>h.spellPicks>0&&availableSpells(h).length).length,promotion:state.party.filter(h=>h.lv>=3&&!h.promo).length};
@@ -163,8 +163,8 @@ function openModal(type) {
         <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
           ${hTabs}
           <div class="text-xs text-amber-200 font-bold">Available SP: <span class="text-amber-400">${hero.sp || 0}</span></div>
-        </div>${heroStatSummary(hero)}</div>
-        <div class="flex flex-col gap-3">${inQuestTown()?'<button class="nav-btn p-2 rounded" onclick="resetTraining('+selectedTreeHero+')">Respec training · 90G · '+(2-(hero.respecs||0))+' uses left</button>':''}${treeLayout(hero)}</div>`;
+        </div></div>
+        <div class="flex flex-col gap-3">${treeLayout(hero)}</div>`;
       return;
     }
 
@@ -173,7 +173,7 @@ function openModal(type) {
       const gear=GEAR_SLOTS.map(slot=>{const it=ITEMS[h.equip[slot]];return `<button onclick="openHeroGear(${hIdx},'${slot}')" class="nav-btn rounded p-2 text-left"><span class="block text-xs uppercase text-zinc-400">${slot}</span><b class="${it?'rarity-'+it.rarity:'text-zinc-400'}">${it?escapeSaveText(it.name):'Empty'}</b> ${itemRarityHTML(it)}</button>`;}).join('');
       return `<section class="rounded-lg border border-amber-500/30 bg-black/45 p-3 flex flex-col gap-2 ${selectedInvHero===hIdx?'party-hero-selected':''}">
         ${heroStatSummary(h)}
-        <div class="flex flex-wrap gap-2"><button onclick="openHeroGear(${hIdx})" class="nav-btn rounded px-3 py-2 text-xs">Gear & Pack</button><button onclick="openSkillProgress(${hIdx})" class="nav-btn rounded px-3 py-2 text-xs ${h.sp?'text-amber-200':''}">Skills · ${h.sp||0} SP</button>${spellcaster(h)?`<button onclick="openSpellbook(${hIdx})" class="nav-btn rounded px-3 py-2 text-xs text-sky-200">Spells · ${h.spellPicks||0} picks</button>`:''}${canPromo?`<button onclick="openPartySection('promotion',${hIdx})" class="gold-btn rounded px-3 py-2 text-xs">Class upgrade</button>`:''}<button onclick="toggleHeroRow('${h.id}')" class="nav-btn px-3 py-2 rounded text-xs font-bold uppercase">${h.row} Row</button></div>
+        <div class="flex flex-wrap gap-2"><button onclick="openHeroGear(${hIdx})" class="nav-btn rounded px-3 py-2 text-xs">Gear & Pack</button><button onclick="openSkillProgress(${hIdx})" class="nav-btn rounded px-3 py-2 text-xs ${h.sp?'text-amber-200':''}">Skills · ${h.sp||0} SP</button>${hasSpellbook(h)?`<button onclick="openSpellbook(${hIdx})" class="nav-btn rounded px-3 py-2 text-xs text-sky-200">Spells · ${h.spellPicks||0} picks</button>`:''}${canPromo?`<button onclick="openPartySection('promotion',${hIdx})" class="gold-btn rounded px-3 py-2 text-xs">Class upgrade</button>`:''}<button onclick="toggleHeroRow('${h.id}')" class="nav-btn px-3 py-2 rounded text-xs font-bold uppercase">${h.row} Row</button></div>
         <div class="grid grid-cols-2 gap-1">${gear}</div>
         <details class="text-xs mt-1"><summary class="text-sky-300 cursor-pointer">Known skills and spells</summary><div class="mt-1 space-y-1">${heroSkills(h).map(id=>`<div><b class="text-amber-200">${SKILLS[id].name} · ${SKILLS[id].mp} MP ${targetBadge(SKILLS[id])}</b><div class="text-zinc-300">${escapeSaveText(skillDetails(SKILLS[id]))}</div></div>`).join('')}</div></details>
       </section>`;

@@ -67,9 +67,10 @@ function prepareCampaign(s,id){
  const kits={Fighter:{weapon:'duskblade',armor:'sentinel_plate',offhand:'moonstone_buckler',accessory:'eclipse_charm'},Rogue:{weapon:'shadow_dirk',armor:'nightweave',offhand:null,accessory:'astral_locket'},Cleric:{weapon:'aurora_mace',armor:'nightweave',offhand:'moonstone_buckler',accessory:'lanternkeeper_seal'},Mage:{weapon:'starfall_staff',armor:'cloak_embers',offhand:'silver_tome',accessory:'astral_locket'}};
  const known={Mage:['lightning_arc','fireball','ice_prison','firestorm','meteor','reveal_secrets'],Cleric:['purify','radiant_pulse','cleansing_wave','resurrection','divine_bulwark','radiant_spear'],Rogue:['shadowstep','assassinate','shadow_recall'],Fighter:['cleave']};
  for(const h of s.party){
-  for(let l=1;l<12;l++){h.maxHp+={Fighter:7,Rogue:5,Cleric:5,Mage:4}[h.role];h.maxMp+={Fighter:2,Rogue:2,Cleric:4,Mage:5}[h.role];h.base.atk+=2;h.base.mag+=2;h.base.def++;h.base.res++;h.base.spd++;}
-  h.lv=12;h.xp=0;h.nextXp=xpRequired(h.role,12);h.sp=12;h.equip={...kits[h.role]};
-  const learned=(known[h.role]||[]).filter(id=>SKILLS[id]&&!h.skills.includes(id));h.skills.push(...learned);h.spellPicks=spellcaster(h)?Math.max(0,11-learned.length):0;h.hp=getHeroStats(h,false).maxHp;h.mp=getHeroStats(h,false).maxMp;
+  for(let l=1;l<12;l++){h.maxHp+=CLASS_GROWTH[h.role][0];h.maxMp+=CLASS_GROWTH[h.role][1];h.base.atk+=2;h.base.mag+=2;h.base.def++;h.base.res++;h.base.spd++;}
+  h.lv=12;h.xp=0;h.nextXp=xpRequired(h.role,12);h.sp=12;h.equip={...kits[h.role]||kits[{Ranger:"Rogue",Warden:"Fighter",Duelist:"Rogue",Shaman:"Mage"}[h.role]]};
+  if(h.role==='Ranger')h.equip.weapon='star_bow';
+  const learned=(known[h.role]||({Ranger:["ambush_volley","field_medicine"],Warden:["iron_wall","mana_ward"],Duelist:["feint","single_focus"],Shaman:["lightning_arc","radiant_pulse","resurrection","storm_binding","mana_ward"]}[h.role]||[])).filter(id=>SKILLS[id]&&!h.skills.includes(id));h.skills.push(...learned);h.spellPicks=spellcaster(h)?Math.max(0,11-learned.length):0;h.hp=getHeroStats(h,false).maxHp;h.mp=getHeroStats(h,false).maxMp;
  }
  s.journal=['A new expedition into the Archive of Lost Names begins. Earlier campaign progress is not copied.'];return s;
 }
@@ -240,7 +241,7 @@ function chooseLivingAction(action){
   const choice=livingChoices(e).find(c=>c[0]===action);if(!choice||choice[3])return false;
   closeModal();
   if(action==='leave'){updateHUD();saveGame(false);return true;}
-  if(action==='fight'||(action==='hide'&&Math.random()>(state.party.some(h=>h.hp>0&&h.tree?.r_pathfinder)?.92:state.party.some(h=>h.role==='Rogue'&&h.hp>0)?.82:.52))){
+  if(action==='fight'||(action==='hide'&&Math.random()>(state.party.some(h=>h.hp>0&&h.tree?.r_pathfinder)?.92:state.party.some(h=>scoutHero(h))?.82:.52))){
     startBattle(livingFoes(e),false,null,null,false,e);return true;
   }
   if(e.kind==='patrol'){

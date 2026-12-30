@@ -71,6 +71,7 @@ function createDraftHero(d,i) {
       id: `hero_${i}`,
       name: (d.name || d.role).trim(),
       role: d.role,
+      portrait: portraitIndex(d),
       promo: null,
       sp: 1,
       tree: {},
@@ -102,20 +103,16 @@ function renderCharCreate() {
     const statKeys = ['str','dex','int','vit','spd'];
     const preview=getHeroStats(createDraftHero(d,idx),false);
     // Class baseline primary stats for displaying actual Wizardry-style numbers
-    const classBase = {
-      Fighter: { str: 14, dex: 10, int: 6,  vit: 13, spd: 9  },
-      Rogue:   { str: 10, dex: 15, int: 8,  vit: 9,  spd: 14 },
-      Cleric:  { str: 9,  dex: 9,  int: 13, vit: 11, spd: 10 },
-      Mage:    { str: 6,  dex: 10, int: 15, vit: 8,  spd: 11 },
-    }[d.role];
+    const classBase=Object.fromEntries(statKeys.map((k,i)=>[k,CLASS_PRIMARY[d.role][i]]));
     return `<div class="draft-card glass-panel rounded-xl p-3.5 flex flex-col gap-2.5 border border-amber-500/30">
       <div class="flex items-center justify-between gap-2">
+        <button class="portrait-picker" onclick="cycleDraftPortrait(${idx})" title="Change portrait" aria-label="Change portrait">${portraitHTML(d,"portrait-draft")}<span>↻</span></button>
         <input type="text" value="${escapeSaveText(d.name)}" aria-label="Hero ${idx+1} name" maxlength="14" oninput="charDraft[${idx}].name=this.value" class="draft-name min-w-0 flex-1 bg-black/50 border border-amber-500/30 rounded px-2.5 py-1 text-sm font-display font-bold text-amber-200 focus:outline-none focus:border-amber-300" />
         <button onclick="charDraft[${idx}].row=charDraft[${idx}].row==='front'?'back':'front';renderCharCreate()" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${d.row} Row</button>
       </div>
       <div class="flex flex-wrap gap-1.5">
         ${Object.keys(CLASS_TEMPLATES).map(cls => `
-          <button onclick="charDraft[${idx}].role='${cls}';renderCharCreate()" class="px-2.5 py-1 rounded text-xs font-bold border ${d.role === cls ? 'bg-amber-900/55 border-amber-300 text-amber-100' : 'bg-black/45 border-white/10 text-zinc-400'}">${CLASS_TEMPLATES[cls].icon} ${cls}</button>
+          <button onclick="charDraft[${idx}].role='${cls}';delete charDraft[${idx}].portrait;renderCharCreate()" class="px-2.5 py-1 rounded text-xs font-bold border ${d.role === cls ? 'bg-amber-900/55 border-amber-300 text-amber-100' : 'bg-black/45 border-white/10 text-zinc-400'}">${CLASS_TEMPLATES[cls].icon} ${cls}</button>
         `).join('')}
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
@@ -318,7 +315,7 @@ function renderTownBody() {
 function renderPromotionOptions(inModal,selectedIndex=null) {
   return `<div class="flex flex-col gap-3">
       <div class="flex items-center justify-between">
-        <p class="text-xs text-zinc-300">Heroes at <b>Level 3+</b> may choose one of two advanced classes. This choice is permanent.</p>
+        <p class="text-xs text-zinc-300">Heroes at <b>Level 3+</b> may choose one of three advanced classes. This choice is permanent.</p>
         <button onclick="openSkillProgress(${selectedIndex??''})" class="nav-btn px-3 py-1 rounded text-xs font-bold text-amber-200">Open Skill Trees</button>
       </div>
       <div class="grid grid-cols-1 ${inModal?'':'md:grid-cols-2'} gap-3">${state.party.map((h, i) => {
@@ -327,11 +324,10 @@ function renderPromotionOptions(inModal,selectedIndex=null) {
         return `<div class="glass-panel rounded-xl p-3.5 flex flex-col gap-2">
           ${inModal?'':heroStatSummary(h)}
           ${h.promo ? `<div class="text-xs text-emerald-300">Class upgraded to <b>${h.promo}</b>. Promotion mastery unlocks at level 5; your exclusive Tier 4 path opens at level 8.</div>`
-            : h.lv < 3 ? `<div class="text-xs text-zinc-500">Reach Level 3 to unlock promotions.</div>`
-            : `<div class="grid grid-cols-2 gap-2">${opts.map((p, oi) => `
-              <button onclick="promoteHero(${i}, ${oi}, ${inModal})" class="gold-btn p-2 rounded-lg text-left flex flex-col gap-0.5">
+            : `${h.lv<3?'<p class="text-xs text-zinc-400">Preview your options now. Reach Level 3 to choose.</p>':''}<div class="promotion-grid">${opts.map((p, oi) => `
+              <button onclick="promoteHero(${i}, ${oi}, ${inModal})" ${h.lv<3?'disabled':''} class="gold-btn p-2 rounded-lg text-left flex flex-col gap-0.5">
                 <span class="font-display text-xs font-bold text-amber-100">${p.name}</span>
-                <span class="text-xs text-zinc-300 leading-tight">${p.desc}</span><span class="text-xs text-emerald-200">${Object.entries(p.bonus).map(([k,v])=>k.toUpperCase()+' +'+v).join(' · ')}</span>${targetBadge(SKILLS[p.skill])}
+                <span class="text-xs text-zinc-300 leading-tight">${p.desc}</span><span class="text-xs text-emerald-200">${Object.entries(p.bonus).map(([k,v])=>k.toUpperCase()+' +'+v).join(' · ')}</span>${targetBadge(SKILLS[p.skill])}<span class="promotion-signature">${SKILLS[p.skill].name} · ${SKILLS[p.skill].mp} MP</span><span class="text-xs text-zinc-300">${escapeSaveText(SKILLS[p.skill].desc)}</span>
               </button>
             `).join('')}</div>`}
         </div>`;

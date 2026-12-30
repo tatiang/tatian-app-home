@@ -141,7 +141,7 @@ function phoenixRescue(h){
  battle.heroEffects[h.id]={};targetEffect('hero',h,'PHOENIX +'+h.hp+' HP','heal');battleMessage(h.name+' rises as the Ring of the Phoenix shatters!');return true;
 }
 function gearSet(h){return ITEMS[h.equip.armor]?.set==='echo'&&ITEMS[h.equip.offhand]?.set==='echo';}
-function itemTraitText(it){return it?.trait||it?.set||it?.rune?it.desc:'';}
+function itemTraitText(it){return it?.trait||it?.set||it?.rune||it?.ranged?it.desc:'';}
 
 // New data is per named expedition. The reserve contains complete hero records, not references.
 const CONTRACTS=[
@@ -292,7 +292,7 @@ function recruitHero(id){
  const r=RECRUITS.find(x=>x.id===id);if(!townAction('roster')||!recruitAvailable(r)||state.town.recruited[id]||state.gold<recruitCost())return false;
  const level=recruitLevel(),cost=recruitCost(),tpl=CLASS_TEMPLATES[r.role];
  const h={id:r.id,name:r.name,role:r.role,promo:null,sp:1,tree:{},row:['Fighter','Rogue'].includes(r.role)?'front':'back',lv:level,xp:0,nextXp:xpRequired(r.role,level),hp:tpl.maxHp,maxHp:tpl.maxHp,mp:tpl.maxMp,maxMp:tpl.maxMp,base:{...tpl.base},equip:{...tpl.equip},skills:[...tpl.skills],color:tpl.color,progressionVersion:PROGRESSION_VERSION,spellPicks:spellcaster({role:r.role})?level-1:0,poison:0};
- for(let j=1;j<level;j++){h.sp++;h.maxHp+={Fighter:7,Rogue:5,Cleric:5,Mage:4}[h.role];h.maxMp+={Fighter:2,Rogue:2,Cleric:4,Mage:5}[h.role];h.base.atk+=2;h.base.mag+=2;h.base.def++;h.base.res++;h.base.spd++;}
+ for(let j=1;j<level;j++){h.sp++;h.maxHp+=CLASS_GROWTH[h.role][0];h.maxMp+=CLASS_GROWTH[h.role][1];h.base.atk+=2;h.base.mag+=2;h.base.def++;h.base.res++;h.base.spd++;}
  const st=getHeroStats(h);h.hp=st.maxHp;h.mp=st.maxMp;
  state.gold-=cost;state.town.reserve.push(h);state.town.recruited[id]=true;completeTownAction('roster',h.name+' joined the reserve at level '+level+'.');showRecruitChoice(h);return true;
 }
@@ -404,7 +404,7 @@ const STARTER_SPELLS={Mage:['arcane_dart','frostbolt'],Cleric:['mend','holy_spar
 const MONSTER_LEVEL={slime:1,goblin:2,skeleton:3,wraith:4,mimic:5,iron_revenant:6,gloom_stalker:7,hollow_drake:9};
 function xpRequired(role,level){return Math.max(1,Math.round(140*(XP_MULTIPLIER[role]||1)*Math.pow(1.40,Math.max(0,level-1))));}
 function spellcaster(h){return !!STARTER_SPELLS[h?.role];}
-function hasSpellbook(h){return spellcaster(h)||!!h?.skills?.includes('shadow_recall');}
+function hasSpellbook(h){return spellcaster(h)||!!h?.skills?.some(id=>SKILLS[id]?.field);}
 function initializeProgression(h,fresh=false){
   if(h.progressionVersion===PROGRESSION_VERSION)return;
   const oldNext=Math.max(1,Number(h.nextXp)||80),oldXp=Math.max(0,Number(h.xp)||0);

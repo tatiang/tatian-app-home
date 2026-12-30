@@ -47,3 +47,7 @@ Use an isolated browser profile or localhost and export a save before trying a m
 - Full campaign: play eight levels on Story, Adventurer and Veteran with representative gear, standard and alternate compositions. Record XP at guardians, encounters per 100 steps, deaths, potions used, net gold, MP remaining, gear and spell unlocks. Confirm gate and Archive travel, quests and alternate campaigns. Compare median and worst-case attrition.
 - Performance: Settings → Renderer diagnostics after 30 seconds of exploration. Target p95 ≤ 30 ms at Auto/Low and ≤ 15 ms at High; these are draw-time targets, not claims of measured FPS across devices. Test desktop Chrome/Safari, one recent iPhone, one tablet, and a lower-end device. Inspect responsive clipping at 390×844, 768×1024 and 1280×720.
 - Actual checks: local desktop browser title, launch, compass East/South, Oakhaven and recovery list were inspected; 93 automated regression groups, including save corruption/recovery, authored outcomes and the 768 formation draws, pass. Full manual campaign completion, mobile testing, subjective sound checking and representative hardware profiling are outstanding.
+
+## v3.4 validation
+- 98 regression groups: creation, 24 promotions, finite XP growth, archive starts, graph requirements and portrait saves, marks/initiative/mana, combat input burst guard.
+- Desktop local preview: all eight classes selectable; Ranger creation and graph node inspection verified. Full campaign playthrough, mobile sizing and relative class effectiveness are not yet established.

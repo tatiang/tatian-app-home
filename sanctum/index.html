@@ -274,6 +274,27 @@
     .target-group{border-color:#a77acc;color:#e7c7fa}.target-field{border-color:#62938d;color:#ade8da}
     .tree-guide,.tree-shared{background:#101018;border:1px solid #685031;border-radius:9px;padding:12px}
     .tree-tier{margin-top:12px;padding-top:10px;border-top:1px solid #4b4030}
+    .hero-portrait{display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1;border:1px solid var(--portrait-color,#b89a59);border-radius:6px;background:#111827 url('assets/heroes-v34.webp') var(--portrait-x,0%) var(--portrait-y,0%)/400% 200% no-repeat;overflow:hidden;flex-shrink:0;color:transparent;font-size:0}
+    .portrait-strip{width:36px}.portrait-summary{width:48px;float:left;margin-right:9px}.portrait-draft{width:60px}.portrait-picker{position:relative;flex-shrink:0}.portrait-picker>span:last-child{position:absolute;bottom:0;right:0;border-radius:4px;background:#151218;color:#ffdd91;padding:0 4px}.portrait-feature{display:block;width:100%;max-width:190px;margin:auto;border:1px solid #bd9658}.portrait-change{width:100%;padding:5px;font-size:11px;margin-top:4px}
+    .game-dialog:has(.progression-workbench){max-width:min(97vw,1530px)}
+    .progression-workbench{display:grid;grid-template-columns:minmax(150px, .75fr) minmax(460px,3fr) minmax(210px,1fr);align-items:start;gap:12px;color:#e8e2d7}
+    .tree-hero-panel,.tree-board,.tree-details{border:1px solid #665333;border-radius:9px;background:linear-gradient(130deg,#111720,#070a0e);padding:13px;min-width:0}
+    .tree-hero-panel,.tree-details{position:sticky;top:78px}
+    .tree-hero-panel h3,.tree-board h3{font-size:clamp(18px,1.6vw,27px);color:#ffe5af;margin:8px 0 2px}.tree-hero-panel p{font-size:12px}
+    .tree-resource{display:flex;flex-wrap:wrap;justify-content:space-between;margin:9px 0;font-size:12px}.tree-resource i{display:block;width:100%;height:7px;background:#28292e;border-radius:3px;overflow:hidden}.tree-resource em{display:block;height:100%;background:#cf5663}.tree-resource+.tree-resource em{background:#44a7e4}
+    .tree-hero-stats{display:grid;gap:5px;border-block:1px solid #54462f;padding:9px 0}.tree-hero-stats span{display:flex;justify-content:space-between}.tree-available{margin-top:10px;color:#ffe2a0;font-weight:bold;display:flex;align-items:center;justify-content:space-between}.tree-available b{font-size:26px}
+    .tree-board h3{text-align:center}.tree-subtitle{text-align:center;font-size:12px;color:#a8a5a1;margin:0 0 12px}
+    .graph-branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.graph-branch{--branch-color:#83bbd7;min-width:0}.discipline-1{--branch-color:#e5be70}.discipline-2{--branch-color:#cfa0dd}.graph-branch h4{font-family:Cinzel,Georgia,serif;font-size:14px;line-height:1.25;text-align:center;color:var(--branch-color);padding:8px 2px;border-block:1px solid var(--branch-color);background:#141923;min-height:43px;display:grid;place-items:center}
+    .graph-rows{padding-top:8px;position:relative;display:flex;flex-direction:column;gap:9px}.graph-row{position:relative;height:80px;padding-left:9px}
+    .graph-node{position:relative;z-index:1;text-align:left;display:flex;align-items:center;gap:7px;width:100%;height:80px;border:1px solid #655331;background:linear-gradient(135deg,#231c12,#0b1017);border-radius:8px;padding:6px;color:#f2dfb7}.graph-node.selected{outline:2px solid #ffdb8a;outline-offset:1px;box-shadow:0 0 12px #d6ad5744}.graph-node.locked{background:#10141b;color:#b0afb2;border-color:#474955}.graph-node.mastered,.graph-node.learned{border-color:#78ba81;background:#11201b}.graph-medallion{position:relative;display:grid;place-items:center;width:37px;height:37px;border-radius:50%;flex-shrink:0;border:2px solid var(--branch-color);background:radial-gradient(circle,#564125,#13161d);font-size:22px;color:var(--branch-color)}.locked .graph-medallion{filter:grayscale(.8);border-color:#7c7d83}.learned .graph-medallion,.mastered .graph-medallion{border-color:#8fe493}
+    .graph-medallion i{position:absolute;right:-5px;bottom:-6px;border:1px solid #a39b7a;background:#091219;border-radius:50%;width:17px;height:17px;font-style:normal;text-align:center;font-size:10px;line-height:15px}.graph-node-copy{min-width:0;display:grid;gap:2px}.graph-node-copy b{font-family:Cinzel,Georgia,serif;line-height:1.1;font-size:12px;overflow-wrap:anywhere}.graph-node-copy small{font-size:10px;line-height:1.15;color:#c5c0b4}.graph-connector{position:absolute;left:calc(var(--lane)*2px);bottom:40px;height:calc(var(--span)*89px);width:8px;border-left:1px solid var(--branch-color);border-block:1px solid var(--branch-color);opacity:.7;pointer-events:none}
+    .tree-details h4{font-size:20px;color:#ffe4a8;margin:9px 0}.tree-detail-icon{background:radial-gradient(circle,#5a4626,#111720);border:2px solid #b99152;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:36px;color:#ffe2a4;margin:auto}.tree-detail-description{margin:12px 0;line-height:1.45}.tree-details dl{display:grid;gap:4px;margin:12px 0}.tree-details dt{color:#b0a998;font-size:11px;text-transform:uppercase}.tree-details dd{margin:0 0 5px;font-weight:600;color:#ffdfa3}.graph-buy{display:block;width:100%;padding:10px;font-weight:bold;border-radius:6px}.tree-legend{margin-top:15px;border-top:1px solid #615032;padding-top:10px;display:grid;gap:5px;font-size:12px}.tree-specializations{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;margin:14px 0}.tree-promo-chip{padding:4px 8px;border:1px solid #625332;border-radius:5px;color:#c4b8a0}.tree-promo-chip.chosen{color:#a9e9ac;border-color:#71a17a}.tree-guide{font-size:12px;color:#d0c8b6}.tree-guide p{margin:8px 0}.promotion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}.promotion-signature{display:block;font-weight:700;color:#f6d68c;margin-top:6px}
+    @media(min-width:1500px){.graph-node-copy b{font-size:14px}.graph-node-copy small{font-size:11px}.graph-medallion{width:44px;height:44px}}
+    @media(max-width:900px){.progression-workbench{grid-template-columns:minmax(0,1fr);}.tree-hero-panel,.tree-details{position:static}.tree-hero-panel{display:grid;grid-template-columns:100px 1fr;gap:5px 10px;align-items:center}.portrait-feature{grid-row:span 3;max-width:100px}.tree-hero-stats{grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:8px}.tree-available{grid-column:1/-1}.tree-details{grid-row:2}.tree-board{grid-row:3}.tree-details #tree-focus-details{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tree-detail-icon{display:none}.tree-details dl{grid-column:1/-1;grid-template-columns:1fr 1fr}.graph-buy{grid-column:1/-1}}
+    @media(max-width:580px){.graph-branches{grid-template-columns:1fr}.graph-row{height:66px}.graph-node{height:66px}.graph-connector{height:calc(var(--span)*75px);bottom:33px}.portrait-strip{width:29px}.graph-node-copy b{font-size:14px}.graph-node-copy small{font-size:12px}}
+    .game-dialog:has(.progression-workbench){max-height:94vh}
+    .tree-board,.tree-hero-panel,.tree-details{padding:10px}.portrait-feature{max-width:128px}.tree-detail-icon{width:49px;height:49px;font-size:28px}.tree-details h4{margin:6px 0;font-size:18px}.tree-detail-description{margin:8px 0}.tree-details dl{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:6px;margin:9px 0;align-items:baseline}.tree-details dd{margin:0;font-size:12px}.graph-buy{padding:8px}.tree-legend{margin-top:9px;padding-top:7px;gap:2px}.graph-row,.graph-node{height:66px}.graph-rows{gap:7px}.graph-connector{height:calc(var(--span)*73px);bottom:33px}
+    @media(max-width:900px){.portrait-feature{max-width:100px}.tree-details dl{grid-template-columns:1fr 1fr}}
     .tree-node{padding:10px;width:100%;font-size:13px}
     .tree-node:disabled{opacity:.75}
     .tree-path-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
@@ -331,7 +352,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v3.3.2 • Built Dec 29, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v3.4.0 • Built Dec 29, 2026</span>
       </div>
     </div>
 
@@ -610,16 +631,17 @@
     </div>
   </div>
 
-<script src="js/audio.js?v=332"></script>
-<script src="js/data.js?v=332"></script>
-<script src="js/state-core.js?v=332"></script>
-<script src="js/state-systems.js?v=332"></script>
-<script src="js/renderer.js?v=332"></script>
-<script src="js/exploration.js?v=332"></script>
-<script src="js/party-ui.js?v=332"></script>
-<script src="js/combat.js?v=332"></script>
-<script src="js/town.js?v=332"></script>
-<script src="js/persistence.js?v=332"></script>
+<script src="js/audio.js?v=340"></script>
+<script src="js/data.js?v=340"></script>
+<script src="js/progression.js?v=340"></script>
+<script src="js/state-core.js?v=340"></script>
+<script src="js/state-systems.js?v=340"></script>
+<script src="js/renderer.js?v=340"></script>
+<script src="js/exploration.js?v=340"></script>
+<script src="js/party-ui.js?v=340"></script>
+<script src="js/combat.js?v=340"></script>
+<script src="js/town.js?v=340"></script>
+<script src="js/persistence.js?v=340"></script>
 
 </body>
 </html>

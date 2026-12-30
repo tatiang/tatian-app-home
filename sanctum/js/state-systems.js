@@ -75,7 +75,7 @@ function applyExplorationLayout(s=state){
  }
 }
 function eclipseDark(){return state.floor===4&&!explorationDone('eclipse_brazier');}
-function livingRogue(){return state.party.find(h=>h.hp>0&&h.role==='Rogue');}
+function livingRogue(){return state.party.find(scoutHero);}
 function observeExploration(){
  const lantern=activeTrait('reveal'),pathfinder=state.party.some(h=>h.hp>0&&h.tree?.r_pathfinder),radius=lantern||pathfinder?2:eclipseDark()?0:1;
  for(const q of EXPLORATION_SITES){
@@ -225,7 +225,7 @@ function normalizeBuilds(s){
 function resetTraining(i){
  const h=state.party[i];if(!h||!inQuestTown()||battle||h.respecs>=2||state.gold<90)return false;
  const defs=SKILL_TREES[h.role],refundable=defs.filter(n=>h.tree?.[n.id]>0&&(n.type==='passive'||h.trainedSkills?.[n.skillId]));
- if(!refundable.length||!window.confirm('Refund trained passive ranks and newly trained techniques for 90G? Learned spells, promotion and legacy techniques stay.'))return false;
+ if(!refundable.length||!window.confirm('Refund trained passive skill levels and newly trained techniques for 90G? Learned spells, promotion and legacy techniques stay.'))return false;
  state.gold-=90;h.respecs=(h.respecs||0)+1;
  for(const n of refundable){h.sp+=h.tree[n.id];delete h.tree[n.id];if(n.type==='skill'){h.skills=h.skills.filter(x=>x!==n.skillId);delete h.trainedSkills[n.skillId];}}
  const st=getHeroStats(h);h.hp=Math.min(h.hp,st.maxHp);h.mp=Math.min(h.mp,st.maxMp);saveGame(false);openModal('party');return true;
@@ -446,7 +446,7 @@ function gainExperience(amount){
     while(h.xp>=h.nextXp&&h.lv<99){
       h.xp-=h.nextXp;h.lv++;h.nextXp=xpRequired(h.role,h.lv);h.sp=(h.sp||0)+1;
       if(spellcaster(h)){h.spellPicks++;gains.spells++;}
-      const hpGain={Fighter:7,Rogue:5,Cleric:5,Mage:4}[h.role],mpGain={Fighter:2,Rogue:2,Cleric:4,Mage:5}[h.role];
+      const hpGain=CLASS_GROWTH[h.role][0],mpGain=CLASS_GROWTH[h.role][1];
       h.maxHp+=hpGain;h.maxMp+=mpGain;
       // Preserve wounds and spent mana, granting only the increase in maximum resources.
       if(!fallen){h.hp=Math.min(getHeroStats(h).maxHp,h.hp+hpGain);h.mp=Math.min(getHeroStats(h).maxMp,h.mp+mpGain);}
@@ -704,10 +704,11 @@ const AUTO_GEAR_WEIGHTS={
 };
 let autoGearPendingState=null;
 function roleGearScore(hero,equip){
- const h={...hero,equip},s=getHeroStats(h,false),w={...AUTO_GEAR_WEIGHTS[h.role]};
+ const h={...hero,equip},s=getHeroStats(h,false),w={...AUTO_GEAR_WEIGHTS[h.role]||AUTO_GEAR_WEIGHTS[{Ranger:'Rogue',Warden:'Fighter',Duelist:'Rogue',Shaman:'Cleric'}[h.role]]};
  if(h.row==='front'){w.def+=.23;w.maxHp+=.018;}if(h.promo==='Bard'){w.mag+=.65;w.maxMp+=.16;}if(h.promo==='Templar'){w.atk+=.65;w.def+=.2;}if(h.promo==='Berserker'||h.promo==='Assassin')w.atk+=.22;
  const traits={ignite:h.role==='Fighter'||h.role==='Rogue'?10:3,reflect:8,scout:5,reveal:9,phoenix:16,scribe:spellcaster(h)?11:1,dawn:10,curse:-1000};
  let score=Object.entries(w).reduce((n,[k,v])=>n+(s[k]||0)*v,0);
+ if(ITEMS[equip.weapon]?.ranged)score+=hero.row==='back'&&w.atk>1?14:4;
  for(const id of Object.values(equip))score+=traits[ITEMS[id]?.trait]||0;
  return score;
 }

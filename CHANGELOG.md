@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.4.0
+
+- Eight base classes, 24 specializations, three-discipline visual tree with real dependency indicators, focus detail pane and explicit purchases. Selectable original painted portraits.
+- New ranged weapons, marks, initiative manipulation, team mana and warding options. Combat-entry keyboard burst suppression and release gate. Preserve existing skill IDs, promotions, saves and earned XP.
+- 98 automated regression groups pass; end-to-end class balance and expanded boss encounter design remain open.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.3.2
 
 - Guardian introduction remains readable for at least 8.5 seconds and is retained in combat history.

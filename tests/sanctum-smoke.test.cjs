@@ -210,7 +210,7 @@ targetHTML=elements.get('enemy-stage').innerHTML;
 assert(targetHTML.includes('[1] Goblin Raider'));assert(targetHTML.includes('[2] Shadow Wraith'));assert(targetHTML.includes('[3] Gilded Mimic'));
 assert.match(targetHTML,/id="enemy-4" onclick="selectEnemyTarget\(2\)"/);
 const wraithBefore=g.battle.enemies[3].hp,mimicBefore=g.battle.enemies[4].hp,goblinBeforeKey=g.battle.enemies[1].hp;
-keyListeners.keydown({key:'9'});assert.equal(g.battle.mode,'target_enemy');
+vm.runInContext('combatKeyQuietUntil=0;combatBlockedKeys.clear()',sand);keyListeners.keydown({key:'9'});assert.equal(g.battle.mode,'target_enemy');
 keyListeners.keydown({key:'2'});assert(g.battle.enemies[3].hp<wraithBefore);assert.equal(g.battle.enemies[4].hp,mimicBefore);assert.equal(g.battle.enemies[1].hp,goblinBeforeKey);
 g.startNewGame();g.startBattle(['slime','skeleton']);g.battle.enemies[0].hp=0;heroTurn(g.state.party[0]);
 const lastBefore=g.battle.enemies[1].hp;g.cmdAttack();assert(g.battle.enemies[1].hp<lastBefore);
@@ -733,7 +733,7 @@ const assertStats274=html=>{assert(html.includes('hero-stat-summary'));assert(ht
 v274.openPartySection('stats',mage274);assert.equal(elements.get('modal-title').textContent,'Party & Gear');assertStats274(pack273.innerHTML);
 v274.openHeroGear(mage274,'weapon');assert.equal(v274.tab(),'gear');assert(pack273.innerHTML.includes('Ashwood Staff'));assertStats274(pack273.innerHTML);
 assert(pack273.innerHTML.includes('party-section-tabs'));assert(pack273.innerHTML.includes('Shared Pack'));assert(pack273.innerHTML.includes('EVA'));
-pack273.scrollTop=240;v274.openPartySection('tree');assert.equal(pack273.scrollTop,0);assert.equal(v274.tab(),'tree');assertStats274(pack273.innerHTML);
+pack273.scrollTop=240;v274.openPartySection('tree');assert.equal(pack273.scrollTop,0);assert.equal(v274.tab(),'tree');assert(pack273.innerHTML.includes('progression-workbench'));assert(pack273.innerHTML.includes('Mage · Level 4'));assert(pack273.innerHTML.includes('8/'+g.getHeroStats(h274).maxHp));assert(pack273.innerHTML.includes('9/'+g.getHeroStats(h274).maxMp));assert(pack273.innerHTML.includes('3 SP'));assert(pack273.innerHTML.includes('2 spell choices'));
 v274.openPartySection('spells');assert.equal(v274.tab(),'spells');assertStats274(pack273.innerHTML);
 v274.openPartySection('promotion');assertStats274(pack273.innerHTML);assert(pack273.innerHTML.includes('Archmage'));assert(!pack273.innerHTML.includes('promoteHero(0,'));
 assert.deepEqual(Array.from(v274.selected()),[mage274,mage274,mage274]);v274.openPartySection('gear');assertStats274(pack273.innerHTML);
@@ -867,7 +867,7 @@ for(let i=0;i<4;i++){
  press311(String(i+1));assert.equal(v31.qtyItem('mp_potion'),before-1);assert(heroes[i].mp>0);press311(String(i+1));assert.equal(v31.qtyItem('mp_potion'),before-1);
 }
 g.state.party[3].mp=0;g.addItemToInventory('mp_potion');g.openModal('inventory');assert(v31.chooseFieldItem('mp_potion'));press311('Escape');const cancelQty311=v31.qtyItem('mp_potion');press311('4');assert.equal(v31.qtyItem('mp_potion'),cancelQty311);
-g.closeModal();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party[3].mp=0;g.cmdItems();g.useBattleItem('mp_potion');assert(elements.get('battle-commands').innerHTML.includes('[4]'));press311('4');assert.equal(v31.qtyItem('mp_potion'),cancelQty311-1);assert(g.state.party[3].mp>0);
+g.closeModal();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party[3].mp=0;g.cmdItems();g.useBattleItem('mp_potion');assert(elements.get('battle-commands').innerHTML.includes('[4]'));vm.runInContext('combatKeyQuietUntil=0;combatBlockedKeys.clear()',sand);press311('4');assert.equal(v31.qtyItem('mp_potion'),cancelQty311-1);assert(g.state.party[3].mp>0);
 console.log('PASS: keys 1–4 target field and combat items, including invalid, repeated, modified, typed and cancelled choices.');
 assert(source.includes('column-gap:clamp(12px,2.2vw,32px)'));assert(source.includes('#enemy-stage[data-crowded="true"]>button>.creature-art{width:min(100%,148px)'));assert(!source.includes('#enemy-stage[data-crowded="true"] button svg'));
 console.log('PASS: enemy spacing and outer portrait containment apply equally to painted artwork and SVG fallback.');
@@ -901,7 +901,7 @@ for(const args of [
 }
 console.log('PASS: ordinary auto-fight works; bosses, guardians, events, NPC fights, quest and exploration trials and challenge fights require manual input.');
 g.startNewGame();g.state.party[3].maxMp=150;g.state.party[3].mp=0;g.addItemToInventory('greater_mana',2);g.openModal('inventory');assert(v31.chooseFieldItem('greater_mana'));const manaStart313=v31.qtyItem('greater_mana');press311('4');assert.equal(g.state.party[3].mp,80);assert.equal(v31.qtyItem('greater_mana'),manaStart313-1);assert.equal(g.state.highlights.mana.score,80);
-g.closeModal();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party[3].mp=0;g.cmdItems();g.useBattleItem('greater_mana');assert.equal(g.battle.mode,'item_target');press311('4');assert.equal(g.state.party[3].mp,80);assert.equal(v31.qtyItem('greater_mana'),manaStart313-2);
+g.closeModal();g.startBattle(['slime']);heroTurn(g.state.party[0]);g.state.party[3].mp=0;g.cmdItems();g.useBattleItem('greater_mana');assert.equal(g.battle.mode,'item_target');vm.runInContext('combatKeyQuietUntil=0;combatBlockedKeys.clear()',sand);press311('4');assert.equal(g.state.party[3].mp,80);assert.equal(v31.qtyItem('greater_mana'),manaStart313-2);
 g.startNewGame();g.openTownHub('merchant');g.state.gold=200;g.townBuy('greater_mana',70);assert.equal(g.state.gold,130);assert.equal(v31.qtyItem('greater_mana'),1);assert(!g.state.highlights.item);
 console.log('PASS: Greater Mana Potion restores up to 80 MP with explicit field/combat targeting, is purchasable, and purchases do not count as found loot.');
 g.startNewGame();v313.awardLoot('crown_remembrance');v313.awardLoot('hp_potion');assert.equal(g.state.highlights.item.id,'crown_remembrance');const magic313=g.state.party[3];magic313.lv=20;magic313.spellPicks=2;assert(v313.learnSpell(3,'meteor'));assert.equal(g.state.highlights.spell.id,'meteor');g.closeModal();
@@ -963,3 +963,30 @@ for(const difficulty32 of ['story','adventurer','veteran']){
 }
 math.random=()=>.4;assert.equal(audit32.length,24);if(process.env.SANCTUM_AUDIT)console.log('AUDIT '+JSON.stringify(audit32));
 console.log('PASS: 768 seeded formation draws across eight floors and three difficulties; finite enemy/XP/recovery economy and encounter windows.');
+
+// v3.4: eight starting classes, 24 promotions, preserved old skill IDs, graph preview and real effects.
+const v34=vm.runInContext('({CLASS_TEMPLATES,PROMOTIONS,SKILL_TREES,SKILLS,CLASS_GROWTH,portraitIndex,portraitHTML,treeLayout,treeNodeState,focusTreeNode,prepareCampaign,normalizeExpedition,roleGearScore,initializeProgression,spellcaster,skillNodeLocked,chooseAutoAction})',sand);
+const allClasses=Object.keys(v34.CLASS_TEMPLATES);assert.equal(allClasses.length,8);
+for(const role of allClasses){
+ const tpl=v34.CLASS_TEMPLATES[role],opts=v34.PROMOTIONS[role];assert.equal(opts.length,3);assert.equal(new Set(opts.map(p=>p.skill)).size,3);
+ for(const p of opts)assert(v34.SKILLS[p.skill]);
+ for(const n of v34.SKILL_TREES[role]){assert(Number.isInteger(n.discipline)&&n.discipline>=0&&n.discipline<3);if(n.requires)assert(v34.SKILL_TREES[role].some(t=>t.id===n.requires));}
+ for(let choice=0;choice<3;choice++){
+  g.startNewGame();const draft={role,name:'Test '+role,row:'back',bonus:{str:0,dex:0,int:0,vit:0,spd:0}};const h=g.createDraftHero(draft,0);
+  g.state.party[0]=h;v34.initializeProgression(h,true);assert(h.skills.length>0);assert(Number.isFinite(v34.roleGearScore(h,h.equip)));
+  g.gainExperience(650);assert(h.lv>=3);assert(Number.isFinite(h.maxHp)&&Number.isFinite(h.maxMp));g.closeModal();
+  const initial=h.sp;g.promoteHero(0,choice,true);assert.equal(h.promo,opts[choice].name);assert(h.skills.includes(opts[choice].skill));assert.equal(h.sp,initial+1);
+  const table=v34.treeLayout(h);assert(table.includes('graph-branches'));assert(table.includes('Skill Level'));assert(table.includes('tree-focus-details'));assert(table.includes('portrait-feature'));assert(table.includes(opts[choice].name));g.closeModal();
+ }
+}
+console.log('PASS: eight starting classes, all 24 promotions, finite level growth, real learned signature abilities and three-discipline tree layout.');
+g.startNewGame();const original34=g.state.party[0],oldSP34=original34.sp;g.openSkillProgress(0);v34.focusTreeNode('f_might');assert.equal(original34.sp,oldSP34);g.spendSkillPoint(0,'f_might');assert.equal(original34.sp,oldSP34-1);assert.equal(original34.tree.f_might,1);original34.portrait=5;g.saveGame(false);assert(g.validSnapshot(g.readAutosave()));assert.equal(g.readAutosave().party[0].portrait,5);g.closeModal();
+g.startNewGame();const fighter34=g.state.party[0];fighter34.lv=14;fighter34.sp=5;fighter34.promo='Warlord';const cap34=v34.SKILL_TREES.Fighter.find(n=>n.id==='f_warlord');assert(v34.skillNodeLocked(fighter34,cap34));g.spendSkillPoint(0,'f_discipline');assert(!v34.skillNodeLocked(fighter34,cap34));g.spendSkillPoint(0,'f_warlord');assert(!v34.skillNodeLocked(fighter34,v34.SKILL_TREES.Fighter.find(n=>n.id==='f_warlord_deep')));
+console.log('PASS: inspect without spending, explicit purchase, prerequisite chains and saved portrait preferences.');
+g.startNewGame();const aux34=['Ranger','Warden','Duelist','Shaman'];g.state.party=aux34.map((role,i)=>g.createDraftHero({role,name:role,row:i===1?'front':'back',bonus:{str:0,dex:0,int:0,vit:0,spd:0}},i));g.state.party.forEach(h=>v34.initializeProgression(h,true));v34.prepareCampaign(g.state,'archive');assert(g.state.party.every(h=>h.lv===12&&Number.isFinite(h.hp)&&Number.isFinite(h.mp)&&h.equip.weapon));assert.equal(g.state.party[0].equip.weapon,'star_bow');assert(g.validSnapshot(g.state));assert(v34.spellcaster(g.state.party[3]));assert(g.state.party[3].spellPicks>=0);
+console.log('PASS: newly created classes can begin the Archive campaign with valid gear, health, mana and spell choices.');
+g.startNewGame();g.state.party[0]=g.createDraftHero({role:'Ranger',name:'Ranger',row:'back',bonus:{str:0,dex:0,int:0,vit:0,spd:0}},0);const r34=g.state.party[0];r34.maxMp=r34.mp=100;g.startBattle(['troll','goblin']);heroTurn(r34);g.cmdSkills();g.pickSkill('marked_shot');g.selectEnemyTarget(0);assert.equal(g.battle.enemies[0].markHits,2);heroTurn(g.state.party[1]);g.cmdAttack();g.selectEnemyTarget(0);assert.equal(g.battle.enemies[0].markHits,1);
+g.startNewGame();const mage34=g.state.party[3];mage34.skills.push('borrowed_time');mage34.mp=100;g.state.party[0].mp=0;g.startBattle(['troll']);g.battle.turnQueue=[{side:'hero',id:mage34.id,name:mage34.name},{side:'enemy',id:0,name:'Troll'},{side:'hero',id:g.state.party[0].id,name:g.state.party[0].name}];g.battle.mode='main';g.cmdSkills();g.pickSkill('borrowed_time');assert.equal(g.state.party[0].mp,3);assert.equal(g.battle.turnQueue[1].side,'hero');assert.equal(g.battle.turnQueue.length,3);
+console.log('PASS: marks are consumed on later damaging actions; Borrowed Time advances only unacted allies and restores mana.');
+g.startNewGame();g.closeModal();vm.runInContext("heldExplorationKeys.add('a')",sand);g.startBattle(['troll','goblin']);heroTurn(g.state.party[0]);const guardHP34=g.battle.enemies[0].hp;press311('a');assert.equal(g.battle.mode,'main');press311('a',{repeat:true});assert.equal(g.battle.mode,'main');vm.runInContext('combatKeyQuietUntil=0',sand);press311('a');assert.equal(g.battle.mode,'main');keyListeners.keyup({key:'a'});press311('a');assert.equal(g.battle.mode,'main');vm.runInContext('combatKeyQuietUntil=0',sand);press311('a');assert.equal(g.battle.mode,'target_enemy');assert.equal(g.battle.enemies[0].hp,guardHP34);
+console.log('PASS: encounter entry ignores held, repeated and burst exploration keys until release and quiet period; intentional later attack works.');

@@ -138,7 +138,7 @@ function suggestSaveName(slots=[],date=new Date()){
 }
 const TARGET_LABEL={enemy:'1 foe',ally:'1 ally',all_enemies:'All foes',all_allies:'All allies',field:'Field'};
 const EFFECT_ICONS={
- heal:['♥','Healing'],revive:['✚','Revival'],fire:['🔥','Fire damage'],frost:['❄','Frost damage'],lightning:['ϟ','Lightning damage'],holy:['☀','Radiant damage'],shadow:['☾','Shadow damage'],arcane:['✦','Arcane damage'],slash:['⚔','Slashing damage'],pierce:['➶','Piercing damage'],blunt:['⚒','Blunt damage'],guard:['⛨','Protection'],cure:['✚','Cleanse'],control:['⌛','Control'],buff:['↑','Enhancement'],reveal:['◉','Reveal secrets'],returnGate:['↶','Return to town gate']
+ mark:['◎','Marks enemy'],mana:['◉','Restores mana'],heal:['♥','Healing'],revive:['✚','Revival'],fire:['🔥','Fire damage'],frost:['❄','Frost damage'],lightning:['ϟ','Lightning damage'],holy:['☀','Radiant damage'],shadow:['☾','Shadow damage'],arcane:['✦','Arcane damage'],slash:['⚔','Slashing damage'],pierce:['➶','Piercing damage'],blunt:['⚒','Blunt damage'],guard:['⛨','Protection'],cure:['✚','Cleanse'],control:['⌛','Control'],buff:['↑','Enhancement'],reveal:['◉','Reveal secrets'],returnGate:['↶','Return to town gate']
 };
 function spellEffectKeys(sk){
  if(!sk)return [];
@@ -149,7 +149,8 @@ function spellEffectKeys(sk){
  if(sk.guard||sk.ward||sk.id==='holy_aegis')keys.push('guard');
  if(sk.cure)keys.push('cure');
  if(sk.stunChance||sk.delay||sk.sleep||sk.silence||sk.id==='shield_bash'||['silence','blind','fear'].includes(SKILL_STATUS[sk.id]?.[0]))keys.push('control');
- if(sk.buff||sk.haste)keys.push('buff');
+ if(sk.buff||sk.haste||sk.advance)keys.push('buff');
+ if(sk.mark)keys.push('mark');if(sk.manaRestore)keys.push('mana');
  if(sk.field==='reveal')keys.push('reveal');
  if(sk.returnGate||sk.field==='return_gate')keys.push('returnGate');
  if(!keys.length&&sk.learn&&SKILLS[sk.learn])return spellEffectKeys(SKILLS[sk.learn]);
@@ -164,14 +165,42 @@ function targetBadge(sk){
  const symbol=field?'◇':group?'●●●':'●';
  return spellEffectBadges(sk)+'<span class="target-badge '+(group?'target-group':field?'target-field':'target-single')+'" title="'+escapeSaveText(field?'Exploration only':group?'Group target':'Single target')+'"><span aria-hidden="true">'+symbol+'</span> '+TARGET_LABEL[sk.target]+'</span>';
 }
-function treeNodeHTML(hero,n){
- const rank=hero.tree?.[n.id]||0,locked=skillNodeLocked(hero,n),maxed=rank>=n.max||(n.type==='skill'&&hero.skills.includes(n.skillId)),canBuy=!locked&&!maxed&&(hero.sp||0)>=1;
- return '<button onclick="spendSkillPoint('+selectedTreeHero+',\''+n.id+'\')" '+(canBuy?'':'disabled')+' class="tree-node text-left rounded-lg border '+(maxed?'bg-emerald-950/35 border-emerald-400/50':locked?'bg-black/40 border-zinc-700':'bg-amber-950/30 border-amber-400/40')+'"><div class="flex items-center justify-between gap-2"><b class="font-display text-amber-100">'+n.name+'</b><span class="text-xs '+(maxed?'text-emerald-300':'text-amber-300')+'">'+'Level '+(maxed?n.max:rank)+'/'+n.max+'</span></div><p class="text-zinc-300 mt-1">'+n.desc.replace(/per rank/g,'per skill level')+'</p>'+(n.type==='skill'?targetBadge(SKILLS[n.skillId]):'')+'<div class="text-xs mt-1 '+(locked?'text-purple-300':maxed?'text-emerald-300':'text-zinc-400')+'">'+(locked?'Locked · '+skillNodeRequirement(n):maxed?'Mastered':(hero.sp||0)>0?'1 SP':'No SP available')+'</div></button>';
+// Focus is separate from buying a skill. Every node, including locked ones, is inspectable.
+let treeFocusByHero={};
+const TREE_STAT_ICONS={atk:'⚔',def:'⛨',mag:'✦',res:'☀',spd:'ϟ',crit:'✧',eva:'◈',maxHp:'♥',maxMp:'◉'};
+function treeNodeLevel(h,n){return n.type==='skill'&&h.skills.includes(n.skillId)?n.max:Math.max(0,h.tree?.[n.id]||0);}
+function treeNodeState(h,n){const level=treeNodeLevel(h,n);return level>=n.max?'mastered':skillNodeLocked(h,n)?'locked':level>0?'learned':'available';}
+function treeIcon(n){if(n.type==='skill'){const keys=spellEffectKeys(SKILLS[n.skillId]);return EFFECT_ICONS[keys[0]]?.[0]||'✦';}return TREE_STAT_ICONS[n.stat]||'✦';}
+function focusTreeNode(id){const h=state?.party[selectedTreeHero];if(!h||battle||!SKILL_TREES[h.role].some(n=>n.id===id))return;treeFocusByHero[h.id+'-'+h.role]=id;const focus=document.getElementById('tree-focus-details');if(focus){focus.innerHTML=treeDetails(h,SKILL_TREES[h.role].find(n=>n.id===id));document.querySelectorAll?.('.graph-node').forEach(el=>{const selected=el.dataset?.node===id;el.classList.toggle('selected',selected);el.setAttribute('aria-pressed',String(selected));});if(window.matchMedia?.('(max-width: 900px)').matches)focus.scrollIntoView?.({block:'nearest'});}else openModal('party');}
+function treeNodeHTML(hero,n,selected=false){
+ const level=treeNodeLevel(hero,n),status=treeNodeState(hero,n);
+ const label={mastered:'Mastered',locked:'Locked',learned:'Learned',available:'Available'}[status],symbol={mastered:'✓',locked:'🔒',learned:'✓',available:'◇'}[status];
+ return '<button type="button" class="graph-node '+status+(selected?' selected':'')+'" data-node="'+n.id+'" aria-pressed="'+selected+'" onclick="focusTreeNode(\''+n.id+'\')" title="'+escapeSaveText(skillNodeRequirement(n))+'"><span class="graph-medallion" aria-hidden="true">'+treeIcon(n)+'<i>'+symbol+'</i></span><span class="graph-node-copy"><b>'+escapeSaveText(n.name)+'</b><small>Skill Level '+level+'/'+n.max+' · '+label+'</small><small>Hero Level '+SKILL_LEVELS[n.tier]+(n.promo?' · '+n.promo:'')+'</small></span></button>';
+}
+function treeDetails(h,n){
+ if(!n)return '';
+ const level=treeNodeLevel(h,n),status=treeNodeState(h,n),locked=status==='locked',maxed=level>=n.max,statLabel={maxHp:'Max HP',maxMp:'Max MP'}[n.stat]||n.stat?.toUpperCase();
+ const current=n.type==='passive'?'+'+(level*n.perRank)+' '+statLabel:level?'Technique learned':'Not learned';
+ const next=n.type==='passive'?'+'+(Math.min(n.max,level+1)*n.perRank)+' '+statLabel:'Unlock '+SKILLS[n.skillId].name;
+ return '<div class="tree-detail-icon">'+treeIcon(n)+'</div><h4 class="font-display">'+escapeSaveText(n.name)+'</h4><p class="text-zinc-300">'+(n.type==='passive'?'Passive':'Active technique')+' · Skill Level '+level+'/'+n.max+'</p><p class="tree-detail-description">'+escapeSaveText(n.desc.replace(/per rank/g,'per skill level'))+'</p>'+(n.type==='skill'?'<p>'+targetBadge(SKILLS[n.skillId])+' · '+SKILLS[n.skillId].mp+' MP</p>':'')+'<dl><dt>Current</dt><dd>'+current+'</dd><dt>Next level</dt><dd>'+next+'</dd><dt>Requirements</dt><dd>'+escapeSaveText(skillNodeRequirement(n))+'</dd><dt>Cost</dt><dd>1 skill point</dd></dl><button class="gold-btn graph-buy" onclick="spendSkillPoint('+selectedTreeHero+',\''+n.id+'\')" '+(locked||maxed||!(h.sp>0)?'disabled':'')+'>'+(maxed?'Mastered':locked?'Requirements not met':h.sp<=0?'No skill points':'Learn Skill Level '+(level+1))+'</button>';
 }
 function treeLayout(hero){
- const nodes=SKILL_TREES[hero.role]||[],promotions=PROMOTIONS[hero.role]||[];
- const section=t=>'<section class="tree-tier"><h4 class="font-display text-amber-200 font-bold mb-2">Tier '+t+' · Level '+SKILL_LEVELS[t]+'+</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+nodes.filter(n=>n.tier===t).map(n=>treeNodeHTML(hero,n)).join('')+'</div></section>';
- return '<details class="tree-guide" open><summary class="font-display text-amber-200 font-bold cursor-pointer">How skill trees work</summary><p class="mt-2 text-sm text-zinc-200">Gain 1 skill point (SP) each level, plus 1 on promotion. Spend one point per skill level. Passive skill bonuses stack; learned techniques are usable in combat. A node needs its listed level and sometimes a class upgrade, and Ascendant nodes require Level 1 in their preceding promotion node; other nodes do not require buying a node above it. Unspent points carry forward.</p><p class="mt-2 text-sm text-zinc-200">At level 3 choose one permanent class upgrade. Both paths share tiers 1–3 and 5; tier 3 requires promotion and level 5, and exclusive tier-4 nodes unlock at level 8; Ascendant nodes unlock at level 14. Clerics and mages learn spells separately in the Spellbook.</p></details><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared training</h4>'+[1,2,3].map(section).join('')+'</div><div class="tree-path-heading"><h4 class="font-display text-lg text-purple-200">Advanced paths · Level 8+ / Ascendant 14+</h4><button onclick="openModal(\'promotion\')" class="nav-btn px-3 py-2 rounded text-xs">Class upgrades</button></div><div class="tree-branches">'+promotions.map((p,i)=>'<section class="tree-branch branch-'+i+'"><div class="font-display font-bold">'+p.name+'</div><p class="text-xs mt-1 mb-2">'+(hero.promo===p.name?'Chosen path':hero.promo?'Other path · unavailable':'Choose this class upgrade at level 3')+'</p>'+nodes.filter(n=>n.promo===p.name&&(n.tier===4||n.tier===6)).map(n=>treeNodeHTML(hero,n)).join('')+'</section>').join('')+'</div><div class="tree-shared"><h4 class="font-display text-lg text-amber-200">Shared mastery</h4>'+section(5)+'</div>';
+ const nodes=SKILL_TREES[hero.role]||[],promotions=PROMOTIONS[hero.role]||[],focusKey=hero.id+'-'+hero.role;
+ const focus=nodes.find(n=>n.id===treeFocusByHero[focusKey])||nodes.find(n=>!skillNodeLocked(hero,n)&&treeNodeLevel(hero,n)<n.max)||nodes[0];
+ treeFocusByHero[focusKey]=focus?.id;
+ const stats=getHeroStats(hero);
+ const branches=TREE_DISCIPLINES[hero.role].map((name,i)=>{
+  const list=nodes.filter(n=>n.discipline===i).sort((a,b)=>a.tier-b.tier);
+  const rows=list.map((n,j)=>{
+   const parent=list.findIndex(p=>p.id===n.requires);
+   const connector=parent>=0&&parent<j?'<span class="graph-connector" aria-hidden="true" style="--span:'+(j-parent)+';--lane:'+(j%3)+'"></span>':'';
+   return '<div class="graph-row">'+connector+treeNodeHTML(hero,n,n.id===focus?.id)+'</div>';
+  }).join('');
+  return '<section class="graph-branch discipline-'+i+'"><h4>'+['⛨','⚔','✦'][i]+' '+name+'</h4><div class="graph-rows">'+rows+'</div></section>';
+ }).join('');
+ const pinfo=promotions.map(p=>'<span class="tree-promo-chip '+(hero.promo===p.name?'chosen':'')+'">'+p.name+(hero.promo===p.name?' ✓':'')+'</span>').join('');
+ const bar=(label,v,max)=>'<div class="tree-resource"><span>'+label+'</span><b>'+Math.max(0,v)+'/'+max+'</b><i><em style="width:'+Math.max(0,Math.min(100,v/max*100))+'%"></em></i></div>';
+ return '<div class="progression-workbench"><aside class="tree-hero-panel">'+portraitHTML(hero,'portrait-feature')+'<button onclick="cycleHeroPortrait('+selectedTreeHero+')" class="nav-btn portrait-change">Change portrait</button><h3 class="font-display">'+escapeSaveText(hero.name)+'</h3><p>'+escapeSaveText(hero.promo||hero.role)+' · Level '+hero.lv+'</p>'+bar('HP',hero.hp,stats.maxHp)+bar('MP',hero.mp,stats.maxMp)+'<div class="tree-hero-stats">'+['atk','def','mag','res','spd','crit','eva'].map(k=>'<span>'+TREE_STAT_ICONS[k]+' '+k.toUpperCase()+' <b>'+stats[k]+(['crit','eva'].includes(k)?'%':'')+'</b></span>').join('')+'</div><div class="tree-available">Available SP <b>'+(hero.sp||0)+' SP</b></div>'+(spellcaster(hero)?'<p class="text-sky-200">'+(hero.spellPicks||0)+' spell choices</p>':'')+'<p class="text-xs text-zinc-400">XP '+hero.xp+'/'+hero.nextXp+'</p>'+(inQuestTown()?'<button class="nav-btn rounded p-1.5 text-xs w-full mt-2" onclick="resetTraining('+selectedTreeHero+')">Respec · 90G · '+(2-(hero.respecs||0))+' left</button>':'')+'</aside><main class="tree-board"><h3 class="font-display">'+hero.role+' — Skill Tree</h3><p class="tree-subtitle">Shared training · Shared mastery · Advanced paths Level 8+</p><div class="graph-branches">'+branches+'</div><div class="tree-specializations">'+pinfo+'<button onclick="openPartySection(\'promotion\','+selectedTreeHero+')" class="gold-btn rounded px-3 py-2">Compare class upgrades</button></div><details class="tree-guide"><summary>How skill trees work</summary><p>Gain one SP per hero level and one on promotion. Select a node to inspect it, then spend one point per skill level. Lines represent real prerequisites; independent nodes do not require buying a node above it. Invest across disciplines. At hero level 3 choose a permanent specialization. Existing training and promotions are retained.</p></details></main><aside class="tree-details"><div id="tree-focus-details">'+treeDetails(hero,focus)+'</div><div class="tree-legend"><span>✓ Learned / mastered</span><span>◇ Available</span><span>🔒 Locked</span></div></aside></div>';
 }
 
 function saveInfo(snapshot) {
@@ -233,7 +262,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.3.2</p></div>
+    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.4.0</p></div>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;
@@ -375,6 +404,17 @@ function continueGame() {
   openModal('save');
 }
 
+// Combat entry guard: keyboard only; pointer controls remain responsive.
+const heldExplorationKeys=new Set();
+let combatBlockedKeys=new Set(),combatKeyQuietUntil=0;
+function armCombatKeyboardGuard(){combatBlockedKeys=new Set(heldExplorationKeys);combatKeyQuietUntil=Date.now()+550;}
+function combatKeyboardAllowed(e,k){
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return false;
+ if(combatBlockedKeys.has(k)||Date.now()<combatKeyQuietUntil){combatKeyQuietUntil=Date.now()+350;return false;}
+ return true;
+}
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();heldExplorationKeys.delete(k);combatBlockedKeys.delete(k);});
+window.addEventListener('blur',()=>{heldExplorationKeys.clear();combatBlockedKeys.clear();combatKeyQuietUntil=Date.now()+350;});
 // Keyboard controls
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
@@ -395,7 +435,7 @@ window.addEventListener('keydown', e => {
 
   // Battle keyboard shortcuts. Every command checks the current actor and mode.
   if (battle) {
-    if(e.repeat)return;
+    if(!combatKeyboardAllowed(e,k)){e.preventDefault?.();return;}
     if(k==='f'){toggleAutoFight();return;}
     if(battle.autoFight){if(k==='escape')stopAutoFight();return;}
     if (battle.mode==='enemy' || battle.mode==='resolving') return;
@@ -423,6 +463,7 @@ window.addEventListener('keydown', e => {
   if (!document.getElementById('town-screen').classList.contains('hidden')) return;
   if (!isModalClosed()) return;
   if (Date.now() < battleEndGuardUntil) return;
+  if(['w','s','a','d','q','e','arrowup','arrowdown','arrowleft','arrowright',' ','enter'].includes(k))heldExplorationKeys.add(k);
   if (keyLock) return;
   keyLock = true;
   setTimeout(() => { keyLock = false; }, 110);

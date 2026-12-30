@@ -7,7 +7,7 @@ Original browser-based party dungeon RPG hosted at [tatian.app/sanctum/](https:/
 This directory in the `tatiang/tatian-app-home` repository is the canonical game source. The root site also contains unrelated projects; modify only the files needed for Sanctum.
 
 - `index.html` — HTML, CSS and ordered script entry points. External resources: Tailwind CDN and Google Fonts.
-- `js/` — ten ordered, cache-versioned classic scripts: audio, data, state-core, state-systems, renderer, exploration, party-ui, combat, town, persistence. Do not change their order without testing the global runtime dependencies.
+- `js/` — eleven ordered, cache-versioned classic scripts: audio, data, progression, state-core, state-systems, renderer, exploration, party-ui, combat, town, persistence. Do not change their order without testing the global runtime dependencies.
 - [ROADMAP.md](ROADMAP.md) — prioritized release plan and design goals.
 - [CLAUDE.md](CLAUDE.md) — maintenance and handoff guidance.
 - `../tests/sanctum-smoke.test.cjs` — dependency-free Node regression test.
@@ -33,7 +33,7 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v3.3.2 (2026-12-29): a Level 1 vertical slice, new authored choices, room-scale art and local sound, readable single-headed compass. Includes v3.2.0 runtime separation, save recovery and diagnostic audit.
+v3.4.0 (2026-12-29): eight starting classes, 24 specializations, visual skill trees, eight selectable painted portraits and combat keyboard guard. Prior v3.3.2: a Level 1 vertical slice, new authored choices, room-scale art and local sound, readable single-headed compass. Includes v3.2.0 runtime separation, save recovery and diagnostic audit.
 
 Previous: v3.1.3 (2026-12-29): multiple campaigns, manual special encounters, Greater Mana Potion, campaign bests, and the renamed Archive of Lost Names with free town travel.
 

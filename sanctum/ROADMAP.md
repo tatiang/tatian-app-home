@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.3.2
+Last updated: 2026-12-29 • Current release: v3.4.0
 
 ## Design direction
 
@@ -41,8 +41,8 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.1.3 | Implemented (campaign playtest pending) | Manual special fights, greater mana potions, campaign bests, independent unlockable campaigns and archive town access |
 | 3.2 | Implemented foundation (device and full-campaign audit pending) | Engineering foundation, save reliability, performance and playtest instrumentation |
 | 3.3 | Implemented vertical slice (full playthrough pending) | One polished vertical slice: first-level spaces, lighting, animation and sound |
-| 3.4 | Planned | Tactical encounter design, readable AI, boss phases and skill synergies |
-| 3.5 | Planned | Character identity, build depth, spell progression and equipment choices |
+| 3.4 | Implemented (balance playtest pending) | Character progression: eight classes, 24 specializations, three-discipline visual trees, portraits, marks, ranged weapons, initiative and mana sharing; encounter keyboard guard |
+| 3.5 | Planned | Tactical encounter redesign and class balance, boss phases, companion identities and equipment tradeoffs |
 | 3.6 | Planned | Reactive story, NPCs, faction consequences, companion quests |
 | 3.7 | Planned | Exploration depth, environmental storytelling, meaningful secrets and town services |
 | 3.8 | Planned | Campaign-wide visual/audio rollout, original assets and content more varied by floor |
@@ -294,11 +294,15 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 - Original adaptive ambient audio, footsteps, door and encounter cues, enemy attacks, spell impacts and cinematic guardian introduction. Preserve reduced motion and audio control.
 - Design authored room-scale surprises, interactive environmental details, two or three memorable encounters and a consequential NPC choice; playtest the complete loop before asset rollout.
 
-### 3.4 — tactical combat and encounter design (next)
+### 3.4 — character progression and tactical foundations (implemented)
+- Eight base classes and 24 promotion choices. Three disciplines per class, inspectable nodes with explicit buy step, actual prerequisite connectors, selectable painted portraits, new mark and initiative effects and ranged bows. Legacy saves retain earned progression.
+- The wider enemy and boss encounter redesign below remains for v3.5.
+
+### 3.5 — tactical combat and encounter design (next)
 - Enemy roles and telegraphed counterplay; front/back interactions, meaningful positioning, status and elemental combinations, group formations and escalation. Multi-phase guardians with tells, vulnerabilities and mechanics rather than inflated HP.
 - Varied encounters with fair retreat, negotiation or other noncombat resolution where appropriate. Combat animations should clarify outcomes, not slow repeat battles. Keep safe auto-fight for routine encounters.
 
-### 3.5 — character depth and progression
+### 3.5 — character depth follow-through
 - Distinct class identities, viable alternate builds, meaningful promotions and hybrid skills, spell specialization and higher-tier discovery. Rebalance gear around strategic tradeoffs instead of linear upgrades.
 - Individual character portraits and backgrounds, persistent personality and companion story opportunities; meaningful party composition and reserve management.
 
@@ -323,10 +327,10 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 - Treat artistic consistency, encounter variety, narrative coherence, responsiveness, difficulty curves and player clarity as release criteria. Avoid declaring AAA scope or quality without evidence.
 
 
-## Proposed progression redesign — awaiting visual approval
+## Approved progression redesign — implemented in v3.4 (playtest pending)
 
-- Expand initial party choice from four archetypes toward eight: Fighter, Rogue, Cleric, Mage, Ranger, Warden, Duelist, and Shaman. Validate equipment, XP curves, spell progression and role selection before release.
+- Expand initial party choice from four archetypes toward eight: Fighter, Rogue, Cleric, Mage, Ranger, Warden, Duelist, and Shaman. Equipment, XP progression and class selection are regression-tested; full campaign class balance remains pending.
 - Replace binary class promotions with at least three viable specializations per archetype. Favor mechanically distinct styles (interrupts, threat management, positioning, marks, delayed actions, resource conservation, healing prevention, status combos), not bigger stat bonuses. Preserve existing promotion choices in legacy saves.
-- Visual skill tree: three thematic disciplines, a fixed party/character stat panel, clearly labeled skill levels, icon nodes, true prerequisite connectors, available/mastered/locked state with text and icon cues, focused detail panel showing current and next benefit. All proposed new prerequisites and skills require approval and balancing. Existing character XP, skills and skill points must be retained.
+- Visual skill tree: three thematic disciplines, a fixed party/character stat panel, clearly labeled skill levels, icon nodes, true prerequisite connectors, available/mastered/locked state with text and icon cues, focused detail panel showing current and next benefit. New prerequisites are applied only to new nodes; balancing remains open. Existing character XP, skills and skill points must be retained.
 - Class comparison: signature ability, distinctive gameplay loop, strengths/tradeoffs, projected perks, and deliberate confirmation. Keep existing data IDs stable; optional respecialization should be a separately considered mechanic.
 - v3.3.2 removes generic map-square XP; special event, discovery, treasure and combat XP are kept. No existing XP is removed.
