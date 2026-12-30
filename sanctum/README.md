@@ -7,7 +7,7 @@ Original browser-based party dungeon RPG hosted at [tatian.app/sanctum/](https:/
 This directory in the `tatiang/tatian-app-home` repository is the canonical game source. The root site also contains unrelated projects; modify only the files needed for Sanctum.
 
 - `index.html` — HTML, CSS and ordered script entry points. External resources: Tailwind CDN and Google Fonts.
-- `js/` — thirteen ordered, cache-versioned classic scripts: audio, data, progression, tactics, state-core, state-systems, story, renderer, exploration, party-ui, combat, town, persistence. Do not change their order without testing the global runtime dependencies.
+- `js/` — fourteen ordered, cache-versioned classic scripts: audio, data, progression, tactics, state-core, state-systems, story, expedition-v37, renderer, exploration, party-ui, combat, town, persistence. Do not change their order without testing the global runtime dependencies.
 - [ROADMAP.md](ROADMAP.md) — prioritized release plan and design goals.
 - [CLAUDE.md](CLAUDE.md) — maintenance and handoff guidance.
 - `../tests/sanctum-smoke.test.cjs` — dependency-free Node regression test.
@@ -33,7 +33,9 @@ This tests logic via a mocked DOM/canvas, not browser rendering or full campaign
 
 ## Current version
 
-v3.6.0 (2026-12-30): eleven two-stage living stories, three faction investigations and eight companion arcs, conditional cooperative resolutions, lasting faction consequences, reactive conversations, journal filters and Archive-specific testimonies. Open Oakhaven → Quests → Living stories. See [NARRATIVE.md](NARRATIVE.md).
+v3.7.0 (2026-12-30): eight hidden vaults with sequential symbol seals, three manual-only special encounters, finite Heritage Fragments, six one-time workshop recipes, depth-sensitive limited premium stock and batch alchemy. Visit the Inn’s Hidden chambers section and the Forge’s Heritage workshop; inspect matching inscriptions in each dungeon level. Read [EXPLORATION.md](EXPLORATION.md).
+
+Previous: v3.6.0 (2026-12-30): eleven two-stage living stories, three faction investigations and eight companion arcs, conditional cooperative resolutions, lasting faction consequences, reactive conversations, journal filters and Archive-specific testimonies. Open Oakhaven → Quests → Living stories. See [NARRATIVE.md](NARRATIVE.md).
 
 Previous: v3.5.1 (2026-12-29): permanent premium weapon and body armor charms at the forge, a full class spell catalogue with dimmed unlearned spells and unlock requirements, and clearer Rogue/Ranger trap guidance. Existing runes and saves remain intact.
 

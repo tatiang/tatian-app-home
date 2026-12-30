@@ -79,3 +79,7 @@ Classic: Fighter, Rogue, Cleric, Mage; expanded: Warden, Duelist, Ranger, Shaman
 ## v3.6.0 validation — living stories
 
 115 regression groups pass. Four new groups verify all 44 unique and reachable story locations and valid loot IDs; actual two-stage investigations, cancellation, ordinary-movement XP exclusion, once-only outcomes, conditional cooperative branches, faction costs, NPC reactions and independent saved branches; all eight companion arcs, conscious active-party restrictions and malformed/legacy migration; standalone Archive Levels 7–8. Existing 111 regression groups continue passing. Full human narrative playthrough, dialogue pacing and economy calibration remain pending. New testimonies reuse the existing dungeon pedestal artwork.
+
+## v3.7.0 validation — exploration and economy
+
+119 regression groups pass. Four added groups exercise all eight vaults, reachable distinct inscriptions and seals, wrong-order ward penalties, generic puzzle bypass rejection, optional cache guard battles, once-only rewards, original map invariants and isolated named-save openings; five workshop designs in one budget and an alternative branch crafting the sixth; exact gold and material spending, cancellations, protected salvage, limited merchant stock and depth expansion, paid research without fog reveal, batch alchemy and legacy migration. The automated harness tests actual game functions with mocked DOM/canvas; full human expedition pacing, balance, map visual quality and economics remain untested.

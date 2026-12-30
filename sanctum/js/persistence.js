@@ -262,7 +262,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.6.0</p></div>
+    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v3.7.0</p></div>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;

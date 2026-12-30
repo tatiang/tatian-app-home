@@ -281,7 +281,7 @@ function merchantGearHTML(){
 function merchantCompareButton(id){return GEAR_SLOTS.includes(ITEMS[id]?.type)?`<button onclick="compareMerchantItem('${id}')" class="nav-btn px-2 py-1.5 rounded text-xs shrink-0">Compare</button>`:'';}
 function renderTownBody() {
   const body = document.getElementById('town-body');
-  if(townTab==='forge'){body.innerHTML=forgeHTML()+forgeExpansionHTML();}
+  if(townTab==='forge'){body.innerHTML=forgeHTML()+heritageForgeHTML()+forgeExpansionHTML();}
   else if(townTab==='alchemy'){body.innerHTML=alchemyHTML();}
   else if(townTab==='academy'){body.innerHTML=academyHTML();}
   else if(townTab==='roster'){body.innerHTML=rosterHTML();}
@@ -295,7 +295,7 @@ function renderTownBody() {
       <button onclick="townRest(${cost})" ${state.gold < cost ? 'disabled' : ''} class="gold-btn py-2.5 px-6 rounded-lg font-display font-bold text-sm mx-auto mt-2">
         Rest for the Night (${cost}G)
       </button>
-    </div><div class="grid md:grid-cols-2 gap-3 mt-4">${rumorHTML()}${contractsHTML()}</div>`;
+    </div><div class="grid md:grid-cols-2 gap-3 mt-4">${rumorHTML()}${contractsHTML()}</div>${vaultRumorsHTML()}`;
   } else if (townTab === 'temple') {
     const blessCost = templeBlessCost();
     const revCost = 40;
@@ -320,16 +320,16 @@ function renderTownBody() {
       </div>
     </div><section class="glass-panel rounded-xl p-4 mt-4"><h3 class="font-display text-lg text-amber-200 font-bold">Cleanse cursed gear</h3><p class="text-sm text-zinc-300 mb-3">Remove the Thornbound curse permanently for 45G. The item becomes an Unbound Ring.</p>${allOwnedGear().filter(e=>e.id==='cursed_band').map(e=>`<div class="flex justify-between items-center gap-3 p-3 bg-black/40 rounded-lg border border-white/10 mb-2"><span>Thornbound Ring ${itemRarityHTML(ITEMS[e.id])} · ${escapeSaveText(e.label)}</span><button class="gold-btn rounded px-3 py-2" onclick="cleanseGear('${e.owner}')" ${state.gold<45?'disabled':''}>45G</button></div>`).join('')||'<p class="text-zinc-400">No cursed gear.</p>'}</section>`;
   } else if (townTab === 'merchant') {
-    const buyList = [...MERCHANT_STOCK,...specialTownStock()].map(id => {
+    const buyList = [...MERCHANT_STOCK,...specialTownStock(),...depthSupplyStock()].map(id => {
       const it = ITEMS[id];
       const price = getItemPrice(id);
       const stats=itemStatsText(it);
       return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/45 border border-white/10 text-xs">
         <div class="min-w-0">
-          <div class="font-semibold rarity-${it.rarity}">${it.name}${itemLabelsHTML(it)}${SPECIAL_STOCK[id]!==undefined?'<span class="text-xs text-sky-300 ml-2">One in stock</span>':''}</div>
+          <div class="font-semibold rarity-${it.rarity}">${it.name}${itemLabelsHTML(it)}${SPECIAL_STOCK[id]!==undefined?'<span class="text-xs text-sky-300 ml-2">One in stock</span>':DEPTH_SUPPLIES[id]?'<span class="text-xs text-sky-300 ml-2">'+depthSupplyRemaining(id)+' in stock · expands with depth</span>':''}</div>
           <div class="text-xs text-zinc-400">${stats || it.desc}</div>
         </div>
-        <div class="flex flex-wrap justify-end gap-1">${merchantCompareButton(id)}<button onclick="townBuy('${id}', ${price})" ${state.gold < price ? 'disabled' : ''} class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold shrink-0">${price}G</button></div>
+        <div class="flex flex-wrap justify-end gap-1">${merchantCompareButton(id)}<button onclick="townBuy('${id}', ${price})" ${state.gold < price || DEPTH_SUPPLIES[id]&&depthSupplyRemaining(id)===0 ? 'disabled' : ''} class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold shrink-0">${price}G</button></div>
       </div>`;
     }).join('');
     const sellList = state.inventory.filter(e => ITEMS[e.id] && ITEMS[e.id].type !== 'key').map(e => {
@@ -407,9 +407,9 @@ function townBless(cost) {
 }
 
 function townRevive(heroId, cost) {
-  if (state.gold < cost) return;
+  if (!townAction('temple')||cost!==40||state.gold < cost) return;
   const h = state.party.find(x => x.id === heroId);
-  if (!h) return;
+  if (!h||h.hp>0) return;
   state.gold -= cost;
   h.hp = Math.floor(getHeroStats(h).maxHp * 0.6);
   playSfx('heal');
@@ -418,8 +418,9 @@ function townRevive(heroId, cost) {
 }
 
 function townBuy(itemId, price) {
-  if (battle||!state||townTab!=='merchant'||!inQuestTown()||(!MERCHANT_STOCK.includes(itemId)&&!specialTownStock().includes(itemId))||price!==getItemPrice(itemId)||state.gold < price) return;
+  if (battle||!state||townTab!=='merchant'||!inQuestTown()||(!MERCHANT_STOCK.includes(itemId)&&!specialTownStock().includes(itemId)&&!depthSupplyRemaining(itemId))||price!==getItemPrice(itemId)||state.gold < price) return;
   if(SPECIAL_STOCK[itemId]!==undefined)state.town.purchased[itemId]=true;
+  if(DEPTH_SUPPLIES[itemId])state.town.supplies[itemId]=(state.town.supplies[itemId]||0)+1;
   state.gold -= price;
   addItemToInventory(itemId, 1);
   playSfx('chest');
@@ -429,6 +430,7 @@ function townBuy(itemId, price) {
 
 function townSell(itemId, price) {
   if(battle||!state||townTab!=='merchant'||!inQuestTown()||!ITEMS[itemId]||ITEMS[itemId].type==='key'||price!==Math.max(5,Math.floor(getItemPrice(itemId)*.5)))return;
+  if((itemId==='heritage_fragment'||HERITAGE_RECIPES.some(r=>r.id===(ITEMS[itemId].baseId||itemId)))&&!window.confirm('Sell this finite Heritage item? It cannot be replaced in this expedition.'))return;
   if (removeItemFromInventory(itemId, 1)) {
     state.gold += price;
     playSfx('chest');

@@ -25,6 +25,13 @@ const ITEMS = {
   crown_remembrance:{id:'crown_remembrance',name:'Crown of Remembrance',type:'accessory',rarity:'legendary',def:10,res:18,hp:42,mp:22,desc:'The restored crown protects the bearer. A memorial to the kingdom, not a claim to rule.',price:850},
   crown_embers:{id:'crown_embers',name:'Crown of Embers',type:'accessory',rarity:'legendary',atk:13,mag:13,crit:8,spd:3,desc:'The reforged crown strengthens offense and initiative without defensive bonuses.',price:850},
   copper_signet:{id:'copper_signet',name:'Copper Company Signet',type:'accessory',rarity:'rare',crit:9,def:4,desc:'A battered emblem of the rival expedition.',price:200},
+  heritage_fragment:{id:'heritage_fragment',name:'Heritage Fragment',type:'material',rarity:'rare',price:100,desc:'A finite artifact from a concealed vault; the Heritage Workshop can forge it into unique equipment.'},
+  pilgrim_aegis:{id:'pilgrim_aegis',name:'Pilgrim’s Aegis',type:'offhand',rarity:'rare',def:8,res:6,hp:8,price:260,desc:'Balanced protection from the old pilgrim roads.'},
+  cinderweave_robe:{id:'cinderweave_robe',name:'Cinderweave Robe',type:'armor',rarity:'rare',def:7,res:9,mag:5,price:310,desc:'Heat-resistant cloth with an arcane lining.'},
+  scout_lens:{id:'scout_lens',name:'Glassmaker’s Lens',type:'accessory',rarity:'rare',spd:2,eva:4,trait:'reveal',price:340,desc:'A living wearer reveals concealed traps and hidden features even in darkness.'},
+  warden_medallion:{id:'warden_medallion',name:'Warden’s Medallion',type:'accessory',rarity:'epic',hp:32,res:8,spd:-2,price:420,desc:'A heavy token intended for the watch; trades initiative for durability.'},
+  windrunner_band:{id:'windrunner_band',name:'Windrunner Band',type:'accessory',rarity:'epic',spd:5,eva:7,res:2,price:430,desc:'Lightweight etched silver; favors acting first and dodging over raw damage.'},
+  memory_focus:{id:'memory_focus',name:'Memory Focus',type:'offhand',rarity:'epic',mag:7,mp:20,res:3,price:520,desc:'An etched focus that increases spellcasting capacity.'},
   // Weapons
   iron_broadsword: { id: 'iron_broadsword', name: 'Iron Broadsword', type: 'weapon', rarity: 'common', atk: 8, desc: 'Reliable forged blade.' },
   steel_claymore: { id: 'steel_claymore', name: 'Steel Claymore', type: 'weapon', rarity: 'uncommon', atk: 15, spd: -1, desc: 'Heavy two-handed cleaver.' },
@@ -164,9 +171,9 @@ const RECRUITS=[
 ];
 const TOWN_TABS=['inn','merchant','temple','quests','guild','forge','alchemy','academy','roster'];
 function townProgress(){return Math.min(7,Math.max(state.floor,Math.floor(Number(state.quests?.deepest)||0),...Object.keys(state.defeatedGuardians||{}).filter(k=>/^[0-7]$/.test(k)&&state.defeatedGuardians[k]).map(k=>Math.min(7,Number(k)+1))));}
-const SPECIAL_STOCK={scribe_grimoire:1,echo_mail:2,truth_lantern:3,phoenix_ring:4};
+const SPECIAL_STOCK={scribe_grimoire:1,echo_mail:2,truth_lantern:3,phoenix_ring:4,ashguard_mail:1,sable_stiletto:2,moonstone_buckler:3,astral_locket:4,starfall_staff:5,eclipse_charm:5};
 function specialTownStock(){return Object.keys(SPECIAL_STOCK).filter(id=>SPECIAL_STOCK[id]<=townProgress()&&!state.town.purchased[id]);}
-function newTownState(){return {contracts:{},reserve:[],recruited:{},purchased:{}};}
+function newTownState(){return {contracts:{},reserve:[],recruited:{},purchased:{},research:{},supplies:{}};}
 function normalizeTown(s){
  const t=s.town&&typeof s.town==='object'?s.town:{};s.town={...newTownState(),...t};
  if(!s.town.contracts||typeof s.town.contracts!=='object'||Array.isArray(s.town.contracts))s.town.contracts={};
@@ -178,6 +185,7 @@ function normalizeTown(s){
  RECRUITS.forEach(r=>{if(ids.has(r.id))s.town.recruited[r.id]=true;});
  for(const h of [...s.party,...s.town.reserve]){const skill=COMPANION_PROFILES[h.id]?.skill;if(skill&&SKILLS[skill]&&!h.skills.includes(skill))h.skills.push(skill);}
  if(!s.town.purchased||typeof s.town.purchased!=='object'||Array.isArray(s.town.purchased))s.town.purchased={};
+ normalizeV37Town(s);
 }
 function townAction(tab){return !!state&&!battle&&inQuestTown()&&townTab===tab;}
 function qtyItem(id){return state.inventory.find(e=>e.id===id)?.qty||0;}
@@ -250,11 +258,11 @@ function forgeHTML(){
  return '<div class="grid md:grid-cols-2 gap-3"><section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-amber-200 text-lg font-bold">Identify relics</h3><p class="text-sm text-zinc-300">Sealed relics reveal a fixed identity for this expedition. No rerolling. Identification costs 25G.</p>'+(relics.map(id=>'<div class="bg-black/40 border border-white/10 p-3 rounded-lg flex justify-between items-center gap-2"><b>'+ITEMS[id].name+' ×'+qtyItem(id)+itemLabelsHTML(ITEMS[id])+'</b><button class="gold-btn px-3 py-2 rounded" onclick="identifyRelic(\''+id+'\')" '+(state.gold<25?'disabled':'')+'>25G</button></div>').join('')||'<p class="text-zinc-400 text-sm">No sealed relics in your pack.</p>')+'</section><section class="glass-panel rounded-xl p-4 flex flex-col gap-2"><h3 class="font-display text-amber-200 text-lg font-bold">Rune enchantments</h3><p class="text-sm text-zinc-300">One permanent rune per item · 65G + 1 Rune Dust. Rune Dust: '+qtyItem('rune_dust')+'</p>'+eligible.map(e=>'<div class="bg-black/40 p-3 rounded border border-white/10"><div><b class="rarity-'+ITEMS[e.id].rarity+'">'+ITEMS[e.id].name+'</b> <span class="text-xs text-zinc-400">'+escapeSaveText(e.label)+'</span>'+itemLabelsHTML(ITEMS[e.id])+'</div><p class="text-xs text-zinc-300">'+itemStatsText(ITEMS[e.id])+'</p><div class="flex flex-wrap gap-2 mt-2">'+Object.entries(RUNES).filter(([r])=>ITEMS[e.id+'__'+r]).map(([r,v])=>'<button class="nav-btn rounded px-3 py-2 text-xs" onclick="enchantGear(\''+e.owner+'\',\''+e.id+'\',\''+r+'\')" '+(state.gold<v.cost||!qtyItem('rune_dust')?'disabled':'')+'>'+v.name+' · '+Object.entries(v.bonus).map(([k,n])=>k.toUpperCase()+'+'+n).join(' ')+'</button>').join('')+'</div></div>').join('')+'</section></div>'+charmForgeHTML();
 }
 const BREWS={hp_potion:{material:'cinder_herb',qty:1,gold:10},greater_tonic:{material:'cinder_herb',qty:2,gold:28},mp_potion:{material:'rune_dust',qty:1,gold:12},greater_mana:{material:'rune_dust',qty:2,gold:30},revive_elixir:{material:'cinder_herb',qty:2,gold:30}};
-function brewItem(id){
- const r=BREWS[id];if(!townAction('alchemy')||!r||state.gold<r.gold||qtyItem(r.material)<r.qty)return false;
- state.gold-=r.gold;removeItemFromInventory(r.material,r.qty);addItemToInventory(id);completeTownAction('alchemy','Brewed '+ITEMS[id].name+'.');return true;
+function brewItem(id,count=1){
+ const r=BREWS[id];if(!townAction('alchemy')||!r||![1,3].includes(count)||state.gold<r.gold*count||qtyItem(r.material)<r.qty*count)return false;
+ state.gold-=r.gold*count;removeItemFromInventory(r.material,r.qty*count);addItemToInventory(id,count);completeTownAction('alchemy','Brewed '+count+' × '+ITEMS[id].name+'.');return true;
 }
-function alchemyHTML(){return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-3 max-w-3xl mx-auto"><h3 class="font-display text-lg font-bold text-amber-200">The Cinder & Mortar</h3><p class="text-sm text-zinc-300">Cinder Herb ×'+qtyItem('cinder_herb')+' · Rune Dust ×'+qtyItem('rune_dust')+'</p>'+Object.entries(BREWS).map(([id,r])=>'<div class="bg-black/40 border border-white/10 rounded p-3 flex justify-between gap-2"><div><b>'+ITEMS[id].name+itemLabelsHTML(ITEMS[id])+'</b><p class="text-xs text-zinc-300">'+ITEMS[id].desc+' · '+r.qty+' '+ITEMS[r.material].name+' + '+r.gold+'G</p></div><button class="gold-btn px-3 py-2 rounded" onclick="brewItem(\''+id+'\')" '+(qtyItem(r.material)<r.qty||state.gold<r.gold?'disabled':'')+'>Brew</button></div>').join('')+'</section>';}
+function alchemyHTML(){return '<section class="glass-panel rounded-xl p-4 flex flex-col gap-3 max-w-3xl mx-auto"><h3 class="font-display text-lg font-bold text-amber-200">The Cinder & Mortar</h3><p class="text-sm text-zinc-300">Cinder Herb ×'+qtyItem('cinder_herb')+' · Rune Dust ×'+qtyItem('rune_dust')+'</p>'+Object.entries(BREWS).map(([id,r])=>'<div class="bg-black/40 border border-white/10 rounded p-3 flex justify-between gap-2"><div><b>'+ITEMS[id].name+itemLabelsHTML(ITEMS[id])+'</b><p class="text-xs text-zinc-300">'+ITEMS[id].desc+' · '+r.qty+' '+ITEMS[r.material].name+' + '+r.gold+'G</p></div><button class="gold-btn px-3 py-2 rounded" onclick="brewItem(\''+id+'\')" '+(qtyItem(r.material)<r.qty||state.gold<r.gold?'disabled':'')+'>Brew 1</button><button class="nav-btn px-3 py-2 rounded" onclick="brewItem(\''+id+'\',3)" '+(qtyItem(r.material)<r.qty*3||state.gold<r.gold*3?'disabled':'')+'>Brew 3 · '+r.gold*3+'G</button></div>').join('')+'</section>';}
 function academyChoices(h){return h?.skills.filter(id=>SPELL_TIERS.some(t=>(t[h.role]||[]).includes(id))&&!(STARTER_SPELLS[h.role]||[]).includes(id))||[];}
 function retrainSpell(i,oldId,newId){
  const h=state.party[i];if(!townAction('academy')||!spellcaster(h)||!academyChoices(h).includes(oldId)||!availableSpells(h).includes(newId)||state.gold<70)return false;

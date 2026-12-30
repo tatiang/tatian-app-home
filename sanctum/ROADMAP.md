@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-30 • Current release: v3.6.0
+Last updated: 2026-12-30 • Current release: v3.7.0
 
 ## Design direction
 
@@ -46,7 +46,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.5 | Implemented (balance playtest pending) | Live enemy intentions, three-phase guardians, combinations, formations, parley, tactical gear and eight companion profiles |
 | 3.5.1 | Implemented | Premium permanent forge charms, complete spell catalogue and trap guidance |
 | 3.6 | Implemented (campaign playtest pending) | Reactive story, NPCs, faction consequences, companion quests |
-| 3.7 | Planned | Exploration depth, environmental storytelling, meaningful secrets and town services |
+| 3.7 | Implemented (campaign playtest pending) | Exploration depth, environmental storytelling, meaningful secrets and town services |
 | 3.8 | Planned | Campaign-wide visual/audio rollout, original assets and content more varied by floor |
 | 3.9 | Planned | Full-campaign balance, accessibility, UX, QA and performance optimization |
 | 4.0 | Planned | Polished complete campaign release, contingent on quality gates |
@@ -315,11 +315,11 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 - Delivered three faction investigations, eight personal companion stories, two conditional cooperative outcomes, two field-testimony locations per arc per campaign, signed faction service-price effects, reactive NPCs, journal filters, story debriefs and campaign review outcomes. See NARRATIVE.md for the narrative bible and state invariants.
 - No waypoints, automatic routes, mandatory quests or generic movement XP. Full expedition narrative pacing and economy playtest pending.
 
-### 3.7 — exploration, secrets and town economy (next)
-- Purposeful dungeon areas with distinct architecture, puzzle mechanisms, optional secret rooms, unique landmarks, hidden lore, changing events and dangerous expeditions. Avoid dead-end soft locks; preserve discoverable gates and recall costs.
-- More meaningful crafting, merchants with depth-sensitive inventories, rare loot identity, limited but useful resources, richer Oakhaven services.
+### 3.7 — exploration, secrets and town economy (implemented)
+- Delivered eight hidden vaults (one on each level), 24 new authored locations, contextual environmental lore, three-symbol seals with a reversible mana-draining failure, seven two-cell chambers plus one recess, and three optional manual-only guardian formations. Preserve the eight original grids, mandatory doors and town gates.
+- Delivered finite Heritage Fragments, six unique workshop designs competing for nine fragments (eight obtainable in the main campaign), depth-gated rare equipment and limited premium scroll supplies, optional inn research, known-vault journal progress, and batch alchemy. Campaign economy and art quality playtests remain pending. See EXPLORATION.md.
 
-### 3.8 — campaign-wide audiovisual rollout
+### 3.8 — campaign-wide audiovisual rollout (next)
 - Apply the vertical-slice quality bar to all existing dungeon floors, town and combat. Original cohesive enemy and NPC assets, distinctive spaces and boss presentations, appropriate animation, ambience and sound effects. Optimize asset size, loading, and fallback states.
 - Consider additional floors only if current eight feel distinctive and complete rather than repetitive.
 

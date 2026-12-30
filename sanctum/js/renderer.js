@@ -499,6 +499,26 @@ function drawWorldFeature(ctx,s,x,mid,size,theme,time,calm){
   if(s.element==='trap'){for(let i=-2;i<=2;i++){poly([[i*.095-.035,-.045],[i*.095,-.18],[i*.095+.035,-.045]],theme.edge);line([i*.095,-.06],[i*.095,-.14],theme.mortar);}}
   else if(s.element==='fire'){for(let i=-2;i<=2;i++){const a=i*.08;poly([[a-.05,-.05],[a-.03,-.14],[a,-.20-(calm?0:Math.sin(time*.005+i)*.035)],[a+.045,-.07]],'#c45f2e');poly([[a-.025,-.05],[a,-.13],[a+.02,-.05]],'#f2c478');}}
   else{oval(0,-.065,.23,.035,'#367d84');for(let i=-1;i<=1;i++)line([-.14,-.065+i*.014],[.15,-.065+i*.014],'#9ad8d2',.005);}
+ }else if(kind==='vault'||kind==='landmark'||kind==='vault-cache'){
+  base();
+  if(kind==='vault-cache'){
+   rect(-.29,-.27,.58,.23,rock);poly([[-.29,-.27],[-.23,-.35],[.23,-.35],[.29,-.27]],theme.edge);
+   for(const u of [-.21,.15])rect(u,-.30,.06,.26,'#846a43');rect(-.055,-.275,.11,.10,'#b49a62');oval(0,-.225,.022,.032,theme.mortar);
+  }else{
+   const emblem=Number(s.emblem)||0;
+   rect(-.19,-.68,.38,.56,rock);poly([[-.22,-.68],[0,-.80],[.22,-.68]],theme.edge);
+   rect(-.15,-.635,.30,.42,theme.mortar);rect(-.135,-.62,.27,.39,theme.base);
+   if(kind==='vault'){
+    for(let i=0;i<4;i++){
+     const u=i%2*.125-.0625,v=-.54+Math.floor(i/2)*.125;oval(u,v,.054,.054,theme.mortar);oval(u,v,.045,.045,theme.edge);
+     const n=3+(emblem+i)%5;const pts=Array.from({length:n},(_,j)=>[u+.031*Math.cos(j*2*Math.PI/n),v+.031*Math.sin(j*2*Math.PI/n)]);poly(pts,'#ae9364');
+    }
+   }else{
+    for(let i=0;i<5;i++){const y=-.56+i*.052;line([-.10,y],[.095-(i%2)*.03,y],theme.edge,.007);}
+    oval(0,-.64,.04,.028,'#ae9364');
+   }
+   rect(-.21,-.17,.42,.05,theme.edge);
+  }
  }else if(kind==='cache'){
   rect(-.25,-.22,.50,.22,'#624127');poly([[-.25,-.22],[-.19,-.29],[.19,-.29],[.25,-.22]],'#ac8455');for(const a of [-.18,.13])rect(a,-.24,.05,.24,theme.edge);rect(-.035,-.22,.07,.075,'#c9a65f');
  }else if(kind==='clue'||kind==='quest'){
@@ -649,6 +669,9 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
    if(grid[y][x]===0&&[3,4].includes(BASE_DUNGEON_GRIDS[state.floor][y][x])){drawOpenArch(ctx,view,grid,x,y,FLOOR_VISUALS[state.floor],zBuffer);if(!calm&&doorMotion?.ref===state&&doorMotion.x===x&&doorMotion.y===y)drawMovingDoor(ctx,view,grid,x,y,zBuffer);}
   }
 
+  // Secret vault entrances keep a masonry frame when their seal is released.
+  const vaultDef=VAULT_DEFS[state.floor];
+  if(vaultDef&&explorationDone('vault37_'+vaultDef.id)){const [vx,vy]=vaultDef.walls[0];drawOpenArch(ctx,view,grid,vx,vy,FLOOR_VISUALS[state.floor],zBuffer);}
   // Collect billboard sprites (Chests, Shrines, Boss)
   const sprites = [];
   for (let y = 0; y < grid.length; y++) {
@@ -658,7 +681,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
       if(presence) sprites.push({x:x+.5,y:y+.5,type:'living',kind:presence.kind});
       else if(questAt(state.floor,x,y)||questContactAt(state.floor,x,y))sprites.push({x:x+.5,y:y+.5,type:'quest'});
       else if(t===0&&storyAt(state.floor,x,y))sprites.push({x:x+.5,y:y+.5,type:'feature',kind:'clue'});
-      else if(explorationMarker(explorationAt(state.floor,x,y))&&explorationActive(explorationAt(state.floor,x,y))&&t===0){const q=explorationAt(state.floor,x,y);sprites.push({x:x+.5,y:y+.5,type:'feature',kind:q.kind,element:q.element});}
+      else if(explorationMarker(explorationAt(state.floor,x,y))&&explorationActive(explorationAt(state.floor,x,y))&&t===0){const q=explorationAt(state.floor,x,y);sprites.push({x:x+.5,y:y+.5,type:'feature',kind:q.vault?'vault':q.landmark?'landmark':q.vaultCache?'vault-cache':q.kind,element:q.element,emblem:q.f});}
       else if(state.floor===0&&EXPEDITION_EVENTS.some(e=>e.floor===0&&e.x===x&&e.y===y&&!state.events[e.id]))sprites.push({x:x+.5,y:y+.5,type:'feature',kind:'clue'});
       else if (t === 5 && (state.floor===0||!state.openedChests[`${state.floor}:${x},${y}`])) {
         sprites.push({ x: x + 0.5, y: y + 0.5, type: 'chest',opened:!!state.openedChests[`${state.floor}:${x},${y}`] });

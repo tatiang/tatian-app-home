@@ -1111,3 +1111,44 @@ assert.equal(g.state.party.length,4);assert.equal(v36.STORY_LIST.filter(a=>a.com
 const legacy36=g.snapshotGame();delete legacy36.story;v36.normalizeStory(legacy36);assert.equal(Object.keys(legacy36.story.entries).length,0);legacy36.story={entries:{watch:{stage:3,outcome:'invalid'},bren:{stage:99},flame:{stage:1}}};v36.normalizeStory(legacy36);assert.equal(Object.keys(legacy36.story.entries).join(','),'flame');
 console.log('PASS: all eight companion branches, reserve and unconscious restrictions, active party intact, and optional-field legacy/malformed migration.');
 assert(g.startNewGame('archive'));begin36('watch');field36('watch',0);assert.equal(g.state.floor,6);field36('watch',1);assert.equal(g.state.floor,7);finish36('watch','publish');assert.equal(v36.storyOutcome('watch').id,'publish');console.log('PASS: standalone Archive investigation spans accessible Levels 7–8.');
+
+// v3.7: real three-symbol locks, unique workshop materials, optional walls and service economy.
+const v37=vm.runInContext('({VAULT_DEFS,vaultPress,vaultReset,vaultSubmit,vaultRecord,HERITAGE_RECIPES,craftHeritage,heritageRecipeReady,depthSupplyRemaining,depthSupplyStock,buyVaultRumor,normalizeV37Town,brewItem,DEPTH_SUPPLIES,autoFightAllowed,BASE_DUNGEON_GRIDS,explorationDone,storyReserved,explorationReward,salvageGear,finishExplorationTrial})',sand);
+g.startNewGame();
+const originals37=JSON.stringify(v37.BASE_DUNGEON_GRIDS);
+const fragments37=itemQty('heritage_fragment');
+for(const d of v37.VAULT_DEFS){
+ const id='vault37_'+d.id,seal=site(id),clue=site(id+'_clue'),cache=site(id+'_cache');
+ for(const p of [seal,clue,cache])assert(!v37.storyReserved(p.f,p.x,p.y),p.id+' overlaps story');
+ assert(reachable(d.f).has(d.entry.join(',')));assert(reachable(d.f).has(d.clue.join(',')));
+ assert(!ex.active(cache));for(const [x,y] of d.walls)assert.equal(g.floors[d.f].grid[y][x],1);
+ enterSite(id);assert(!v37.vaultPress(id,0));assert(!v37.vaultSubmit(id));assert(!ex.choose(id,'0'));g.closeModal();
+ enterSite(id+'_clue');assert(ex.choose(id+'_clue','read'));g.closeModal();enterSite(id);
+ assert(elements.get('modal-body').innerHTML.includes('Release seal'));
+ assert(v37.vaultPress(id,d.order[0]));assert(!v37.vaultPress(id,d.order[0]));assert(v37.vaultReset(id));
+ for(const i of [...d.order].reverse())assert(v37.vaultPress(id,i));
+ const manaBefore=g.state.party.reduce((n,h)=>n+h.mp,0);assert(!v37.vaultSubmit(id));assert.equal(v37.vaultRecord(seal).sequence.length,0);assert(g.state.party.reduce((n,h)=>n+h.mp,0)<=manaBefore);assert(!v37.explorationDone(id));
+ for(const i of d.order)assert(v37.vaultPress(id,i));
+ assert(v37.vaultSubmit(id));g.closeModal();assert(v37.explorationDone(id));assert(!v37.vaultSubmit(id));assert(ex.active(cache));
+ for(const [x,y] of d.walls)assert.equal(g.floors[d.f].grid[y][x],0);
+ assert(reachable(d.f).has(d.cache.join(',')));assert(reachable(d.f).has(g.floors[d.f].exit.x+','+g.floors[d.f].exit.y));
+ enterSite(id+'_cache');const before=itemQty('heritage_fragment');
+ if(cache.kind==='trial'){assert(ex.choose(cache.id,'fight'));assert.equal(g.battle.enemies.length,2);assert(!v37.autoFightAllowed());assert(!g.battle.guardianFloor);g.battle.enemies.forEach(e=>e.hp=0);g.endBattle(true);assert(!g.state.defeatedGuardians[d.f]);assert.equal(v37.finishExplorationTrial(cache.id),'');}
+ else assert(ex.choose(cache.id,'open'));
+ g.closeModal();assert.equal(itemQty('heritage_fragment'),before+1);assert(!ex.active(cache));assert(!ex.choose(cache.id,'open'));
+ g.renderDungeon(100);
+}
+assert.equal(itemQty('heritage_fragment'),fragments37+8);assert.equal(JSON.stringify(v37.BASE_DUNGEON_GRIDS),originals37);
+assert(g.saveNamedGame('Eight vaults cleared'));const vaultSave=g.readNamedSaves().find(s=>s.name==='Eight vaults cleared');g.startNewGame();assert.equal(itemQty('heritage_fragment'),0);for(const d of v37.VAULT_DEFS)for(const [x,y] of d.walls)assert.equal(g.floors[d.f].grid[y][x],1);assert(g.restoreNamedGame(vaultSave.id));for(const d of v37.VAULT_DEFS)for(const [x,y] of d.walls)assert.equal(g.floors[d.f].grid[y][x],0);g.closeModal();
+console.log('PASS: eight reachable inscriptions, three-symbol seals, wrong-order mana penalty, no generic puzzle bypass, seven two-tile vaults plus one recess, manual special guardians, finite caches, original grids and save-local openings.');
+g.state.gold=10000;g.addItemToInventory('rune_dust',30);g.openTownHub('forge');assert(elements.get('town-body').innerHTML.includes('Heritage workshop'));
+for(const r of v37.HERITAGE_RECIPES.slice(0,5)){const gold=g.state.gold,fragments=itemQty('heritage_fragment'),dust=itemQty('rune_dust');assert(v37.heritageRecipeReady(r));confirmAnswer=false;assert(!v37.craftHeritage(r.id));assert.equal(g.state.gold,gold);confirmAnswer=true;assert(v37.craftHeritage(r.id));assert.equal(g.state.gold,gold-r.gold);assert.equal(itemQty('heritage_fragment'),fragments-r.fragments);assert.equal(itemQty('rune_dust'),dust-r.dust);assert.equal(itemQty(r.id),1);assert(!v37.craftHeritage(r.id));assert(!v37.salvageGear(r.id));}
+assert.equal(itemQty('heritage_fragment'),1);assert(!v37.heritageRecipeReady(v37.HERITAGE_RECIPES[5]));assert(!v37.craftHeritage('windrunner_band'));g.saveNamedGame('Heritage gear');const craftSave=g.readNamedSaves().find(s=>s.name==='Heritage gear');g.startNewGame();assert(g.restoreNamedGame(craftSave.id));g.closeModal();assert.equal(itemQty('memory_focus'),1);assert(!v37.craftHeritage('memory_focus'));
+console.log('PASS: five forged heritage designs, exact charges, cancellation, sixth unavailable without a different allocation, protected salvage and persisted gear.');
+g.startNewGame();g.state.gold=10000;g.openTownHub('merchant');assert.equal(v37.depthSupplyRemaining('scroll_return'),2);assert.equal(v37.depthSupplyRemaining('scroll_frost'),0);assert(!v37.depthSupplyStock().includes('scroll_frost'));const startGold37=g.state.gold;g.townBuy('scroll_return',1);assert.equal(g.state.gold,startGold37);g.townBuy('scroll_return',120);g.townBuy('scroll_return',120);assert.equal(itemQty('scroll_return'),2);assert.equal(v37.depthSupplyRemaining('scroll_return'),0);g.townBuy('scroll_return',120);assert.equal(itemQty('scroll_return'),2);g.state.floor=2;assert.equal(v37.depthSupplyRemaining('scroll_return'),2);assert.equal(v37.depthSupplyRemaining('scroll_frost'),1);g.openTownHub('merchant');g.townBuy('scroll_frost',125);assert.equal(v37.depthSupplyRemaining('scroll_frost'),0);
+g.saveNamedGame('Premium stock');const stockSave=g.readNamedSaves().find(s=>s.name==='Premium stock');g.startNewGame();assert.equal(v37.depthSupplyRemaining('scroll_return'),2);assert(g.restoreNamedGame(stockSave.id));assert.equal(v37.depthSupplyRemaining('scroll_return'),2);assert.equal(v37.depthSupplyRemaining('scroll_frost'),0);g.closeModal();
+g.openTownHub('inn');const rumorGold=g.state.gold;assert(v37.buyVaultRumor('vault37_tide'));assert.equal(g.state.gold,rumorGold-15);assert(!v37.buyVaultRumor('vault37_tide'));assert(!g.state.exploration.seen.vault37_tide);assert(!g.state.exploration.done.vault37_tide_clue);assert(!v37.buyVaultRumor('vault37_prism'));
+g.openTownHub('alchemy');g.addItemToInventory('rune_dust',6);const batchGold=g.state.gold,batchDust=itemQty('rune_dust'),batchMana=itemQty('greater_mana');assert(!v37.brewItem('greater_mana',0));assert(!v37.brewItem('greater_mana',99));assert(v37.brewItem('greater_mana',3));assert.equal(g.state.gold,batchGold-90);assert.equal(itemQty('rune_dust'),batchDust-6);assert.equal(itemQty('greater_mana'),batchMana+3);
+const old37=g.snapshotGame();delete old37.town.supplies;delete old37.town.research;v37.normalizeV37Town(old37);assert.equal(Object.keys(old37.town.supplies).length,0);assert.equal(Object.keys(old37.town.research).length,0);
+console.log('PASS: finite depth-sensitive supply stock, wrong price rejection, save isolation, optional paid research without revealing fog, batch alchemy and legacy migration.');
+assert(g.restoreNamedGame(vaultSave.id));g.closeModal();g.state.gold=10000;g.addItemToInventory('rune_dust',10);g.openTownHub('forge');assert(v37.craftHeritage('windrunner_band'));assert.equal(itemQty('windrunner_band'),1);assert.equal(itemQty('heritage_fragment'),6);console.log('PASS: alternate saved branch can craft the sixth workshop design using the same finite material budget.');

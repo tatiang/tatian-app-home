@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 30, 2026 — Sanctum of the Fallen Crown 3.7.0
+
+- Eight hidden vaults, 24 authored locations, physical landmarks and three-symbol seals; three guarded caches require manual special combat. Original layouts and mandatory progression remain unchanged.
+- Finite Heritage Fragments and six one-time workshop designs competing for nine fragments; eight available in the main campaign. Depth-gated gear, finite depth-sensitive premium scroll stock, inn landmark research and batch alchemy.
+- Hidden chamber journal and campaign review, backwards-compatible save-local map overlays, 119 regression groups passed.
+
 Dec 30, 2026 — Sanctum of the Fallen Crown 3.6.0
 
 - Eleven optional living stories: three faction investigations and eight companion quests, with 44 unique testimony locations across the original and Archive campaigns.
