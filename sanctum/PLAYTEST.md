@@ -75,3 +75,7 @@ Classic: Fighter, Rogue, Cleric, Mage; expanded: Warden, Duelist, Ranger, Shaman
 ## v3.5.1 validation
 
 111 regression groups pass. Added confirmation/cost, one-copy charm, upgrade and save round-trip, dimmed class spell catalogue and learned-only casting, and alternate trap detection tests. Charm prices and long-term economy are not yet calibrated by full campaign playtests.
+
+## v3.6.0 validation — living stories
+
+115 regression groups pass. Four new groups verify all 44 unique and reachable story locations and valid loot IDs; actual two-stage investigations, cancellation, ordinary-movement XP exclusion, once-only outcomes, conditional cooperative branches, faction costs, NPC reactions and independent saved branches; all eight companion arcs, conscious active-party restrictions and malformed/legacy migration; standalone Archive Levels 7–8. Existing 111 regression groups continue passing. Full human narrative playthrough, dialogue pacing and economy calibration remain pending. New testimonies reuse the existing dungeon pedestal artwork.

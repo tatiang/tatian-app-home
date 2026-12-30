@@ -1,5 +1,11 @@
 # Changelog
 
+Dec 30, 2026 — Sanctum of the Fallen Crown 3.6.0
+
+- Eleven optional living stories: three faction investigations and eight companion quests, with 44 unique testimony locations across the original and Archive campaigns.
+- Permanent choices, cooperative resolutions unlocked by earlier decisions, faction service prices, reactive NPC dialogue, ending summaries and campaign review decisions.
+- Filterable story journal, optional exact clues without waypoints, active companion requirement for field investigations, and backward-compatible independent saved games.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.5.1
 
 - Permanent masterwork charms for weapons and body armor at the Iron & Ember Forge: +5 ATK/MAG/DEF/RES, high gold-only fee based on item value, one enhancement per item; matching standard runes upgrade without stacking.

@@ -657,6 +657,7 @@ function renderDungeon(time,targetCanvas=canvas,preview=false) {
       const presence=livingAt(state.floor,x,y);
       if(presence) sprites.push({x:x+.5,y:y+.5,type:'living',kind:presence.kind});
       else if(questAt(state.floor,x,y)||questContactAt(state.floor,x,y))sprites.push({x:x+.5,y:y+.5,type:'quest'});
+      else if(t===0&&storyAt(state.floor,x,y))sprites.push({x:x+.5,y:y+.5,type:'feature',kind:'clue'});
       else if(explorationMarker(explorationAt(state.floor,x,y))&&explorationActive(explorationAt(state.floor,x,y))&&t===0){const q=explorationAt(state.floor,x,y);sprites.push({x:x+.5,y:y+.5,type:'feature',kind:q.kind,element:q.element});}
       else if(state.floor===0&&EXPEDITION_EVENTS.some(e=>e.floor===0&&e.x===x&&e.y===y&&!state.events[e.id]))sprites.push({x:x+.5,y:y+.5,type:'feature',kind:'clue'});
       else if (t === 5 && (state.floor===0||!state.openedChests[`${state.floor}:${x},${y}`])) {

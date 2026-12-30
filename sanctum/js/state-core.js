@@ -138,7 +138,7 @@ function livingTile(f,x,y){
     !EXPEDITION_EVENTS.some(e=>e.floor===f&&e.x===x&&e.y===y)&&
     !LIVING_FIXED.some(e=>e.floor===f&&e.x===x&&e.y===y)&&
     !QUESTS.some(q=>q.floor===f&&q.x===x&&q.y===y)&&
-    !explorationAt(f,x,y)&&
+    !explorationAt(f,x,y)&&!storyReserved(f,x,y)&&
     !(state.living.dynamic[f]?.x===x&&state.living.dynamic[f]?.y===y);
 }
 function livingClue(text){if(text&&!state.living.clues.includes(text))state.living.clues.push(text);}
@@ -186,7 +186,7 @@ function merchantStock(e){
     {hp_potion:{qty:3,price:27},mp_potion:{qty:2,price:38},antidote:{qty:2,price:20},revive_elixir:{qty:1,price:105}}:
     {greater_tonic:{qty:2,price:80},mp_potion:{qty:3,price:45},greater_mana:{qty:2,price:85},smoke_bomb:{qty:2,price:45},revive_elixir:{qty:1,price:125}});
 }
-function merchantPrice(item){const lantern=Math.max(0,questStanding().lantern);return Math.max(1,Math.round(item.price*(1-Math.max(0,state.living.reputation)*.025-Math.min(.10,lantern*.05))));}
+function merchantPrice(item){const lantern=questStanding().lantern;return Math.max(1,Math.round(item.price*(1-Math.max(0,state.living.reputation)*.025-standingModifier(lantern,.10))));}
 function livingShareCost(e){
  const base=20+e.floor*15,prior=state.living.resolved['fixed:rivals'];
  return e.id==='copper_return'?Math.round(base*(prior==='Supplies shared'?.75:prior==='Supplies taken'?1.25:1)):base;
@@ -222,7 +222,7 @@ function renderLivingEncounter(e){
   const merchant=e.kind==='merchant'?Object.entries(merchantStock(e)).map(([id,item])=>{
     const price=merchantPrice(item);return `<div class="flex gap-2"><button onclick="buyLivingItem('${id}')" ${item.qty<=0||state.gold<price?'disabled':''} class="nav-btn flex-1 rounded-lg p-3 text-left disabled:opacity-40"><b class="rarity-${ITEMS[id].rarity}">${ITEMS[id].name}</b>${itemLabelsHTML(ITEMS[id])}<span class="block text-xs text-zinc-400">${itemStatsText(ITEMS[id])||ITEMS[id].desc} · ${price}G · ${item.qty} remaining</span></button>${merchantCompareButton(id)}</div>`;
   }).join(''):'';
-  document.getElementById('modal-body').innerHTML=`<div class="${e.kind==='merchant'?'merchant-layout':'max-w-lg mx-auto'}"><div class="flex flex-col gap-3"><div class="glass-panel border border-teal-500/30 p-4 rounded-xl"><div class="text-xs uppercase tracking-wider text-teal-300 mb-2">${e.kind==='patrol'?'Hostile':e.kind==='merchant'?'Traveling merchant':'Dungeon encounter'}</div><p class="text-sm text-zinc-200 leading-relaxed">${greeting}</p></div>${e.kind==='merchant'?'<p class="text-xs text-amber-200">Party gold: '+state.gold+'G · Stock is limited</p>':''}${quest?`<button onclick="openQuestDetail('${quest.id}')" class="nav-btn p-3 rounded-lg text-left border-indigo-400/40"><b class="text-indigo-200">Quest: ${quest.title}</b></button>`:''}${merchant}${livingChoices(e).map(([id,label,detail,disabled])=>`<button onclick="chooseLivingAction('${id}')" ${disabled?'disabled':''} class="${id==='fight'?'gold-btn':'nav-btn'} p-3 rounded-lg text-left disabled:opacity-40"><b>${label}</b><span class="block text-xs opacity-75">${detail}</span></button>`).join('')}</div>${e.kind==='merchant'?`<aside id="living-merchant-gear-panel" class="merchant-gear-side">${merchantGearHTML()}</aside>`:''}</div>`;
+  document.getElementById('modal-body').innerHTML=`<div class="${e.kind==='merchant'?'merchant-layout':'max-w-lg mx-auto'}"><div class="flex flex-col gap-3"><div class="glass-panel border border-teal-500/30 p-4 rounded-xl"><div class="text-xs uppercase tracking-wider text-teal-300 mb-2">${e.kind==='patrol'?'Hostile':e.kind==='merchant'?'Traveling merchant':'Dungeon encounter'}</div><p class="text-sm text-zinc-200 leading-relaxed">${greeting}</p>${storyReaction(e)?'<p class="text-sm text-teal-200 mt-2">'+storyReaction(e)+'</p>':''}</div>${e.kind==='merchant'?'<p class="text-xs text-amber-200">Party gold: '+state.gold+'G · Stock is limited</p>':''}${quest?`<button onclick="openQuestDetail('${quest.id}')" class="nav-btn p-3 rounded-lg text-left border-indigo-400/40"><b class="text-indigo-200">Quest: ${quest.title}</b></button>`:''}${merchant}${livingChoices(e).map(([id,label,detail,disabled])=>`<button onclick="chooseLivingAction('${id}')" ${disabled?'disabled':''} class="${id==='fight'?'gold-btn':'nav-btn'} p-3 rounded-lg text-left disabled:opacity-40"><b>${label}</b><span class="block text-xs opacity-75">${detail}</span></button>`).join('')}</div>${e.kind==='merchant'?`<aside id="living-merchant-gear-panel" class="merchant-gear-side">${merchantGearHTML()}</aside>`:''}</div>`;
 }
 function buyLivingItem(id){
   const e=livingHere();if(!e||e.kind!=='merchant'||battle||isModalClosed())return false;
@@ -392,6 +392,7 @@ function questTruth(s=state){return QUESTS.reduce((n,q)=>n+(q.id==='betrayal'?0:
 function questStanding(s=state){
   const standing={guild:0,lantern:0,keepers:0};
   for(const q of QUESTS){const c=questOutcome(q.id,s);if(c?.faction)standing[c.faction]+=c.negative?-1:1;}
+  const local=storyStanding(s);for(const k of Object.keys(standing))standing[k]+=local[k];
   return standing;
 }
 function questAt(f,x,y,s=state){return QUESTS.find(q=>questUnlocked(q,s)&&q.floor===f&&q.x===x&&q.y===y&&questEntry(q.id,s)?.stage!=='completed'&&(q.floor>=4||questEntry(q.id,s)?.stage!=='ready'))||null;}
@@ -485,7 +486,7 @@ function questJournalHTML(){
   const cards=known.map(q=>{const e=questEntry(q.id),c=questOutcome(q.id),stage=e?.stage||'unstarted',active=stage==='active'||stage==='ready',tracked=state.quests.tracked===q.id;
     return `<section class="rounded-lg p-3 border ${tracked?'border-indigo-400/70 bg-indigo-950/30':'border-white/10 bg-black/30'}"><div class="flex justify-between gap-2 items-start"><b class="text-amber-100 text-sm">${q.title}</b><span class="text-[10px] shrink-0 ${c?'text-emerald-300':stage==='ready'?'text-amber-300':'text-indigo-300'}">${c?'Completed':stage==='ready'?'Decision ready':stage==='active'?'Active':'Available'}</span></div><p class="text-xs text-zinc-400 mt-1">${FLOORS[q.floor].code} · ${c?c.label:stage==='ready'?(q.floor<4?'Return to '+LIVING_FIXED.find(e=>e.id===q.contact)?.title+' or the Oakhaven board.':'Evidence found; choose its fate at the site or contact.'):q.hint}</p><div class="flex flex-wrap gap-2 mt-2"><button onclick="openQuestDetail('${q.id}')" class="nav-btn px-3 py-1.5 rounded text-xs">${c?'Read outcome':stage==='unstarted'?'Read lead':'View quest'}</button>${active?`<button onclick="trackQuest('${q.id}')" class="nav-btn px-3 py-1.5 rounded text-xs">${tracked?'Untrack':'Track'}</button>`:''}</div></section>`;
   }).join('');
-  return `<div class="flex flex-col gap-3"><div class="glass-panel p-3 rounded-lg border border-indigo-400/30"><div class="flex justify-between text-sm"><b class="font-display text-indigo-200">Quest journal</b><span class="text-zinc-300">${completed}/${QUESTS.filter(q=>questInCampaign(q)).length} completed</span></div><p class="text-xs text-zinc-300 mt-1">Optional discoveries · ${questTruth()} truth records</p><div class="grid grid-cols-3 gap-2 mt-3 text-center">${Object.entries(standing).map(([k,v])=>`<div><b class="text-sm ${v<0?'text-rose-300':'text-emerald-300'}">${v>=0?'+':''}${v}</b><p class="text-[10px] text-zinc-400">${QUEST_FACTIONS[k]}</p></div>`).join('')}</div></div>${crownArcHTML()}${cards}<p class="text-xs text-zinc-500">Guild standing discounts inn stays; Lantern Trader standing discounts dungeon merchants. Tracked objectives glow pale gold on explored maps. More leads emerge as you descend.</p></div>`;
+  return `<div class="flex flex-col gap-3"><div class="glass-panel p-3 rounded-lg border border-indigo-400/30"><div class="flex justify-between text-sm"><b class="font-display text-indigo-200">Quest journal</b><span class="text-zinc-300">${completed}/${QUESTS.filter(q=>questInCampaign(q)).length} completed</span></div><p class="text-xs text-zinc-300 mt-1">Optional discoveries · ${questTruth()} truth records</p><div class="grid grid-cols-3 gap-2 mt-3 text-center">${Object.entries(standing).map(([k,v])=>`<div><b class="text-sm ${v<0?'text-rose-300':'text-emerald-300'}">${v>=0?'+':''}${v}</b><p class="text-[10px] text-zinc-400">${QUEST_FACTIONS[k]}</p></div>`).join('')}</div></div><button onclick="openStoryJournal()" class="gold-btn rounded px-4 py-3 text-left"><b>Living stories</b><span class="block text-xs">Faction investigations and companion stories</span></button>${crownArcHTML()}${cards}<p class="text-xs text-zinc-500">Guild standing affects inn prices; Lantern Trader standing affects traveling merchant prices; Keeper standing affects Temple blessings. Tracked objectives glow pale gold on explored maps. More leads emerge as you descend.</p></div>`;
 }
 function openQuestJournal(){
   if(!questCanAct())return;

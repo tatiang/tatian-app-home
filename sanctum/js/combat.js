@@ -1036,7 +1036,7 @@ function showEndScreen(win) {
   const el = document.getElementById('end-screen');
   document.getElementById('end-title').textContent = win ? (deep?'The Buried Memories Freed!':'Sanctum Cleansed!') : 'Party Fallen';
   document.getElementById('end-desc').textContent = win
-    ? (deep?(campaignId()==='archive'?'The Archive of Lost Names finally reveals the forgotten citizens. '+(questOutcome('archive_last_vow')?.story||'The expedition has ended.'):questEpilogue())+(explorationDone('deep_choice')?' The Memory Prism records the forgotten citizens.': ' The glass fragments scatter, their memories free but unrecorded.')+(state.living.resolved['fixed:copper_return']==='Supplies shared'?' The Copper Company carries the surviving records home.':' The party returns alone, bearing the archive’s secrets.')+crownEpilogue():questEpilogue())
+    ? (deep?(campaignId()==='archive'?'The Archive of Lost Names finally reveals the forgotten citizens. '+(questOutcome('archive_last_vow')?.story||'The expedition has ended.'):questEpilogue())+(explorationDone('deep_choice')?' The Memory Prism records the forgotten citizens.': ' The glass fragments scatter, their memories free but unrecorded.')+(state.living.resolved['fixed:copper_return']==='Supplies shared'?' The Copper Company carries the surviving records home.':' The party returns alone, bearing the archive’s secrets.')+crownEpilogue():questEpilogue())+storyEpilogue()
     : 'Your party perished in the dark corridors beneath the keep. Gather your courage and descend once more.';
   el.classList.remove('hidden');
 }

@@ -1,6 +1,6 @@
 # Sanctum of the Fallen Crown — roadmap
 
-Last updated: 2026-12-29 • Current release: v3.5.1
+Last updated: 2026-12-30 • Current release: v3.6.0
 
 ## Design direction
 
@@ -45,7 +45,7 @@ Build an original, replayable party-based dungeon RPG with the deliberate explor
 | 3.4.1 | Implemented (balance playtest pending) | Build guidance, expanded non-repeating name pool, weapon-specific creation attribute scaling |
 | 3.5 | Implemented (balance playtest pending) | Live enemy intentions, three-phase guardians, combinations, formations, parley, tactical gear and eight companion profiles |
 | 3.5.1 | Implemented | Premium permanent forge charms, complete spell catalogue and trap guidance |
-| 3.6 | Planned | Reactive story, NPCs, faction consequences, companion quests |
+| 3.6 | Implemented (campaign playtest pending) | Reactive story, NPCs, faction consequences, companion quests |
 | 3.7 | Planned | Exploration depth, environmental storytelling, meaningful secrets and town services |
 | 3.8 | Planned | Campaign-wide visual/audio rollout, original assets and content more varied by floor |
 | 3.9 | Planned | Full-campaign balance, accessibility, UX, QA and performance optimization |
@@ -311,11 +311,11 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 - Delivered: actionable intents, three guardian phases at 70% and 35% HP (overflow seal per hit), reinforcements and interruptible charge, frost/lightning and burn/frost combinations, goblin tribute, role-sensitive gear scoring, three situational items and four new recruits with signature abilities and biographies.
 - Outstanding: full campaign and difficulty/class balance, deeper spell specialization, unique individual background selection and companion narrative branches.
 
-### 3.6 — narrative and living world (next)
-- Branching quests with consequences that persist across floors, faction allegiances, reactive contacts, multi-stage companion stories, contextual lore, and alternative resolutions. Design an original narrative bible and quest-state validation before major authoring.
-- Build a readable journal and optional clues without quest arrows or automatic routes.
+### 3.6 — narrative and living world (implemented)
+- Delivered three faction investigations, eight personal companion stories, two conditional cooperative outcomes, two field-testimony locations per arc per campaign, signed faction service-price effects, reactive NPCs, journal filters, story debriefs and campaign review outcomes. See NARRATIVE.md for the narrative bible and state invariants.
+- No waypoints, automatic routes, mandatory quests or generic movement XP. Full expedition narrative pacing and economy playtest pending.
 
-### 3.7 — exploration, secrets and town economy
+### 3.7 — exploration, secrets and town economy (next)
 - Purposeful dungeon areas with distinct architecture, puzzle mechanisms, optional secret rooms, unique landmarks, hidden lore, changing events and dangerous expeditions. Avoid dead-end soft locks; preserve discoverable gates and recall costs.
 - More meaningful crafting, merchants with depth-sensitive inventories, rare loot identity, limited but useful resources, richer Oakhaven services.
 

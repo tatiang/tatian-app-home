@@ -41,6 +41,7 @@ function drawMinimap(targetCanvas, fullMode = false) {
       const presence=livingAt(state.floor,x,y);
       if(presence){const contactQuest=questContactAt(state.floor,x,y);if(contactQuest?.id===state.quests.tracked){mctx.strokeStyle='#fef08a';mctx.lineWidth=Math.max(1,cell*.10);mctx.strokeRect(x*cell+cell*.12,y*cell+cell*.12,cell*.76,cell*.76);}mctx.fillStyle=['patrol','camp','stranger'].includes(presence.kind)?'#fb7185':presence.kind==='merchant'?'#fbbf24':'#5eead4';mctx.beginPath();mctx.arc((x+.5)*cell,(y+.5)*cell,cell*.30,0,Math.PI*2);mctx.fill();}
       else if(questAt(state.floor,x,y)||questContactAt(state.floor,x,y)){const marker=questAt(state.floor,x,y)||questContactAt(state.floor,x,y);mctx.fillStyle=marker.id===state.quests.tracked?'#fef08a':'#a5b4fc';mctx.beginPath();mctx.moveTo((x+.5)*cell,(y+.14)*cell);mctx.lineTo((x+.86)*cell,(y+.5)*cell);mctx.lineTo((x+.5)*cell,(y+.86)*cell);mctx.lineTo((x+.14)*cell,(y+.5)*cell);mctx.closePath();mctx.fill();}
+      else if(storyAt(state.floor,x,y)){mctx.fillStyle='#a5b4fc';mctx.beginPath();mctx.moveTo((x+.5)*cell,(y+.15)*cell);mctx.lineTo((x+.85)*cell,(y+.5)*cell);mctx.lineTo((x+.5)*cell,(y+.85)*cell);mctx.lineTo((x+.15)*cell,(y+.5)*cell);mctx.closePath();mctx.fill();}
       else if(discovery) {
         mctx.fillStyle='#f0abfc'; mctx.fillRect(x*cell+cell*.32,y*cell+cell*.32,cell*.36,cell*.36);
       } else if (explorationMarker(explorationAt(state.floor,x,y))) {
@@ -173,6 +174,7 @@ function moveStep(fwd, strafe) {
   }
   const quest=questAt(state.floor,state.x,state.y)||questContactAt(state.floor,state.x,state.y);
   if(quest){showMessage(quest.title+' — investigate with SPACE.',2800);updateHUD();saveGame(false);return;}
+  const story=storyAt(state.floor,state.x,state.y);if(story){showMessage(story.site.title+' — investigate with SPACE.',3200);updateHUD();saveGame(false);return;}
   // Escalating encounter pressure leaves breathing room after each fight.
   const {min,max}=encounterWindow();
   const pressure=encounterPressure();
@@ -207,6 +209,7 @@ function updateContextPrompt() {
   const front = getFrontTile();
   if (livingHere()) { txt.textContent=livingHere().kind==='merchant'?'Trade':'Encounter';wrap.classList.remove('hidden'); }
   else if (questAt(state.floor,state.x,state.y)||questContactAt(state.floor,state.x,state.y)) {txt.textContent='Quest';wrap.classList.remove('hidden');}
+  else if(storyAt(state.floor,state.x,state.y)){txt.textContent='Investigate testimony';wrap.classList.remove('hidden');}
   else if (currentEvent()) { txt.textContent='Investigate'; wrap.classList.remove('hidden'); }
   else if(explorationTarget()){txt.textContent=explorationTarget().kind==='secret'?'Inspect Wall':explorationTarget().title;wrap.classList.remove('hidden');}
   else if (here === 5 && !state.openedChests[`${state.floor}:${state.x},${state.y}`]) { txt.textContent = 'Open Chest'; wrap.classList.remove('hidden'); }
@@ -224,6 +227,7 @@ function interact() {
   if (livingHere()) {openLivingEncounter();return;}
   const quest=questAt(state.floor,state.x,state.y);if(quest){openQuestSite(quest);return;}
   const lead=questContactAt(state.floor,state.x,state.y);if(lead){activateQuest(lead.id);openQuestDetail(lead.id);return;}
+  if (storyAt(state.floor,state.x,state.y)){openStoryAt();return;}
   if (currentEvent()) {openExpeditionEvent();return;}
   const feature=explorationTarget();if(feature){openExplorationSite(feature);return;}
   const floor = FLOORS[state.floor];

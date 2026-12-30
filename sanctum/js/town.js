@@ -297,7 +297,7 @@ function renderTownBody() {
       </button>
     </div><div class="grid md:grid-cols-2 gap-3 mt-4">${rumorHTML()}${contractsHTML()}</div>`;
   } else if (townTab === 'temple') {
-    const blessCost = 50;
+    const blessCost = templeBlessCost();
     const revCost = 40;
     const fallen = state.party.filter(h => h.hp <= 0);
     body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -355,6 +355,7 @@ function renderTownBody() {
   } else if (townTab === 'guild') {
     body.innerHTML = renderPromotionOptions(false)+challengeHTML();
   }
+  const reaction=storyTownReaction(townTab);if(reaction)body.insertAdjacentHTML("afterbegin",reaction);
 }
 
 function renderPromotionOptions(inModal,selectedIndex=null) {
@@ -380,7 +381,7 @@ function renderPromotionOptions(inModal,selectedIndex=null) {
     </div>`;
 }
 
-function innCost(){return Math.round((35+Math.max(0,state.floor-1)*7)*(state.difficulty==="story"?.8:state.difficulty==="veteran"?1.15:1)*(1-Math.min(.20,Math.max(0,questStanding().guild)*.05)));}
+function innCost(){return Math.round((35+Math.max(0,state.floor-1)*7)*(state.difficulty==="story"?.8:state.difficulty==="veteran"?1.15:1)*(1-standingModifier(questStanding().guild,.20)));}
 function townRest(cost) {
   if (!townAction("inn")||cost!==innCost()||state.gold < cost) return;
   state.gold -= cost;state.expedition.rests++;state.stepsSinceBattle=0;
@@ -394,8 +395,9 @@ function townRest(cost) {
   showMessage('The party wakes fully restored!');
 }
 
+function templeBlessCost(){return Math.round(50*(1-standingModifier(questStanding().keepers,.20)));}
 function townBless(cost) {
-  if (state.gold < cost || state.blessed) return;
+  if (!townAction("temple")||cost!==templeBlessCost()||state.gold < cost || state.blessed) return;
   state.gold -= cost;
   state.blessed = true;
   playSfx('heal');

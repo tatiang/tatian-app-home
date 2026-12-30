@@ -1081,3 +1081,33 @@ console.log('PASS: full class spell catalogue including known, unlearned, level 
 g.startNewGame();Object.assign(g.state,{floor:3,x:2,y:2,dir:2});g.state.party[1].hp=0;const trap351=v351.explorationAt(3,2,3);v351.observeExploration();assert(!v351.explorationKnown(trap351));g.state.party[1]=g.createDraftHero({role:'Ranger',name:'Scout',row:'back',bonus:{str:0,dex:0,int:0,vit:0,spd:0}},1);v351.observeExploration();assert(v351.explorationKnown(trap351));g.interact();assert(elements.get('modal-body').innerHTML.includes('Disarm the trap'));g.closeModal();
 g.startNewGame();Object.assign(g.state,{floor:3,x:2,y:1,dir:2});g.state.party[1].hp=0;g.state.party[0].equip.accessory='truth_lantern';v351.observeExploration();assert(v351.explorationKnown(trap351));
 console.log('PASS: conscious Ranger detects and can disarm traps; no passive detection without scout; Lantern of Truth detects at two tiles.');
+
+// v3.6 living stories: verify authored coordinates, actual interactions and save-state branches.
+const v36=vm.runInContext('({STORY_LIST,STORY_BY_ID,storySites,storyReserved,storyEntry,storyAt,storyBegin,storyInvestigate,openStoryDetail,storyResolve,storyOutcome,storyChoiceUnlocked,storyStanding,storyReaction,storyEpilogue,openStoryJournal,normalizeStory,templeBlessCost,innCost,recruitHero,swapCompanion,BASE_DUNGEON_GRIDS})',sand);
+g.startNewGame();
+const pos36=new Set();
+for(const campaign of ['sanctum','archive'])for(const a of v36.STORY_LIST){
+  const sites=v36.storySites(a,{...g.state,campaign});
+  for(const p of sites){const k=[p.f,p.x,p.y].join(':');assert(!pos36.has(k),k);pos36.add(k);assert.equal(v36.BASE_DUNGEON_GRIDS[p.f][p.y][p.x],0,a.id+' '+k);assert(reachable(p.f).has(p.x+','+p.y),a.id+' unreachable '+k);assert(v36.storyReserved(p.f,p.x,p.y));assert(!g.livingTile(p.f,p.x,p.y));}
+  for(const c of a.choices)if(c.loot)assert(g.items[c.loot],a.id+' invalid loot '+c.loot);
+}
+assert.equal(pos36.size,44);console.log('PASS: 44 distinct reachable floor sites across both campaigns and valid authored rewards.');
+function begin36(id){g.closeModal();g.openTownHub('quests');assert(v36.openStoryJournal());assert(v36.openStoryDetail(id));assert(v36.storyBegin(id));}
+function field36(id,index){g.closeModal();g.descendFromTown();const p=v36.storySites(v36.STORY_BY_ID[id])[index];Object.assign(g.state,{floor:p.f,x:p.x,y:p.y});g.state.quests.deepest=Math.max(g.state.quests.deepest||0,p.f);g.interact();assert.equal(elements.get('modal-title').textContent,v36.STORY_BY_ID[id].title);assert(v36.storyInvestigate(id));assert(!v36.storyInvestigate(id));}
+function ready36(id){g.closeModal();g.openTownHub('quests');assert(v36.openStoryDetail(id));}
+function finish36(id,choice){ready36(id);assert(v36.storyResolve(id,choice));g.closeModal();}
+assert(!v36.storyBegin('watch'));begin36('watch');assert(!v36.storyInvestigate('watch'));field36('watch',0);const experience36=g.state.party.map(h=>h.xp);field36('watch',1);assert.deepEqual(g.state.party.map(h=>h.xp),experience36);
+g.closeModal();g.saveNamedGame('Living story fork');const fork36=g.readNamedSaves().find(x=>x.name==='Living story fork');ready36('watch');const gold36=g.state.gold;confirmAnswer=false;assert(!v36.storyResolve('watch','publish'));assert.equal(g.state.gold,gold36);confirmAnswer=true;assert(v36.storyResolve('watch','publish'));assert.equal(g.state.gold,gold36+40);assert(!v36.storyResolve('watch','publish'));assert.equal(v36.storyStanding().guild,2);assert(v36.storyReaction({kind:'rivals'}).includes('watch was cleared'));assert(v36.storyChoiceUnlocked(v36.STORY_BY_ID.flame.choices.find(c=>c.id==='relief')));g.closeModal();
+begin36('flame');field36('flame',0);field36('flame',1);finish36('flame','relief');assert(v36.storyChoiceUnlocked(v36.STORY_BY_ID.roll.choices.find(c=>c.id==='assembly')));
+begin36('roll');field36('roll',0);field36('roll',1);finish36('roll','assembly');assert(v36.storyEpilogue().includes('3 living stories'));assert(v36.templeBlessCost()<50);
+g.saveNamedGame('Living stories completed');const complete36=g.readNamedSaves().find(x=>x.name==='Living stories completed');assert(g.restoreNamedGame(fork36.id));assert.equal(v36.storyEntry('watch').stage,2);finish36('watch','sell');assert.equal(v36.storyStanding().guild,-1);assert(!v36.storyChoiceUnlocked(v36.STORY_BY_ID.flame.choices.find(c=>c.id==='relief')));
+begin36('flame');field36('flame',0);field36('flame',1);ready36('flame');const before36=g.state.gold;assert(!v36.storyResolve('flame','relief'));assert.equal(g.state.gold,before36);assert(v36.storyResolve('flame','auction'));g.closeModal();assert(g.restoreNamedGame(complete36.id));assert.equal(v36.storyOutcome('roll').id,'assembly');assert.equal(v36.storyOutcome('watch').id,'publish');g.closeModal();
+console.log('PASS: actual investigations, no exploration XP, immutable choices, cancellation, conditional cooperative outcomes, faction prices/reactions, epilogue and named-save isolation.');
+g.startNewGame();g.state.floor=2;g.state.gold=10000;g.state.living.resolved['fixed:prisoner']='Keeper freed';g.openTownHub('roster');
+for(const a of v36.STORY_LIST.filter(a=>a.companion)){
+  g.closeModal();g.openTownHub('roster');assert(v36.recruitHero(a.companion),a.id);g.closeModal();begin36(a.id);let p=v36.storySites(a)[0];assert(!v36.storyAt(p.f,p.x,p.y));g.closeModal();g.openTownHub('roster');assert(v36.swapCompanion(g.state.town.reserve.findIndex(h=>h.id===a.companion),0));const h=g.state.party[0],hp=h.hp;h.hp=0;assert(!v36.storyAt(p.f,p.x,p.y));h.hp=hp;assert(v36.storyAt(p.f,p.x,p.y));field36(a.id,0);field36(a.id,1);finish36(a.id,a.choices[0].id);assert.equal(v36.storyEntry(a.id).stage,3);
+}
+assert.equal(g.state.party.length,4);assert.equal(v36.STORY_LIST.filter(a=>a.companion&&v36.storyOutcome(a.id)).length,8);
+const legacy36=g.snapshotGame();delete legacy36.story;v36.normalizeStory(legacy36);assert.equal(Object.keys(legacy36.story.entries).length,0);legacy36.story={entries:{watch:{stage:3,outcome:'invalid'},bren:{stage:99},flame:{stage:1}}};v36.normalizeStory(legacy36);assert.equal(Object.keys(legacy36.story.entries).join(','),'flame');
+console.log('PASS: all eight companion branches, reserve and unconscious restrictions, active party intact, and optional-field legacy/malformed migration.');
+assert(g.startNewGame('archive'));begin36('watch');field36('watch',0);assert.equal(g.state.floor,6);field36('watch',1);assert.equal(g.state.floor,7);finish36('watch','publish');assert.equal(v36.storyOutcome('watch').id,'publish');console.log('PASS: standalone Archive investigation spans accessible Levels 7–8.');
