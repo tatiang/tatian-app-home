@@ -658,6 +658,7 @@ function createInitialState() {
 
 function getHeroStats(hero,includeBlessing=true) {
   const s = { ...hero.base, maxHp: hero.maxHp, maxMp: hero.maxMp };
+  s.atk=Math.max(1,s.atk+weaponCreationAttackDelta(hero));
   // Apply equipment bonuses
   ['weapon', 'armor', 'offhand', 'accessory'].forEach(slot => {
     const itemId = hero.equip[slot];

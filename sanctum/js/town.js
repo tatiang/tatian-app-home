@@ -4,7 +4,45 @@
    ============================================================================ */
 let charDraft = [];
 let townTab = 'inn';
-const RANDOM_NAMES = ['Alaric','Brynna','Caelum','Daria','Eldon','Freya','Garrick','Helena','Isolde','Jareth','Kaelen','Lysa','Marek','Nadia','Orin','Petra','Rowan','Sable','Theron','Vesper'];
+// Shuffle bag: all names are used before any repeat, excluding current party names.
+const RANDOM_NAMES = [...new Set(('Alaric Brynna Caelum Daria Eldon Freya Garrick Helena Isolde Jareth Kaelen Lysa Marek Nadia Orin Petra Rowan Sable Theron Vesper Aelwyn Aderyn Aerin Althea Amara Ansel Arden Arlen Asha Ashren Astor Audra Bastian Bellan Bereth Briar Brinna Cade Calan Calla Caspian Cerys Cian Corin Dain Daven Delia Deryn Dorian Draven Eamon Eira Elara Elian Elowen Ember Emrys Eren Eska Evren Fenna Finnian Fiora Galen Garan Gwendra Halden Harlan Hester Idris Ilara Iona Ivar Jora Joren Kaia Kestrel Kiran Kora Kyran Lark Leander Leora Liora Lucan Lyanna Maelin Maren Merek Mira Mirren Neris Nessa Niall Niven Nyra Odelia Oren Oriana Osric Perren Rael Raina Riven Roran Runa Rylan Saela Selene Soren Sylva Talan Talia Tamsin Taran Teagan Thalia Toren Tristan Una Valen Vanya Verin Viola Wren Yara Ysra Zarek Zephyr Zora Aven Aster Aurel Belen Cadra Celandine Clove Dalen Dovrin Edrin Elsin Evara Fern Farren Haldra Ilyen Jessa Lumen Mavin Myra Noren Olen Phaedra Quill Rhoswen Safira Saran Seren Sivra Tanwen Tovin Valora Veyra Wynna Ysol Vireo Ambrin Berian Caris Dariel Elrik Fiala Gethin Halia Isran Jorin Keira Lorin Melian Nerys Othran Perrin Rielle Salen Talin Ulric Vaela Verran Wyn Sarya Thorne Alden Brielle Cedric Denna Eleri Faelan Gilda Hiran Isen Jolene Kellan Liora Meriel Noemi Olwen Rian Siona Tavra Ulden Varis Willa Zerin').split(' '))];
+let draftNameBag=[];
+function nextDraftName(){
+ const current=new Set(charDraft.map(h=>h.name.toLowerCase()));
+ let i=draftNameBag.findIndex(n=>!current.has(n.toLowerCase()));
+ if(i<0){
+  draftNameBag=[...RANDOM_NAMES];
+  for(let k=draftNameBag.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[draftNameBag[k],draftNameBag[j]]=[draftNameBag[j],draftNameBag[k]];}
+  i=draftNameBag.findIndex(n=>!current.has(n.toLowerCase()));
+ }
+ return draftNameBag.splice(i,1)[0];
+}
+const DRAFT_GUIDE={
+ Fighter:{role:'Heavy melee and durable frontline defense.',row:'front',primary:['str','vit'],secondary:['dex'],weights:['str','vit','str','vit','dex']},
+ Rogue:{role:'Quick dagger attacks, critical hits, evasion and disruption.',row:'front',primary:['dex'],secondary:['spd','vit'],weights:['dex','dex','spd','dex','vit']},
+ Cleric:{role:'Healing, divine magic and protection; INT powers both damage and recovery.',row:'back',primary:['int'],secondary:['vit','spd'],weights:['int','int','vit','int','spd']},
+ Mage:{role:'Elemental spells, area damage and control; INT also scales staff attacks.',row:'back',primary:['int'],secondary:['spd','vit'],weights:['int','int','spd','int','vit']},
+ Ranger:{role:'Ranged precision and scouting. Mark Prey makes the next two damaging actions hit harder.',row:'back',primary:['dex'],secondary:['spd','int'],weights:['dex','dex','spd','dex','int']},
+ Warden:{role:'Protective frontline tank. Guard and ward allies against physical and magical attacks.',row:'front',primary:['vit','int'],secondary:['str'],weights:['vit','int','vit','int','str']},
+ Duelist:{role:'Quick rapier strikes, evasion and interrupts; both STR and DEX power the rapier.',row:'front',primary:['str','dex'],secondary:['spd'],weights:['dex','str','dex','str','spd']},
+ Shaman:{role:'Spirit healing, radiant damage, lightning and magical support.',row:'back',primary:['int'],secondary:['spd','vit'],weights:['int','int','spd','int','vit']}
+};
+const DRAFT_STAT_NAMES={str:'Strength',dex:'Dexterity',int:'Intelligence',vit:'Vitality',spd:'Speed'};
+function draftStatBenefit(role,key){
+ const weight=weaponScaling(CLASS_TEMPLATES[role].equip.weapon)[key]||0;
+ return [weight?'+'+weight+' ATK':'',...({str:[],dex:['+2% CRIT','+2% EVA'],int:['+2 MAG','+1 RES','+6 MP'],vit:['+10 HP','+1 DEF'],spd:['+2 SPD']}[key])].filter(Boolean).join(' · ')||'No ATK gain with this weapon';
+}
+function suggestedDraftAllocation(d){
+ const result={str:0,dex:0,int:0,vit:0,spd:0},weights=DRAFT_GUIDE[d.role].weights;
+ for(let i=0;i<d.rolledMax;i++)result[weights[i%weights.length]]++;
+ return result;
+}
+function applyDraftSuggestion(idx){
+ const d=charDraft[idx];if(!d)return;
+ d.bonus=suggestedDraftAllocation(d);d.pts=0;renderCharCreate();
+}
+function randomizeDraftName(idx){if(!charDraft[idx])return;charDraft[idx].name=nextDraftName();renderCharCreate();}
+
 
 function openCharCreate(fromPicker=false) {
   draftCampaign=fromPicker?selectedCampaign:'sanctum';draftPreserve=fromPicker;if(!campaignUnlocked(draftCampaign))return false;
@@ -15,7 +53,7 @@ function openCharCreate(fromPicker=false) {
     { name: 'Aldric', role: 'Mage', row: 'back', pts: 4, rolledMax: 4, bonus: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 }, randBase: { str: 0, dex: 0, int: 0, vit: 0, spd: 0 } },
   ];
   // Give each character an initial random roll right away
-  charDraft.forEach((_, i) => rollBonusPoints(i, true));
+  charDraft.forEach((h, i) => {h.name=nextDraftName();rollBonusPoints(i, true);});
   document.getElementById('title-screen').classList.add('hidden');
   document.getElementById('char-create-screen').classList.remove('hidden');
   renderCharCreate();
@@ -52,8 +90,7 @@ function closeCharCreate() {
 }
 
 function randomizePartyNames() {
-  const pool = [...RANDOM_NAMES].sort(() => Math.random() - 0.5);
-  charDraft.forEach((h, i) => { h.name = pool[i % pool.length]; });
+  charDraft.forEach(h => {h.name=nextDraftName();});
   renderCharCreate();
 }
 
@@ -71,6 +108,7 @@ function createDraftHero(d,i) {
       id: `hero_${i}`,
       name: (d.name || d.role).trim(),
       role: d.role,
+      creationMods: {...b},
       portrait: portraitIndex(d),
       promo: null,
       sp: 1,
@@ -100,7 +138,7 @@ function renderCharCreate() {
   const grid = document.getElementById('char-create-grid');
   grid.innerHTML = charDraft.map((d, idx) => {
     const tpl = CLASS_TEMPLATES[d.role];
-    const statKeys = ['str','dex','int','vit','spd'];
+    const statKeys = ['str','dex','int','vit','spd'],guide=DRAFT_GUIDE[d.role],suggested=suggestedDraftAllocation(d);
     const preview=getHeroStats(createDraftHero(d,idx),false);
     // Class baseline primary stats for displaying actual Wizardry-style numbers
     const classBase=Object.fromEntries(statKeys.map((k,i)=>[k,CLASS_PRIMARY[d.role][i]]));
@@ -108,6 +146,7 @@ function renderCharCreate() {
       <div class="flex items-center justify-between gap-2">
         <button class="portrait-picker" onclick="cycleDraftPortrait(${idx})" title="Change portrait" aria-label="Change portrait">${portraitHTML(d,"portrait-draft")}<span>↻</span></button>
         <input type="text" value="${escapeSaveText(d.name)}" aria-label="Hero ${idx+1} name" maxlength="14" oninput="charDraft[${idx}].name=this.value" class="draft-name min-w-0 flex-1 bg-black/50 border border-amber-500/30 rounded px-2.5 py-1 text-sm font-display font-bold text-amber-200 focus:outline-none focus:border-amber-300" />
+        <button onclick="randomizeDraftName(${idx})" class="nav-btn draft-name-roll" title="Randomize this name" aria-label="Randomize hero ${idx+1} name">🎲</button>
         <button onclick="charDraft[${idx}].row=charDraft[${idx}].row==='front'?'back':'front';renderCharCreate()" class="nav-btn px-2 py-1 rounded text-[10px] font-bold uppercase">${d.row} Row</button>
       </div>
       <div class="flex flex-wrap gap-1.5">
@@ -115,8 +154,9 @@ function renderCharCreate() {
           <button onclick="charDraft[${idx}].role='${cls}';delete charDraft[${idx}].portrait;renderCharCreate()" class="px-2.5 py-1 rounded text-xs font-bold border ${d.role === cls ? 'bg-amber-900/55 border-amber-300 text-amber-100' : 'bg-black/45 border-white/10 text-zinc-400'}">${CLASS_TEMPLATES[cls].icon} ${cls}</button>
         `).join('')}
       </div>
+      <div class="draft-guidance"><div><b>${tpl.role}</b><button class="draft-row-hint" onclick="charDraft[${idx}].row='${guide.row}';renderCharCreate()" title="Set recommended row">${guide.row==='front'?'Front':'Back'} row recommended${guide.row===d.row?' ✓':' ↔'}</button></div><p>${guide.role}</p><small>${weaponScalingText(ITEMS[tpl.equip.weapon])} · ${ITEMS[tpl.equip.weapon].name}</small></div>
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
-        <span>${tpl.role} • Bonus Points Left: <b class="${(d.rolledMax || 4) >= 10 ? 'text-emerald-300' : 'text-amber-300'}">${d.pts}</b>${(d.rolledMax || 4) >= 10 ? ' <span class="text-emerald-400 font-bold">✦ High Roll!</span>' : ''}</span>
+        <span>Bonus Points Left: <b class="${(d.rolledMax || 4) >= 10 ? 'text-emerald-300' : 'text-amber-300'}">${d.pts}</b>${(d.rolledMax || 4) >= 10 ? ' <span class="text-emerald-400 font-bold">✦ High Roll!</span>' : ''}</span>
         <div class="flex items-center gap-1.5">
           <button onclick="rollBonusPoints(${idx})" class="gold-btn px-2 py-0.5 rounded text-[10px] font-bold">🎲 Roll</button>
           <button onclick="charDraft[${idx}].pts=charDraft[${idx}].rolledMax||4;charDraft[${idx}].bonus={str:0,dex:0,int:0,vit:0,spd:0};renderCharCreate()" class="text-[10px] text-amber-400/80 hover:underline">Reset</button>
@@ -127,17 +167,22 @@ function renderCharCreate() {
           const rb = (d.randBase && d.randBase[k]) || 0;
           const totalMod = rb + d.bonus[k];
           const actualVal = Math.max(1, classBase[k] + totalMod);
+          const priority=guide.primary.includes(k)?'primary':guide.secondary.includes(k)?'secondary':'optional';
           return `
-          <div class="draft-stat bg-black/45 rounded p-1.5 border border-white/10 flex flex-col items-center gap-1">
-            <span title="${{str:"Strength: physical attack",dex:"Dexterity: critical hit and evasion",int:"Intelligence: magic, resistance and mana",vit:"Vitality: health and defense",spd:"Speed: turn order"}[k]}" class="draft-stat-label text-[10px] uppercase text-zinc-400 font-bold">${k}</span>
+          <div class="draft-stat draft-priority-${priority} bg-black/45 rounded p-1.5 border border-white/10 flex flex-col items-center gap-1">
+            <span title="${DRAFT_STAT_NAMES[k]} — ${draftStatBenefit(d.role,k)}" class="draft-stat-label text-[10px] uppercase text-zinc-400 font-bold">${k}</span>
+            <span class="draft-priority-label">${priority}</span>
             <span class="draft-stat-value text-sm font-bold tabular-nums ${d.bonus[k] > 0 ? 'text-amber-300' : rb > 0 ? 'text-emerald-300' : rb < 0 ? 'text-rose-300' : 'text-zinc-100'}">${actualVal}</span>
+            <span class="draft-stat-mod">Roll ${rb>0?'+':''}${rb}${d.bonus[k]?' · +'+d.bonus[k]+' spent':''}</span>
             <div class="flex gap-1">
               <button onclick="modDraftStat(${idx},'${k}',-1)" aria-label="Decrease ${k}" ${d.bonus[k]<=0?"disabled":""} class="draft-adjust w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-bold">-</button>
               <button onclick="modDraftStat(${idx},'${k}',1)" aria-label="Increase ${k}" ${d.pts<=0?"disabled":""} class="draft-adjust w-5 h-5 rounded bg-amber-800/80 hover:bg-amber-700 text-xs font-bold">+</button>
             </div>
+            <span class="draft-stat-benefit">${draftStatBenefit(d.role,k)}</span>
           </div>`;
         }).join('')}
       </div>
+      <div class="draft-suggestion"><span><b>Suggested:</b> ${statKeys.filter(k=>suggested[k]).map(k=>'+'+suggested[k]+' '+k.toUpperCase()).join(' · ')}</span><button class="nav-btn" onclick="applyDraftSuggestion(${idx})" title="Replace the current bonus allocation with the suggested build">Apply suggestion</button></div>
       <div class="draft-preview" aria-label="Starting combat stats">${[['HP',preview.maxHp],['MP',preview.maxMp],['ATK',preview.atk],['DEF',preview.def],['MAG',preview.mag],['RES',preview.res],['SPD',preview.spd],['CRIT',preview.crit+'%'],['EVA',preview.eva+'%']].map(([label,n])=>`<div><span>${label}</span><b>${n}</b></div>`).join('')}</div>
     </div>`;
   }).join('');

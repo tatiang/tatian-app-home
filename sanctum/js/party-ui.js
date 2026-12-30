@@ -195,6 +195,7 @@ function openModal(type) {
           <div class="font-semibold ${it ? 'rarity-' + it.rarity : 'text-zinc-600'} truncate">${it ? it.name : '— Empty —'}</div><div class="equipped-rarity-line">${itemRarityHTML(it)}</div>
           ${eqStats ? `<div class="text-[10px] text-amber-300/80">${eqStats}</div>` : ''}
           ${itemTraitText(it)?`<div class="text-xs text-sky-200">${itemTraitText(it)}</div>`:''}
+          ${weaponScalingText(it)?`<div class="text-xs text-sky-200">${weaponScalingText(it)}${!hero.creationMods?' · original character stats retained':''}</div>`:''}
         </div>
         <button onclick="toggleGearPin(${selectedInvHero}, '${slot}')" class="nav-btn px-2 py-1 rounded text-xs" aria-pressed="${!!hero.gearPins?.[slot]}" title="Protect this slot from automatic equipment changes">${hero.gearPins?.[slot]?'Pinned':'Pin'}</button>
         ${it ? `<button onclick="unequipItem(${selectedInvHero}, '${slot}')" class="nav-btn px-2 py-0.5 rounded text-[10px] shrink-0">Unequip</button>` : ''}
@@ -215,7 +216,7 @@ function openModal(type) {
           return `<div class="flex items-center justify-between gap-2 p-2 rounded bg-black/40 border border-white/10 text-xs">
             <div class="min-w-0">
               <div class="font-semibold rarity-${it.rarity}">${it.name} <span class="text-zinc-400 font-normal">x${entry.qty}</span>${itemLabelsHTML(it)}${it.type==='scroll'?targetBadge(it):''}</div>
-              <div class="text-[10px] text-zinc-400">${it.desc} ${statBadges.join(' • ')}</div>
+              <div class="text-[10px] text-zinc-400">${it.desc} ${statBadges.join(' • ')} ${weaponScalingText(it)}</div>
             </div>
             <div class="shrink-0">
               ${isEquip ? `<button onclick="equipItem(${selectedInvHero}, '${entry.id}')" class="gold-btn px-2.5 py-1 rounded text-[11px] font-bold">Equip</button>` : ''}

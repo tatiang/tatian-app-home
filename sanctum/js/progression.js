@@ -7,16 +7,42 @@ function archetype(icon,role,color,maxHp,maxMp,stats,equip,skills){return {icon,
 Object.assign(CLASS_TEMPLATES,{
  Ranger:archetype('🏹','Ranged marks & scouting','#8bbf78',28,20,[10,6,8,7,13,10,10],{weapon:'ash_bow',armor:'leather_vest',offhand:null,accessory:null},['marked_shot']),
  Warden:archetype('🛡','Defense & protective rites','#70a6a2',34,18,[10,10,7,8,9,5,5],{weapon:'oak_mace',armor:'chainmail',offhand:'wood_shield',accessory:null},['warden_guard']),
- Duelist:archetype('⚔','Precision & dueling','#d17c82',28,16,[12,6,5,6,14,11,11],{weapon:'iron_broadsword',armor:'leather_vest',offhand:null,accessory:null},['riposte_cut']),
+ Duelist:archetype('⚔','Precision & dueling','#d17c82',28,16,[12,6,5,6,14,11,11],{weapon:'silver_rapier',armor:'leather_vest',offhand:null,accessory:null},['riposte_cut']),
  Shaman:archetype('✺','Spirit magic & adaptation','#b3a1df',26,22,[6,6,13,11,11,6,7],{weapon:'ash_staff',armor:'acolyte_robe',offhand:'silver_tome',accessory:null},['spirit_bolt','spirit_mend'])
 });
 Object.assign(ITEMS,{
+ silver_rapier:{id:'silver_rapier',name:'Silversteel Rapier',type:'weapon',rarity:'common',atk:8,spd:1,crit:2,price:75,desc:'A light thrusting blade that rewards strength and dexterity in equal measure.'},
  ash_bow:{id:'ash_bow',name:'Ashwood Bow',type:'weapon',rarity:'common',atk:8,spd:2,crit:3,ranged:true,price:65,desc:'A balanced ranged weapon; normal attacks ignore rear formation and reach from either row.'},
  hunter_bow:{id:'hunter_bow',name:'Hunter’s Longbow',type:'weapon',rarity:'rare',atk:19,spd:3,crit:5,ranged:true,price:210,desc:'Ranged attacks ignore formation and row penalties.'},
  star_bow:{id:'star_bow',name:'Starforged Bow',type:'weapon',rarity:'epic',atk:28,spd:4,crit:8,ranged:true,price:490,desc:'Ranged attacks ignore formation and row penalties.'}
 });
-Object.assign(WEAPON_TYPES,{ash_bow:'pierce',hunter_bow:'pierce',star_bow:'pierce'});
-MERCHANT_STOCK.push('ash_bow','hunter_bow','star_bow');
+Object.assign(WEAPON_TYPES,{silver_rapier:'pierce',ash_bow:'pierce',hunter_bow:'pierce',star_bow:'pierce'});
+MERCHANT_STOCK.push('silver_rapier','ash_bow','hunter_bow','star_bow');
+// v3.4.1: retain innate class attack and level/promotion bonuses. Only the
+// creation modifier is redirected by the equipped weapon; legacy saves without
+// recorded creation modifiers keep their original attack rather than guessing.
+// The effective ATK is shared by combat, auto-fight, equipment and merchant previews.
+const WEAPON_SCALING={twin_daggers:{dex:2},shadow_dirk:{dex:2},sable_stiletto:{dex:2},ash_bow:{dex:2},hunter_bow:{dex:2},star_bow:{dex:2},silver_rapier:{str:1,dex:1},ash_staff:{int:2},frost_staff:{int:2},starfall_staff:{int:2},runeblade:{str:1,int:1},sun_mace:{str:1,int:1},aurora_mace:{str:1,int:1}};
+function weaponScaling(id){return WEAPON_SCALING[ITEMS[id]?.baseId||id]||{str:2};}
+function weaponScalingText(item){if(item?.type!=='weapon')return '';return 'Attack scaling: '+Object.entries(weaponScaling(item.id)).map(([k,v])=>k.toUpperCase()+' ×'+v).join(' + ');}
+function weaponCreationAttackDelta(hero){
+ const m=hero.creationMods;
+ if(!m||!['str','dex','int'].every(k=>Number.isFinite(m[k])))return 0;
+ const baseline=CLASS_TEMPLATES[hero.role].base.atk;
+ const old=Math.max(1,baseline+2*m.str);
+ const next=Math.max(1,baseline+Object.entries(weaponScaling(hero.equip?.weapon)).reduce((sum,[k,v])=>sum+v*m[k],0));
+ return next-old;
+}
+// The bow and rapier catalog was added after the original rune generation pass.
+for(const id of ['silver_rapier','ash_bow','hunter_bow','star_bow']){
+ const base=ITEMS[id];
+ for(const [key,rune] of Object.entries(RUNES)){
+  if(!rune.slots.includes('weapon'))continue;
+  const variant={...base,id:id+'__'+key,baseId:id,rune:key,name:base.name+' · '+rune.name,price:base.price+rune.cost,desc:base.desc+' Enchanted: '+rune.name+'.'};
+  for(const [stat,n] of Object.entries(rune.bonus))variant[stat]=(variant[stat]||0)+n;
+  ITEMS[variant.id]=variant;
+ }
+}
 const PORTRAIT_ROLES=['Fighter','Rogue','Cleric','Mage','Ranger','Warden','Duelist','Shaman'];
 function portraitIndex(h){return Number.isInteger(h?.portrait)&&h.portrait>=0&&h.portrait<8?h.portrait:Math.max(0,PORTRAIT_ROLES.indexOf(h?.role));}
 function portraitHTML(h,extra=''){const i=portraitIndex(h);return '<span role="img" aria-label="'+escapeSaveText(h.name||h.role)+' portrait" class="hero-portrait '+extra+'" style="--portrait-x:'+(i%4*100/3)+'%;--portrait-y:'+Math.floor(i/4)*100+'%;--portrait-color:'+CLASS_TEMPLATES[h.role].color+'">'+CLASS_TEMPLATES[h.role].icon+'</span>';}

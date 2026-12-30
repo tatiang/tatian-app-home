@@ -542,7 +542,7 @@ function treasureContents(s,f,x,y){
   return {gold:authored.gold,items};
 }
 const EQUIP_STATS={atk:'ATK',def:'DEF',mag:'MAG',res:'RES',spd:'SPD',crit:'CRIT',eva:'EVA',hp:'HP',mp:'MP'};
-function itemStatsText(it){return [Object.keys(EQUIP_STATS).filter(k=>it[k]).map(k=>EQUIP_STATS[k]+(it[k]>0?'+':'')+it[k]).join(' · '),itemTraitText(it)].filter(Boolean).join(' · ');}
+function itemStatsText(it){return [Object.keys(EQUIP_STATS).filter(k=>it[k]).map(k=>EQUIP_STATS[k]+(it[k]>0?'+':'')+it[k]).join(' · '),itemTraitText(it),weaponScalingText(it)].filter(Boolean).join(' · ');}
 function treasureRewardHTML(result,xp){
   return `<div class="reward-reveal glass-panel rounded-xl border border-amber-500/35 p-4 flex flex-col gap-3"><div class="flex items-center justify-between gap-3"><b class="font-display text-amber-200 text-lg">Treasure recovered</b><div class="text-amber-200 font-semibold tabular-nums">+${result.gold}G · +${xp} XP</div></div>${result.items.map(e=>{const it=ITEMS[e.id];return `<div class="rounded-lg p-3 bg-black/40 border border-white/10"><div class="flex items-center justify-between gap-2"><b class="rarity-${it.rarity}">${it.name}${e.qty>1?' ×'+e.qty:''}${itemLabelsHTML(it)}</b>${e.bonus?'<span class="text-xs text-amber-300">Bonus find</span>':''}</div><p class="text-xs text-zinc-300 mt-1">${itemStatsText(it)||it.desc}</p>${itemStatsText(it)&&!itemTraitText(it)?`<p class="text-xs text-zinc-400 mt-1">${it.desc}</p>`:''}</div>`;}).join('')}</div>`;
 }

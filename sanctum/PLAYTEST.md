@@ -51,3 +51,7 @@ Use an isolated browser profile or localhost and export a save before trying a m
 ## v3.4 validation
 - 98 regression groups: creation, 24 promotions, finite XP growth, archive starts, graph requirements and portrait saves, marks/initiative/mana, combat input burst guard.
 - Desktop local preview: all eight classes selectable; Ranger creation and graph node inspection verified. Full campaign playthrough, mobile sizing and relative class effectiveness are not yet established.
+
+## v3.4.1 validation
+
+Test class guidance and allocation, 100+ non-repeating generated names, weapon and enchanted-weapon scaling, real combat damage, merchant deltas and persisted creation modifiers. Full campaign balance for DEX builds and magical staff attacks remains a playtest priority. Older saves without creation modifiers keep original stats.

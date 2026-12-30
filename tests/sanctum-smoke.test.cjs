@@ -990,3 +990,27 @@ g.startNewGame();const mage34=g.state.party[3];mage34.skills.push('borrowed_time
 console.log('PASS: marks are consumed on later damaging actions; Borrowed Time advances only unacted allies and restores mana.');
 g.startNewGame();g.closeModal();vm.runInContext("heldExplorationKeys.add('a')",sand);g.startBattle(['troll','goblin']);heroTurn(g.state.party[0]);const guardHP34=g.battle.enemies[0].hp;press311('a');assert.equal(g.battle.mode,'main');press311('a',{repeat:true});assert.equal(g.battle.mode,'main');vm.runInContext('combatKeyQuietUntil=0',sand);press311('a');assert.equal(g.battle.mode,'main');keyListeners.keyup({key:'a'});press311('a');assert.equal(g.battle.mode,'main');vm.runInContext('combatKeyQuietUntil=0',sand);press311('a');assert.equal(g.battle.mode,'target_enemy');assert.equal(g.battle.enemies[0].hp,guardHP34);
 console.log('PASS: encounter entry ignores held, repeated and burst exploration keys until release and quiet period; intentional later attack works.');
+
+// v3.4.1: allocation guides, no-repeat name bag, weapon-dependent ATK and saved builds.
+const v341=vm.runInContext('({DRAFT_GUIDE,RANDOM_NAMES,randomizePartyNames,randomizeDraftName,applyDraftSuggestion,suggestedDraftAllocation,draftStatBenefit,renderCharCreate,weaponScaling,weaponCreationAttackDelta,autoDamageEstimate,roleGearScore})',sand);
+g.openCharCreate();const names341=new Set(g.draft.map(d=>d.name));assert(v341.RANDOM_NAMES.length>=150);assert.equal(new Set(v341.RANDOM_NAMES).size,v341.RANDOM_NAMES.length);
+for(let i=0;i<25;i++){v341.randomizePartyNames();assert.equal(new Set(g.draft.map(d=>d.name)).size,4);for(const d of g.draft){assert(!names341.has(d.name));names341.add(d.name);}}
+const retained341=g.draft.slice(1).map(d=>d.name);v341.randomizeDraftName(0);assert(!names341.has(g.draft[0].name));assert.deepEqual(JSON.parse(JSON.stringify(g.draft.slice(1).map(d=>d.name))),JSON.parse(JSON.stringify(retained341)));
+for(const role of allClasses){const d=g.draft[0];d.role=role;d.rolledMax=9;d.pts=9;v341.applyDraftSuggestion(0);assert.equal(d.pts,0);assert.equal(Object.values(d.bonus).reduce((a,b)=>a+b,0),9);assert(v341.DRAFT_GUIDE[role].primary.every(k=>d.bonus[k]>0));const markup=elements.get('char-create-grid').innerHTML;assert(markup.includes('Apply suggestion'));assert(markup.includes('draft-priority-primary'));assert(markup.includes('row recommended'));assert(markup.includes('Attack scaling:'));}
+console.log('PASS: 150+ unique names, no duplicate party names or repeats over 100 random draws, individual rename, and all eight class allocation guides.');
+const build341=(role,weapon,mods={})=>{const h=g.createDraftHero({name:'Scaling',role,row:'back',bonus:{str:0,dex:0,int:0,vit:0,spd:0,...mods}},0);if(weapon)h.equip.weapon=weapon;return h;};
+const attack341=h=>g.getHeroStats(h,false).atk;
+for(const [role,weapon,attr,delta] of [['Fighter','steel_claymore','str',2],['Ranger','ash_bow','dex',2],['Rogue','twin_daggers','dex',2],['Duelist','silver_rapier','dex',1],['Duelist','silver_rapier','str',1],['Mage','ash_staff','int',2],['Fighter','runeblade','int',1]]){
+ const basic=build341(role,weapon),boosted=build341(role,weapon,{[attr]:3});assert.equal(attack341(boosted)-attack341(basic),3*delta);
+ assert(v341.draftStatBenefit(role,attr).includes('+'+delta+' ATK')||weapon==='runeblade');
+}
+const strength341=build341('Ranger','ash_bow',{str:4}),dex341=build341('Ranger','ash_bow',{dex:4});
+assert.equal(attack341(dex341)-attack341(strength341),8);
+const baseAtk341=attack341(dex341);dex341.equip.weapon='ash_bow__keen';assert.equal(attack341(dex341),baseAtk341+3);assert.equal(v341.weaponScaling('ash_bow__keen').dex,2);
+dex341.equip.weapon='ash_bow';const swapped341=g.merchantGearDelta(dex341,'iron_broadsword');assert.equal(swapped341.find(d=>d.label==='ATK').value,-8);
+const old341=JSON.parse(JSON.stringify(strength341));delete old341.creationMods;assert.equal(v341.weaponCreationAttackDelta(old341),0);
+console.log('PASS: Strength, Dexterity, hybrid and Intelligence weapon scaling, rune inheritance, live merchant comparison, and stable legacy attack.');
+function hit341(h){g.startNewGame();g.state.party[0]=h;g.closeModal();g.startBattle(['troll']);heroTurn(h);const e=g.battle.enemies[0],hp=e.hp;g.cmdAttack();g.selectEnemyTarget(0);return hp-e.hp;}
+assert(hit341(dex341)>hit341(strength341));
+g.startNewGame();g.state.party[0]=dex341;g.saveGame(false);assert.deepEqual(JSON.parse(JSON.stringify(g.readAutosave().party[0].creationMods)),JSON.parse(JSON.stringify(dex341.creationMods)));assert(g.validSnapshot(g.readAutosave()));
+console.log('PASS: Dexterity bow build deals more real combat damage than equivalent Strength build; creation modifiers persist in a valid autosave.');

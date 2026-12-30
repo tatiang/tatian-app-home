@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 29, 2026 — Sanctum of the Fallen Crown 3.4.1
+
+- Class-specific creation guidance, recommended formation, attribute priorities and per-point effects, one-click allocation, roll legend, and a shuffled name pool with individual rerolls.
+- Experimental weapon-aware scaling of creation modifiers: Strength for heavy weapons, Dexterity for bows/daggers, hybrid rapiers/runed blades and Intelligence for staves. New Silversteel Rapier and rune variants; equipment, auto-fight and merchant stats use the same effective ATK. Existing characters without recorded creation modifiers retain original combat stats.
+
 Dec 29, 2026 — Sanctum of the Fallen Crown 3.4.0
 
 - Eight base classes, 24 specializations, three-discipline visual tree with real dependency indicators, focus detail pane and explicit purchases. Selectable original painted portraits.

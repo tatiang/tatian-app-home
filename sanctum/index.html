@@ -147,6 +147,17 @@
     body:has(#char-create-screen:not(.hidden)) footer{display:none}
     .char-create-content{max-width:1420px}
     .draft-card{min-width:0}
+    .draft-legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12px;padding:8px 12px;border:1px solid #a58d5938;border-radius:7px;background:#0c1016}
+    .draft-legend b{color:#e8d4a2}.draft-guidance{background:#0b141a;border:1px solid #49685c80;border-radius:6px;padding:8px 10px;font-size:12px;color:#d6dedb}
+    .draft-guidance>div{display:flex;gap:5px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.draft-guidance b{color:#b9d3bf}.draft-guidance p{margin:4px 0;line-height:1.35}.draft-guidance small{color:#9db6b0;font-size:11px}
+    .draft-row-hint{font-size:11px;padding:3px 6px;border:1px solid #66897880;border-radius:4px;color:#b3dbce}.draft-row-hint:hover{background:#284a3c}
+    .draft-name-roll{border-radius:5px;padding:6px;font-size:15px;flex:none}
+    .draft-stat.draft-priority-primary{border-color:#789b7f!important}.draft-stat.draft-priority-secondary{border-color:#8c7849!important}
+    .draft-priority-label{text-transform:capitalize;font-size:10px;line-height:1.2;color:#9a9ca5}.draft-priority-primary .draft-priority-label{color:#add4b0;font-weight:bold}.draft-priority-secondary .draft-priority-label{color:#d5bc86}
+    .draft-stat-mod{font-size:10px;color:#aaaab1;line-height:1.15}.draft-stat-benefit{font-size:10px;color:#b6c4c3;line-height:1.25;min-height:2.5em;overflow-wrap:anywhere}
+    .draft-suggestion{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:6px 9px;background:#18251e;border:1px solid #567c5f60;border-radius:6px;color:#bddec0;font-size:12px}.draft-suggestion button{padding:5px 8px;border-radius:5px;font-size:11px;white-space:nowrap}
+    @media(min-width:1000px){.draft-guidance{font-size:14px}.draft-guidance small,.draft-row-hint,.draft-priority-label,.draft-stat-benefit,.draft-stat-mod{font-size:12px}.draft-suggestion{font-size:14px}.draft-suggestion button{font-size:12px}}
+    @media(max-width:420px){.draft-stat-benefit,.draft-stat-mod,.draft-priority-label{font-size:9px}.draft-stat-mod{min-height:2.3em}.draft-legend{font-size:11px}}
     .draft-preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-top:5px;border-top:1px solid rgba(200,162,86,.2)}
     .draft-preview>div{display:flex;flex-direction:column;align-items:center;padding:4px;background:#090b10;border-radius:4px}
     .draft-preview span{font-size:10px;color:#a1a1aa}
@@ -352,7 +363,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v3.4.0 • Built Dec 29, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v3.4.1 • Built Dec 29, 2026</span>
       </div>
     </div>
 
@@ -503,6 +514,7 @@
             </div>
           </div>
 
+          <div class="draft-legend" aria-label="Stat color legend"><b>Stat colors:</b><span class="text-emerald-300">Above baseline</span><span class="text-rose-300">Below baseline</span><span class="text-zinc-100">Standard</span><span class="text-amber-300">Bonus spent</span><span class="text-zinc-400">Priority labels show recommended attributes; colors show roll results.</span></div>
           <div id="char-create-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
           <div class="mt-auto pt-3 border-t border-amber-500/30 flex items-center justify-between gap-3">
@@ -631,17 +643,17 @@
     </div>
   </div>
 
-<script src="js/audio.js?v=340"></script>
-<script src="js/data.js?v=340"></script>
-<script src="js/progression.js?v=340"></script>
-<script src="js/state-core.js?v=340"></script>
-<script src="js/state-systems.js?v=340"></script>
-<script src="js/renderer.js?v=340"></script>
-<script src="js/exploration.js?v=340"></script>
-<script src="js/party-ui.js?v=340"></script>
-<script src="js/combat.js?v=340"></script>
-<script src="js/town.js?v=340"></script>
-<script src="js/persistence.js?v=340"></script>
+<script src="js/audio.js?v=341"></script>
+<script src="js/data.js?v=341"></script>
+<script src="js/progression.js?v=341"></script>
+<script src="js/state-core.js?v=341"></script>
+<script src="js/state-systems.js?v=341"></script>
+<script src="js/renderer.js?v=341"></script>
+<script src="js/exploration.js?v=341"></script>
+<script src="js/party-ui.js?v=341"></script>
+<script src="js/combat.js?v=341"></script>
+<script src="js/town.js?v=341"></script>
+<script src="js/persistence.js?v=341"></script>
 
 </body>
 </html>
