@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 31, 2026 — Collection v3.13
+
+- Remove Photo Galleries and iCloud Albums placeholders. Keep Moments of Mindfulness as the Photography portfolio; 30 projects remain.
+
 Dec 31, 2026 — Collection v3.12
 
 - Add Moments of Mindfulness to Photography, linking to the public photography portfolio. The collection now contains 32 projects.
