@@ -264,7 +264,7 @@ function renderSaveManager(message = '') {
         <button onclick="importSaveCode()" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold self-start">Import & restore</button>
       </div>
     </details>
-    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v4.1.0</p></div>
+    <div class="flex justify-between items-center"><button onclick="showCampaignMenu()" class="nav-btn rounded px-3 py-2 text-xs">Campaigns</button><p class="text-right text-[10px] text-zinc-500">v4.1.1</p></div>
   </div>`;
   for(const slot of [...sorted,...(auto?[{id:'autosave',snapshot:auto}]:[])])renderSavedPreview(slot.snapshot,document.getElementById('save-scene-'+slot.id),document.getElementById('save-map-'+slot.id));
   body.scrollTop=0;
@@ -416,11 +416,12 @@ function combatKeyboardAllowed(e,k){
  return true;
 }
 window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();heldExplorationKeys.delete(k);combatBlockedKeys.delete(k);});
-window.addEventListener('blur',()=>{heldExplorationKeys.clear();combatBlockedKeys.clear();combatKeyQuietUntil=Date.now()+350;});
+window.addEventListener('pointerdown',()=>{dungeonTabFocus411=false;},true);
+window.addEventListener('blur',()=>{dungeonTabFocus411=false;heldExplorationKeys.clear();combatBlockedKeys.clear();combatKeyQuietUntil=Date.now()+350;});
 // Keyboard controls
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if(trapModalTab39(e))return;
+  if(k==='tab'){dungeonTabFocus411=canExplore();if(trapModalTab39(e))return;}
   if (!isModalClosed()) {
     if (k === 'escape') { closeModal(); return; }
     // Only the explicit field-item target chooser owns digits 1–4. Do not
@@ -435,7 +436,10 @@ window.addEventListener('keydown', e => {
   if (!state || !document.getElementById('title-screen').classList.contains('hidden')) return;
   if (!document.getElementById('char-create-screen').classList.contains('hidden')) return;
   if (e.ctrlKey||e.metaKey||e.altKey||e.target?.matches?.('input,textarea,select,[contenteditable]')) return;
-  if((k===' '||k==='enter')&&e.target?.matches?.('button:focus-visible,a[href]:focus-visible,summary:focus-visible'))return;
+  const exploring=canExplore();
+  // Native button activation remains available after deliberate Tab navigation,
+  // and on every non-dungeon screen. Stale focus is not gameplay intent.
+  if((k===' '||k==='enter')&&(!exploring||dungeonTabFocus411)&&e.target?.matches?.('button:focus-visible,a[href]:focus-visible,summary:focus-visible'))return;
 
   // Battle keyboard shortcuts. Every command checks the current actor and mode.
   if (battle) {
@@ -466,11 +470,12 @@ window.addEventListener('keydown', e => {
   if (k === 'b') { openModal('bestiary'); return; }
   if (!document.getElementById('town-screen').classList.contains('hidden')) return;
   if (!isModalClosed()) return;
-  if (Date.now() < battleEndGuardUntil) return;
   const action=movementForKey39(k),activate=k===' '||k==='enter';
   if(!action&&!activate)return;
+  dungeonTabFocus411=false;
+  e.preventDefault?.(); // Even while input is throttled, suppress native clicks.
+  if (Date.now() < battleEndGuardUntil) return;
   heldExplorationKeys.add(k);
-  e.preventDefault?.();
   if (keyLock) return;
   keyLock = true;
   setTimeout(() => { keyLock = false; }, 110);

@@ -1,5 +1,10 @@
 # Changelog
 
+Dec 30, 2026 — Sanctum of the Fallen Crown 4.1.1
+
+- Fix Space/Enter dungeon interactions reopening the focused Saved Games button after closing a dialog. Preserve explicit Tab navigation and normal dialog/form keyboard access; prevent native clicks during gameplay input throttling.
+- Regression tests cover the Level 1 chest at (2,18), inscription and real browser focus restoration.
+
 Dec 30, 2026 — Sanctum of the Fallen Crown 4.1.0
 
 - Two connected one-point talent paths for all eight classes (160 nodes total), with distinct techniques, exclusive evolutions, explicit prerequisites and clear learned/available/locked states.

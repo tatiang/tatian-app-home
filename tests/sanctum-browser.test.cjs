@@ -23,6 +23,14 @@ if(!['localhost','127.0.0.1'].includes(new URL(url).hostname))throw Error('Use a
   await page.getByText('Browser integration',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Restore previous autosave',exact:true}).waitFor();
   await page.getByRole('button',{name:'Close dialog',exact:true}).click();
+  // Regression: keyboard dismissal restores :focus-visible to the save button.
+  // Space must still interact with the dungeon return gate, not reopen saves.
+  await page.getByRole('button',{name:'Saved games',exact:true}).click();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Saved games');
+  await page.keyboard.press('Space');
+  await page.getByRole('heading',{name:'Oakhaven — Town Hub'}).waitFor();
+  await page.locator('#town-descend').click();
   // Use a test-only fixture in the isolated browser context to test item target and real turn execution.
   await page.evaluate(()=>{state.party[3].mp=0;addItemToInventory('greater_mana');updateHUD();});
   await page.keyboard.press('i');await page.getByText('Greater Mana Potion',{exact:true}).waitFor();

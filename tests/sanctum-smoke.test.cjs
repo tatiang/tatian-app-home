@@ -1221,5 +1221,25 @@ console.log('PASS: accessible party buttons enable valid ally targeting, never o
 const guide40=vm.runInContext('({openFieldGuide40,FIELD_GUIDE40})',sand);
 g.startNewGame();g.descendFromTown();const stableSnapshot40=()=>{const s=g.snapshotGame();delete s._save.savedAt;return JSON.stringify(s);};const before40=stableSnapshot40();
 for(const e of guide40.FIELD_GUIDE40){guide40.openFieldGuide40(e[0]);assert.equal(elements.get('modal-title').textContent,'Expedition Field Guide');assert(elements.get('modal-body').innerHTML.includes(e[2]));assert.equal(elements.get('modal-body').scrollTop,0);}
-assert.equal(stableSnapshot40(),before40);g.closeModal();g.startBattle(['slime']);const previous40=elements.get('modal-title').textContent;guide40.openFieldGuide40();assert.equal(elements.get('modal-title').textContent,previous40);assert(html.includes('data-startup40 disabled'));assert(html.includes('v4.1.0'));assert(html.includes('js/field-guide.js?v=410'));
+assert.equal(stableSnapshot40(),before40);g.closeModal();g.startBattle(['slime']);const previous40=elements.get('modal-title').textContent;guide40.openFieldGuide40();assert.equal(elements.get('modal-title').textContent,previous40);assert(html.includes('data-startup40 disabled'));assert(html.includes('v4.1.1'));assert(html.includes('js/field-guide.js?v=411'));
 console.log('PASS: five field guide chapters, safe in-game and title access, no save mutation, combat guard and startup gating.');
+
+// v4.1.1 — Restored toolbar focus must not hijack dungeon interaction.
+// Simulate a browser that reports :focus-visible on the previously used save button.
+const staleSave411={matches:selector=>selector.includes('button:focus-visible')};
+function pressGame411(key,target=staleSave411){let prevented=false;press311(key,{target,preventDefault(){prevented=true;}});return prevented;}
+function resetInput411(){vm.runInContext('keyLock=false;battleEndGuardUntil=0',sand);}
+g.startNewGame();g.descendFromTown();g.state.floor=0;g.state.x=2;g.state.y=18;g.state.dir=3;
+assert.equal(g.floors[0].grid[18][2],5);
+g.openModal('save');g.closeModal();resetInput411();
+assert(pressGame411(' '));assert(g.state.openedChests['0:2,18']);assert.equal(elements.get('modal-title').textContent,'Treasure Chest');
+g.closeModal();g.state.x=13;g.state.y=1;g.state.dir=1;g.openModal('save');g.closeModal();resetInput411();
+assert(pressGame411('Enter'));assert.equal(elements.get('modal-title').textContent,'Waterlogged inscription');
+g.closeModal();resetInput411();
+// Deliberate Tab navigation keeps keyboard activation; gameplay then resumes.
+pressGame411('Tab');assert(!pressGame411(' '));assert(vm.runInContext('isModalClosed()',sand));
+assert(pressGame411('d'));assert(!vm.runInContext('dungeonTabFocus411',sand));
+resetInput411();assert(pressGame411(' '));assert.equal(elements.get('modal-title').textContent,'Waterlogged inscription');
+g.closeModal();vm.runInContext('battleEndGuardUntil=Date.now()+10000',sand);assert(pressGame411(' '));assert(vm.runInContext('isModalClosed()',sand));resetInput411();
+g.openModal('save');assert(!pressGame411(' ',{matches:s=>s.includes('input')}));assert.equal(elements.get('modal-title').textContent,'Saved Games');
+g.closeModal();console.log('PASS: Space/Enter interact on chest and inscription after save focus; deliberate Tab, gameplay resumption, guard and form handling preserved.');

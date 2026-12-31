@@ -36,6 +36,10 @@ function applyAccessibility39(){
  if(help)help.textContent=movementKey39('forward')+' / '+movementKey39('back')+' Step · '+movementKey39('left')+' / '+movementKey39('right')+' Turn · '+movementKey39('strafeLeft')+' / '+movementKey39('strafeRight')+' Strafe';
 }
 let previousModalFocus39=null,modalWasOpen39=false;
+// Explicit Tab navigation can activate focused dungeon controls. Merely
+// restoring focus after a dialog or clicking a toolbar button must not
+// override the dungeon's Space/Enter interaction shortcuts.
+let dungeonTabFocus411=false;
 function modalFocusable39(){
  const overlay=document.getElementById('modal-overlay');
  return Array.from(overlay?.querySelectorAll?.('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]')||[]).filter(el=>el.getClientRects?.().length&&el.tabIndex>=0);
@@ -44,6 +48,7 @@ function syncModalFocus39(){
  const overlay=document.getElementById('modal-overlay'),open=!!overlay&&!overlay.classList.contains('hidden');
  if(open===modalWasOpen39)return;
  modalWasOpen39=open;
+ dungeonTabFocus411=false;
  if(open){
   previousModalFocus39=document.activeElement;
   // Inert background blocks pointer, tab and assistive tech navigation behind dialogs.

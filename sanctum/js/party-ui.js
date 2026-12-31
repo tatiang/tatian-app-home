@@ -64,6 +64,7 @@ function isModalClosed() {
 }
 
 function closeModal() {
+  dungeonTabFocus411=false;
   fieldItemChoice=null;
   document.getElementById('modal-overlay').classList.add('hidden');
   if(identificationReview){

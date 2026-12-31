@@ -124,3 +124,6 @@ Both completed Malakor and the optional Archive finale and passed 8 named-save r
 | Adventurer / Expanded / 392 | 16 / 16 / 16 / 15 | 10,309 | All eight floors complete |
 
 The automated controller spends naturally earned points through production rules and uses test-only map knowledge. These runs establish reachability, not fine-grained encounter or talent balance. Human play, Veteran, Iron Oath, mobile-specific tree QA and assistive technology remain pending.
+
+## v4.1.1
+128 historical regression groups and four v4.1 groups pass. New regression exercises the Level 1 chest at (2,18), inscription interaction, stale focus, deliberate Tab activation, resumed gameplay, input guard and save form. Isolated browser verified actual focus restoration to the save button with :focus-visible after Escape, then Space opened Oakhaven rather than the saved-game dialog; no browser errors. Playwright browser test updated; local Playwright package unavailable.

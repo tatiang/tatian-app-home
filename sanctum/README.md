@@ -190,4 +190,6 @@ Latest v3.9.0: browser-local remappable exploration keys, readable text/contrast
 Latest v4.0.0: Expedition Field Guide on the title screen and in Settings, safer startup controls, release checklist and campaign verification. See [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) for remaining human and device QA. Existing save schema remains unchanged.
 
 
-Latest **v4.1.0**: eight original two-path talent trees, one purchase per talent, exclusive technique evolutions, visible prerequisites and free per-hero legacy conversion. See [SKILL-TREES.md](SKILL-TREES.md) for player and maintenance guidance.
+**v4.1.0**: eight original two-path talent trees, one purchase per talent, exclusive technique evolutions, visible prerequisites and free per-hero legacy conversion. See [SKILL-TREES.md](SKILL-TREES.md) for player and maintenance guidance.
+
+Latest **v4.1.1**: dungeon Space/Enter interaction no longer activates a stale focused toolbar button after dismissing a dialog. Deliberate Tab navigation and native form controls remain accessible.
