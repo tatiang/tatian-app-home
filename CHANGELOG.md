@@ -1,5 +1,9 @@
 # Changelog
 
+Dec 31, 2026 — Collection v3.12
+
+- Add Moments of Mindfulness to Photography, linking to the public photography portfolio. The collection now contains 32 projects.
+
 Dec 30, 2026 — Sanctum of the Fallen Crown 4.1.1
 
 - Fix Space/Enter dungeon interactions reopening the focused Saved Games button after closing a dialog. Preserve explicit Tab navigation and normal dialog/form keyboard access; prevent native clicks during gameplay input throttling.
