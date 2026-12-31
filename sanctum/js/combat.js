@@ -211,6 +211,7 @@ function startBattle(enemyIds,isBoss=false,eventId=null,guardianFloor=null,roami
     turnQueue:[],defending:new Set(),wards:{},heroEffects:Object.fromEntries(state.party.map(h=>[h.id,{}])),protectors:{},heroCounters:{},selectedSkill:null,selectedItem:null,relicUses:{},seenSpecies:new Set(),mode:'main',history:[],historyOpen:false,autoFight:false,autoStyle:'tactical',autoGeneration:0,autoPending:null,autoPause:'',opener:roaming&&!isBoss&&!eventId?battleOpener():'normal'
 
   };
+  for(const h of state.party)if(h.hp>0){const ward=perk41(h,'openingWard');if(ward)battle.wards[h.id]=ward+1;if(perk41(h,'openingGuard'))battle.defending.add(h.id);}
   if(challenge?.modifier==="warded")for(const e of battle.enemies)e.magicWard=true;
   // A guardian begins in its defensive stance, and trained deeper roaming
   // protectors enter ready to intercept an attack on their rear support.
@@ -310,7 +311,7 @@ function autoDamageEstimate(hero,sk,enemy){
  const rear=!magic&&enemy.row==='back'&&visibleEnemies().some(e=>e.row==='front')&&!isRangedHero(hero,sk)?.78:1;
  const combo=elementalCombo(enemy,type).mult;
  const effect=battle.heroEffects[hero.id]||{},chance=Math.max(.45,Math.min(.99,(magic?.99:.93)+(st.spd-enemy.spd)*.003-(effect.blind>0?.25:0)));
- return Math.max(2,(base*power-defense*.55)*row*rear*damageMultiplier(enemy,type)*combo*bossExposedMultiplier(enemy)*(enemy.markHits>0?1.2:1)*tacticalGuardFactor(enemy,hero,magic)*(magic&&enemy.magicWard?.60:1)*(sk?.target==='all_enemies'&&formationCover(enemy)?.75:1)*(effect.fear>0?.8:1))*(sk?.hits||1)*chance*(1+.55*Math.min(.75,(st.crit+(sk?.critBonus||0))/100));
+ return Math.max(2,(base*power-defense*.55)*row*rear*damageMultiplier(enemy,type)*combo*bossExposedMultiplier(enemy)*(enemy.markHits>0?1.2:1)*tacticalGuardFactor(enemy,hero,magic)*(magic&&enemy.magicWard?.60:1)*(sk?.target==='all_enemies'&&formationCover(enemy)?.75:1)*(effect.fear>0?.8:1))*(sk?.hits||1)*chance*(1+.55*Math.min(.75,(st.crit+(sk?.critBonus||0))/100))*attackTalentMultiplier41(hero,sk,enemy);
 }
 function chooseAutoAction(hero,style){
  const enemies=visibleEnemies(),st=getHeroStats(hero);
@@ -323,7 +324,7 @@ function chooseAutoAction(hero,style){
  for(const e of enemies)consider(null,e.uid,damageScore(null,e));
  if(style==='basic')return best;
  for(const id of combatSkills(hero)){
-  const sk=SKILLS[id];if(hero.mp<sk.mp||heroSilenced(hero,sk))continue;
+  const sk=heroSkill41(hero,id);if(hero.mp<sk.mp||heroSilenced(hero,sk))continue;
   const cost=sk.mp*(hero.mp<st.maxMp*.35?1.05:.48);
   if(sk.power){
    if(sk.target==='all_enemies')consider(sk,0,enemies.reduce((sum,e)=>sum+damageScore(sk,e),0)-cost);
@@ -333,7 +334,7 @@ function chooseAutoAction(hero,style){
     consider(sk,e.uid,damageScore(sk,e)+interrupt-cost);
    }
   }else if(sk.heal||sk.reviveAll||sk.cure||sk.guard||sk.ward||sk.advance||sk.manaRestore){
-   const amount=Math.floor((st[sk.stat]||st.mag)*(sk.heal||0));
+   const amount=healTalent41(hero,(st[sk.stat]||st.mag)*(sk.heal||0));
    const healScore=h=>{
     if(h.hp<=0)return sk.reviveAll?80+amount*.6:0;
     const max=getHeroStats(h).maxHp,ratio=h.hp/max,missing=max-h.hp;
@@ -497,8 +498,8 @@ function usableItemOn(item,hero) {
 function applyConsumable(item,hero) {
   const st=getHeroStats(hero);
   if(item.revive)hero.hp=Math.max(1,Math.floor(st.maxHp*.5));
-  if(item.healHp)hero.hp=Math.min(st.maxHp,hero.hp+item.healHp);
-  if(item.healMp)hero.mp=Math.min(st.maxMp,hero.mp+item.healMp);
+  if(item.healHp)hero.hp=Math.min(st.maxHp,hero.hp+Math.floor(item.healHp*(1+perk41(hero,'potions'))));
+  if(item.healMp)hero.mp=Math.min(st.maxMp,hero.mp+Math.floor(item.healMp*(1+perk41(hero,'potions'))));
   if(item.cure||item.revive)hero.poison=0;
 }
 function battleItems() {if(battle?.challenge?.modifier==="attrition")return [];return state.inventory.filter(e=>e.qty>0&&(ITEMS[e.id]?.type==='consumable'||(ITEMS[e.id]?.type==='scroll'&&!ITEMS[e.id].learn&&!ITEMS[e.id].returnGate&&e.id!=='sealed_scroll')));}
@@ -566,7 +567,7 @@ function skillDetails(sk){
   const element=SKILL_TYPES[sk.id]||'arcane';
   const synergy=sk.power?({lightning:' Frozen enemies: Storm Fracture (+20% damage, delays).',frost:' Burning enemies: Thermal Shock (+20% damage, delays).',fire:' Frozen enemies: Thaw (+25% damage).',blunt:' Frozen enemies: Ice Shatter (+35% damage).'}[element]||''):'';
   const typed=sk.power?' '+(DAMAGE_LABELS[element]||'')+' damage.':'';
-  const effect=SKILL_STATUS[sk.id];const extra=effect?' '+Math.round(effect[1]*100)+'% chance of '+STATUS_INFO[effect[0]].name.toLowerCase()+' ('+effect[2]+' turns; lower on bosses).':'';
+  const effect=sk.status41||SKILL_STATUS[sk.id];const extra=effect?' '+Math.round(effect[1]*100)+'% chance of '+STATUS_INFO[effect[0]].name.toLowerCase()+' ('+effect[2]+' turns; lower on bosses).':'';
   return `${sk.desc}${typed}${extra} ${sk.reviveAll?(sk.target==='ally'?'One ally, including fallen':'All allies, including fallen'):targeting}.${scaling?' '+scaling+'.':''} ${sk.field==='heal'?' Also usable outside combat.':''}${synergy}`;
 }
 function cmdSkills(page=0) {
@@ -576,12 +577,12 @@ function cmdSkills(page=0) {
   const hero=currentHero();
   const list=combatSkills(hero);battle.skillPage=Math.max(0,Math.min(Math.floor((list.length-1)/9),page));
   document.getElementById('battle-commands').innerHTML=list.slice(battle.skillPage*9,battle.skillPage*9+9).map((id,i)=>{
-    const sk=SKILLS[id];
+    const sk=heroSkill41(hero,id);
     return `<button onclick="pickSkill('${id}')"  ${hero.mp>=sk.mp&&!heroSilenced(hero,sk)?'':'disabled'} title="${escapeSaveText(skillDetails(sk))}" class="gold-btn px-3 py-2 rounded-lg text-xs font-bold text-left max-w-[260px]"><span class="block">[${i+1}] ${sk.name} ${targetBadge(sk)} <span class="text-sky-300">${sk.mp} MP</span> ${heroSilenced(hero,sk)?`<span class="text-purple-200">SILENCED</span>`:''}</span><span class="block text-[10px] leading-tight font-normal opacity-90 mt-1">${escapeSaveText(skillDetails(sk))}</span></button>`;
   }).join('')+(list.length>9?`<button onclick="cmdSkills(${battle.skillPage-1})" ${battle.skillPage===0?'disabled':''} class="nav-btn px-2 py-1 rounded text-xs">Previous</button><button onclick="cmdSkills(${battle.skillPage+1})" ${(battle.skillPage+1)*9>=list.length?'disabled':''} class="nav-btn px-2 py-1 rounded text-xs">Next</button>`:'')+'<button onclick="cancelBattleChoice()" class="nav-btn px-3 py-2 rounded-lg text-xs">Back [Esc]</button>';
 }
 function pickSkill(id) {
-  const hero=currentHero(),sk=SKILLS[id];
+  const hero=currentHero(),sk=heroSkill41(hero,id);
   if(!canHeroChoose('skills')||!sk||!combatSkills(hero).includes(id)||hero.mp<sk.mp||heroSilenced(hero,sk))return;
   battle.selectedSkill=sk;
   if(sk.target==='all_enemies'||sk.target==='all_allies'){executeHeroAction(0);return;}
@@ -609,7 +610,7 @@ function executeHeroAction(index) {
     const targets=sk?.target==='all_enemies'?battle.enemies.filter(e=>e.hp>0):[battle.enemies[index]].filter(e=>e?.hp>0);
     if(!targets.length)return;
     if(sk)hero.mp-=sk.mp;
-    let dealt=0;const hitTexts=[];
+    let dealt=0,killed=false;const hitTexts=[];
     const type=damageType(hero,sk),magical=sk?.stat==='mag';
     const heroEffects=battle.heroEffects[hero.id];
     targets.forEach(original=>{
@@ -633,20 +634,20 @@ function executeHeroAction(index) {
         hitCount++;
         const lucky=Math.random()*100<Math.min(75,st.crit+(sk?.critBonus||0));crit||=lucky;
         const power=sk?sk.power*1.12*(sk.target==='all_enemies'?.82:1):1.23;
-        total+=Math.max(2,Math.floor((base*power-defense*.55)*rowFactor*rearFactor*(lucky?1.55:1)*(.94+Math.random()*.12)*affinity*combo*bossExposedMultiplier(e)*(marked?1.2:1)*guardFactor*wardFactor*coverFactor*(heroEffects.fear>0 ? .8:1)));
+        total+=Math.max(2,Math.floor((base*power-defense*.55)*rowFactor*rearFactor*(lucky?1.55:1)*(.94+Math.random()*.12)*affinity*combo*bossExposedMultiplier(e)*(marked?1.2:1)*guardFactor*wardFactor*coverFactor*(heroEffects.fear>0 ? .8:1)*attackTalentMultiplier41(hero,sk,e)));
       }
       if(!hitCount){targetEffect('enemy',e,'MISS','mana');hitTexts.push(e.name+' dodges');return;}
       if(marked)e.markHits--;if(sk?.mark&&e.hp>total)e.markHits=Math.max(e.markHits||0,sk.mark);
-      const outcome=applyEnemyHit(e,total);const actual=outcome.actual;dealt+=actual;trackHighlight('hit',total,total+' damage','',hero.name+' · '+(sk?.name||'Attack')+' → '+e.name);
+      const outcome=applyEnemyHit(e,total);const actual=outcome.actual;dealt+=actual;if(e.hp<=0)killed=true;trackHighlight('hit',total,total+' damage','',hero.name+' · '+(sk?.name||'Attack')+' → '+e.name);
       applyElementalCombo(e,comboEffect);
       if(type==='fire')e.regenBlocked=2;
       if(!magical&&targets.length===1&&e.hp>0&&useRelicTrait(hero,'ignite')){addStatus(e.effects,'burn',2);e.regenBlocked=2;hitTexts.push('Emberfang ignites '+e.name);}
       const chance=sk?.id==='shield_bash'?(e.boss ? .2:.55):e.boss?(sk?.bossStunChance||0):(sk?.stunChance||0);
       if(e.hp>0&&chance&&Math.random()<chance){
         e.stun=Math.max(e.stun,e.boss?1:(sk?.stunTurns||1));e.charging=false;
-        if(sk?.id==='ice_prison')addStatus(e.effects,'frozen',e.boss?1:2);
+        if((sk?.sourceSkill41||sk?.id)==='ice_prison')addStatus(e.effects,'frozen',e.boss?1:2);
       }
-      const status=SKILL_STATUS[sk?.id];
+      const status=sk?.status41||SKILL_STATUS[sk?.id];
       if(e.hp>0&&status&&Math.random()<status[1]*(e.boss ? .45:1)){addStatus(e.effects,status[0],status[2]);if(status[0]==='silence'&&e.novaMagic!==false)e.charging=false;}
       if(e.hp>0&&sk?.delay){const pos=battle.turnQueue.findIndex(u=>u.side==='enemy'&&u.id===e.uid);if(pos>0)battle.turnQueue.push(...battle.turnQueue.splice(pos,1));}
       const affinityLabel=affinity>1?'WEAK':affinity<1?'RESIST':'';
@@ -657,6 +658,7 @@ function executeHeroAction(index) {
       }
     });
     const oldHp=hero.hp,oldMp=hero.mp;
+    if(hero.hp>0&&killed){hero.hp=Math.min(st.maxHp,hero.hp+perk41(hero,'killHp'));hero.mp=Math.min(st.maxMp,hero.mp+perk41(hero,'killMp'));}
     if(hero.hp>0&&magical&&sk&&dealt>0&&useRelicTrait(hero,'scribe')){hero.mp=Math.min(st.maxMp,hero.mp+4);hitTexts.push('Grimoire refunds '+(hero.mp-oldMp)+' MP');}
     if(hero.hp>0&&!magical&&targets.length===1&&dealt>0&&useRelicTrait(hero,'dawn')){hero.hp=Math.min(st.maxHp,hero.hp+Math.max(1,Math.floor(dealt*.15)));hitTexts.push('Dawnkeeper restores vitality');}
     if(hero.hp>0&&sk?.lifesteal)hero.hp=Math.min(st.maxHp,hero.hp+Math.floor(dealt*sk.lifesteal));
@@ -667,7 +669,7 @@ function executeHeroAction(index) {
     const targets=sk.target==='all_allies'?state.party:[state.party[index]].filter(Boolean);
     if(!targets.some(h=>h.hp>0||sk.reviveAll))return;
     hero.mp-=sk.mp;
-    let total=0;const amount=Math.floor((st[sk.stat]||st.mag)*(sk.heal||0));
+    let total=0;const amount=healTalent41(hero,(st[sk.stat]||st.mag)*(sk.heal||0));
     targets.forEach(h=>{
       if(h.hp<=0&&!sk.reviveAll)return;
       const old=h.hp,wasPoisoned=!!h.poison;h.hp=Math.min(getHeroStats(h).maxHp,h.hp+amount);total+=h.hp-old;trackRecovery(h,old,h.mp,sk.name+' by '+hero.name);
@@ -725,7 +727,7 @@ function enemyDamage(enemy,target,magical,power=1) {
   const mitigationFloor=enemy.boss?.24:(state.floor>=2?.18:0);
   const phasePower=bossStage(enemy)===3?1.35:1;
   const grounded=magical&&useRelicTrait(target,'grounded')?.65:1;
-  const damage=Math.max(1,Math.floor(Math.max(raw*mitigationFloor,raw-(magical?st.res:st.def)*.60)*guard*ward*wardOfIlyra*phasePower*grounded));
+  const damage=Math.max(1,Math.floor(Math.max(raw*mitigationFloor,raw-(magical?st.res:st.def)*.60)*guard*ward*wardOfIlyra*phasePower*grounded*defenseTalentMultiplier41(target,magical)));
   const actual=Math.min(target.hp,damage);target.hp=Math.max(0,target.hp-damage);
   targetEffect('hero',target,'−'+actual,'damage',magical?(TACTICS[enemy.id]?.damage||'arcane'):null);
   phoenixRescue(target);
@@ -850,13 +852,13 @@ function openSpellbook(index){
 function spellbookMagic(id){const sk=SKILLS[id];return !!sk&&(sk.stat==='mag'||!!sk.field||!!sk.ward||!!sk.heal);}
 function spellbookSpecializations(h){return (PROMOTIONS[h.role]||[]).filter(p=>SKILLS[p.skill]&&(spellcaster(h)||spellbookMagic(p.skill)));}
 function spellbookTomes(h){return Object.values(ITEMS).filter(it=>it.learn&&it.roles?.includes(h.role)&&SKILLS[it.learn]);}
-function spellbookTreeMagic(h){return (SKILL_TREES[h.role]||[]).filter(n=>n.skillId&&spellbookMagic(n.skillId));}
+function spellbookTreeMagic(h){return treeDefinitions(h).filter(n=>n.type==='skill'&&n.skillId&&spellbookMagic(n.skillId));}
 function renderSpellbook(tabBar=''){
  const hero=state.party[selectedSpellHero];
  if(!hero||!hasSpellbook(hero))return `<div class="list-pinned mb-3">${tabBar}</div><p>No spellbooks in the party.</p>`;
  const hTabs=partyHeroTabs('spells',selectedSpellHero,true),seen=new Set();
  function card(id,status,action=''){
-  const sk=SKILLS[id];if(!sk||seen.has(id))return '';seen.add(id);
+  const sk=heroSkill41(hero,id);if(!sk||seen.has(id))return '';seen.add(id);
   const known=hero.skills.includes(id),cast=known&&sk.field&&hero.hp>0&&hero.mp>=sk.mp;
   if(known){status='Known';action=cast?`<button class="nav-btn px-3 py-1.5 rounded text-xs text-sky-200" onclick="chooseFieldSpell(${selectedSpellHero},'${id}')">Cast</button>`:'';}
   return `<article data-spell="${id}" class="spell-catalog-card ${known?'spell-known':'spell-unlearned'} rounded-lg p-3 border"><div class="flex flex-wrap justify-between gap-2 items-start"><div><b class="spell-catalog-name text-sm">${sk.name}</b> <span class="text-xs">${sk.mp} MP</span><div class="mt-1">${targetBadge(sk)}</div></div><div class="flex flex-col items-end gap-1"><span class="spell-catalog-status text-xs font-bold">${escapeSaveText(status)}</span>${action}</div></div><p class="spell-catalog-description text-xs mt-2 leading-relaxed">${escapeSaveText(skillDetails(sk))}</p></article>`;
@@ -881,14 +883,14 @@ function learnSpell(index,id){
   playSfx('heal');updateHUD();saveGame(false);openSpellbook(index);return true;
 }
 function chooseFieldSpell(index,id){
-  const h=state.party[index],sk=SKILLS[id];
+  const h=state.party[index],sk=heroSkill41(h,id);
   if(battle||!h||!h.skills.includes(id)||!sk?.field||h.hp<=0||h.mp<sk.mp)return;
   if(sk.field==='reveal'||sk.field==='return_gate'||sk.target==='all_allies'){castFieldSpell(index,id,0);return;}
   const body=document.getElementById('modal-body');
   body.innerHTML=`<div class="flex flex-col gap-2"><h4 class="font-display text-amber-200">${sk.name} · Choose an ally</h4>${state.party.map((a,i)=>`<button onclick="castFieldSpell(${index},'${id}',${i})" ${a.hp<=0&&!sk.reviveAll?'disabled':''} class="nav-btn p-3 rounded text-left text-xs">${escapeSaveText(a.name)} · ${a.hp}/${getHeroStats(a).maxHp} HP${a.poison?' · Poisoned':''}</button>`).join('')}<button onclick="openSpellbook(${index})" class="nav-btn p-2 rounded text-xs">Back</button></div>`;
 }
 function castFieldSpell(index,id,targetIndex){
-  const h=state.party[index],sk=SKILLS[id];
+  const h=state.party[index],sk=heroSkill41(h,id);
   if(battle||!h||!h.skills.includes(id)||!sk?.field||h.hp<=0||h.mp<sk.mp||!document.getElementById('end-screen').classList.contains('hidden'))return false;
   if(sk.field==='return_gate'){if(!canReturnToGate()){showMessage('Shadow Recall works only away from the town gate in the dungeon.');return false;}h.mp-=sk.mp;return transportToGate(sk.name);}
   if(sk.field==='reveal'){
@@ -911,7 +913,7 @@ function castFieldSpell(index,id,targetIndex){
   const targets=sk.target==='all_allies'?state.party:[state.party[targetIndex]].filter(Boolean);
   const eligible=targets.filter(a=>(a.hp>0||sk.reviveAll)&&(a.hp<getHeroStats(a).maxHp||(sk.cure&&a.poison)));
   if(!eligible.length){openSpellbook(index);document.getElementById('modal-body').insertAdjacentHTML('afterbegin','<p class="text-xs text-amber-300 mb-2">No ally needs this spell; mana was not spent.</p>');return false;}
-  h.mp-=sk.mp;const amount=Math.floor(getHeroStats(h)[sk.stat]*sk.heal);
+  h.mp-=sk.mp;const amount=healTalent41(h,getHeroStats(h)[sk.stat]*sk.heal);
   let restored=0;eligible.forEach(a=>{const before=a.hp;a.hp=Math.min(getHeroStats(a).maxHp,a.hp+amount);restored+=a.hp-before;trackRecovery(a,before,a.mp,sk.name+' by '+h.name);if(sk.cure||sk.reviveAll)a.poison=0;});
   playSfx('heal');updateHUD();saveGame(false);openSpellbook(index);document.getElementById('modal-body').insertAdjacentHTML('afterbegin',`<p class="text-sm text-emerald-300 mb-2">${sk.name}: ${restored} HP restored.</p>`);return true;
 }

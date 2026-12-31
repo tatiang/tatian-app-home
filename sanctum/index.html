@@ -385,6 +385,30 @@
     .guide40 nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:#0c1019;padding:8px 0;z-index:2}
     .guide40 section{display:grid;gap:10px}.guide40 article{border:1px solid #a58b5840;border-radius:10px;padding:12px;background:#0b0e16}
     .guide40 article p{line-height:1.55;margin-top:6px;font-size:.9rem}.guide-keys40{font-size:.8rem;color:#e3c98a}
+    /* v4.1: two talent paths, real fork/merge connections and explicit states. */
+    .talent-branches41{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .talent-workbench41 .tree-board{min-width:0}
+    .talent-tier41{display:flex;gap:8px;justify-content:center}
+    .talent-tier41 .talent-node41{height:auto;min-height:76px;padding:8px;max-width:300px;flex:1 1 0}
+    .talent-fork41 .talent-node41{flex-direction:column;text-align:center;align-items:center;justify-content:center;gap:5px;min-height:105px}
+    .talent-fork41 .graph-medallion{height:33px;width:33px;font-size:18px}
+    .talent-node41.available{border-color:#72d7ad;background:linear-gradient(135deg,#19372a,#101923)}
+    .talent-node41.excluded{background:#17191e;border-color:#69626e;color:#aaa3ac;opacity:.8}
+    .talent-node41 .graph-node-copy b{font-size:14px}
+    .talent-node41 .graph-node-copy small{font-size:12px}
+    .talent-connector41{height:19px;position:relative;color:#535865;pointer-events:none}
+    .talent-connector41.straight:before{content:"";position:absolute;left:50%;height:100%;border-left:2px solid currentColor}
+    .talent-connector41.fork:before,.talent-connector41.merge:before{content:"";position:absolute;left:25%;right:25%;height:50%;border:2px solid currentColor;border-bottom:0;bottom:0}
+    .talent-connector41.merge:before{top:0;bottom:auto;border-bottom:2px solid currentColor;border-top:0}
+    .talent-connector41.fork:after,.talent-connector41.merge:after{content:"";position:absolute;left:50%;height:50%;border-left:2px solid currentColor;top:0}
+    .talent-connector41.merge:after{top:auto;bottom:0}
+    .talent-connector41.reachable{color:#ba9c60}.talent-connector41.complete{color:#80bd94}
+    .talent-status41{font-weight:bold;color:#c4c9cf;font-size:.8rem}.talent-status41.mastered,.talent-status41.available{color:#82daad}
+    .talent-checks41,.talent-next41{display:grid;gap:4px;font-size:.85rem;margin:7px 0 12px}
+    .talent-checks41 .met{color:#93d9b5}.talent-checks41 .missing{color:#d3c2aa}.talent-next41{color:#e4cb91}
+    .legacy-tree41{display:flex;flex-direction:column;gap:10px;padding:14px;margin:0 0 14px;border:1px solid #baa36b;border-radius:10px;background:#201b13}.legacy-tree41 button{align-self:flex-start}
+    @media(max-width:900px){.talent-workbench41 .tree-details #tree-focus-details{display:block}.talent-workbench41 .tree-details .tree-detail-icon{display:none}}
+    @media(max-width:580px){.talent-branches41{grid-template-columns:1fr}.talent-fork41 .talent-node41{min-height:94px}.talent-tier41 .talent-node41{max-width:none}}
     /* 3.9 accessibility and responsive layout. No gameplay state changes. */
     html[data-text-size="large"]{font-size:18px}
     html[data-text-size="largest"]{font-size:20px}
@@ -433,7 +457,7 @@
       <div class="flex flex-col leading-tight">
         <span class="font-display text-sm sm:text-base font-bold tracking-wider text-amber-200 truncate">Sanctum of the Fallen Crown</span>
         <span id="hud-floor" class="text-[11px] tracking-widest text-amber-400/80 font-semibold">Dungeon Level 1 — The Sunken Crypt</span>
-        <span class="text-[9px] text-zinc-500 font-mono">v4.0.0 • Built Dec 30, 2026</span>
+        <span class="text-[9px] text-zinc-500 font-mono">v4.1.0 • Built Dec 30, 2026</span>
       </div>
     </div>
 
@@ -712,22 +736,23 @@
     </div>
   </div>
 
-<script src="js/audio.js?v=400"></script>
-<script src="js/data.js?v=400"></script>
-<script src="js/progression.js?v=400"></script>
-<script src="js/tactics.js?v=400"></script>
-<script src="js/state-core.js?v=400"></script>
-<script src="js/state-systems.js?v=400"></script>
-<script src="js/story.js?v=400"></script>
-<script src="js/expedition-v37.js?v=400"></script>
-<script src="js/renderer.js?v=400"></script>
-<script src="js/exploration.js?v=400"></script>
-<script src="js/party-ui.js?v=400"></script>
-<script src="js/combat.js?v=400"></script>
-<script src="js/town.js?v=400"></script>
-<script src="js/accessibility.js?v=400"></script>
-<script src="js/field-guide.js?v=400"></script>
-<script src="js/persistence.js?v=400"></script>
+<script src="js/audio.js?v=410"></script>
+<script src="js/data.js?v=410"></script>
+<script src="js/progression.js?v=410"></script>
+<script src="js/skill-tree-v41.js?v=410"></script>
+<script src="js/tactics.js?v=410"></script>
+<script src="js/state-core.js?v=410"></script>
+<script src="js/state-systems.js?v=410"></script>
+<script src="js/story.js?v=410"></script>
+<script src="js/expedition-v37.js?v=410"></script>
+<script src="js/renderer.js?v=410"></script>
+<script src="js/exploration.js?v=410"></script>
+<script src="js/party-ui.js?v=410"></script>
+<script src="js/combat.js?v=410"></script>
+<script src="js/town.js?v=410"></script>
+<script src="js/accessibility.js?v=410"></script>
+<script src="js/field-guide.js?v=410"></script>
+<script src="js/persistence.js?v=410"></script>
 
 </body>
 </html>

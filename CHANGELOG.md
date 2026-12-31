@@ -1,5 +1,12 @@
 # Changelog
 
+Dec 30, 2026 — Sanctum of the Fallen Crown 4.1.0
+
+- Two connected one-point talent paths for all eight classes (160 nodes total), with distinct techniques, exclusive evolutions, explicit prerequisites and clear learned/available/locked states.
+- Effective evolved techniques in combat and spellbook; passive hooks for tactical damage, defense, recovery and exploration.
+- Free opt-in legacy conversion with refunded SP, independent named saves and retained spells, XP, gear and promotions.
+- Updated Field Guide, roadmap and developer handoff; 127 historical regression groups, four new talent groups and two complete seeded eight-floor campaign runs pass.
+
 ## Dec 30, 2026 — Sanctum of the Fallen Crown v4.0.0
 
 - Five-chapter Expedition Field Guide from title screen and Settings, startup control gating and refined title imagery.

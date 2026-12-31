@@ -7,7 +7,7 @@ Original browser-based party dungeon RPG hosted at [tatian.app/sanctum/](https:/
 This directory in the `tatiang/tatian-app-home` repository is the canonical game source. The root site also contains unrelated projects; modify only the files needed for Sanctum.
 
 - `index.html` — HTML, CSS and ordered script entry points. External resources: Tailwind CDN and Google Fonts.
-- `js/` — sixteen ordered, cache-versioned classic scripts: audio, data, progression, tactics, state-core, state-systems, story, expedition-v37, renderer, exploration, party-ui, combat, town, accessibility, field-guide, persistence. Do not change their order without testing the global runtime dependencies.
+- `js/` — seventeen ordered, cache-versioned classic scripts: audio, data, progression, skill-tree-v41, tactics, state-core, state-systems, story, expedition-v37, renderer, exploration, party-ui, combat, town, accessibility, field-guide, persistence. Do not change their order without testing the global runtime dependencies.
 - [ROADMAP.md](ROADMAP.md) — prioritized release plan and design goals.
 - [CLAUDE.md](CLAUDE.md) — maintenance and handoff guidance.
 - `../tests/sanctum-smoke.test.cjs` — dependency-free Node regression test.
@@ -188,3 +188,6 @@ Latest v3.8.1: damaging single-target scrolls automatically cast on a sole enemy
 Latest v3.9.0: browser-local remappable exploration keys, readable text/contrast settings, modal keyboard focus, responsive layouts, accessible targeting and an eight-floor integration playtest. Forward movement selects a door when a contextual clue overlaps it. Late ordinary-gold rates reduced; existing balances are retained. See [PLAYTEST.md](PLAYTEST.md).
 
 Latest v4.0.0: Expedition Field Guide on the title screen and in Settings, safer startup controls, release checklist and campaign verification. See [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) for remaining human and device QA. Existing save schema remains unchanged.
+
+
+Latest **v4.1.0**: eight original two-path talent trees, one purchase per talent, exclusive technique evolutions, visible prerequisites and free per-hero legacy conversion. See [SKILL-TREES.md](SKILL-TREES.md) for player and maintenance guidance.

@@ -18,7 +18,7 @@ const FIELD_GUIDE40=[
   ['Consumables','Select an item, then choose the recipient (1–4 or click). Offensive scrolls do not use MP. Healing and mana potions should be held for moments when they matter.']
  ]],
  ['advance','Progression','Build a distinct party',[
-  ['Skill trees','Earn one skill point per character level and learn skills by selecting a node, reading its next level, and spending a point. Connected nodes show requirements; different disciplines can be combined.'],
+  ['Skill trees','Earn one skill point per character level. Each talent costs one point and opens connected talents when their level requirements are met. Mix two paths freely; choose one of two mutually exclusive technique evolutions per path at Level 5. An evolution changes the technique in place. Promotions and ordinary spell choices stay separate. Older characters may convert their original training free from their skill tree.'],
   ['Class upgrades','At character Level 3, compare three specialization options. Promotions are permanent and provide different tactical roles.'],
   ['Spells','The Spellbook lists learned and unlearned spells, including level and quest requirements. School, effect and target symbols describe their function. Academy training and spell options explain their cost and permanency.'],
   ['Equipment','Compare gear statistics and rarity with current equipment. Auto-equip is optional; pinned equipment remains protected. The blacksmith can enhance equipment, and unidentified finds must be identified first.']

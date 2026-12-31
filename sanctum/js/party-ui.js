@@ -248,12 +248,12 @@ function openPartyEquipPicker(heroId,slot){openHeroGear(state.party.findIndex(h=
 function spendSkillPoint(heroIdx, nodeId) {
   const hero = state.party[heroIdx];
   if (!hero || (hero.sp || 0) < 1) return;
-  const node = (SKILL_TREES[hero.role] || []).find(n => n.id === nodeId);
+  const node = treeDefinitions(hero).find(n => n.id === nodeId);
   if (!node) return;
   if (skillNodeLocked(hero,node)||battle) return;
   if (!hero.tree) hero.tree = {};
   const rank = hero.tree[nodeId] || 0;
-  if (rank >= node.max||(node.type==='skill'&&hero.skills.includes(node.skillId))) return;
+  if (rank >= node.max||(!renovatedTree41(hero)&&node.type==='skill'&&hero.skills.includes(node.skillId))) return;
   hero.tree[nodeId] = rank + 1;
   hero.sp--;
   if (node.type === 'skill' && node.skillId && !hero.skills.includes(node.skillId)) {

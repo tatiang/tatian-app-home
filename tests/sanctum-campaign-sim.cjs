@@ -3,7 +3,8 @@
 // and tactical controller; never bundled with the game or exposed as auto-fight.
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const {g,math,sand,elements,resetScheduled}=require('./sanctum-smoke.test.cjs');
-const api=vm.runInContext('({DIR_VEC,SKILL_TREES,SKILLS,suggestedDraftAllocation,initializeProgression,chooseAutoAction,executeHeroAction,chooseLivingAction,livingChoices,resolveExpeditionEvent,guardianPending,townReturnPoint,requestTown,innCost,townRest,optimizePartyGear,townPurchasePrice,visibleEnemies,canExplore,resumeVictory,chooseFieldItem,applyFieldItem,MERCHANT_STOCK,specialTownStock,depthSupplyStock,roleGearScore,questCanAct,fieldItemAvailable,explorationAt,explorationDone,chooseExploration,usableItemOn,applyConsumable,partyCardTargetable,campaignProfile})',sand);
+vm.runInContext('initializeProgression=freshProgression41',sand);
+const api=vm.runInContext('({DIR_VEC,treeDefinitions,SKILLS,suggestedDraftAllocation,initializeProgression,chooseAutoAction,executeHeroAction,chooseLivingAction,livingChoices,resolveExpeditionEvent,guardianPending,townReturnPoint,requestTown,innCost,townRest,optimizePartyGear,townPurchasePrice,visibleEnemies,canExplore,resumeVictory,chooseFieldItem,applyFieldItem,MERCHANT_STOCK,specialTownStock,depthSupplyStock,roleGearScore,questCanAct,fieldItemAvailable,explorationAt,explorationDone,chooseExploration,usableItemOn,applyConsumable,partyCardTargetable,campaignProfile})',sand);
 const coords=(x,y)=>x+','+y, here=()=>[g.state.x,g.state.y], qty=id=>g.state.inventory.find(e=>e.id===id)?.qty||0;
 function clearUI(){g.closeModal();resetScheduled();elements.get('target-fx-layer').children=[];}
 function buildParty(party){if(party==='classic')return;const roles=['Warden','Duelist','Ranger','Shaman'];g.state.party=roles.map((role,i)=>{const d={name:role,role,row:i<2?'front':'back',rolledMax:7};d.bonus=api.suggestedDraftAllocation(d);const h=g.createDraftHero(d,i);api.initializeProgression(h,true);return h;});}
@@ -12,7 +13,7 @@ function advanceBuild(){
  for(const [i,h] of g.state.party.entries()){
   if(h.lv>=3&&!h.promo){g.promoteHero(i,0,true);clearUI();}
   // Spend earned points through normal rules, prioritizing passives and then other unlocked nodes.
-  const nodes=api.SKILL_TREES[h.role];for(let pass=0;pass<3&&h.sp;pass++)for(const n of [...nodes].sort((a,b)=>Number(b.type==='passive')-Number(a.type==='passive'))){if(!h.sp)break;g.spendSkillPoint(i,n.id);clearUI();}
+  const nodes=api.treeDefinitions(h);for(let pass=0;pass<3&&h.sp;pass++)for(const n of [...nodes].sort((a,b)=>Number(b.type==='passive')-Number(a.type==='passive'))){if(!h.sp)break;g.spendSkillPoint(i,n.id);clearUI();}
   for(const id of g.availableSpells(h)){if(!h.spellPicks)break;g.learnSpell(i,id);clearUI();}
  }
  api.optimizePartyGear();

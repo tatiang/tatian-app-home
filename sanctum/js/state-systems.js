@@ -77,10 +77,10 @@ function applyExplorationLayout(s=state){
 function eclipseDark(){return state.floor===4&&!explorationDone('eclipse_brazier');}
 function livingRogue(){return state.party.find(scoutHero);}
 function observeExploration(){
- const lantern=activeTrait('reveal'),pathfinder=state.party.some(h=>h.hp>0&&h.tree?.r_pathfinder),radius=lantern||pathfinder?2:eclipseDark()?0:1;
+ const lantern=activeTrait('reveal'),pathfinder=state.party.some(h=>h.hp>0&&h.tree?.r_pathfinder)||partyPerk41('scout'),radius=lantern||pathfinder?2:eclipseDark()?0:1;
  for(const q of EXPLORATION_SITES){
   if(q.f!==state.floor||Math.max(Math.abs(q.x-state.x),Math.abs(q.y-state.y))>radius||!explorationActive(q))continue;
-  if(!q.hidden||livingRogue()||lantern||q.x===state.x&&q.y===state.y){
+  if(!q.hidden||livingRogue()||lantern||pathfinder||q.x===state.x&&q.y===state.y){
    if(explorationReveal(q)&&q.hidden)showMessage((lantern?'Lantern of Truth':livingRogue()?.name||'The party')+' notices '+q.title.toLowerCase()+' — inspect with SPACE.',3000);
   }
  }
@@ -223,14 +223,14 @@ function deleteExplorationNote(key){if(!questCanAct()||!Object.hasOwn(state.expl
 // v2.4: expedition-local pressure history and finite recovery.
 function normalizeBuilds(s){
  s.builds={claimed:{...(s.builds?.claimed||{})}};
- for(const h of [...s.party,...(s.town?.reserve||[])]){h.gearPins={...(h.gearPins||{})};h.trainedSkills={...(h.trainedSkills||{})};h.respecs=Math.max(0,Math.floor(Number(h.respecs)||0));}
+ for(const h of [...s.party,...(s.town?.reserve||[])]){h.gearPins={...(h.gearPins||{})};h.trainedSkills={...(h.trainedSkills||{})};h.respecs=Math.max(0,Math.floor(Number(h.respecs)||0));normalizeTree41(h);}
 }
 function resetTraining(i){
  const h=state.party[i];if(!h||!inQuestTown()||battle||h.respecs>=2||state.gold<90)return false;
- const defs=SKILL_TREES[h.role],refundable=defs.filter(n=>h.tree?.[n.id]>0&&(n.type==='passive'||h.trainedSkills?.[n.skillId]));
- if(!refundable.length||!window.confirm('Refund trained passive skill levels and newly trained techniques for 90G? Learned spells, promotion and legacy techniques stay.'))return false;
+ const defs=treeDefinitions(h),refundable=defs.filter(n=>h.tree?.[n.id]>0&&(renovatedTree41(h)||n.type==='passive'||h.trainedSkills?.[n.skillId]));
+ if(!refundable.length||!window.confirm(renovatedTree41(h)?'Refund all learned talents and evolutions for 90G? Separately learned spells, promotion and legacy techniques stay.':'Refund trained passive skill levels and newly trained techniques for 90G? Learned spells, promotion and legacy techniques stay.'))return false;
  state.gold-=90;h.respecs=(h.respecs||0)+1;
- for(const n of refundable){h.sp+=h.tree[n.id];delete h.tree[n.id];if(n.type==='skill'){h.skills=h.skills.filter(x=>x!==n.skillId);delete h.trainedSkills[n.skillId];}}
+ for(const n of refundable){h.sp+=h.tree[n.id];delete h.tree[n.id];if(n.type==='skill'&&h.trainedSkills?.[n.skillId]){h.skills=h.skills.filter(x=>x!==n.skillId);delete h.trainedSkills[n.skillId];}}
  const st=getHeroStats(h);h.hp=Math.min(h.hp,st.maxHp);h.mp=Math.min(h.mp,st.maxMp);saveGame(false);openModal('party');return true;
 }
 function toggleGearPin(i,slot){
@@ -379,7 +379,7 @@ function campAvailable(){
  const tile=FLOORS[state.floor].grid[state.y][state.x];
  return !battle&&!inQuestTown()&&questCanAct()&&[6,8].includes(tile)&&!expeditionRecord().camps&&qtyItem('hp_potion')>0&&state.party.some(h=>h.hp>0&&(h.hp<getHeroStats(h).maxHp||h.mp<getHeroStats(h).maxMp));
 }
-function campFraction(){return state.party.some(h=>h.hp>0&&h.tree?.c_camp)?.30:.25;}
+function campFraction(){return (state.party.some(h=>h.hp>0&&h.tree?.c_camp)||partyPerk41('camp'))?.30:.25;}
 function makeCamp(){
  const pct=campFraction();if(!campAvailable()||!window.confirm('Spend one Health Potion to recover '+Math.round(pct*100)+'% maximum HP and MP for conscious heroes? Once per floor.'))return false;
  removeItemFromInventory('hp_potion');expeditionRecord().camps++;
@@ -689,7 +689,7 @@ function getHeroStats(hero,includeBlessing=true) {
   if(gearSet(hero)){s.def+=3;s.res+=4;}
   if(ITEMS[hero.equip.armor]?.set==="oath"&&ITEMS[hero.equip.accessory]?.set==="oath"){s.def+=4;s.res+=5;}
   // Apply skill tree passives
-  const treeDefs = SKILL_TREES[hero.role] || [];
+  const treeDefs = treeDefinitions(hero);
   const treeState = hero.tree || {};
   treeDefs.forEach(node => {
     const rank = treeState[node.id] || 0;
@@ -697,6 +697,7 @@ function getHeroStats(hero,includeBlessing=true) {
       s[node.stat] = (s[node.stat] || 0) + node.perRank * rank;
     }
   });
+  s.maxHp+=perk41(hero,'hp');s.maxMp+=perk41(hero,'mp');
   // Apply Temple blessing
   if (includeBlessing && state && state.blessed) {
     s.atk = Math.floor(s.atk * 1.1);

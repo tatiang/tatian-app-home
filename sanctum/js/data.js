@@ -313,7 +313,7 @@ function recruitCost(){return 80+recruitLevel()*20;}
 function recruitHero(id){
  const r=RECRUITS.find(x=>x.id===id);if(!townAction('roster')||!recruitAvailable(r)||state.town.recruited[id]||state.gold<recruitCost())return false;
  const level=recruitLevel(),cost=recruitCost(),tpl=CLASS_TEMPLATES[r.role];
- const h={id:r.id,name:r.name,role:r.role,promo:null,sp:1,tree:{},row:['Fighter','Rogue','Warden','Duelist'].includes(r.role)?'front':'back',lv:level,xp:0,nextXp:xpRequired(r.role,level),hp:tpl.maxHp,maxHp:tpl.maxHp,mp:tpl.maxMp,maxMp:tpl.maxMp,base:{...tpl.base},equip:{...tpl.equip},skills:[...tpl.skills],color:tpl.color,progressionVersion:PROGRESSION_VERSION,spellPicks:spellcaster({role:r.role})?level-1:0,poison:0};
+ const h={id:r.id,name:r.name,role:r.role,promo:null,sp:1,tree:{},row:['Fighter','Rogue','Warden','Duelist'].includes(r.role)?'front':'back',lv:level,xp:0,nextXp:xpRequired(r.role,level),hp:tpl.maxHp,maxHp:tpl.maxHp,mp:tpl.maxMp,maxMp:tpl.maxMp,base:{...tpl.base},equip:{...tpl.equip},skills:[...tpl.skills],color:tpl.color,progressionVersion:PROGRESSION_VERSION,treeVersion41:TREE_VERSION41,spellPicks:spellcaster({role:r.role})?level-1:0,poison:0};
  for(let j=1;j<level;j++){h.sp++;h.maxHp+=CLASS_GROWTH[h.role][0];h.maxMp+=CLASS_GROWTH[h.role][1];h.base.atk+=2;h.base.mag+=2;h.base.def++;h.base.res++;h.base.spd++;}
  const profile=COMPANION_PROFILES[r.id];if(profile&&SKILLS[profile.skill]&&!h.skills.includes(profile.skill))h.skills.push(profile.skill);
  const st=getHeroStats(h);h.hp=st.maxHp;h.mp=st.maxMp;
@@ -436,6 +436,7 @@ function xpRequired(role,level){return Math.max(1,Math.round(140*(XP_MULTIPLIER[
 function spellcaster(h){return !!STARTER_SPELLS[h?.role];}
 function hasSpellbook(h){return !!h&&(spellcaster(h)||h.skills?.some(id=>SKILLS[id]?.field)||spellbookSpecializations(h).length>0||spellbookTomes(h).length>0||spellbookTreeMagic(h).length>0);}
 function initializeProgression(h,fresh=false){
+  if(fresh)h.treeVersion41=TREE_VERSION41;
   if(h.progressionVersion===PROGRESSION_VERSION)return;
   const oldNext=Math.max(1,Number(h.nextXp)||80),oldXp=Math.max(0,Number(h.xp)||0);
   h.nextXp=xpRequired(h.role,h.lv);
@@ -539,8 +540,8 @@ for(const [role,nodes] of Object.entries(branchNodes))for(const [id,promo,requir
 SKILL_TREES.Rogue.push({id:'r_pathfinder',tier:3,name:'Pathfinder',max:1,type:'passive',stat:'eva',perRank:2,desc:'+2% evasion; notices concealed hazards up to two squares away and improves patrol evasion.'});
 SKILL_TREES.Cleric.push({id:'c_camp',tier:3,name:'Camp Steward',max:1,type:'passive',stat:'res',perRank:2,desc:'+2 RES; when conscious, increases camp recovery from 25% to 30%.'});
 const SKILL_LEVELS=[0,1,3,5,8,11,14];
-function skillNodeLocked(h,n){return h.lv<SKILL_LEVELS[n.tier]||(n.promoOnly&&!h.promo)||(n.promo&&h.promo!==n.promo)||(n.requires&&!(h.tree?.[n.requires]>0));}
-function skillNodeRequirement(n){return 'Level '+SKILL_LEVELS[n.tier]+(n.promo?' · '+n.promo:n.promoOnly?' · Class upgrade':'')+(n.requires?' · Requires '+(Object.values(SKILL_TREES).flat().find(t=>t.id===n.requires)?.name||n.requires)+' Skill Level 1':'');}
+function skillNodeLocked(h,n){if(renovatedTree41(h)&&n.level!=null)return !talentRequirements41(h,n);return h.lv<SKILL_LEVELS[n.tier]||(n.promoOnly&&!h.promo)||(n.promo&&h.promo!==n.promo)||(n.requires&&!(h.tree?.[n.requires]>0));}
+function skillNodeRequirement(n){if(n.level!=null){const name=id=>Object.values(TREES41).flat().find(p=>p.id===id)?.name||id;return 'Character Level '+n.level+(n.requires?' · Requires '+name(n.requires):'')+(n.requiresAny?' · Requires either '+n.requiresAny.map(name).join(' or '):'')+(n.choice?' · Choose one evolution':'');}return 'Level '+SKILL_LEVELS[n.tier]+(n.promo?' · '+n.promo:n.promoOnly?' · Class upgrade':'')+(n.requires?' · Requires '+(Object.values(SKILL_TREES).flat().find(t=>t.id===n.requires)?.name||n.requires)+' Skill Level 1':'');}
 const CLASS_TEMPLATES = {
   Fighter: { icon: '⚔️', role: 'Frontline Tank', color: '#ef4444', maxHp: 36, maxMp: 12,  base: { atk: 12, def: 9, mag: 4, res: 5, spd: 10, crit: 7, eva: 4 }, equip: { weapon: 'iron_broadsword', armor: 'chainmail', offhand: 'wood_shield', accessory: null }, skills: ['shield_bash'] },
   Rogue:   { icon: '🗡️', role: 'Critical Striker', color: '#22c55e', maxHp: 28, maxMp: 16, base: { atk: 10, def: 6, mag: 5, res: 6, spd: 15, crit: 14, eva: 12 }, equip: { weapon: 'twin_daggers', armor: 'leather_vest', offhand: null, accessory: null }, skills: ['twin_strike'] },

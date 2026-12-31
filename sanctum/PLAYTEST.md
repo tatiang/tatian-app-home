@@ -114,3 +114,13 @@ Both completed Malakor and the optional Archive finale and passed 8 named-save r
 
 ## v4.0.0
 127 regression groups pass, including five guide chapters, noncombat guard, unchanged game snapshot, and startup control gating. Isolated browser verified title and in-game guide, desktop Quick Start, dynamically remapped key labels and mobile-width chapter tabs with extra-large text. Release checklist records remaining manual/device QA.
+
+## v4.1.0
+127 historical smoke groups and four new v4.1 regression groups pass. New regressions cover all 160 displayed nodes, progression and exclusive alternatives, actual evolved group spell execution and MP charge, free conversion, named save restoration, retraining, and malformed tree normalization. The field-guide regression now ignores the generated snapshot timestamp rather than comparing it across milliseconds. Desktop localhost verified the graphic tree, spend control, learned parent, locked Level 3 successor, actual portrait and detail panel; no browser errors observed.
+
+| Seeded full campaign | Final character levels | Gold remaining | Outcome |
+| --- | --- | ---: | --- |
+| Story / Classic / 391 | 15 / 15 / 14 / 14 | 9,169 | All eight floors complete |
+| Adventurer / Expanded / 392 | 16 / 16 / 16 / 15 | 10,309 | All eight floors complete |
+
+The automated controller spends naturally earned points through production rules and uses test-only map knowledge. These runs establish reachability, not fine-grained encounter or talent balance. Human play, Veteran, Iron Oath, mobile-specific tree QA and assistive technology remain pending.

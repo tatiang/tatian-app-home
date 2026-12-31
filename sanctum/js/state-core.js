@@ -241,7 +241,7 @@ function chooseLivingAction(action){
   const choice=livingChoices(e).find(c=>c[0]===action);if(!choice||choice[3])return false;
   closeModal();
   if(action==='leave'){updateHUD();saveGame(false);return true;}
-  if(action==='fight'||(action==='hide'&&Math.random()>(state.party.some(h=>h.hp>0&&h.tree?.r_pathfinder)?.92:state.party.some(h=>scoutHero(h))?.82:.52))){
+  if(action==='fight'||(action==='hide'&&Math.random()>((state.party.some(h=>h.hp>0&&h.tree?.r_pathfinder)||partyPerk41('escape'))?.92:state.party.some(h=>scoutHero(h))?.82:.52))){
     startBattle(livingFoes(e),false,null,null,false,e);return true;
   }
   if(e.kind==='patrol'){

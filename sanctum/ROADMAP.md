@@ -349,3 +349,10 @@ Aim for a premium, original indie or AA-quality party-based dungeon RPG with sel
 ### Companion usefulness follow-up (proposed)
 - v3.8.1 hides the dedicated Party and Town companion tabs. Existing reserve heroes can still be managed from the Guildhall when a reserve exists; saved characters and stories are preserved.
 - Keep four controlled combat slots; consider one optional noncombat support companion with a bounded exploration or logistical ability and personal story access, rather than a fifth full attacker. Assess reserve catch-up and injury recovery without incentivizing constant roster churn.
+
+## v4.1 — Two-path talent progression (implemented)
+
+- Eight classes each have two connected paths and 20 displayed one-point talents, with 18 learnable due to two exclusive evolution choices.
+- Level 1 foundations, Level 3 technique, Level 5 choice, later tactical passives and a Level 10 technique. Endgame nodes at Levels 12, 15 and 18; separate class promotion and spellbook progression.
+- Free, explicit, per-character legacy conversion; refunded spent points, preserved independent spells and promotions, no named-save mutation.
+- Validated in the seeded eight-floor classic/Story and expanded/Adventurer campaign runs and desktop UI. Next: human progression pacing, balance by class/path, underused talents, Veteran/Iron Oath and physical-device testing.
