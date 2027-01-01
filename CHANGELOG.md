@@ -1,5 +1,9 @@
 # Changelog
 
+Jan 1, 2027 — Collection v3.14
+
+- Add Fare Frenzy to Games, linking to the existing private mobile 3D taxi game. The collection now contains 31 projects.
+
 Dec 31, 2026 — Collection v3.13
 
 - Remove Photo Galleries and iCloud Albums placeholders. Keep Moments of Mindfulness as the Photography portfolio; 30 projects remain.
